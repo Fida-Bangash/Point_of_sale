@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
+use App\Services\ServerAccounts;
+use RuntimeException;
 
 class UserController extends Controller
 {
@@ -14,52 +16,65 @@ class UserController extends Controller
     return view('pages.users', ['users' => User::orderBy('name')->get()]);
 }
 
-public function store(Request $request)
+public function store(Request $request, ServerAccounts $accounts)
 {
     $request->merge(['email' => strtolower(trim((string) $request->email))]);
+
     $data = $request->validate([
-        'name'     => ['required', 'string', 'max:255'],
-        'email'    => ['required', 'email:rfc', 'max:255', 'unique:users,email'],
-        'phone' => ['nullable', 'regex:/^03\d{9}$/'],
-        // Only the Super Admin may create another Super Admin.
-        'role'     => ['required', Rule::in($request->user()->assignableRoles())],
-        'password' => ['required', 'confirmed', Password::defaults()],
+        'name'           => ['required', 'string', 'max:255'],
+        'email'          => ['required', 'email:rfc', 'max:255'],   // uniqueness is checked by the server
+        'phone'          => ['nullable', 'regex:/^03\d{9}$/'],
+        'role'           => ['required', Rule::in($request->user()->assignableRoles())],
+        'password'       => ['required', 'confirmed', Password::defaults()],
+        'actor_password' => ['required', 'current_password'],
     ]);
 
-    $user = new User(Arr::only($data, ['name', 'email', 'phone', 'password']));
-    $user->role = $data['role'];
-    $user->save();
+    try {
+        $accounts->create($request->user(), $data['actor_password'], Arr::only($data, ['name', 'email', 'phone', 'role', 'password']));
+    } catch (RuntimeException $e) {
+        return back()->withErrors(['email' => $e->getMessage()])->withInput();
+    }
 
     return back()->with('status', 'User created successfully.');
 }
 
-public function update(Request $request, User $user)
+public function update(Request $request, User $user, ServerAccounts $accounts)
 {
-    // Only a Super Admin can touch a Super Admin account (edit, reset password, deactivate).
     abort_if($user->isSuperAdmin() && ! $request->user()->isSuperAdmin(), 403);
 
     $request->merge(['email' => strtolower(trim((string) $request->email))]);
+
     $data = $request->validate([
-        'name'      => ['required', 'string', 'max:255'],
-        'email'     => ['required', 'email:rfc', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
-        'phone'     => ['nullable', 'regex:/^03\d{9}$/', 'string', 'max:20'],
-        'role'      => ['required', Rule::in($request->user()->assignableRoles())],
-        'is_active' => ['required', 'boolean'],
-        'password'  => ['nullable', 'confirmed', Password::defaults()],
+        'name'           => ['required', 'string', 'max:255'],
+        'email'          => ['required', 'email:rfc', 'max:255'],
+        'phone'          => ['nullable', 'regex:/^03\d{9}$/', 'string', 'max:20'],
+        'role'           => ['required', Rule::in($request->user()->assignableRoles())],
+        'is_active'      => ['required', 'boolean'],
+        'password'       => ['nullable', 'confirmed', Password::defaults()],
+        'actor_password' => ['required', 'current_password'],
     ]);
 
-// Nobody can change their own role or deactivate themselves (so the Super Admin can never lock themselves out).
     if ($user->is($request->user()) && ($data['role'] !== $user->role || ! $data['is_active'])) {
         return back()->withErrors(['role' => 'You cannot change your own role or deactivate your own account.']);
     }
 
-    $user->fill(Arr::only($data, ['name', 'email', 'phone']));
-    $user->role = $data['role'];
-    $user->is_active = (bool) $data['is_active'];
+    $payload = [
+        'name'      => $data['name'],
+        'email'     => $data['email'],
+        'phone'     => $data['phone'] ?? null,
+        'role'      => $data['role'],
+        'is_active' => (bool) $data['is_active'],
+    ];
+
     if (! empty($data['password'])) {
-        $user->password = $data['password'];   // The model cast will automatically hash the password.
+        $payload['password'] = $data['password'];
     }
-    $user->save();
+
+    try {
+        $accounts->update($request->user(), $data['actor_password'], $user, $payload);
+    } catch (RuntimeException $e) {
+        return back()->withErrors(['email' => $e->getMessage()])->withInput();
+    }
 
     return back()->with('status', 'User updated successfully.');
 }

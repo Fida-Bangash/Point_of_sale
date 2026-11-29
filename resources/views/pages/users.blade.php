@@ -347,6 +347,11 @@
                             </div>
                             <div class="modal-footer-btn">
                                 <button type="button" class="btn btn-cancel me-2" data-bs-dismiss="modal">Cancel</button>
+                                <div class="mb-3">
+                                <label class="form-label">Your password (to confirm) <span class="text-danger">*</span></label>
+                                <input type="password" name="actor_password" class="form-control" required autocomplete="current-password">
+                                @error('actor_password') <small class="text-danger">{{ $message }}</small> @enderror
+                                </div>
                                 <button type="submit" class="btn btn-submit">Create user</button>
                             </div>
                         </form>
@@ -467,6 +472,11 @@
                             </div>
                             <div class="modal-footer-btn">
                                 <button type="button" class="btn btn-cancel me-2" data-bs-dismiss="modal">Cancel</button>
+                                <div class="mb-3">
+                                <label class="form-label">Your password (to confirm) <span class="text-danger">*</span></label>
+                                <input type="password" name="actor_password" class="form-control" required autocomplete="current-password">
+                                @error('actor_password') <small class="text-danger">{{ $message }}</small> @enderror
+                                </div>
                                 <button type="submit" class="btn btn-submit">Save changes</button>
                             </div>
                         </form>

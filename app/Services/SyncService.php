@@ -157,6 +157,12 @@ class SyncService
             return ['status' => 'offline']; // no net/server: quietly go back
         }
 
+        // Keep the local copy of the shop's accounts current (best effort).
+        try {
+            app(\App\Services\ServerAccounts::class)->pull();
+            } catch (\Throwable) {
+        }
+
         $sent = 0;
         foreach (self::MODELS as $table => $class) {
             for ($i = 0; $i < $maxBatches; $i++) {

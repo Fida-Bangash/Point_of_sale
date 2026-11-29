@@ -36,22 +36,21 @@ $pages = function (array $names): void {
 };
 
 
-Route::middleware('guest')->group(function () {
+$disabled = fn () => redirect()->route('signin')->with('status', 'Accounts are created by your administrator.');
+
+Route::middleware('guest')->group(function () use ($disabled) {
     Route::get('/signin', [LoginController::class, 'show'])->name('signin');
     Route::post('/signin', [LoginController::class, 'store'])->middleware('throttle:5,1');
 
-    Route::get('/register', [RegisterController::class, 'show'])->name('register');
-    Route::post('/register', [RegisterController::class, 'store'])->middleware('throttle:10,1');
-
-    Route::get('/forgot-password', [RecoveryController::class, 'showForgot'])->name('forgot-password');
-    Route::post('/forgot-password', [RecoveryController::class, 'reset'])->middleware('throttle:5,1')->name('password.recovery');
-
-    Route::get('/restore', [RestoreController::class, 'show'])->name('restore.show');
-    Route::post('/restore', [RestoreController::class, 'store'])->middleware('throttle:5,1')->name('restore.store');
+    Route::get('/register', $disabled)->name('register');
+    Route::get('/forgot-password', $disabled)->name('forgot-password');
+    Route::post('/forgot-password', $disabled)->name('password.recovery');
+    Route::get('/restore', $disabled)->name('restore.show');
+    Route::post('/restore', $disabled)->name('restore.store');
 });
 
-    Route::get('/recovery-code', [RecoveryController::class, 'show'])->name('recovery.show');
-    Route::post('/recovery-code', [RecoveryController::class, 'done'])->name('recovery.done');
+Route::get('/recovery-code', $disabled)->name('recovery.show');
+Route::post('/recovery-code', $disabled)->name('recovery.done');
 
 
 $pages([
@@ -84,7 +83,7 @@ Route::middleware('auth')->group(function () use ($pages) {
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
-    Route::post('/profile/recovery-code', [RecoveryController::class, 'regenerate'])->name('profile.recovery');
+    Route::post('/profile/recovery-code', fn () => back()->withErrors(['recovery' => 'Recovery codes are no longer used.']))->name('profile.recovery');
 
 
     // =====================================================================

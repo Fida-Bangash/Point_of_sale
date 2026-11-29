@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User;
+use App\Services\ServerAccounts;
+use RuntimeException;
 use Illuminate\Support\Facades\Auth;
 
 class LoginController extends Controller
@@ -14,18 +16,40 @@ class LoginController extends Controller
     return view('pages.signin', ['canRegister' => ! User::exists()]);
 }
 
-       public function store(Request $request)
+   public function store(Request $request, ServerAccounts $accounts)
 {
-      $credentials = $request->validate([
+    $credentials = $request->validate([
         'email'    => ['required', 'email'],
         'password' => ['required'],
     ]);
+    $credentials['email'] = strtolower(trim($credentials['email']));
 
-    if (! Auth::attempt([...$credentials, 'is_active' => true], $request->boolean('remember'))){
-        return back()->withErrors(['email' => 'Invalid email or password.'])->onlyInput('email');
+    // A brand-new PC has no users yet: the first sign-in goes through the server.
+    if (! User::exists()) {
+        try {
+            $accounts->provision($credentials['email'], $credentials['password']);
+        } catch (RuntimeException $e) {
+            return back()->withErrors(['email' => $e->getMessage()])->onlyInput('email');
+        }
     }
-    
+
+    $attempt = fn () => Auth::attempt([...$credentials, 'is_active' => true], $request->boolean('remember'));
+
+    if (! $attempt()) {
+        // The account may have been created or changed on the website: refresh once and retry.
+        try {
+            $accounts->pull();
+        } catch (\Throwable) {
+            // offline: fall through to the error below
+        }
+
+        if (! $attempt()) {
+            return back()->withErrors(['email' => 'Invalid email or password.'])->onlyInput('email');
+        }
+    }
+
     $request->session()->regenerate();
+
     return redirect()->intended(route('index'));
 }
 

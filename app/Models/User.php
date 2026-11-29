@@ -65,11 +65,10 @@ class User extends Authenticatable
     }
 
     /** Roles this user is allowed to hand out when creating or editing users. */
+   /** The shop Admin can only create Manager / Cashier / Stock. There is exactly one Admin per shop. */
     public function assignableRoles(): array
     {
-        return $this->isSuperAdmin()
-            ? self::ROLES
-            : array_values(array_diff(self::ROLES, ['super_admin']));
+    return $this->isSuperAdmin() ? self::ROLES : ['manager', 'cashier', 'stock'];
     }
 
     public function roleLabel(): string

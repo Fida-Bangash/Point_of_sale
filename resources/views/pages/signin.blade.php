@@ -134,7 +134,7 @@
                                                 </label>
                                             </div>
                                             <div class="text-end">
-                                                <a class="forgot-link" href="{{ url('/forgot-password') }}">Forgot password?</a>
+                                                {{-- <a class="forgot-link" href="{{ url('/forgot-password') }}">Forgot password?</a> --}}
                                             </div>
                                         </div>
                                     </div>
@@ -148,12 +148,12 @@
                                 @if ($canRegister)
                                 <div class="signinform text-center">
                                     <h4>New here?
-                                    <a href="{{ url('/register') }}" class="hover-a">Create an account</a>
+                                    {{-- <a href="{{ url('/register') }}" class="hover-a">Create an account</a> --}}
                                     </h4>
                                 </div>
                                 <div class="signinform text-center">
                                     <h4>
-                                    <a href="{{ route('restore.show') }}" class="hover-a">Restore my data from cloud</a>
+                                    {{-- <a href="{{ route('restore.show') }}" class="hover-a">Restore my data from cloud</a> --}}
                                     </h4>
                                 </div>
                                 @endif
