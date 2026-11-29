@@ -59,6 +59,6 @@ class AuthTest extends TestCase
         User::factory()->create();
 
         $this->get('/register')->assertRedirect(route('signin'));
-        $this->post('/register', [])->assertForbidden();
+       $this->post('/register', [])->assertStatus(405);
     }
 }

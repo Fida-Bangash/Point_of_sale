@@ -4,12 +4,25 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Services\PermissionService;
+use App\Services\SyncService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class RolePermissionTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // The Super Admin PC saves permissions on the server first, so fake a linked PC and server.
+        SyncService::put('sync_url', 'https://sync.test');
+        SyncService::put('sync_token', Crypt::encryptString('test-token'));
+        Http::fake(['sync.test/*' => Http::response(['ok' => true])]);
+    }
 
     private function user(string $role): User
     {
@@ -134,14 +147,12 @@ class RolePermissionTest extends TestCase
         $this->assertDatabaseMissing('users', ['email' => 'sneaky@example.com']);
     }
 
-    public function test_super_admin_can_create_a_super_admin(): void
+    public function test_super_admin_cannot_create_users_here(): void
     {
         $this->actingAs($this->user('super_admin'))->post('/users', [
-            'name' => 'Second Owner', 'email' => 'owner2@example.com', 'phone' => '03001234567',
-            'role' => 'super_admin', 'password' => 'Str0ng!Passw0rd', 'password_confirmation' => 'Str0ng!Passw0rd',
-        ])->assertSessionHasNoErrors();
-
-        $this->assertDatabaseHas('users', ['email' => 'owner2@example.com', 'role' => 'super_admin']);
+            'name' => 'X', 'email' => 'x@example.com', 'role' => 'cashier',
+            'password' => 'Str0ng!Passw0rd', 'password_confirmation' => 'Str0ng!Passw0rd',
+        ])->assertForbidden();
     }
 
     public function test_admin_cannot_edit_a_super_admin(): void
@@ -169,25 +180,19 @@ class RolePermissionTest extends TestCase
         $this->assertSame('cashier', $cashier->fresh()->role);
     }
 
-    public function test_super_admin_cannot_demote_or_deactivate_themselves(): void
+    public function test_super_admin_cannot_edit_users_here(): void
     {
         $super = $this->user('super_admin');
 
         $this->actingAs($super)->put("/users/{$super->id}", [
-            'name' => $super->name, 'email' => $super->email, 'phone' => '03001234567',
-            'role' => 'admin', 'is_active' => 1,
-        ])->assertSessionHasErrors('role');
+            'name' => $super->name, 'email' => $super->email, 'role' => 'admin', 'is_active' => 1,
+        ])->assertForbidden();
 
         $this->assertSame('super_admin', $super->fresh()->role);
     }
 
-    public function test_first_registered_user_becomes_super_admin(): void
+    public function test_register_is_closed(): void
     {
-        $this->post('/register', [
-            'name' => 'Shop Owner', 'email' => 'owner@gmail.com', 'phone' => '03001234567',
-            'password' => 'Str0ng!Passw0rd', 'password_confirmation' => 'Str0ng!Passw0rd', 'terms' => '1',
-        ]);
-
-        $this->assertDatabaseHas('users', ['email' => 'owner@gmail.com', 'role' => 'super_admin']);
+        $this->get('/register')->assertRedirect(route('signin'));
     }
 }
