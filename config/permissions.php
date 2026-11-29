@@ -61,11 +61,12 @@ return [
             'updates.manage'  => 'App updates',
             'hr.manage'       => 'HR, attendance and payroll pages',
             'roles.manage'    => 'Roles & permissions',
+            'shops.manage'    => 'Create and manage client shops',
         ],
     ],
 
     // Only the Super Admin may hold these.
-    'super_only' => ['roles.manage'],
+    'super_only' => ['roles.manage', 'shops.manage'],
 
     // Starting point for each role ('*' = everything except super_only).
     // These match what the app allowed before permissions became editable.
@@ -146,6 +147,7 @@ return [
         '/units'              => 'catalog.manage',
         '/users'              => 'users.manage',
         '/roles-permissions'  => 'roles.manage',
+        '/shops'              => 'shops.manage',
         '/sync'               => 'sync.manage',
         '/backup'             => 'backup.manage',
         '/updates'            => 'updates.manage',

@@ -18,6 +18,7 @@ class UserController extends Controller
 
 public function store(Request $request, ServerAccounts $accounts)
 {
+    abort_if($request->user()->isSuperAdmin(), 403, 'The Super Admin manages shops from the Shops page.');
     $request->merge(['email' => strtolower(trim((string) $request->email))]);
 
     $data = $request->validate([
@@ -40,6 +41,7 @@ public function store(Request $request, ServerAccounts $accounts)
 
 public function update(Request $request, User $user, ServerAccounts $accounts)
 {
+    abort_if($request->user()->isSuperAdmin(), 403, 'The Super Admin manages shops from the Shops page.');
     abort_if($user->isSuperAdmin() && ! $request->user()->isSuperAdmin(), 403);
 
     $request->merge(['email' => strtolower(trim((string) $request->email))]);

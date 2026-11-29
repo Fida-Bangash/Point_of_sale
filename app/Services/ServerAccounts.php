@@ -49,6 +49,8 @@ class ServerAccounts
         SyncService::put('shop_code', $res->json('shop.code'));
 
         $this->apply($res->json('users', []));
+
+        $this->applyPermissions($res->json());
     }
 
     /** Download the shop's accounts (device token). Best effort: callers may ignore failures when offline. */
@@ -65,6 +67,8 @@ class ServerAccounts
 
         if ($res->successful()) {
             $this->apply($res->json('users', []));
+
+            $this->applyPermissions($res->json());
         }
     }
 
@@ -120,6 +124,88 @@ class ServerAccounts
             }
         });
     }
+
+    /** Super Admin PC only: calls the Super Admin API with this PC's device token. */
+private function superCall(string $method, string $path, array $data = []): Response
+{
+    $token = SyncService::get('sync_token');
+
+    if (! $token) {
+        throw new RuntimeException('This PC is not linked to the server. Sign in again.');
+    }
+
+    try {
+        $res = Http::withToken(Crypt::decryptString($token))->acceptJson()->timeout(20)
+            ->{$method}($this->url() . $path, $data);
+    } catch (ConnectionException) {
+        throw new RuntimeException('An internet connection is required for this action.');
+    }
+
+    if ($res->status() === 422 && $res->json('errors')) {
+        throw ValidationException::withMessages($res->json('errors'));
+    }
+
+    if (! $res->successful()) {
+        throw new RuntimeException($res->json('message') ?: 'The server refused the request (HTTP ' . $res->status() . ').');
+    }
+
+    return $res;
+}
+
+public function shops(): array
+{
+    return $this->superCall('get', '/api/super/shops')->json('shops', []);
+}
+
+public function createShop(array $data): void
+{
+    $this->superCall('post', '/api/super/shops', $data);
+}
+
+public function toggleShop(int $shopId): void
+{
+    $this->superCall('post', "/api/super/shops/{$shopId}/toggle");
+}
+
+public function resetShopPassword(int $shopId, string $password): void
+{
+    $this->superCall('put', "/api/super/shops/{$shopId}/password", ['password' => $password]);
+}
+
+public function savePermissions(array $rows): void
+{
+    $this->superCall('put', '/api/super/permissions', ['rows' => $rows]);
+}
+
+public function resetPermissions(?string $role): void
+{
+    $this->superCall('post', '/api/super/permissions/reset', ['role' => $role]);
+}
+
+/** The server is the source of truth: replace the local role_permissions with its copy. */
+private function applyPermissions(mixed $payload): void
+{
+    if (! is_array($payload) || ! array_key_exists('permissions', $payload)) {
+        return;
+    }
+
+    $now  = now();
+    $rows = collect($payload['permissions'])->map(fn ($p) => [
+        'role'       => $p['role'],
+        'permission' => $p['permission'],
+        'allowed'    => (bool) $p['allowed'],
+        'created_at' => $now,
+        'updated_at' => $now,
+    ])->all();
+
+    DB::transaction(function () use ($rows) {
+        DB::table('role_permissions')->delete();
+
+        if ($rows) {
+            DB::table('role_permissions')->insert($rows);
+        }
+    });
+}
 
     private function url(): string
     {

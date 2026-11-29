@@ -26,6 +26,7 @@ use App\Http\Controllers\CustomerStatementController;
 use App\Http\Controllers\CustomerReportController;
 use App\Http\Controllers\CustomerAdjustmentController;
 use App\Http\Controllers\RolePermissionController;
+use App\Http\Controllers\ShopController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -235,6 +236,13 @@ Route::middleware('auth')->group(function () use ($pages) {
         Route::put('/roles-permissions', [RolePermissionController::class, 'update'])->name('roles-permissions.update');
         Route::post('/roles-permissions/reset', [RolePermissionController::class, 'reset'])->name('roles-permissions.reset');
     });
+
+    Route::middleware('can:shops.manage')->group(function () {
+    Route::get('/shops', [ShopController::class, 'index'])->name('shops');
+    Route::post('/shops', [ShopController::class, 'store'])->name('shops.store');
+    Route::post('/shops/{shop}/toggle', [ShopController::class, 'toggle'])->whereNumber('shop')->name('shops.toggle');
+    Route::put('/shops/{shop}/password', [ShopController::class, 'resetPassword'])->whereNumber('shop')->name('shops.password');
+});
 
     // ---- Template pages: each one opens with the permission set in config/permissions.php ----
     foreach (config('permissions.pages') as $page => $permission) {

@@ -18,6 +18,7 @@
 				<li class="submenu-open">
 					<h6 class="submenu-hdr">Sales</h6>
 					<ul>
+						
 						@can('pos.use')
 						<li><a href="{{ url('/pos') }}" class="{{ request()->is('pos') ? 'active' : '' }}"><i
 									data-feather="hard-drive"></i><span>POS</span></a></li>
@@ -70,7 +71,7 @@
 				</li>
 				@endif
 
-				@if($u->canAnyPath(['/users', '/roles-permissions', '/company-settings', '/sync', '/backup', '/updates']))
+				@if($u->canAnyPath(['/users', '/roles-permissions', '/shops', '/company-settings', '/sync', '/backup', '/updates']))
 				<li class="submenu-open">
 					<h6 class="submenu-hdr">Manage</h6>
 					<ul>
@@ -81,6 +82,10 @@
 						@can('roles.manage')
 						<li><a href="{{ url('/roles-permissions') }}" class="{{ request()->is('roles-permissions') ? 'active' : '' }}"><i
 									data-feather="shield"></i><span>Roles &amp; Permissions</span></a></li>
+						@endcan
+						@can('shops.manage')
+						<li><a href="{{ url('/shops') }}" class="{{ request()->is('shops') ? 'active' : '' }}"><i
+            					    data-feather="briefcase"></i><span>Shops</span></a></li>
 						@endcan
 						@can('settings.manage')
 						<li><a href="{{ url('/company-settings') }}" class="{{ request()->is('company-settings') ? 'active' : '' }}"><i

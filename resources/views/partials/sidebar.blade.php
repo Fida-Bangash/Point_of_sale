@@ -384,7 +384,7 @@
 					</ul>
 				</li>
 				@endif
-				@if(auth()->user()->canAnyPath(['/users', '/roles-permissions']))
+				@if(auth()->user()->canAnyPath(['/users', '/roles-permissions','/shops']))
 				<li class="submenu-open">
 					<h6 class="submenu-hdr">User Management</h6>
 					<ul>
@@ -397,6 +397,10 @@
 								class="{{ request()->is('roles-permissions') ? 'active' : '' }}"><i
 									data-feather="shield"></i><span>Roles & Permissions</span></a></li>
 						@endcan
+						@can('shops.manage')
+<li><a href="{{ url('/shops') }}" class="{{ request()->is('shops') ? 'active' : '' }}"><i
+            data-feather="briefcase"></i><span>Shops</span></a></li>
+@endcan
 					</ul>
 				</li>
 				@endif
