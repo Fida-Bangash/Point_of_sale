@@ -1,0 +1,266 @@
+<?php
+
+use App\Http\Controllers\SyncController;
+use App\Http\Controllers\RestoreController;
+use Illuminate\Support\Facades\Storage;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\BrandController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\UnitController;
+use App\Http\Controllers\BackupController;
+use App\Http\Controllers\UpdateController;
+use App\Http\Controllers\RecoveryController;
+use App\Http\Controllers\ShopSettingController;
+use App\Http\Controllers\HeldBillController;
+use App\Http\Controllers\PosController;
+use App\Http\Controllers\SaleController;
+use App\Http\Controllers\SaleReturnController; 
+use App\Http\Controllers\ExchangeController; 
+use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\CustomerPaymentController;
+use App\Http\Controllers\CustomerStatementController;
+use App\Http\Controllers\CustomerReportController;
+use App\Http\Controllers\CustomerAdjustmentController;
+use App\Http\Controllers\RolePermissionController;
+use Illuminate\Support\Facades\Route;
+
+
+$pages = function (array $names): void {
+    foreach ($names as $name) {
+        Route::view("/{$name}", "pages.{$name}")->name($name);
+    }
+};
+
+
+Route::middleware('guest')->group(function () {
+    Route::get('/signin', [LoginController::class, 'show'])->name('signin');
+    Route::post('/signin', [LoginController::class, 'store'])->middleware('throttle:5,1');
+
+    Route::get('/register', [RegisterController::class, 'show'])->name('register');
+    Route::post('/register', [RegisterController::class, 'store'])->middleware('throttle:10,1');
+
+    Route::get('/forgot-password', [RecoveryController::class, 'showForgot'])->name('forgot-password');
+    Route::post('/forgot-password', [RecoveryController::class, 'reset'])->middleware('throttle:5,1')->name('password.recovery');
+
+    Route::get('/restore', [RestoreController::class, 'show'])->name('restore.show');
+    Route::post('/restore', [RestoreController::class, 'store'])->middleware('throttle:5,1')->name('restore.store');
+});
+
+    Route::get('/recovery-code', [RecoveryController::class, 'show'])->name('recovery.show');
+    Route::post('/recovery-code', [RecoveryController::class, 'done'])->name('recovery.done');
+
+
+$pages([
+    'coming-soon', 'under-maintenance', 'error-404',
+    'error-500', 'reset-password',
+]);
+
+
+Route::middleware('auth')->group(function () use ($pages) {
+    
+    Route::get('/media/{path}', function (string $path) {
+        abort_if(str_contains($path, '..'), 404);
+
+        $disk = Storage::disk('public');
+        abort_unless($disk->exists($path), 404);
+
+        return $disk->response($path);
+    })->where('path', '.+')->name('media');
+
+    
+    Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+
+    Route::post('/sync/run', [SyncController::class, 'run'])->name('sync.run');
+
+    Route::view('/', 'pages.index')->name('index');
+    $pages([
+    'notification',
+    ]);
+
+    Route::get('/profile', [ProfileController::class, 'show'])->name('profile');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+    Route::post('/profile/recovery-code', [RecoveryController::class, 'regenerate'])->name('profile.recovery');
+
+
+    // =====================================================================
+    // Every route below is guarded by a permission (see config/permissions.php).
+    // The Super Admin passes all of them; the Super Admin decides the other roles
+    // on the Roles & Permissions screen.
+    // =====================================================================
+
+    // ---- Sales & POS ----
+    Route::middleware('can:pos.use')->group(function () {
+        Route::get('/pos', [PosController::class, 'index'])->name('pos');
+        Route::get('/pos/products', [PosController::class, 'products'])->name('pos.products');
+        Route::post('/pos/checkout', [PosController::class, 'checkout'])->name('pos.checkout');
+        Route::get('/pos/customers', [PosController::class, 'customers'])->name('pos.customers');
+        Route::post('/pos/customers', [PosController::class, 'storeCustomer'])->name('pos.customers.store');
+
+        // Held bills (paused carts)
+        Route::get('/pos/held', [HeldBillController::class, 'index'])->name('pos.held');
+        Route::post('/pos/held', [HeldBillController::class, 'store'])->name('pos.held.store');
+        Route::get('/pos/held/{uuid}', [HeldBillController::class, 'show'])->whereUuid('uuid')->name('pos.held.show');
+        Route::delete('/pos/held/{uuid}', [HeldBillController::class, 'destroy'])->whereUuid('uuid')->name('pos.held.destroy');
+    });
+
+    Route::middleware('can:sales.view')->group(function () {
+        Route::get('/sales-list', [SaleController::class, 'index'])->name('sales-list');
+        Route::get('/sales/{sale}/receipt', [SaleController::class, 'receipt'])->name('sales.receipt');
+    });
+
+    Route::middleware('can:sales.return')->group(function () {
+        Route::get('/sales-returns', [SaleReturnController::class, 'index'])->name('sales-returns');
+        Route::get('/sales-returns/{saleReturn}', [SaleReturnController::class, 'receipt'])->name('sales-returns.receipt');
+        Route::get('/sales/{sale}/return', [SaleReturnController::class, 'create'])->name('sales.return.create');
+        Route::post('/sales/{sale}/return', [SaleReturnController::class, 'store'])->name('sales.return.store');
+    });
+
+    // Exchanges: old goods back, new goods out, difference settled
+    Route::middleware('can:sales.exchange')->group(function () {
+        Route::get('/exchanges', [ExchangeController::class, 'index'])->name('exchanges');
+        Route::get('/exchanges/{exchange}', [ExchangeController::class, 'receipt'])->name('exchanges.receipt');
+        Route::get('/sales/{sale}/exchange', [ExchangeController::class, 'create'])->name('sales.exchange.create');
+        Route::post('/sales/{sale}/exchange', [ExchangeController::class, 'store'])->name('sales.exchange.store');
+    });
+
+    // ---- Customers & credit ----
+    Route::middleware('can:customers.view')->group(function () {
+        Route::get('/customers', [CustomerController::class, 'index'])->name('customers');
+        Route::get('/customers/{customer}/ledger', [CustomerController::class, 'ledger'])->name('customers.ledger');
+        Route::get('/customers/{customer}/reminder', [CustomerController::class, 'reminder'])->name('customers.reminder');
+    });
+
+    Route::middleware('can:customers.manage')->group(function () {
+        Route::post('/customers', [CustomerController::class, 'store'])->name('customers.store');
+        Route::put('/customers/{customer}', [CustomerController::class, 'update'])->name('customers.update');
+    });
+
+    // Wasooli (customer payments)
+    Route::middleware('can:customers.payment.create')->group(function () {
+        Route::post('/customers/{customer}/payments', [CustomerPaymentController::class, 'store'])->name('customers.payments.store');
+        Route::get('/customers/{customer}/payments/{entry}/receipt', [CustomerPaymentController::class, 'receipt'])->name('customers.payments.receipt');
+    });
+    Route::post('/customers/{customer}/payments/{entry}/cancel', [CustomerPaymentController::class, 'cancel'])
+        ->middleware('can:customers.payment.cancel')->name('customers.payments.cancel');
+
+    // Statements are read-only: view / print / export
+    Route::middleware('can:customers.statement')->group(function () {
+        Route::get('/customers/{customer}/statement', [CustomerStatementController::class, 'show'])->name('customers.statement');
+        Route::get('/customers/{customer}/statement/print', [CustomerStatementController::class, 'print'])->name('customers.statement.print');
+        Route::get('/customers/{customer}/statement/csv', [CustomerStatementController::class, 'csv'])->name('customers.statement.csv');
+    });
+
+    // Changing a balance by hand
+    Route::post('/customers/{customer}/adjustments', [CustomerAdjustmentController::class, 'store'])
+        ->middleware('can:customers.adjust')->name('customers.adjustments.store');
+
+    // Shop-wide credit reports
+    Route::middleware('can:customers.reports')->group(function () {
+        Route::get('/customer-report', [CustomerReportController::class, 'overview'])->name('customer-report');
+        Route::get('/customer-report/debtors.csv', [CustomerReportController::class, 'debtorsCsv'])->name('customer-report.debtors.csv');
+        Route::get('/customer-report/aging', [CustomerReportController::class, 'aging'])->name('customer-report.aging');
+        Route::get('/customer-report/aging.csv', [CustomerReportController::class, 'agingCsv'])->name('customer-report.aging.csv');
+        Route::get('/customer-report/collections', [CustomerReportController::class, 'collections'])->name('customer-report.collections');
+        Route::get('/customer-report/collections.csv', [CustomerReportController::class, 'collectionsCsv'])->name('customer-report.collections.csv');
+    });
+
+    // ---- Inventory ----
+    Route::middleware('can:products.view')->group(function () {
+        Route::get('/product-list', [ProductController::class, 'index'])->name('product-list');
+        Route::get('/product-details/{product}', [ProductController::class, 'show'])->name('products.show');
+    });
+
+    Route::middleware('can:products.manage')->group(function () {
+        Route::get('/add-product', [ProductController::class, 'create'])->name('add-product');
+        Route::post('/products', [ProductController::class, 'store'])->name('products.store');
+        Route::get('/edit-product/{product}', [ProductController::class, 'edit'])->name('products.edit');
+        Route::put('/products/{product}', [ProductController::class, 'update'])->name('products.update');
+        Route::delete('/products/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
+    });
+
+    Route::middleware('can:catalog.manage')->group(function () {
+        // Categories
+        Route::get('/category-list', [CategoryController::class, 'index'])->name('category-list');
+        Route::post('/category-list', [CategoryController::class, 'store'])->name('categories.store');
+        Route::put('/category-list/{category}', [CategoryController::class, 'update'])->name('categories.update');
+        Route::delete('/category-list/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
+
+        // Brands
+        Route::get('/brand-list', [BrandController::class, 'index'])->name('brand-list');
+        Route::post('/brand-list', [BrandController::class, 'store'])->name('brands.store');
+        Route::put('/brand-list/{brand}', [BrandController::class, 'update'])->name('brands.update');
+        Route::delete('/brand-list/{brand}', [BrandController::class, 'destroy'])->name('brands.destroy');
+
+        // Units
+        Route::get('/units', [UnitController::class, 'index'])->name('units');
+        Route::post('/units', [UnitController::class, 'store'])->name('units.store');
+        Route::put('/units/{unit}', [UnitController::class, 'update'])->name('units.update');
+        Route::delete('/units/{unit}', [UnitController::class, 'destroy'])->name('units.destroy');
+    });
+
+    // ---- Administration ----
+    Route::middleware('can:users.manage')->group(function () {
+        Route::resource('users', UserController::class)->only(['index', 'store', 'update']);
+    });
+
+    Route::middleware('can:sync.manage')->group(function () {
+        Route::get('/sync', [SyncController::class, 'index'])->name('sync');
+        Route::post('/sync/settings', [SyncController::class, 'settings'])->name('sync.settings');
+    });
+
+    Route::middleware('can:backup.manage')->group(function () {
+        Route::get('/backup', [BackupController::class, 'index'])->name('backup');
+        Route::post('/backup', [BackupController::class, 'download'])->name('backup.download');
+    });
+
+    Route::middleware('can:updates.manage')->group(function () {
+        Route::get('/updates', [UpdateController::class, 'index'])->name('updates');
+        Route::post('/updates/check', [UpdateController::class, 'check'])->name('updates.check');
+        Route::post('/updates/download', [UpdateController::class, 'download'])->name('updates.download');
+        Route::post('/updates/install', [UpdateController::class, 'install'])->name('updates.install');
+    });
+
+    Route::middleware('can:settings.manage')->group(function () {
+        Route::get('/company-settings', [ShopSettingController::class, 'edit'])->name('company-settings');
+        Route::put('/company-settings', [ShopSettingController::class, 'update'])->name('company-settings.update');
+    });
+
+    // Roles & permissions: Super Admin only
+    Route::middleware('can:roles.manage')->group(function () {
+        Route::get('/roles-permissions', [RolePermissionController::class, 'index'])->name('roles-permissions');
+        Route::put('/roles-permissions', [RolePermissionController::class, 'update'])->name('roles-permissions.update');
+        Route::post('/roles-permissions/reset', [RolePermissionController::class, 'reset'])->name('roles-permissions.reset');
+    });
+
+    // ---- Template pages: each one opens with the permission set in config/permissions.php ----
+    foreach (config('permissions.pages') as $page => $permission) {
+        Route::view("/{$page}", "pages.{$page}")->middleware("can:{$permission}")->name($page);
+    }
+});
+
+if (app()->environment('local')) {
+    $pages([
+        'blank-page', 'data-tables', 'tables-basic',
+        'lock-screen', 'chart-apex', 'chart-c3',
+        'chart-flot', 'chart-js', 'chart-morris',
+        'chart-peity', 'icon-feather', 'icon-flag',
+        'icon-fontawesome', 'icon-ionic', 'icon-material',
+        'icon-pe7', 'icon-simpleline', 'icon-themify',
+        'icon-typicon', 'icon-weather', 'form-basic-inputs',
+        'form-checkbox-radios', 'form-elements', 'form-fileupload',
+        'form-floating-labels', 'form-grid-gutters', 'form-horizontal',
+        'form-input-groups', 'form-mask', 'form-select',
+        'form-select2', 'form-validation', 'form-vertical',
+        'form-wizard', 'signin-2', 'signin-3',
+        'register-2', 'register-3', 'forgot-password-2',
+        'forgot-password-3', 'reset-password-2', 'reset-password-3',
+        'email-verification', 'email-verification-2', 'email-verification-3',
+        'two-step-verification', 'two-step-verification-2', 'two-step-verification-3',
+        'success', 'success-2', 'success-3',
+    ]);
+}
