@@ -28,7 +28,10 @@ return [
             'pos.use'             => 'Open POS, checkout and held bills',
             'pos.see_margin'      => 'See cost price / profit on POS',
             'held.view_all'       => 'See other users\' held bills',
-            'sales.view'          => 'View sales list, receipts and quotations',
+            'sales.view'          => 'View sales list and receipts',
+            'quotations.view'     => 'View and print quotations',
+            'quotations.manage'   => 'Create, edit and delete quotations',
+            'quotations.convert'  => 'Convert a quotation into a bill',
             'sales.return'        => 'Sales returns',
             'sales.exchange'      => 'Exchanges',
         ],
@@ -76,6 +79,7 @@ return [
         'manager' => [
             'pos.use', 'pos.see_margin', 'held.view_all',
             'sales.view', 'sales.return', 'sales.exchange',
+            'quotations.view', 'quotations.manage', 'quotations.convert',
             'customers.view', 'customers.manage', 'customers.set_limit', 'credit.override_limit',
             'customers.payment.create', 'customers.adjust', 'customers.statement', 'customers.reports',
             'products.view', 'products.manage', 'catalog.manage', 'inventory.view',
@@ -85,6 +89,7 @@ return [
         'cashier' => [
             'pos.use',
             'sales.view',
+            'quotations.view', 'quotations.manage', 'quotations.convert',
             'customers.view', 'customers.manage',
             'customers.payment.create', 'customers.statement',
         ],
@@ -96,7 +101,6 @@ return [
 
     // Template pages (Route::view) and the permission that opens each one.
     'pages' => [
-        'quotation-list' => 'sales.view',
 
         'sub-categories' => 'inventory.view', 'varriant-attributes' => 'inventory.view',
         'warranty' => 'inventory.view', 'barcode' => 'inventory.view', 'qrcode' => 'inventory.view',
@@ -136,6 +140,7 @@ return [
     'routes' => [
         '/pos'                => 'pos.use',
         '/sales-list'         => 'sales.view',
+        '/quotation-list'    => 'quotations.view',
         '/sales-returns'      => 'sales.return',
         '/exchanges'          => 'sales.exchange',
         '/customers'          => 'customers.view',

@@ -27,6 +27,7 @@ use App\Http\Controllers\CustomerReportController;
 use App\Http\Controllers\CustomerAdjustmentController;
 use App\Http\Controllers\RolePermissionController;
 use App\Http\Controllers\ShopController;
+use App\Http\Controllers\QuotationController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -60,7 +61,8 @@ $pages([
 ]);
 
 
-Route::middleware('auth')->group(function () use ($pages) {
+Route::middleware('auth')->group(function () use ($pages) 
+{
     
     Route::get('/media/{path}', function (string $path) {
         abort_if(str_contains($path, '..'), 404);
@@ -112,6 +114,29 @@ Route::middleware('auth')->group(function () use ($pages) {
         Route::get('/sales-list', [SaleController::class, 'index'])->name('sales-list');
         Route::get('/sales/{sale}/receipt', [SaleController::class, 'receipt'])->name('sales.receipt');
     });
+
+    Route::middleware('can:quotations.view')->group(function () {
+    Route::get('/quotation-list', [QuotationController::class, 'index'])->name('quotation-list');
+    Route::get('/quotations/{quotation}/print', [QuotationController::class, 'print'])
+        ->whereNumber('quotation')->name('quotations.print');
+});
+
+Route::middleware('can:quotations.manage')->group(function () {
+    Route::get('/quotations/products', [QuotationController::class, 'products'])->name('quotations.products');
+    Route::get('/quotations/create', [QuotationController::class, 'create'])->name('quotations.create');
+    Route::post('/quotations', [QuotationController::class, 'store'])->name('quotations.store');
+    Route::get('/quotations/{quotation}/edit', [QuotationController::class, 'edit'])
+        ->whereNumber('quotation')->name('quotations.edit');
+    Route::put('/quotations/{quotation}', [QuotationController::class, 'update'])
+        ->whereNumber('quotation')->name('quotations.update');
+    Route::post('/quotations/{quotation}/status', [QuotationController::class, 'status'])
+        ->whereNumber('quotation')->name('quotations.status');
+    Route::delete('/quotations/{quotation}', [QuotationController::class, 'destroy'])
+        ->whereNumber('quotation')->name('quotations.destroy');
+});
+
+Route::post('/quotations/{quotation}/convert', [QuotationController::class, 'convert'])
+    ->whereNumber('quotation')->middleware('can:quotations.convert')->name('quotations.convert');
 
     Route::middleware('can:sales.return')->group(function () {
         Route::get('/sales-returns', [SaleReturnController::class, 'index'])->name('sales-returns');

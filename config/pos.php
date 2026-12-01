@@ -19,4 +19,9 @@ return [
         'window_days' => (int) env('POS_RETURN_WINDOW_DAYS', 0),
     ],
 
+    'quotations' => [
+        // Default validity of a new quotation, in days
+        'valid_days' => (int) env('POS_QUOTATION_VALID_DAYS', 30),
+    ],
+
 ];

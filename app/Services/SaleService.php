@@ -186,6 +186,11 @@ class SaleService
      */
     public function price(array $items, mixed $discount = 0): array
     {
+
+    $rates = collect($items)
+        ->filter(fn ($item) => isset($item['unit_price']))
+        ->mapWithKeys(fn ($item) => [$item['product_id'] => round((float) $item['unit_price'], 2)]);
+
         // Merge duplicate lines of the same product
         $lines = collect($items)
             ->groupBy('product_id')
@@ -211,13 +216,14 @@ class SaleService
                 ]);
             }
 
-            $lineTotal = round($qty * (float) $product->selling_price, 2);
+            $unitPrice = $rates->get($productId, (float) $product->selling_price);   // CHANGED
+            $lineTotal = round($qty * $unitPrice, 2);                                 // CHANGED
             $subtotal += $lineTotal;
 
             $rows[] = [
                 'product'        => $product,
                 'qty'            => $qty,
-                'unit_price'     => (float) $product->selling_price,
+                'unit_price'     => $unitPrice,
                 'purchase_price' => (float) $product->purchase_price,
                 'line_total'     => $lineTotal,
             ];

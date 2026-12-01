@@ -15,6 +15,8 @@ use App\Models\ShopSetting;
 use App\Models\Exchange;
 use App\Models\Unit;
 use App\Models\User;
+use App\Models\Quotation;
+use App\Models\QuotationItem;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Crypt;
@@ -39,6 +41,8 @@ class SyncService
         'sale_return_items' => SaleReturnItem::class,
         'exchanges'         => Exchange::class,
         'customer_ledger'   => CustomerLedger::class, // after customers, users and sales (it references them)
+        'quotations'      => Quotation::class,
+        'quotation_items' => QuotationItem::class,
     ];
 
     public const IMAGE_COLUMNS = ['products' => 'image', 'shop_settings' => 'logo'];
