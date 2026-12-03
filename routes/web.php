@@ -28,6 +28,7 @@ use App\Http\Controllers\CustomerAdjustmentController;
 use App\Http\Controllers\RolePermissionController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\QuotationController;
+use App\Http\Controllers\CashDrawerController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -193,6 +194,22 @@ Route::post('/quotations/{quotation}/convert', [QuotationController::class, 'con
         Route::get('/customer-report/collections', [CustomerReportController::class, 'collections'])->name('customer-report.collections');
         Route::get('/customer-report/collections.csv', [CustomerReportController::class, 'collectionsCsv'])->name('customer-report.collections.csv');
     });
+
+
+    // ---- Cash drawer / day close ----
+    Route::middleware('can:cash.operate')->group(function () {
+        Route::get('/cash-drawer', [CashDrawerController::class, 'index'])->name('cash-drawer');
+        Route::post('/cash-drawer/open', [CashDrawerController::class, 'open'])->name('cash-drawer.open');
+        Route::post('/cash-drawer/movements', [CashDrawerController::class, 'storeMovement'])->name('cash-drawer.movements.store');
+        Route::post('/cash-drawer/close', [CashDrawerController::class, 'close'])->name('cash-drawer.close');
+    });
+
+    Route::middleware('can:cash.history')->group(function () {
+        Route::get('/cash-history', [CashDrawerController::class, 'history'])->name('cash-history');
+        Route::get('/cash-sessions/{cashSession}', [CashDrawerController::class, 'show'])
+            ->whereNumber('cashSession')->name('cash-sessions.show');
+    });
+
 
     // ---- Inventory ----
     Route::middleware('can:products.view')->group(function () {

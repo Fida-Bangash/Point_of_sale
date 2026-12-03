@@ -56,6 +56,10 @@ return [
             'reports.view'  => 'Sales, purchase, inventory and profit reports',
             'expenses.view' => 'Expenses and coupons',
         ],
+        'Cash & day close' => [
+    'cash.operate' => 'Open and close the cash drawer, record cash in / out',
+    'cash.history' => 'View closed days and cash differences',
+],
         'Administration' => [
             'users.manage'    => 'Create and edit users',
             'settings.manage' => 'Company, invoice, printer and tax settings',
@@ -83,7 +87,7 @@ return [
             'customers.view', 'customers.manage', 'customers.set_limit', 'credit.override_limit',
             'customers.payment.create', 'customers.adjust', 'customers.statement', 'customers.reports',
             'products.view', 'products.manage', 'catalog.manage', 'inventory.view',
-            'reports.view', 'expenses.view',
+            'reports.view', 'expenses.view', 'cash.operate', 'cash.history',
         ],
 
         'cashier' => [
@@ -91,7 +95,7 @@ return [
             'sales.view',
             'quotations.view', 'quotations.manage', 'quotations.convert',
             'customers.view', 'customers.manage',
-            'customers.payment.create', 'customers.statement',
+            'customers.payment.create', 'customers.statement','cash.operate',
         ],
 
         'stock' => [
@@ -157,5 +161,7 @@ return [
         '/backup'             => 'backup.manage',
         '/updates'            => 'updates.manage',
         '/company-settings'   => 'settings.manage',
+        '/cash-drawer'        => 'cash.operate',
+        '/cash-history'       => 'cash.history',
     ],
 ];

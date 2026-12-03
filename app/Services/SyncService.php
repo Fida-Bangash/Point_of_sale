@@ -17,6 +17,8 @@ use App\Models\Unit;
 use App\Models\User;
 use App\Models\Quotation;
 use App\Models\QuotationItem;
+use App\Models\CashMovement;
+use App\Models\CashSession;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Crypt;
@@ -34,15 +36,17 @@ class SyncService
         'products'   => Product::class,
         'users'      => User::class,
         'shop_settings' => ShopSetting::class,
-        'customers'     => Customer::class,   // before sales: a sale points at its customer
+        'customers'     => Customer::class,   
         'sales'         => Sale::class,
         'sale_items'    => SaleItem::class,
         'sale_returns'      => SaleReturn::class,
         'sale_return_items' => SaleReturnItem::class,
         'exchanges'         => Exchange::class,
-        'customer_ledger'   => CustomerLedger::class, // after customers, users and sales (it references them)
+        'customer_ledger'   => CustomerLedger::class, 
         'quotations'      => Quotation::class,
         'quotation_items' => QuotationItem::class,
+        'cash_sessions'   => CashSession::class,   
+        'cash_movements'  => CashMovement::class,
     ];
 
     public const IMAGE_COLUMNS = ['products' => 'image', 'shop_settings' => 'logo'];

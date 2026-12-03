@@ -14,7 +14,7 @@
 					</ul>
 				</li>
 
-				@if($u->canAnyPath(['/pos', '/sales-list', '/sales-returns', '/exchanges', '/customers', '/customer-report']))
+				@if($u->canAnyPath(['/pos', '/sales-list', '/sales-returns', '/exchanges', '/quotation-list', '/customers', '/customer-report']))
 				<li class="submenu-open">
 					<h6 class="submenu-hdr">Sales</h6>
 					<ul>
@@ -30,6 +30,10 @@
 						@can('sales.return')
 						<li><a href="{{ url('/sales-returns') }}" class="{{ request()->is('sales-returns*') ? 'active' : '' }}"><i
 									data-feather="rotate-ccw"></i><span>Sales Returns</span></a></li>
+						@endcan
+						@can('quotations.view')
+						<li><a href="{{ url('/quotation-list') }}" class="{{ request()->is('quotation-list') || request()->is('quotations*') ? 'active' : '' }}"><i
+									data-feather="file-text"></i><span>Quotations</span></a></li>
 						@endcan
 						@can('sales.exchange')
 						<li><a href="{{ url('/exchanges') }}" class="{{ request()->is('exchanges*') ? 'active' : '' }}"><i
@@ -85,7 +89,7 @@
 						@endcan
 						@can('shops.manage')
 						<li><a href="{{ url('/shops') }}" class="{{ request()->is('shops') ? 'active' : '' }}"><i
-            					    data-feather="briefcase"></i><span>Shops</span></a></li>
+            					data-feather="briefcase"></i><span>Shops</span></a></li>
 						@endcan
 						@can('settings.manage')
 						<li><a href="{{ url('/company-settings') }}" class="{{ request()->is('company-settings') ? 'active' : '' }}"><i

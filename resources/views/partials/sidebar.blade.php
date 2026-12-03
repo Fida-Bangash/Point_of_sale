@@ -120,7 +120,7 @@
 					</ul>
 				</li>
 				@endif
-				@if(auth()->user()->canAnyPath(['/sales-list', '/invoice-report', '/sales-returns', '/quotation-list', '/pos']))
+				@if(auth()->user()->canAnyPath(['/sales-list', '/invoice-report', '/sales-returns', '/quotation-list', '/pos', '/cash-drawer','/cash-history']))
 				<li class="submenu-open">
 					<h6 class="submenu-hdr">Sales</h6>
 					<ul>
@@ -150,6 +150,25 @@
 						<li><a href="{{ url('/pos') }}" class="{{ request()->is('pos') ? 'active' : '' }}"><i
 									data-feather="hard-drive"></i><span>POS</span></a></li>
 						@endcan
+						@can('cash.operate')
+<li>
+    <a href="{{ url('/cash-drawer') }}"
+       class="{{ request()->is('cash-drawer') ? 'active' : '' }}">
+        <i data-feather="dollar-sign"></i>
+        <span>Cash Drawer</span>
+    </a>
+</li>
+@endcan
+
+@can('cash.history')
+<li>
+    <a href="{{ url('/cash-history') }}"
+       class="{{ request()->is('cash-history') ? 'active' : '' }}">
+        <i data-feather="clipboard"></i>
+        <span>Day Close History</span>
+    </a>
+</li>
+@endcan
 					</ul>
 				</li>
 				@endif
@@ -613,7 +632,7 @@
 						</a>
 					</li>
 					@endif
-					@if(auth()->user()->canAnyPath(['/sales-list', '/invoice-report', '/sales-returns', '/quotation-list', '/pos', '/coupons']))
+					@if(auth()->user()->canAnyPath(['/sales-list', '/invoice-report', '/sales-returns', '/quotation-list', '/pos', '/coupons','/cash-drawer','/cash-history']))
 					<li class="nav-item" role="presentation">
 						<a href="#profile" id="profile-tab" data-bs-toggle="tab" data-bs-target="#sales" role="tab"
 							aria-selected="false" class="tablinks nav-link">
@@ -743,7 +762,7 @@
 					@endcan
 				</ul>
 				@endif
-				@if(auth()->user()->canAnyPath(['/sales-list', '/invoice-report', '/sales-returns', '/quotation-list', '/pos', '/coupons']))
+				@if(auth()->user()->canAnyPath(['/sales-list', '/invoice-report', '/sales-returns', '/quotation-list', '/pos', '/coupons', '/cash-drawer','/cash-history']))
 				<ul class="tab-pane" id="sales" aria-labelledby="profile-tab">
 					@can('sales.view')
 					<li><a href="{{ url('/sales-list') }}"
@@ -769,6 +788,23 @@
 					<li><a href="{{ url('/pos') }}"
 							class="{{ request()->is('pos') ? 'active' : '' }}"><span>POS</span></a></li>
 					@endcan
+					@can('cash.operate')
+<li>
+    <a href="{{ url('/cash-drawer') }}"
+       class="{{ request()->is('cash-drawer') ? 'active' : '' }}">
+        <span>Cash Drawer</span>
+    </a>
+</li>
+@endcan
+
+@can('cash.history')
+<li>
+    <a href="{{ url('/cash-history') }}"
+       class="{{ request()->is('cash-history') ? 'active' : '' }}">
+        <span>Day Close History</span>
+    </a>
+</li>
+@endcan
 					@if(auth()->user()->canAnyPath(['/coupons']))
 					@can('expenses.view')
 					<li><a href="{{ url('/coupons') }}"
@@ -1178,12 +1214,12 @@
 				</ul>
 			</li>
 			@endif
-			@if(auth()->user()->canAnyPath(['/sales-list', '/invoice-report', '/sales-returns', '/quotation-list', '/pos', '/coupons', '/purchase-list', '/purchase-order-report', '/purchase-returns', '/manage-stocks', '/stock-adjustment', '/stock-transfer', '/expense-list', '/expense-category']))
+			@if(auth()->user()->canAnyPath(['/sales-list', '/invoice-report', '/sales-returns', '/quotation-list', '/pos', '/coupons', '/purchase-list', '/purchase-order-report', '/purchase-returns', '/manage-stocks', '/stock-adjustment', '/stock-transfer', '/expense-list', '/expense-category','/cash-drawer','/cash-history']))
 			<li class="submenu">
 				<a href="javascript:void(0);"><img src="{{ asset('assets/img/icons/purchase1.svg') }}"
 						alt="img"><span>Sales &amp; Purchase</span> <span class="menu-arrow"></span></a>
 				<ul>
-					@if(auth()->user()->canAnyPath(['/sales-list', '/invoice-report', '/sales-returns', '/quotation-list', '/pos', '/coupons']))
+					@if(auth()->user()->canAnyPath(['/sales-list', '/invoice-report', '/sales-returns', '/quotation-list', '/pos', '/coupons', '/cash-drawer', '/cash-history']))
 					<li class="submenu">
 						<a href="javascript:void(0);"><span>Sales</span><span class="menu-arrow"></span></a>
 						<ul>
@@ -1213,6 +1249,23 @@
 							<li><a href="{{ url('/pos') }}"
 									class="{{ request()->is('pos') ? 'active' : '' }}"><span>POS</span></a></li>
 							@endcan
+							@can('cash.operate')
+<li>
+    <a href="{{ url('/cash-drawer') }}"
+       class="{{ request()->is('cash-drawer') ? 'active' : '' }}">
+        <span>Cash Drawer</span>
+    </a>
+</li>
+@endcan
+
+@can('cash.history')
+<li>
+    <a href="{{ url('/cash-history') }}"
+       class="{{ request()->is('cash-history') ? 'active' : '' }}">
+        <span>Day Close History</span>
+    </a>
+</li>
+@endcan
 							@if(auth()->user()->canAnyPath(['/coupons']))
 							@can('expenses.view')
 							<li><a href="{{ url('/coupons') }}"
