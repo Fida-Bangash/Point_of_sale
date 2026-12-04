@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Customer;
 use App\Models\Product;
+use App\Models\CashSession;
 use App\Models\Sale;
 use App\Models\ShopSetting;
 use Illuminate\Support\Facades\DB;
@@ -33,6 +34,9 @@ class SaleService
      */
     public function create(array $data, ?int $userId): Sale
     {
+        // No sale outside an open day: its cash would be missing from every day report.
+        CashSession::assertDayOpen();
+
         return DB::transaction(function () use ($data, $userId) {
             $priced = $this->price($data['items'], $data['discount'] ?? 0);
 

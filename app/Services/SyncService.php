@@ -17,6 +17,7 @@ use App\Models\Unit;
 use App\Models\User;
 use App\Models\Quotation;
 use App\Models\QuotationItem;
+use App\Models\CashAdjustment;
 use App\Models\CashMovement;
 use App\Models\CashSession;
 use Illuminate\Support\Facades\Cache;
@@ -47,6 +48,7 @@ class SyncService
         'quotation_items' => QuotationItem::class,
         'cash_sessions'   => CashSession::class,   
         'cash_movements'  => CashMovement::class,
+        'cash_adjustments' => CashAdjustment::class,
     ];
 
     public const IMAGE_COLUMNS = ['products' => 'image', 'shop_settings' => 'logo'];

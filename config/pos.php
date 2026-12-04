@@ -15,6 +15,12 @@ return [
         'ttl_days' => (int) env('POS_HELD_TTL_DAYS', 3),
     ],
 
+    /*
+    | Require an open day (cash drawer) before any sale, cash refund or cash payment.
+    | Without it, cash taken while no day is open would never appear in a day report.
+    */
+    'require_open_day' => (bool) env('POS_REQUIRE_OPEN_DAY', true),
+
     'returns' => [
         'window_days' => (int) env('POS_RETURN_WINDOW_DAYS', 0),
     ],

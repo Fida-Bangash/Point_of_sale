@@ -59,6 +59,7 @@ return [
         'Cash & day close' => [
     'cash.operate' => 'Open and close the cash drawer, record cash in / out',
     'cash.history' => 'View closed days and cash differences',
+    'cash.adjust'  => 'Correct the difference of a closed day (Admin only by default)',
 ],
         'Administration' => [
             'users.manage'    => 'Create and edit users',

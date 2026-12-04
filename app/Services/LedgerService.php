@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\CashSession;
 use App\Models\Customer;
 use App\Models\CustomerLedger;
 use Carbon\CarbonInterface;
@@ -89,6 +90,11 @@ class LedgerService
             throw ValidationException::withMessages(['payment_method' => 'Choose a valid payment method.']);
         }
 
+        // Cash handed over the counter must be counted in an open day.
+        if ($method === 'cash') {
+            CashSession::assertDayOpen();
+        }
+
         return DB::transaction(function () use ($customer, $amount, $note, $userId, $date, $method) {
             // Lock first, so the balance we read cannot change before we write the entry
             Customer::query()->whereKey($customer->getKey())->lockForUpdate()->firstOrFail();
@@ -158,6 +164,11 @@ class LedgerService
 
             if ($entry->reversedBy()->exists()) {
                 throw ValidationException::withMessages(['entry' => 'This entry has already been reversed.']);
+            }
+
+            // Cancelling a cash payment gives the money back over the counter, so a day must be open.
+            if ($entry->type === CustomerLedger::TYPE_PAYMENT && $entry->payment_method === 'cash') {
+                CashSession::assertDayOpen();
             }
 
             $reason = trim($reason);

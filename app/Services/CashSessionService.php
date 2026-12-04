@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\CashAdjustment;
 use App\Models\CashMovement;
 use App\Models\CashSession;
 use App\Support\Cents;
@@ -131,6 +132,48 @@ class CashSessionService
             ]);
 
             return $locked->refresh();
+        });
+    }
+
+    /**
+     * Correct a CLOSED day without touching it. The closing figures stay frozen; the correction is its
+     * own append-only record with a mandatory reason. Positive = cash that turned up (the shortage
+     * shrinks); negative = more cash found missing.
+     */
+    public function adjustClosed(
+        CashSession $session,
+        float|int|string $amount,
+        string $reason,
+        ?int $userId,
+    ): CashAdjustment {
+        return DB::transaction(function () use ($session, $amount, $reason, $userId) {
+            $locked = CashSession::query()->lockForUpdate()->findOrFail($session->id);
+
+            if ($locked->isOpen()) {
+                throw ValidationException::withMessages([
+                    'amount' => 'This day is still open. Close it first, or record a cash in / out entry.',
+                ]);
+            }
+
+            $cents = Cents::from($amount);
+
+            if ($cents === 0) {
+                throw ValidationException::withMessages(['amount' => 'A correction cannot be zero.']);
+            }
+
+            $reason = trim($reason);
+
+            if ($reason === '') {
+                throw ValidationException::withMessages(['reason' => 'Please explain the correction.']);
+            }
+
+            return CashAdjustment::create([
+                'cash_session_id' => $locked->id,
+                'user_id'         => $userId,
+                'amount'          => round($cents / 100, 2),
+                'reason'          => $reason,
+                'adjusted_at'     => now(),
+            ]);
         });
     }
 }

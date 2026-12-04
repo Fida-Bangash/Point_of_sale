@@ -7,6 +7,7 @@ use App\Models\CashSession;
 use App\Models\ShopSetting;
 use App\Services\CashSessionService;
 use App\Services\CashSummaryService;
+use App\Support\Cents;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -92,22 +93,58 @@ class CashDrawerController extends Controller
         return view('pages.cash-history', [
             'shop'     => ShopSetting::current(),
             'sessions' => $sessions,
-            'totals'   => [
-                'short' => (float) CashSession::query()->where('difference', '<', 0)->sum('difference'),
-                'over'  => (float) CashSession::query()->where('difference', '>', 0)->sum('difference'),
-            ],
+            'totals'   => $this->differenceTotals(),
         ]);
     }
 
     public function show(CashSession $cashSession, CashSummaryService $summaries)
     {
-        $cashSession->load(['opener', 'closer', 'movements.user']);
+        $cashSession->load(['opener', 'closer', 'movements.user', 'adjustments.user']);
 
         return view('pages.cash-session', [
             'shop'    => ShopSetting::current(),
             'session' => $cashSession,
             // An open day is calculated live; a closed day shows its frozen snapshot.
             'summary' => $cashSession->isOpen() ? $summaries->forSession($cashSession) : $cashSession->summary(),
+            // Informational splits: they never change the expected cash.
+            'payments' => $summaries->paymentBreakdown($cashSession),
+            'cashiers' => $summaries->byUser($cashSession),
         ]);
+    }
+
+    /** Fix a closed day by adding a correction record; the closed day itself is never edited. */
+    public function adjust(Request $request, CashSession $cashSession, CashSessionService $service)
+    {
+        $data = $request->validate([
+            'amount' => ['required', 'numeric', 'not_in:0', 'between:-9999999999.99,9999999999.99'],
+            'reason' => ['required', 'string', 'max:255'],
+        ]);
+
+        $service->adjustClosed($cashSession, $data['amount'], $data['reason'], $request->user()?->id);
+
+        return redirect()->route('cash-sessions.show', $cashSession)->with('success', 'Correction recorded.');
+    }
+
+    /** Total short / over across closed days, counting later corrections. */
+    private function differenceTotals(): array
+    {
+        $short = 0;
+        $over  = 0;
+
+        CashSession::query()
+            ->where('status', CashSession::STATUS_CLOSED)
+            ->withSum('adjustments as adjusted_by', 'amount')
+            ->get()
+            ->each(function (CashSession $s) use (&$short, &$over) {
+                $cents = Cents::from($s->difference) + Cents::from($s->adjusted_by);
+
+                if ($cents < 0) {
+                    $short += $cents;
+                } elseif ($cents > 0) {
+                    $over += $cents;
+                }
+            });
+
+        return ['short' => round($short / 100, 2), 'over' => round($over / 100, 2)];
     }
 }

@@ -210,6 +210,10 @@ Route::post('/quotations/{quotation}/convert', [QuotationController::class, 'con
             ->whereNumber('cashSession')->name('cash-sessions.show');
     });
 
+    // Correct a closed day (separate permission: managers do not get it by default)
+    Route::post('/cash-sessions/{cashSession}/adjustments', [CashDrawerController::class, 'adjust'])
+        ->whereNumber('cashSession')->middleware('can:cash.adjust')->name('cash-sessions.adjust');
+
 
     // ---- Inventory ----
     Route::middleware('can:products.view')->group(function () {

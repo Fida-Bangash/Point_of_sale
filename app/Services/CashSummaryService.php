@@ -6,6 +6,7 @@ use App\Models\CashMovement;
 use App\Models\CashSession;
 use App\Models\CustomerLedger;
 use App\Models\Sale;
+use App\Models\User;
 use App\Models\SaleReturn;
 use App\Support\Cents;
 use Carbon\CarbonInterface;
@@ -109,6 +110,166 @@ class CashSummaryService
             'cash_out'          => $this->toMoney($out),
             'expected'          => $this->toMoney($expected),
         ];
+    }
+
+    /**
+     * Everything that is NOT physical cash during the session: card, Easypaisa, JazzCash and bank
+     * sales, non-cash customer payments, and the udhaar given. Informational only: it never changes
+     * the expected cash.
+     *
+     * @return array{
+     *   sales: array<string, array{label: string, bills: int, received: float}>,
+     *   customer_payments: array<string, array{label: string, received: float}>,
+     *   credit_given: float
+     * }
+     */
+    public function paymentBreakdown(CashSession $session, ?CarbonInterface $until = null): array
+    {
+        $from = $session->opened_at;
+        $to   = $until ?? $session->closed_at ?? now();
+
+        $sales      = [];
+        $creditCents = 0;
+
+        $rows = Sale::query()
+            ->whereBetween('sold_at', [$from, $to])
+            ->selectRaw('payment_method, COUNT(*) as bills, SUM(paid - change_amount) as received, SUM(credit_amount) as credit')
+            ->groupBy('payment_method')
+            ->get();
+
+        foreach ($rows as $row) {
+            $creditCents += Cents::from($row->credit);
+
+            if (in_array($row->payment_method, self::CASH_SALE_METHODS, true)) {
+                continue; // cash and credit-button sales are part of the cash figures
+            }
+
+            $sales[$row->payment_method] = [
+                'label'    => Sale::PAYMENT_METHODS[$row->payment_method] ?? ucfirst((string) $row->payment_method),
+                'bills'    => (int) $row->bills,
+                'received' => $this->toMoney(Cents::from($row->received)),
+            ];
+        }
+
+        $payments = [];
+
+        $paymentRows = CustomerLedger::query()
+            ->where('type', CustomerLedger::TYPE_PAYMENT)
+            ->where(fn ($q) => $q->where('payment_method', '!=', 'cash')->orWhereNull('payment_method'))
+            ->whereBetween('created_at', [$from, $to])
+            ->selectRaw('payment_method, SUM(ABS(amount)) as received')
+            ->groupBy('payment_method')
+            ->get();
+
+        foreach ($paymentRows as $row) {
+            $key = $row->payment_method ?? 'other';
+
+            $payments[$key] = [
+                'label'    => CustomerLedger::PAYMENT_METHODS[$key] ?? 'Other',
+                'received' => $this->toMoney(Cents::from($row->received)),
+            ];
+        }
+
+        return [
+            'sales'             => $sales,
+            'customer_payments' => $payments,
+            'credit_given'      => $this->toMoney($creditCents),
+        ];
+    }
+
+    /**
+     * The same cash figures as forSession(), split by the user who did each transaction.
+     * Opening cash + the `net` of every row = the expected cash of the whole drawer.
+     *
+     * @return list<array{user_id: int, name: string, cash_sales: float, customer_payments: float,
+     *                    cash_in: float, cash_refunds: float, payments_reversed: float,
+     *                    cash_out: float, net: float}>
+     */
+    public function byUser(CashSession $session, ?CarbonInterface $until = null): array
+    {
+        $from = $session->opened_at;
+        $to   = $until ?? $session->closed_at ?? now();
+
+        /** @var array<int, array<string, int>> $rows userId (0 = unknown) => cents per bucket */
+        $rows = [];
+
+        $add = function (?int $userId, string $bucket, int $cents) use (&$rows): void {
+            $userId ??= 0;
+            $rows[$userId] ??= [
+                'cash_sales' => 0, 'customer_payments' => 0, 'cash_in' => 0,
+                'cash_refunds' => 0, 'payments_reversed' => 0, 'cash_out' => 0,
+            ];
+            $rows[$userId][$bucket] += $cents;
+        };
+
+        Sale::query()
+            ->whereBetween('sold_at', [$from, $to])
+            ->whereIn('payment_method', self::CASH_SALE_METHODS)
+            ->selectRaw('user_id, SUM(paid - change_amount) as total')
+            ->groupBy('user_id')
+            ->get()
+            ->each(fn ($r) => $add($r->user_id, 'cash_sales', Cents::from($r->total)));
+
+        CustomerLedger::query()
+            ->where('type', CustomerLedger::TYPE_PAYMENT)
+            ->where('payment_method', 'cash')
+            ->whereBetween('created_at', [$from, $to])
+            ->selectRaw('user_id, SUM(ABS(amount)) as total')
+            ->groupBy('user_id')
+            ->get()
+            ->each(fn ($r) => $add($r->user_id, 'customer_payments', Cents::from($r->total)));
+
+        CustomerLedger::query()
+            ->where('type', CustomerLedger::TYPE_REVERSAL)
+            ->whereBetween('created_at', [$from, $to])
+            ->whereHas('reversalOf', fn ($q) => $q
+                ->where('type', CustomerLedger::TYPE_PAYMENT)
+                ->where('payment_method', 'cash'))
+            ->selectRaw('user_id, SUM(ABS(amount)) as total')
+            ->groupBy('user_id')
+            ->get()
+            ->each(fn ($r) => $add($r->user_id, 'payments_reversed', Cents::from($r->total)));
+
+        SaleReturn::query()
+            ->whereBetween('returned_at', [$from, $to])
+            ->whereIn('refund_method', self::CASH_REFUND_METHODS)
+            ->get()
+            ->each(fn (SaleReturn $r) => $add($r->user_id, 'cash_refunds', Cents::from($r->cashAmount())));
+
+        CashMovement::query()
+            ->where('cash_session_id', $session->id)
+            ->selectRaw('user_id, type, SUM(amount) as total')
+            ->groupBy('user_id', 'type')
+            ->get()
+            ->each(fn ($r) => $add(
+                $r->user_id,
+                $r->type === CashMovement::IN ? 'cash_in' : 'cash_out',
+                Cents::from($r->total),
+            ));
+
+        $names = User::query()->whereIn('id', array_filter(array_keys($rows)))->pluck('name', 'id');
+
+        $out = [];
+        foreach ($rows as $userId => $b) {
+            $net = $b['cash_sales'] + $b['customer_payments'] + $b['cash_in']
+                 - $b['cash_refunds'] - $b['payments_reversed'] - $b['cash_out'];
+
+            $out[] = [
+                'user_id'           => $userId,
+                'name'              => $userId === 0 ? 'Unknown' : ($names[$userId] ?? 'Deleted user'),
+                'cash_sales'        => $this->toMoney($b['cash_sales']),
+                'customer_payments' => $this->toMoney($b['customer_payments']),
+                'cash_in'           => $this->toMoney($b['cash_in']),
+                'cash_refunds'      => $this->toMoney($b['cash_refunds']),
+                'payments_reversed' => $this->toMoney($b['payments_reversed']),
+                'cash_out'          => $this->toMoney($b['cash_out']),
+                'net'               => $this->toMoney($net),
+            ];
+        }
+
+        usort($out, fn ($a, $b) => strcmp($a['name'], $b['name']));
+
+        return $out;
     }
 
     private function toMoney(int $cents): float

@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Support\Cents;
+use Illuminate\Validation\ValidationException;
 use LogicException;
 
 #[Fillable([
@@ -91,6 +93,38 @@ class CashSession extends Model
     public function isOpen(): bool
     {
         return $this->status === self::STATUS_OPEN;
+    }
+
+    /**
+     * Refuses money-moving actions while no day is open, so every sale lands inside a day report.
+     * Switch off with POS_REQUIRE_OPEN_DAY=false in .env.
+     */
+    public static function assertDayOpen(): void
+    {
+        if (config('pos.require_open_day', true) && static::current() === null) {
+            throw ValidationException::withMessages([
+                'cash_session' => 'No day is open. Open the cash drawer (start the day) before selling or taking payments.',
+            ]);
+        }
+    }
+
+    public function adjustments(): HasMany
+    {
+        return $this->hasMany(CashAdjustment::class);
+    }
+
+    /** Sum of the corrections made after closing (positive = cash found, negative = more cash missing). */
+    public function adjustmentsTotal(): float
+    {
+        $cents = $this->adjustments->sum(fn (CashAdjustment $a) => Cents::from($a->amount));
+
+        return round($cents / 100, 2);
+    }
+
+    /** The closing difference after all later corrections. The stored `difference` itself never changes. */
+    public function adjustedDifference(): float
+    {
+        return round((Cents::from($this->difference) + Cents::from($this->adjustmentsTotal())) / 100, 2);
     }
 
     public function opener(): BelongsTo

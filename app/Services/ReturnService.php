@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Product;
+use App\Models\CashSession;
 use App\Models\Sale;
 use App\Models\SaleItem;
 use App\Models\SaleReturn;
@@ -93,6 +94,11 @@ class ReturnService
 
             $total  = $this->clampToSale($sale, $rows);
             $method = $this->resolveMethod($sale, $data['refund_method'] ?? null);
+
+            // Money handed back over the counter must belong to an open day (account credits need none).
+            if ($method !== self::REFUND_LEDGER) {
+                CashSession::assertDayOpen();
+            }
 
             // An exchange settles its money later (settle()), once the value of the new goods is known
             $split = $method === 'exchange'

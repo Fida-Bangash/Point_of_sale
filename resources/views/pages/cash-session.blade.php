@@ -17,7 +17,7 @@
             <div class="alert alert-success d-print-none">{{ session('success') }}</div>
         @endif
 
-        <div class="card" style="max-width: 640px;">
+        <div class="card" style="max-width: 900px;">
             <div class="card-body">
                 <h5 class="mb-1">{{ $shop->shop_name ?? config('app.name') }}</h5>
                 <div class="text-muted small mb-3">
@@ -48,6 +48,43 @@
                         <p class="mt-3 mb-0"><strong>Note:</strong> {{ $session->closing_note }}</p>
                     @endif
                 @endunless
+
+                @unless ($session->isOpen())
+                    @if ($session->adjustments->isNotEmpty())
+                        <h6 class="mt-4">Corrections after closing</h6>
+                        <table class="table table-sm">
+                            @foreach ($session->adjustments as $a)
+                                <tr>
+                                    <td>{{ $a->adjusted_at->format('d M Y, h:i A') }}</td>
+                                    <td>{{ $a->user?->name ?? '-' }}</td>
+                                    <td>{{ $a->reason }}</td>
+                                    <td class="text-end {{ (float) $a->amount < 0 ? 'text-danger' : 'text-success' }}">{{ $shop->money($a->amount) }}</td>
+                                </tr>
+                            @endforeach
+                            <tr class="fw-bold border-top">
+                                <td colspan="3">Difference after corrections</td>
+                                <td class="text-end">{{ $shop->money($session->adjustedDifference()) }}</td>
+                            </tr>
+                        </table>
+                    @endif
+
+                    @can('cash.adjust')
+                        <form method="POST" action="{{ route('cash-sessions.adjust', $session) }}" class="d-print-none mt-3 border rounded p-3">
+                            @csrf
+                            <h6 class="mb-1">Correct this day</h6>
+                            <p class="text-muted small mb-2">The closed day is never edited. Enter + if cash turned up, - if more cash is missing.</p>
+                            @error('amount') <div class="text-danger small">{{ $message }}</div> @enderror
+                            @error('reason') <div class="text-danger small">{{ $message }}</div> @enderror
+                            <div class="row g-2">
+                                <div class="col-md-3"><input type="number" step="0.01" name="amount" class="form-control" placeholder="Amount (+/-)" value="{{ old('amount') }}" required></div>
+                                <div class="col-md-6"><input type="text" name="reason" maxlength="255" class="form-control" placeholder="Reason (required)" value="{{ old('reason') }}" required></div>
+                                <div class="col-md-3"><button class="btn btn-outline-primary w-100">Save correction</button></div>
+                            </div>
+                        </form>
+                    @endcan
+                @endunless
+
+                @include('partials.cash-breakdown', ['cashiers' => $cashiers, 'payments' => $payments, 'shop' => $shop])
 
                 @if ($session->movements->isNotEmpty())
                     <h6 class="mt-4">Manual cash movements</h6>

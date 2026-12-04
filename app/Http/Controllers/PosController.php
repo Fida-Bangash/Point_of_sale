@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CashSession;
 use App\Models\Category;
 use App\Models\Customer;
 use App\Models\HeldBill;
@@ -21,6 +22,7 @@ class PosController extends Controller
         return view('pages.pos', [
             'shop'         => ShopSetting::current(),
             'methods'      => Sale::checkoutMethods(),
+            'dayOpen'      => ! config('pos.require_open_day', true) || CashSession::current() !== null,
             'canOverrideCreditLimit' => $this->canOverrideCreditLimit($request),
             'categories'   => Category::where('is_active', true)->orderBy('name')->get(['id', 'name']),
             'canSeeMargin' => $this->canSeeMargin($request),
