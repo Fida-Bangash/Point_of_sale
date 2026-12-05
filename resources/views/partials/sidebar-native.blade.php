@@ -75,6 +75,26 @@
 				</li>
 				@endif
 
+				@if($u->canAnyPath(['/cash-drawer', '/cash-history', '/accounts']))
+				<li class="submenu-open">
+					<h6 class="submenu-hdr">Money</h6>
+					<ul>
+						@can('cash.operate')
+						<li><a href="{{ url('/cash-drawer') }}" class="{{ request()->is('cash-drawer') ? 'active' : '' }}"><i
+									data-feather="dollar-sign"></i><span>Cash Drawer</span></a></li>
+						@endcan
+						@can('cash.history')
+						<li><a href="{{ url('/cash-history') }}" class="{{ request()->is('cash-history') || request()->is('cash-sessions*') ? 'active' : '' }}"><i
+									data-feather="clock"></i><span>Day Close History</span></a></li>
+						@endcan
+						@can('accounts.view')
+						<li><a href="{{ url('/accounts') }}" class="{{ request()->is('accounts*') ? 'active' : '' }}"><i
+									data-feather="credit-card"></i><span>Accounts</span></a></li>
+						@endcan
+					</ul>
+				</li>
+				@endif
+
 				@if($u->canAnyPath(['/users', '/roles-permissions', '/shops', '/company-settings', '/sync', '/backup', '/updates']))
 				<li class="submenu-open">
 					<h6 class="submenu-hdr">Manage</h6>

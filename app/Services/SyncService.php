@@ -13,10 +13,12 @@ use App\Models\SaleReturn;
 use App\Models\SaleReturnItem;
 use App\Models\ShopSetting;
 use App\Models\Exchange;
+use App\Models\MoneyAccount;
 use App\Models\Unit;
 use App\Models\User;
 use App\Models\Quotation;
 use App\Models\QuotationItem;
+use App\Models\AccountEntry;
 use App\Models\CashAdjustment;
 use App\Models\CashMovement;
 use App\Models\CashSession;
@@ -49,6 +51,8 @@ class SyncService
         'cash_sessions'   => CashSession::class,   
         'cash_movements'  => CashMovement::class,
         'cash_adjustments' => CashAdjustment::class,
+        'money_accounts'  => MoneyAccount::class,
+        'account_entries' => AccountEntry::class,
     ];
 
     public const IMAGE_COLUMNS = ['products' => 'image', 'shop_settings' => 'logo'];

@@ -28,6 +28,7 @@ use App\Http\Controllers\CustomerAdjustmentController;
 use App\Http\Controllers\RolePermissionController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\QuotationController;
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\CashDrawerController;
 use Illuminate\Support\Facades\Route;
 
@@ -213,6 +214,26 @@ Route::post('/quotations/{quotation}/convert', [QuotationController::class, 'con
     // Correct a closed day (separate permission: managers do not get it by default)
     Route::post('/cash-sessions/{cashSession}/adjustments', [CashDrawerController::class, 'adjust'])
         ->whereNumber('cashSession')->middleware('can:cash.adjust')->name('cash-sessions.adjust');
+
+    // Accounts: where the money is (till, bank, mobile wallets)
+    Route::middleware('can:accounts.view')->group(function () {
+        Route::get('/accounts', [AccountController::class, 'index'])->name('accounts');
+        Route::get('/accounts/{moneyAccount}', [AccountController::class, 'show'])
+            ->whereNumber('moneyAccount')->name('accounts.show');
+    });
+
+    Route::middleware('can:accounts.entry')->group(function () {
+        Route::post('/accounts/transfer', [AccountController::class, 'transfer'])->name('accounts.transfer');
+        Route::post('/accounts/expense', [AccountController::class, 'expense'])->name('accounts.expense');
+    });
+
+    Route::middleware('can:accounts.manage')->group(function () {
+        Route::post('/accounts', [AccountController::class, 'store'])->name('accounts.store');
+        Route::put('/accounts/{moneyAccount}', [AccountController::class, 'update'])
+            ->whereNumber('moneyAccount')->name('accounts.update');
+        Route::post('/accounts/{moneyAccount}/adjust', [AccountController::class, 'adjust'])
+            ->whereNumber('moneyAccount')->name('accounts.adjust');
+    });
 
 
     // ---- Inventory ----

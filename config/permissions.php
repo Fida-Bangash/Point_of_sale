@@ -60,6 +60,12 @@ return [
     'cash.operate' => 'Open and close the cash drawer, record cash in / out',
     'cash.history' => 'View closed days and cash differences',
     'cash.adjust'  => 'Correct the difference of a closed day (Admin only by default)',
+    ],
+
+    'Accounts & money' => [
+        'accounts.view'   => 'View accounts and balances (where the money is)',
+        'accounts.entry'  => 'Record transfers between accounts and expenses',
+        'accounts.manage' => 'Add or edit accounts, opening balances and corrections',
 ],
         'Administration' => [
             'users.manage'    => 'Create and edit users',
@@ -88,7 +94,7 @@ return [
             'customers.view', 'customers.manage', 'customers.set_limit', 'credit.override_limit',
             'customers.payment.create', 'customers.adjust', 'customers.statement', 'customers.reports',
             'products.view', 'products.manage', 'catalog.manage', 'inventory.view',
-            'reports.view', 'expenses.view', 'cash.operate', 'cash.history',
+            'reports.view', 'expenses.view', 'cash.operate', 'cash.history', 'accounts.view', 'accounts.entry',
         ],
 
         'cashier' => [
@@ -164,5 +170,6 @@ return [
         '/company-settings'   => 'settings.manage',
         '/cash-drawer'        => 'cash.operate',
         '/cash-history'       => 'cash.history',
+        '/accounts'           => 'accounts.view',
     ],
 ];

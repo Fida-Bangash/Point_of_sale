@@ -2,9 +2,11 @@
 
 namespace App\Services;
 
+use App\Models\AccountEntry;
 use App\Models\CashMovement;
 use App\Models\CashSession;
 use App\Models\CustomerLedger;
+use App\Models\MoneyAccount;
 use App\Models\Sale;
 use App\Models\User;
 use App\Models\SaleReturn;
@@ -97,6 +99,11 @@ class CashSummaryService
                 ->where('type', CashMovement::OUT)
                 ->sum('amount')
         );
+
+        // Transfers, expenses and corrections made on the cash account (Accounts page) move real cash too.
+        [$accountIn, $accountOut] = $this->cashAccountEntries($from, $to);
+        $in  += $accountIn;
+        $out += $accountOut;
 
         $expected = $opening + $cashSales + $payments + $in - $refunds - $reversed - $out;
 
@@ -247,6 +254,19 @@ class CashSummaryService
                 Cents::from($r->total),
             ));
 
+        if ($cash = MoneyAccount::cashAccount()) {
+            AccountEntry::query()
+                ->where('money_account_id', $cash->id)
+                ->whereBetween('entry_date', [$from, $to])
+                ->selectRaw('user_id, SUM(CASE WHEN amount > 0 THEN amount ELSE 0 END) as money_in, SUM(CASE WHEN amount < 0 THEN -amount ELSE 0 END) as money_out')
+                ->groupBy('user_id')
+                ->get()
+                ->each(function ($r) use ($add) {
+                    $add($r->user_id, 'cash_in', Cents::from($r->money_in));
+                    $add($r->user_id, 'cash_out', Cents::from($r->money_out));
+                });
+        }
+
         $names = User::query()->whereIn('id', array_filter(array_keys($rows)))->pluck('name', 'id');
 
         $out = [];
@@ -270,6 +290,29 @@ class CashSummaryService
         usort($out, fn ($a, $b) => strcmp($a['name'], $b['name']));
 
         return $out;
+    }
+
+    /**
+     * Money moved in / out of the cash account by manual account entries while the day was open.
+     *
+     * @return array{0: int, 1: int} whole paisa: [in, out]
+     */
+    private function cashAccountEntries(CarbonInterface $from, CarbonInterface $to): array
+    {
+        $cash = MoneyAccount::cashAccount();
+
+        if (! $cash) {
+            return [0, 0];
+        }
+
+        $base = AccountEntry::query()
+            ->where('money_account_id', $cash->id)
+            ->whereBetween('entry_date', [$from, $to]);
+
+        return [
+            abs(Cents::from((clone $base)->where('amount', '>', 0)->sum('amount'))),
+            abs(Cents::from((clone $base)->where('amount', '<', 0)->sum('amount'))),
+        ];
     }
 
     private function toMoney(int $cents): float

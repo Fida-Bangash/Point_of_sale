@@ -169,6 +169,15 @@
     </a>
 </li>
 @endcan
+
+@can('accounts.view')
+<li>
+    <a href="{{ url('/accounts') }}"
+       class="{{ request()->is('accounts*') ? 'active' : '' }}">
+        <span>Accounts</span>
+    </a>
+</li>
+@endcan
 					</ul>
 				</li>
 				@endif
