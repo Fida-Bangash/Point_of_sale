@@ -2,8 +2,10 @@
 
 namespace App\Services;
 
+use App\Support\DeviceIdentity;
 use App\Models\Product;
 use App\Models\CashSession;
+use App\Models\StockMovement;
 use App\Models\Sale;
 use App\Models\SaleItem;
 use App\Models\SaleReturn;
@@ -145,6 +147,7 @@ class ReturnService
                 if ($restock) {
                     // save() (not increment) so the product is queued for cloud sync
                     $product->quantity = round((float) $product->quantity + $row['qty'], 3);
+                    $product->stockContext = [StockMovement::RETURN, $return->uuid];
                     $product->save();
                 }
             }
@@ -389,7 +392,7 @@ class ReturnService
     /** RET-20261121-0001 (the counter restarts every day) */
     private function nextReturnNo(): string
     {
-        $prefix = 'RET-' . now()->format('Ymd') . '-';
+        $prefix = 'RET-' . DeviceIdentity::tag() . now()->format('Ymd') . '-';
 
         $last = SaleReturn::where('return_no', 'like', $prefix . '%')
             ->orderByDesc('return_no')

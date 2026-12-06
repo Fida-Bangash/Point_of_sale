@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\DeviceIdentity;
 use App\Models\Exchange;
 use App\Models\Sale;
 use Illuminate\Support\Facades\DB;
@@ -137,7 +138,7 @@ class ExchangeService
     /** EXC-20261122-0001 (the counter restarts every day) */
     private function nextExchangeNo(): string
     {
-        $prefix = 'EXC-' . now()->format('Ymd') . '-';
+        $prefix = 'EXC-' . DeviceIdentity::tag() . now()->format('Ymd') . '-';
 
         $last = Exchange::where('exchange_no', 'like', $prefix . '%')
             ->orderByDesc('exchange_no')

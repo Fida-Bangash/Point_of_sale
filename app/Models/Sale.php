@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\Syncable;
+use App\Models\Concerns\TracksOrigin;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
@@ -16,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class Sale extends Model
 {
-    use Syncable;
+    use Syncable, TracksOrigin;
 
     public const PAYMENT_METHODS = [
         'cash'      => 'Cash',

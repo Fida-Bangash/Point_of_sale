@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\Syncable;
+use App\Models\Concerns\TracksOrigin;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,7 +16,7 @@ use LogicException;
 ])]
 class CustomerLedger extends Model
 {
-    use Syncable;
+    use Syncable, TracksOrigin;
 
     protected $table = 'customer_ledger';
 

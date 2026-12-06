@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\DeviceIdentity;
 use App\Models\CashSession;
 use App\Models\Customer;
 use App\Models\CustomerLedger;
@@ -221,7 +222,7 @@ class LedgerService
     /** PAY-20261126-0001 (the counter restarts every day) */
     private function nextReceiptNo(): string
     {
-        $prefix = 'PAY-' . now()->format('Ymd') . '-';
+        $prefix = 'PAY-' . DeviceIdentity::tag() . now()->format('Ymd') . '-';
 
         $last = CustomerLedger::query()
             ->where('receipt_no', 'like', $prefix . '%')

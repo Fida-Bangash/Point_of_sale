@@ -85,9 +85,17 @@ class CashSession extends Model
         ];
     }
 
+    /** The day open at THIS PC. A day opened on another PC of the shop is never "the open day" here. */
     public static function current(): ?self
     {
-        return static::query()->where('status', self::STATUS_OPEN)->first();
+        return static::query()->where('is_remote', false)->where('status', self::STATUS_OPEN)->first();
+    }
+
+    /** Called when the row arrives from another PC. */
+    public function markRemote(): void
+    {
+        $this->is_remote   = true;
+        $this->open_marker = null;   // the unique "one open drawer" marker belongs to this PC only
     }
 
     public function isOpen(): bool

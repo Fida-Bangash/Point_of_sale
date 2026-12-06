@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\DeviceIdentity;
 use App\Models\Customer;
 use App\Models\Product;
 use App\Models\Quotation;
@@ -175,7 +176,7 @@ class QuotationService
     /** QUO-20261201-0001 (the counter restarts every day) */
     private function nextQuotationNo(): string
     {
-        $prefix = 'QUO-' . now()->format('Ymd') . '-';
+        $prefix = 'QUO-' . DeviceIdentity::tag() . now()->format('Ymd') . '-';
 
         $last = Quotation::where('quotation_no', 'like', $prefix . '%')
             ->orderByDesc('quotation_no')

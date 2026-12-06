@@ -14,7 +14,9 @@ use App\Models\SaleReturnItem;
 use App\Models\ShopSetting;
 use App\Models\Exchange;
 use App\Models\MoneyAccount;
+use App\Models\StockMovement;
 use App\Models\Unit;
+use App\Support\DeviceIdentity;
 use App\Models\User;
 use App\Models\Quotation;
 use App\Models\QuotationItem;
@@ -37,6 +39,7 @@ class SyncService
         'categories' => Category::class,
         'brands'     => Brand::class,
         'products'   => Product::class,
+        'stock_movements' => StockMovement::class,
         'users'      => User::class,
         'shop_settings' => ShopSetting::class,
         'customers'     => Customer::class,   
@@ -59,6 +62,11 @@ class SyncService
 
     public static function queue(string $table, string $uuid, string $action): void
     {
+        // A counter PC never uploads master data, so it is not even queued.
+        if (! DeviceIdentity::pushes($table)) {
+            return;
+        }
+
         DB::table('sync_queue')->upsert(
             [['table_name' => $table, 'uuid' => $uuid, 'action' => $action, 'tries' => 0,
               'last_error' => null, 'created_at' => now(), 'updated_at' => now()]],
@@ -240,13 +248,163 @@ class SyncService
             }
         }
 
+        // Download what the shop's other PCs changed. A download problem must not hide a good upload.
+        $received  = 0;
+        $pullError = null;
+
+        try {
+            $received = $this->pull($client);
+        } catch (\Throwable $e) {
+            $pullError = $e->getMessage();
+        }
+
         self::put('last_sync_at', now()->toDateTimeString());
 
-        return ['status' => 'ok', 'sent' => $sent];
+        return ['status' => 'ok', 'sent' => $sent, 'received' => $received]
+            + ($pullError !== null ? ['pull_error' => $pullError] : []);
     } finally {
         $lock->release();
     }
 }
+
+    /** After this many failed attempts a waiting record is left alone (it shows as "stuck" on the sync page). */
+    public const DEFER_LIMIT = 30;
+
+    /**
+     * Download and apply what the shop's other PCs changed since the last pull.
+     * Returns how many records were applied. Safe to call again at any time.
+     */
+    public function pull(?\Closure $client = null, int $maxPages = 20): int
+    {
+        $client ??= $this->client() ?? throw new \RuntimeException('Sync is not set up in this app.');
+
+        $images  = [];
+        $applied = $this->retryDeferred($images);
+        $cursor  = (int) (self::get('pull_cursor') ?: 0);
+        $order   = array_flip(array_keys(self::MODELS));
+
+        for ($page = 0; $page < $maxPages; $page++) {
+            $res     = $client()->get('changes', ['after' => $cursor, 'limit' => 200])->throw()->json();
+            $changes = $res['changes'] ?? [];
+
+            // Parents before children: categories before products, sales before their items...
+            usort($changes, fn (array $a, array $b) => [$order[$a['table']] ?? 99, $a['id'] ?? 0]
+                <=> [$order[$b['table']] ?? 99, $b['id'] ?? 0]);
+
+            foreach ($changes as $change) {
+                if ($this->applyChange($change, $images)) {
+                    $applied++;
+                }
+            }
+
+            // Saved after every page: a dropped connection never repeats finished work.
+            $cursor = (int) ($res['last_id'] ?? $cursor);
+            self::put('pull_cursor', (string) $cursor);
+
+            if (empty($res['more'])) {
+                break;
+            }
+        }
+
+        foreach (array_unique($images) as $image) {
+            $this->pullImage($client, $image);
+        }
+
+        self::put('last_pull_at', now()->toDateTimeString());
+
+        return $applied;
+    }
+
+    /**
+     * Apply one change that came from another PC. A record that cannot be stored yet (its parent has not
+     * arrived) is parked and retried on the next pull. Returns true when the change was applied.
+     *
+     * @param  array{table?: string, uuid?: string, action?: string, row?: array|null}  $change
+     * @param  list<string>  $images  collects picture paths to download afterwards
+     */
+    public function applyChange(array $change, array &$images = []): bool
+    {
+        $table = (string) ($change['table'] ?? '');
+        $class = self::MODELS[$table] ?? null;
+        $uuid  = $change['uuid'] ?? null;
+
+        if (! $class || ! $uuid) {
+            return false;
+        }
+
+        try {
+            if (($change['action'] ?? 'upsert') === 'delete') {
+                $class::where('uuid', $uuid)->first()?->deleteQuietly();
+            } else {
+                $row = (array) ($change['row'] ?? []);
+
+                if ($row === []) {
+                    return false;
+                }
+
+                DB::transaction(fn () => $class::applyFromServer($row, true));
+
+                $column = self::IMAGE_COLUMNS[$table] ?? null;
+
+                if ($column && ! empty($row[$column])) {
+                    $images[] = $row[$column];
+                }
+            }
+        } catch (\Throwable $e) {
+            $this->defer($table, (string) $uuid, $change, $e->getMessage());
+
+            return false;
+        }
+
+        // A newer version arrived (or the retry worked): an old parked copy must never be applied later.
+        DB::table('sync_deferred')->where('table_name', $table)->where('uuid', $uuid)->delete();
+
+        return true;
+    }
+
+    private function defer(string $table, string $uuid, array $change, string $error): void
+    {
+        $values = ['payload' => json_encode($change), 'last_error' => substr($error, 0, 250), 'updated_at' => now()];
+
+        $updated = DB::table('sync_deferred')->where('table_name', $table)->where('uuid', $uuid)
+            ->update($values + ['tries' => DB::raw('tries + 1')]);
+
+        if (! $updated) {
+            DB::table('sync_deferred')->insert($values + [
+                'table_name' => $table, 'uuid' => $uuid, 'tries' => 1, 'created_at' => now(),
+            ]);
+        }
+    }
+
+    /** @param list<string> $images */
+    private function retryDeferred(array &$images): int
+    {
+        $order   = array_flip(array_keys(self::MODELS));
+        $applied = 0;
+
+        $waiting = DB::table('sync_deferred')->where('tries', '<', self::DEFER_LIMIT)->orderBy('id')->get()
+            ->sortBy(fn ($r) => $order[$r->table_name] ?? 99);
+
+        foreach ($waiting as $row) {
+            $change = json_decode($row->payload, true);
+
+            if (is_array($change) && $this->applyChange($change, $images)) {
+                $applied++;
+            }
+        }
+
+        return $applied;
+    }
+
+    /** @return array{last_pull: ?string, waiting: int, stuck: int} */
+    public static function pullStatus(): array
+    {
+        return [
+            'last_pull' => self::get('last_pull_at'),
+            'waiting'   => DB::table('sync_deferred')->where('tries', '<', self::DEFER_LIMIT)->count(),
+            'stuck'     => DB::table('sync_deferred')->where('tries', '>=', self::DEFER_LIMIT)->count(),
+        ];
+    }
 
     private function pushImage(\Closure $client, ?string $image): void
     {

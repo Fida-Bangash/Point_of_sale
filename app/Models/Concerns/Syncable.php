@@ -39,7 +39,7 @@ trait Syncable
         return $data;
     }
 
-    public static function applyFromServer(array $row): void
+    public static function applyFromServer(array $row, bool $remote = false): void
 {
     $m = static::where('uuid', $row['uuid'])->first();
 
@@ -71,6 +71,11 @@ trait Syncable
     $m->timestamps = false;
     $m->created_at = $row['created_at'];
     $m->updated_at = $row['updated_at'];
+    // Arrived from another PC: flag it so this PC's cash drawer never counts it.
+    if ($remote && method_exists($m, 'markRemote')) {
+        $m->markRemote();
+    }
+
     $m->saveQuietly();
 }
 }

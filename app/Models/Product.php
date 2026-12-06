@@ -16,10 +16,42 @@ class Product extends Model
 {
     use Syncable;
 
+    /**
+     * `quantity` is deliberately NOT here: stock is shared as StockMovement rows, never as a final number.
+     */
     public const SYNC_COLUMNS = [
         'name', 'sku', 'barcode', 'purchase_price', 'selling_price',
-        'quantity', 'alert_quantity', 'description', 'image', 'is_active',
+        'alert_quantity', 'description', 'image', 'is_active',
     ];
+
+    /** Why the stock is changing right now: [type, reference uuid]. Set by the services before save(). */
+    public ?array $stockContext = null;
+
+    protected static function booted(): void
+    {
+        // Every change of `quantity` is written down as a movement, wherever in the app it was made.
+        static::created(function (self $product) {
+            if ((float) $product->quantity != 0.0) {
+                StockMovement::record($product, (float) $product->quantity, StockMovement::OPENING);
+            }
+        });
+
+        static::updated(function (self $product) {
+            if (! $product->wasChanged('quantity')) {
+                return;
+            }
+
+            $delta = round((float) $product->quantity - (float) $product->getOriginal('quantity'), 3);
+
+            if ($delta != 0.0) {
+                [$type, $ref] = $product->stockContext ?? [StockMovement::ADJUSTMENT, null];
+
+                StockMovement::record($product, $delta, $type, $ref);
+            }
+
+            $product->stockContext = null;   // the reason belongs to this one change only
+        });
+    }
 
     public function syncRelations(): array
     {

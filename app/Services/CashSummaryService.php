@@ -54,7 +54,7 @@ class CashSummaryService
         $opening = Cents::from($session->opening_cash);
 
         $cashSales = Cents::from(
-            Sale::query()
+            Sale::query()->local()
                 ->whereBetween('sold_at', [$from, $to])
                 ->whereIn('payment_method', self::CASH_SALE_METHODS)
                 ->sum(DB::raw('paid - change_amount'))
@@ -62,7 +62,7 @@ class CashSummaryService
 
         // created_at (not entry_date): a payment may be back-dated, but the cash arrived now.
         $payments = Cents::from(
-            CustomerLedger::query()
+            CustomerLedger::query()->local()
                 ->where('type', CustomerLedger::TYPE_PAYMENT)
                 ->where('payment_method', 'cash')
                 ->whereBetween('created_at', [$from, $to])
@@ -71,7 +71,7 @@ class CashSummaryService
 
         // A cancelled cash payment means the shop gives that money back.
         $reversed = Cents::from(
-            CustomerLedger::query()
+            CustomerLedger::query()->local()
                 ->where('type', CustomerLedger::TYPE_REVERSAL)
                 ->whereBetween('created_at', [$from, $to])
                 ->whereHas('reversalOf', fn ($q) => $q
@@ -80,7 +80,7 @@ class CashSummaryService
                 ->sum(DB::raw('ABS(amount)'))
         );
 
-        $refunds = SaleReturn::query()
+        $refunds = SaleReturn::query()->local()
             ->whereBetween('returned_at', [$from, $to])
             ->whereIn('refund_method', self::CASH_REFUND_METHODS)
             ->get()
@@ -138,7 +138,7 @@ class CashSummaryService
         $sales      = [];
         $creditCents = 0;
 
-        $rows = Sale::query()
+        $rows = Sale::query()->local()
             ->whereBetween('sold_at', [$from, $to])
             ->selectRaw('payment_method, COUNT(*) as bills, SUM(paid - change_amount) as received, SUM(credit_amount) as credit')
             ->groupBy('payment_method')
@@ -160,7 +160,7 @@ class CashSummaryService
 
         $payments = [];
 
-        $paymentRows = CustomerLedger::query()
+        $paymentRows = CustomerLedger::query()->local()
             ->where('type', CustomerLedger::TYPE_PAYMENT)
             ->where(fn ($q) => $q->where('payment_method', '!=', 'cash')->orWhereNull('payment_method'))
             ->whereBetween('created_at', [$from, $to])
@@ -209,7 +209,7 @@ class CashSummaryService
             $rows[$userId][$bucket] += $cents;
         };
 
-        Sale::query()
+        Sale::query()->local()
             ->whereBetween('sold_at', [$from, $to])
             ->whereIn('payment_method', self::CASH_SALE_METHODS)
             ->selectRaw('user_id, SUM(paid - change_amount) as total')
@@ -217,7 +217,7 @@ class CashSummaryService
             ->get()
             ->each(fn ($r) => $add($r->user_id, 'cash_sales', Cents::from($r->total)));
 
-        CustomerLedger::query()
+        CustomerLedger::query()->local()
             ->where('type', CustomerLedger::TYPE_PAYMENT)
             ->where('payment_method', 'cash')
             ->whereBetween('created_at', [$from, $to])
@@ -226,7 +226,7 @@ class CashSummaryService
             ->get()
             ->each(fn ($r) => $add($r->user_id, 'customer_payments', Cents::from($r->total)));
 
-        CustomerLedger::query()
+        CustomerLedger::query()->local()
             ->where('type', CustomerLedger::TYPE_REVERSAL)
             ->whereBetween('created_at', [$from, $to])
             ->whereHas('reversalOf', fn ($q) => $q
@@ -237,7 +237,7 @@ class CashSummaryService
             ->get()
             ->each(fn ($r) => $add($r->user_id, 'payments_reversed', Cents::from($r->total)));
 
-        SaleReturn::query()
+        SaleReturn::query()->local()
             ->whereBetween('returned_at', [$from, $to])
             ->whereIn('refund_method', self::CASH_REFUND_METHODS)
             ->get()
@@ -255,7 +255,7 @@ class CashSummaryService
             ));
 
         if ($cash = MoneyAccount::cashAccount()) {
-            AccountEntry::query()
+            AccountEntry::query()->local()
                 ->where('money_account_id', $cash->id)
                 ->whereBetween('entry_date', [$from, $to])
                 ->selectRaw('user_id, SUM(CASE WHEN amount > 0 THEN amount ELSE 0 END) as money_in, SUM(CASE WHEN amount < 0 THEN -amount ELSE 0 END) as money_out')
@@ -305,7 +305,7 @@ class CashSummaryService
             return [0, 0];
         }
 
-        $base = AccountEntry::query()
+        $base = AccountEntry::query()->local()
             ->where('money_account_id', $cash->id)
             ->whereBetween('entry_date', [$from, $to]);
 

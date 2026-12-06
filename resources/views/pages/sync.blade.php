@@ -232,6 +232,27 @@
 			</div>
 		</div>
 
+		<div class="sy-stats">
+			<div class="sy-card sy-stat">
+				<div class="sy-ico o">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2" /><line x1="8" y1="21" x2="16" y2="21" /><line x1="12" y1="17" x2="12" y2="21" /></svg>
+				</div>
+				<div><small>This computer</small><b class="sm">{{ $role === 'counter' ? 'Counter (cashier)' : 'Office' }}{{ $code ? ' / PC ' . $code : '' }}</b></div>
+			</div>
+			<div class="sy-card sy-stat">
+				<div class="sy-ico g">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="8 17 12 21 16 17" /><line x1="12" y1="9" x2="12" y2="21" /><path d="M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29" /></svg>
+				</div>
+				<div><small>Last download</small><b class="sm">{{ $pull['last_pull'] ?? 'Never' }}</b></div>
+			</div>
+			<div class="sy-card sy-stat">
+				<div class="sy-ico r">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
+				</div>
+				<div><small>Waiting for other data</small><b class="{{ $pull['stuck'] > 0 ? 'bad' : '' }}">{{ $pull['waiting'] + $pull['stuck'] }}</b></div>
+			</div>
+		</div>
+
 		<div class="sy-card sy-note">
 			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" y1="16" x2="12" y2="12" /><line x1="12" y1="8" x2="12.01" y2="8" /></svg>
 			<span>Sync runs by itself whenever the internet is on. If you are offline your sales are kept safely and uploaded later.</span>
@@ -251,7 +272,13 @@
 		var label = document.getElementById('sy-btn-text');
 
 		var MESSAGES = {
-			ok: ['success', function (d) { return d.sent ? 'Sync complete. ' + d.sent + ' record(s) uploaded.' : 'Everything is already up to date.'; }],
+			ok: ['success', function (d) {
+				if (d.pull_error) return 'Uploaded, but the latest changes from the shop could not be downloaded: ' + d.pull_error;
+				var parts = [];
+				if (d.sent) parts.push(d.sent + ' uploaded');
+				if (d.received) parts.push(d.received + ' received from the shop\'s other computers');
+				return parts.length ? 'Sync complete: ' + parts.join(', ') + '.' : 'Everything is already up to date.';
+			}],
 			busy: ['info', function () { return 'A sync is already running. Please check again in a minute.'; }],
 			offline: ['warning', function () { return 'No internet or the server is not reachable. Your data is safe and will upload later.'; }],
 			not_approved: ['warning', function () { return 'This computer is waiting for approval from the administrator.'; }],

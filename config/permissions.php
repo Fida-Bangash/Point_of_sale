@@ -97,12 +97,14 @@ return [
             'reports.view', 'expenses.view', 'cash.operate', 'cash.history', 'accounts.view', 'accounts.entry',
         ],
 
+        // A cashier sells, looks at sales, quotations and customers, and runs the cash drawer.
+        // Taking customer payments (wasooli) and editing customers or quotations is for the office.
         'cashier' => [
             'pos.use',
             'sales.view',
-            'quotations.view', 'quotations.manage', 'quotations.convert',
-            'customers.view', 'customers.manage',
-            'customers.payment.create', 'customers.statement','cash.operate',
+            'quotations.view',
+            'customers.view',
+            'cash.operate',
         ],
 
         'stock' => [

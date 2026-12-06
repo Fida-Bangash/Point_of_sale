@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\Syncable;
+use App\Models\Concerns\TracksOrigin;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
@@ -15,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class SaleReturn extends Model
 {
-    use Syncable;
+    use Syncable, TracksOrigin;
 
     public const SYNC_COLUMNS = [
         'return_no', 'refund_total', 'ledger_amount', 'exchange_amount', 'refund_method', 'reason', 'note', 'returned_at',

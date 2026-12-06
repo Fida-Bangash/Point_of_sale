@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\User;
+use App\Support\DeviceIdentity;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Crypt;
@@ -47,6 +48,7 @@ class ServerAccounts
         SyncService::put('sync_url', $url);
         SyncService::put('sync_token', Crypt::encryptString($res->json('token')));
         SyncService::put('shop_code', $res->json('shop.code'));
+        DeviceIdentity::apply($res->json('device'));
 
         $this->apply($res->json('users', []));
 
@@ -66,6 +68,8 @@ class ServerAccounts
             ->get($this->url() . '/api/auth/accounts');
 
         if ($res->successful()) {
+            DeviceIdentity::apply($res->json('device'));
+
             $this->apply($res->json('users', []));
 
             $this->applyPermissions($res->json());

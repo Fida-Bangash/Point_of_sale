@@ -25,7 +25,7 @@ class CashSessionService
     {
         try {
             return DB::transaction(function () use ($openingCash, $userId, $note) {
-                if (CashSession::query()->where('status', CashSession::STATUS_OPEN)->lockForUpdate()->exists()) {
+                if (CashSession::query()->where('is_remote', false)->where('status', CashSession::STATUS_OPEN)->lockForUpdate()->exists()) {
                     throw ValidationException::withMessages([
                         'opening_cash' => 'A day is already open. Close it before starting a new one.',
                     ]);

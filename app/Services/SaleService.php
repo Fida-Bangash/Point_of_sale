@@ -2,9 +2,11 @@
 
 namespace App\Services;
 
+use App\Support\DeviceIdentity;
 use App\Models\Customer;
 use App\Models\Product;
 use App\Models\CashSession;
+use App\Models\StockMovement;
 use App\Models\Sale;
 use App\Models\ShopSetting;
 use Illuminate\Support\Facades\DB;
@@ -99,6 +101,7 @@ class SaleService
 
                 // save() (not decrement) so the product is queued for cloud sync
                 $product->quantity = round((float) $product->quantity - $row['qty'], 3);
+                $product->stockContext = [StockMovement::SALE, $sale->uuid];
                 $product->save();
             }
 
@@ -247,7 +250,7 @@ class SaleService
     /** INV-20261116-0001 (the counter restarts every day) */
     private function nextInvoiceNo(): string
     {
-        $prefix = 'INV-' . now()->format('Ymd') . '-';
+        $prefix = 'INV-' . DeviceIdentity::tag() . now()->format('Ymd') . '-';
 
         $last = Sale::where('invoice_no', 'like', $prefix . '%')
             ->orderByDesc('invoice_no')

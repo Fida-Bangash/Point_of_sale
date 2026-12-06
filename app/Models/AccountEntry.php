@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\Syncable;
+use App\Models\Concerns\TracksOrigin;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,7 +18,7 @@ use LogicException;
 ])]
 class AccountEntry extends Model
 {
-    use Syncable;
+    use Syncable, TracksOrigin;
 
     public const TRANSFER_IN  = 'transfer_in';
     public const TRANSFER_OUT = 'transfer_out';
