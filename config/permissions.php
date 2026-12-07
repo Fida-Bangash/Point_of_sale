@@ -82,6 +82,31 @@ return [
     // Only the Super Admin may hold these.
     'super_only' => ['roles.manage', 'shops.manage'],
 
+    /*
+    | What a ticked permission actually changes in the desktop app:
+    |   menu - adds a link to the sidebar
+    |   page - unlocks a button or section INSIDE a page (no sidebar link)
+    | Keep this in step with resources/views/partials/sidebar-native.blade.php (a test checks the "menu" ones).
+    */
+    'surface' => [
+        'pos.use' => 'menu', 'sales.view' => 'menu', 'sales.return' => 'menu', 'sales.exchange' => 'menu',
+        'quotations.view' => 'menu', 'customers.view' => 'menu', 'customers.reports' => 'menu',
+        'products.view' => 'menu', 'products.manage' => 'menu', 'catalog.manage' => 'menu',
+        'cash.operate' => 'menu', 'cash.history' => 'menu', 'accounts.view' => 'menu',
+        'users.manage' => 'menu', 'settings.manage' => 'menu', 'sync.manage' => 'menu',
+        'backup.manage' => 'menu', 'updates.manage' => 'menu', 'roles.manage' => 'menu', 'shops.manage' => 'menu',
+
+        'pos.see_margin' => 'page', 'held.view_all' => 'page',
+        'quotations.manage' => 'page', 'quotations.convert' => 'page',
+        'customers.manage' => 'page', 'customers.set_limit' => 'page', 'credit.override_limit' => 'page',
+        'customers.payment.create' => 'page', 'customers.payment.cancel' => 'page',
+        'customers.adjust' => 'page', 'customers.statement' => 'page',
+        'cash.adjust' => 'page', 'accounts.entry' => 'page', 'accounts.manage' => 'page',
+
+        // Linked under "More (sample pages)": these open the template pages, which show sample data only.
+        'inventory.view' => 'menu', 'reports.view' => 'menu', 'expenses.view' => 'menu', 'hr.manage' => 'menu',
+    ],
+
     // Starting point for each role ('*' = everything except super_only).
     // These match what the app allowed before permissions became editable.
     'defaults' => [

@@ -102,7 +102,7 @@
         // Sync when the connection comes back
         window.addEventListener('online', sync);
         // Sync every minute: uploads this PC's work and downloads what the shop's other PCs did
-        setInterval(sync, 30 * 1000);
+        setInterval(sync, 60 * 1000);
         // Sync 15 seconds after the app opens
         setTimeout(sync, 15000);
     })();

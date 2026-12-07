@@ -75,6 +75,48 @@
 				</li>
 				@endif
 
+				@if($u->canAnyPath(['/manage-stocks', '/sales-report', '/expense-list', '/employees-list']))
+				<li class="submenu-open">
+					<h6 class="submenu-hdr">More (sample pages)</h6>
+					<ul>
+						@can('inventory.view')
+						<li><a href="{{ url('/manage-stocks') }}" class="{{ request()->is('manage-stocks') ? 'active' : '' }}"><i
+										data-feather="layers"></i><span>Manage Stock</span></a></li>
+						<li><a href="{{ url('/low-stocks') }}" class="{{ request()->is('low-stocks') ? 'active' : '' }}"><i
+										data-feather="alert-triangle"></i><span>Low Stocks</span></a></li>
+						<li><a href="{{ url('/purchase-list') }}" class="{{ request()->is('purchase-list') ? 'active' : '' }}"><i
+										data-feather="shopping-bag"></i><span>Purchases</span></a></li>
+						<li><a href="{{ url('/suppliers') }}" class="{{ request()->is('suppliers') ? 'active' : '' }}"><i
+										data-feather="truck"></i><span>Suppliers</span></a></li>
+						@endcan
+						@can('reports.view')
+						<li><a href="{{ url('/sales-report') }}" class="{{ request()->is('sales-report') ? 'active' : '' }}"><i
+										data-feather="bar-chart-2"></i><span>Sales Report</span></a></li>
+						<li><a href="{{ url('/purchase-report') }}" class="{{ request()->is('purchase-report') ? 'active' : '' }}"><i
+										data-feather="bar-chart"></i><span>Purchase Report</span></a></li>
+						<li><a href="{{ url('/inventory-report') }}" class="{{ request()->is('inventory-report') ? 'active' : '' }}"><i
+										data-feather="pie-chart"></i><span>Inventory Report</span></a></li>
+						<li><a href="{{ url('/profit-and-loss') }}" class="{{ request()->is('profit-and-loss') ? 'active' : '' }}"><i
+										data-feather="trending-up"></i><span>Profit &amp; Loss</span></a></li>
+						@endcan
+						@can('expenses.view')
+						<li><a href="{{ url('/expense-list') }}" class="{{ request()->is('expense-list') ? 'active' : '' }}"><i
+										data-feather="credit-card"></i><span>Expenses</span></a></li>
+						<li><a href="{{ url('/expense-category') }}" class="{{ request()->is('expense-category') ? 'active' : '' }}"><i
+										data-feather="folder"></i><span>Expense Category</span></a></li>
+						@endcan
+						@can('hr.manage')
+						<li><a href="{{ url('/employees-list') }}" class="{{ request()->is('employees-list') ? 'active' : '' }}"><i
+										data-feather="users"></i><span>Employees</span></a></li>
+						<li><a href="{{ url('/attendance-admin') }}" class="{{ request()->is('attendance-admin') ? 'active' : '' }}"><i
+										data-feather="calendar"></i><span>Attendance</span></a></li>
+						<li><a href="{{ url('/payroll-list') }}" class="{{ request()->is('payroll-list') ? 'active' : '' }}"><i
+										data-feather="file-text"></i><span>Payroll</span></a></li>
+						@endcan
+					</ul>
+				</li>
+				@endif
+
 				@if($u->canAnyPath(['/cash-drawer', '/cash-history', '/accounts']))
 				<li class="submenu-open">
 					<h6 class="submenu-hdr">Money</h6>

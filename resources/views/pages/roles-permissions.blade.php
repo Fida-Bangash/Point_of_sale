@@ -20,6 +20,11 @@
     .rp-actions { display: flex; gap: 10px; justify-content: space-between; align-items: center; padding: 14px; flex-wrap: wrap; }
     .rp-note { background: #fff8ec; border: 1px solid #ffe3b8; color: #8a5a00; border-radius: 6px; padding: 10px 14px; font-size: 13px; margin-bottom: 16px; }
     .rp-scroll { overflow-x: auto; }
+    .rp-badge { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 10px; font-size: 10.5px; font-weight: 500; vertical-align: middle; }
+    .rp-badge-menu { background: #e8f8ee; color: #1a8f4c; }
+    .rp-badge-page { background: #eef1ff; color: #4a5bd4; }
+    .rp-badge-web  { background: #f1f2f4; color: #7a828f; }
+    .rp-legend { margin-top: 8px; font-size: 12px; }
 </style>
 @endpush
 
@@ -51,7 +56,12 @@
 
         <div class="rp-note">
             <strong>Super Admin</strong> always has full access and cannot be restricted.
-            Tick a box to allow a role, untick to hide it &mdash; menu items and pages disappear for that role as soon as you save.
+            Tick a box to allow a role, untick to hide it. A saved change reaches each shop's computers on their next
+            sync (about a minute when they are online).
+            <div class="rp-legend">
+                <span class="rp-badge rp-badge-menu">Menu link</span> adds a link to the sidebar &nbsp;
+                <span class="rp-badge rp-badge-page">Inside a page</span> unlocks a button or section on a page, no sidebar link
+            </div>
         </div>
 
         <form method="POST" action="{{ route('roles-permissions.update') }}" id="rp-form">
@@ -86,10 +96,15 @@
                                 </tr>
 
                                 @foreach($items as $key => $text)
-                                    @php $superOnly = in_array($key, config('permissions.super_only'), true); @endphp
+                                    @php
+                                        $superOnly = in_array($key, config('permissions.super_only'), true);
+                                        $surface   = config('permissions.surface.' . $key);
+                                        $surfaceText = ['menu' => 'Menu link', 'page' => 'Inside a page'][$surface] ?? null;
+                                    @endphp
                                     <tr>
                                         <td>
                                             {{ $text }}
+                                            @if($surfaceText)<span class="rp-badge rp-badge-{{ $surface }}">{{ $surfaceText }}</span>@endif
                                             <span class="rp-perm-key">{{ $key }}@if($superOnly) &middot; Super Admin only @endif</span>
                                         </td>
                                         <td class="rp-cell"><span class="rp-locked" title="Always allowed">&#10003;</span></td>
