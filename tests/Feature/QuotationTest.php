@@ -48,7 +48,7 @@ class QuotationTest extends TestCase
 
     public function test_quotation_keeps_its_quoted_rate_and_becomes_a_bill(): void
     {
-        $cashier = User::factory()->create(['role' => 'cashier']);
+        $cashier = User::factory()->create(['role' => 'manager']);
         $product = $this->makeProduct(['selling_price' => 100, 'quantity' => 10]);
 
         $quotation = $this->createQuotation($cashier, $product);
@@ -79,7 +79,7 @@ class QuotationTest extends TestCase
 
     public function test_expired_quotation_cannot_be_billed(): void
     {
-        $cashier   = User::factory()->create(['role' => 'cashier']);
+        $cashier   = User::factory()->create(['role' => 'manager']);
         $product   = $this->makeProduct();
         $quotation = $this->createQuotation($cashier, $product);
 

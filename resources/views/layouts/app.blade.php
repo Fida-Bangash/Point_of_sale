@@ -97,6 +97,61 @@
                 }
             } catch (e) {}
             busy = false;
+            checkProblems();
+        }
+
+        // Warning bar: shows every user (cashier too) when something from the shop could not be saved here.
+        var bar = null;
+        function showBar(p) {
+            if (!bar) {
+                bar = document.createElement('div');
+                bar.id = 'sync-warning';
+                bar.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:99999;max-width:440px;padding:12px 16px;' +
+                    'border-radius:12px;background:#fff7e6;color:#92400e;border:1px solid #fde2a8;' +
+                    'box-shadow:0 8px 24px rgba(0,0,0,.15);font-size:13px;line-height:1.4';
+                document.body.appendChild(bar);
+            }
+            bar.innerHTML = '';
+            var t = document.createElement('div');
+            t.style.fontWeight = '700';
+            t.textContent = p.download > 0 && p.upload > 0
+                ? 'Some data could not sync (' + p.download + ' to download, ' + p.upload + ' to upload).'
+                : (p.download > 0
+                    ? p.download + ' item(s) from the shop could not be saved on this computer (new product / category).'
+                    : p.upload + ' item(s) could not be uploaded to the server.');
+            bar.appendChild(t);
+            if (p.errors && p.errors.length) {
+                var d = document.createElement('div');
+                d.style.cssText = 'margin-top:4px;font-size:11px;opacity:.85;word-break:break-word';
+                d.textContent = p.errors[0].substring(0, 160);
+                bar.appendChild(d);
+            }
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = 'Retry now';
+            b.style.cssText = 'margin-top:8px;border:0;border-radius:8px;padding:6px 14px;font-weight:700;color:#fff;background:#ff9f43;cursor:pointer';
+            b.onclick = async function () {
+                b.disabled = true; b.textContent = 'Retrying...';
+                try {
+                    await fetch('{{ route('sync.retry') }}', {
+                        method: 'POST',
+                        headers: { 'X-CSRF-TOKEN': meta.content, 'Accept': 'application/json' }
+                    });
+                } catch (e) {}
+                checkProblems();
+                if (bar && bar.parentNode) { b.disabled = false; b.textContent = 'Retry now'; }
+            };
+            bar.appendChild(b);
+        }
+
+        async function checkProblems() {
+            try {
+                var r = await fetch('{{ route('sync.status') }}', { headers: { 'Accept': 'application/json' } });
+                if (!r.ok) return;
+                var p = await r.json();
+                if (p.count > 0) { showBar(p); }
+                else if (bar) { bar.remove(); bar = null; }
+            } catch (e) {}
         }
 
         // Sync when the connection comes back

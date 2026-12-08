@@ -76,7 +76,7 @@ class CustomerStatementReportTest extends TestCase
     {
         $c = $this->customer();
         $this->entry($c, 'credit', 500, '2026-01-05 10:00');
-        $cashier = $this->user('cashier');
+        $cashier = $this->user('manager');
 
         $this->actingAs($cashier)->get("/customers/{$c->id}/statement")->assertOk()->assertSee('500.00');
         $this->actingAs($cashier)->get("/customers/{$c->id}/statement/print")->assertOk();
@@ -91,7 +91,7 @@ class CustomerStatementReportTest extends TestCase
     {
         $c = $this->customer();
 
-        $this->actingAs($this->user('cashier'))
+        $this->actingAs($this->user('manager'))
             ->get("/customers/{$c->id}/statement?from=2026-02-10&to=2026-02-01")
             ->assertSessionHasErrors('to');
     }

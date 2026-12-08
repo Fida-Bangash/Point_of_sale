@@ -98,7 +98,7 @@
                                 @foreach($items as $key => $text)
                                     @php
                                         $superOnly = in_array($key, config('permissions.super_only'), true);
-                                        $surface   = config('permissions.surface.' . $key);
+                                        $surface   = config('permissions.surface')[$key] ?? null;
                                         $surfaceText = ['menu' => 'Menu link', 'page' => 'Inside a page'][$surface] ?? null;
                                     @endphp
                                     <tr>

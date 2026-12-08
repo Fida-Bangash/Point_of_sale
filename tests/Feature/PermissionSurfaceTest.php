@@ -20,7 +20,7 @@ class PermissionSurfaceTest extends TestCase
     {
         foreach ($this->allKeys() as $key) {
             $this->assertContains(
-                config("permissions.surface.$key"),
+                (config('permissions.surface')[$key] ?? null),
                 ['menu', 'page'],
                 "Permission $key has no entry in config permissions.surface."
             );
@@ -32,7 +32,7 @@ class PermissionSurfaceTest extends TestCase
         $sidebar = file_get_contents(resource_path('views/partials/sidebar-native.blade.php'));
 
         foreach ($this->allKeys() as $key) {
-            if (config("permissions.surface.$key") === 'menu') {
+            if ((config('permissions.surface')[$key] ?? null) === 'menu') {
                 $this->assertStringContainsString("@can('$key')", $sidebar, "The desktop sidebar has no link for $key.");
             }
         }

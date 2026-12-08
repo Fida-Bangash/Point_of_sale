@@ -34,4 +34,26 @@ class SyncController extends Controller
     {
         return response()->json($s->run());
     }
+
+    /** "Upload the catalogue again": for the office PC that has products the other PCs are missing. */
+    public function requeue(SyncService $s)
+    {
+        $queued = SyncService::requeueCatalogue();
+
+        return response()->json($s->run() + ['queued' => $queued]);
+    }
+
+    /** What is not syncing, for the warning bar. Open to every signed-in user (a cashier needs to see it too). */
+    public function status()
+    {
+        return response()->json(SyncService::problems());
+    }
+
+    /** "Retry": give stuck records a fresh start and sync right away. Harmless, so any signed-in user may press it. */
+    public function retry(SyncService $s)
+    {
+        SyncService::resetStuck();
+
+        return response()->json($s->run() + ['problems' => SyncService::problems()]);
+    }
 }

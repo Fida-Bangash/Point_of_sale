@@ -29,7 +29,7 @@ class CashSessionTest extends TestCase
             'credit_amount'  => 0,
             'payment_method' => $method,
             'status'         => 'completed',
-            'sold_at'        => now()->addSecond(),
+            'sold_at'        => now(),
         ]);
     }
 

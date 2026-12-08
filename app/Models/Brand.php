@@ -14,6 +14,9 @@ class Brand extends Model
 
     public const SYNC_COLUMNS = ['name', 'slug', 'is_active'];
 
+    /** Same name or slug on another PC = the same record (both are UNIQUE here), so the PCs merge them. */
+    public const NATURAL_KEY = ['name', 'slug'];
+
     protected function casts(): array
     {
         return ['is_active' => 'boolean'];

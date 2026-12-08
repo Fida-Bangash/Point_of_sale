@@ -16,7 +16,7 @@ class CustomerPaymentTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function user(string $role = 'cashier'): User
+    private function user(string $role = 'manager'): User
     {
         return User::factory()->create(['role' => $role]);
     }
@@ -43,11 +43,11 @@ class CustomerPaymentTest extends TestCase
         ]);
     }
 
-    public function test_cashier_receives_a_payment_and_is_sent_to_the_receipt(): void
+    public function test_manager_receives_a_payment_and_is_sent_to_the_receipt(): void
     {
         $customer = $this->customer(1000);
 
-        $response = $this->pay($this->user('cashier'), $customer, [
+        $response = $this->pay($this->user('manager'), $customer, [
             'amount' => '400', 'payment_method' => 'easypaisa', 'note' => 'Paid by wallet',
         ]);
 

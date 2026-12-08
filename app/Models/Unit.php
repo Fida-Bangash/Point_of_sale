@@ -15,6 +15,12 @@ class Unit extends Model
     public const SYNC_COLUMNS = ['name', 'short_name', 'is_active'];
     public const NATURAL_KEY = ['name', 'short_name'];
 
+    /** The unit a product gets when its own unit is gone for good: "Piece", else the first one. */
+    public static function syncFallbackId(): ?int
+    {
+        return static::where('short_name', 'pcs')->value('id') ?? static::orderBy('id')->value('id');
+    }
+
     protected function casts(): array
     {
         return ['is_active' => 'boolean'];

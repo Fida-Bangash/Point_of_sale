@@ -211,6 +211,13 @@
 
 		<div class="sy-result" id="syncResult"></div>
 
+		@if ($connected && $role === 'office')
+			<div class="sy-card" style="padding:14px 20px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+				<span style="font-size:13px">Some products or categories are missing on the other computers? Upload the whole catalogue again.</span>
+				<button type="button" class="sy-btn" id="syncRequeue" style="padding:8px 20px;font-size:14px">Re-upload products</button>
+			</div>
+		@endif
+
 		<div class="sy-stats">
 			<div class="sy-card sy-stat">
 				<div class="sy-ico o">
@@ -253,6 +260,18 @@
 			</div>
 		</div>
 
+		@if (! empty($pull['errors']))
+			<div class="sy-card sy-note" style="display:block">
+				<b style="color:#b91c1c">Data from the shop that could not be saved on this computer</b>
+				<ul style="margin:8px 0 12px;padding-left:18px;font-size:13px">
+					@foreach ($pull['errors'] as $e)
+						<li><b>{{ $e['table'] }}</b> (tried {{ $e['tries'] }}x): {{ \Illuminate\Support\Str::limit((string) $e['error'], 200) }}</li>
+					@endforeach
+				</ul>
+				<button type="button" class="sy-btn" id="syncRetry" style="padding:8px 20px;font-size:14px">Retry stuck items</button>
+			</div>
+		@endif
+
 		<div class="sy-card sy-note">
 			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" y1="16" x2="12" y2="12" /><line x1="12" y1="8" x2="12.01" y2="8" /></svg>
 			<span>Sync runs by itself whenever the internet is on. If you are offline your sales are kept safely and uploaded later.</span>
@@ -264,6 +283,37 @@
 
 @push('scripts_after')
 <script>
+	(function () {
+		var again = document.getElementById('syncRequeue');
+		if (!again) return;
+		again.addEventListener('click', async function () {
+			again.disabled = true;
+			again.textContent = 'Uploading...';
+			try {
+				await fetch('{{ route('sync.requeue') }}', {
+					method: 'POST',
+					headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content, 'Accept': 'application/json' }
+				});
+			} catch (e) {}
+			location.reload();
+		});
+	})();
+	(function () {
+		var retry = document.getElementById('syncRetry');
+		if (retry) {
+			retry.addEventListener('click', async function () {
+				retry.disabled = true;
+				retry.textContent = 'Retrying...';
+				try {
+					await fetch('{{ route('sync.retry') }}', {
+						method: 'POST',
+						headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content, 'Accept': 'application/json' }
+					});
+				} catch (e) {}
+				location.reload();
+			});
+		}
+	})();
 	(function () {
 		var btn = document.getElementById('syncNow');
 		if (!btn) return;

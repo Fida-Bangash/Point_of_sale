@@ -10,13 +10,60 @@ trait Syncable
     public static function bootSyncable(): void
     {
         static::creating(fn ($m) => $m->uuid ??= (string) Str::uuid());
-        static::saved(fn ($m) => SyncService::queue($m->getTable(), $m->uuid, 'upsert'));
+        static::saved(function ($m) {
+            SyncService::queue($m->getTable(), $m->uuid, 'upsert');
+            $m->queueRequiredParents();
+        });
         static::deleted(fn ($m) => SyncService::queue($m->getTable(), $m->uuid, 'delete'));
     }
 
     public function syncRelations(): array
     {
         return [];
+    }
+
+    /**
+     * Foreign keys (from syncRelations) whose parent must already exist on this PC. If the parent has not
+     * arrived yet the record is not saved with an empty key: it throws, waits and is retried later.
+     */
+    protected function requiredSyncParents(): array
+    {
+        return [];
+    }
+
+    /** Required parents whose column may be empty: when such a parent is gone for good, it is left empty. */
+    protected function optionalSyncParents(): array
+    {
+        return [];
+    }
+
+    /**
+     * A new record (or one pointing at a different parent) takes its required parents along to the server,
+     * so the shop's other PCs can always store it. Parents that were uploaded long ago are simply sent again.
+     */
+    protected function queueRequiredParents(): void
+    {
+        $required = $this->requiredSyncParents();
+
+        if ($required === []) {
+            return;
+        }
+
+        foreach ($this->syncRelations() as $fk => [$class, $key]) {
+            if (! in_array($fk, $required, true) || ! $this->{$fk}) {
+                continue;
+            }
+
+            if (! $this->wasRecentlyCreated && ! $this->wasChanged($fk)) {
+                continue;
+            }
+
+            $uuid = $class::whereKey($this->{$fk})->value('uuid');
+
+            if ($uuid) {
+                SyncService::queue((new $class)->getTable(), $uuid, 'upsert');
+            }
+        }
     }
 
     public function toSync(): array
@@ -39,7 +86,7 @@ trait Syncable
         return $data;
     }
 
-    public static function applyFromServer(array $row, bool $remote = false): void
+    public static function applyFromServer(array $row, bool $remote = false, bool $fallbackParents = false): void
 {
     $m = static::where('uuid', $row['uuid'])->first();
 
@@ -64,8 +111,34 @@ trait Syncable
         $m->{$c} = $row[$c] ?? null;
     }
 
+    $required = $m->requiredSyncParents();
+
     foreach ($m->syncRelations() as $fk => [$class, $key]) {
-        $m->{$fk} = ! empty($row[$key]) ? $class::where('uuid', $row[$key])->value('id') : null;
+        $parentId = ! empty($row[$key]) ? $class::where('uuid', $row[$key])->value('id') : null;
+
+        if ($parentId === null && ! empty($row[$key]) && in_array($fk, $required, true)) {
+            $optional = in_array($fk, $m->optionalSyncParents(), true);
+
+            // Only when the server confirmed that the parent does not exist anywhere (see SyncService):
+            // store the record with a stand-in parent (or none, if the column may be empty) instead of
+            // keeping it invisible for ever.
+            if ($fallbackParents && ! $optional) {
+                $parentId = method_exists($class, 'syncFallbackId')
+                    ? $class::syncFallbackId()
+                    : $class::orderBy('id')->value('id');
+            }
+
+            if ($parentId === null && ! ($fallbackParents && $optional)) {
+                throw new \RuntimeException(
+                    'Waiting for ' . class_basename($class) . ' ' . $row[$key] . ' to arrive on this PC.'
+                );
+            }
+
+            \Illuminate\Support\Facades\Log::warning('Sync: ' . class_basename(static::class) . ' ' . $row['uuid']
+                . ' saved without its ' . class_basename($class) . ' ' . $row[$key] . ' (not on the server). Please check it.');
+        }
+
+        $m->{$fk} = $parentId;
     }
 
     $m->timestamps = false;

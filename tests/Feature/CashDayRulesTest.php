@@ -111,7 +111,7 @@ class CashDayRulesTest extends TestCase
 
     public function test_a_cash_customer_payment_needs_an_open_day_but_a_bank_payment_does_not(): void
     {
-        $customer = Customer::create(['name' => 'Ali', 'is_active' => true]);
+        $customer = Customer::create(['name' => 'Ali', 'phone' => '03001234567', 'is_active' => true]);
         $ledger   = app(LedgerService::class);
 
         $this->assertNeedsOpenDay(fn () => $ledger->receivePayment($customer, 100, null, null, null, 'cash'));

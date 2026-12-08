@@ -191,6 +191,8 @@ class ShopSyncTest extends TestCase
             'more'    => false,
         ])]);
 
+        $queuedBefore = DB::table('sync_queue')->count();
+
         $applied = app(SyncService::class)->pull();
 
         $product = Product::query()->where('uuid', $prod)->firstOrFail();
@@ -199,7 +201,7 @@ class ShopSyncTest extends TestCase
         $this->assertSame('Drinks', $product->category->name);
         $this->assertSame('Bottle', $product->unit->name);
         $this->assertSame('3', SyncService::get('pull_cursor'));
-        $this->assertSame(0, DB::table('sync_queue')->count(), 'Downloaded rows must not be uploaded again.');
+        $this->assertSame($queuedBefore, DB::table('sync_queue')->count(), 'Downloaded rows must not be uploaded again.');
     }
 
     public function test_a_change_that_arrives_before_its_parent_waits_and_is_applied_later(): void

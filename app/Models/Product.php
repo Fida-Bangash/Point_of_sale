@@ -53,6 +53,18 @@ class Product extends Model
         });
     }
 
+    /** The brand column may be empty, so a brand that is gone for good does not block the product. */
+    protected function optionalSyncParents(): array
+    {
+        return ['brand_id'];
+    }
+
+    /** A product waits (and is retried) until its category, brand and unit have arrived. */
+    protected function requiredSyncParents(): array
+    {
+        return ['category_id', 'brand_id', 'unit_id'];
+    }
+
     public function syncRelations(): array
     {
         return [

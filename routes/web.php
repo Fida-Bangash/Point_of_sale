@@ -79,6 +79,8 @@ Route::middleware('auth')->group(function () use ($pages)
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
     Route::post('/sync/run', [SyncController::class, 'run'])->name('sync.run');
+    Route::get('/sync/status', [SyncController::class, 'status'])->name('sync.status');
+    Route::post('/sync/retry', [SyncController::class, 'retry'])->name('sync.retry');
 
     Route::view('/', 'pages.index')->name('index');
     $pages([
@@ -278,6 +280,7 @@ Route::post('/quotations/{quotation}/convert', [QuotationController::class, 'con
     Route::middleware('can:sync.manage')->group(function () {
         Route::get('/sync', [SyncController::class, 'index'])->name('sync');
         Route::post('/sync/settings', [SyncController::class, 'settings'])->name('sync.settings');
+        Route::post('/sync/requeue', [SyncController::class, 'requeue'])->name('sync.requeue');
     });
 
     Route::middleware('can:backup.manage')->group(function () {

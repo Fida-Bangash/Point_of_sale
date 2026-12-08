@@ -185,7 +185,8 @@ class SyncService
             } catch (\Throwable) {
         }
 
-        $sent = 0;
+        $sent      = 0;
+        $pushError = null;
         foreach (self::MODELS as $table => $class) {
             for ($i = 0; $i < $maxBatches; $i++) {
                 $items = DB::table('sync_queue')->where('table_name', $table)
@@ -223,7 +224,17 @@ class SyncService
                         'tries'      => DB::raw('tries + 1'),
                         'last_error' => substr($e->getMessage(), 0, 250),
                     ]);
-                    return ['status' => 'error', 'message' => $e->getMessage(), 'sent' => $sent];
+                    // An upload problem must not stop the download: new products still have to reach this PC.
+                    $pushError ??= $e->getMessage();
+
+                    // No connection: the next tables would fail the same way, stop here.
+                    if ($e instanceof \Illuminate\Http\Client\ConnectionException) {
+                        break 2;
+                    }
+
+                    // The server refused this one table: carry on with the others (products must still
+                    // upload even when, say, units fail). The failed batch is retried on the next sync.
+                    continue 2;
                 }
 
                 foreach ($items as $q) {
@@ -260,15 +271,22 @@ class SyncService
 
         self::put('last_sync_at', now()->toDateTimeString());
 
-        return ['status' => 'ok', 'sent' => $sent, 'received' => $received]
+        return ['status' => $pushError === null ? 'ok' : 'error', 'sent' => $sent, 'received' => $received]
+            + ($pushError !== null ? ['message' => $pushError] : [])
             + ($pullError !== null ? ['pull_error' => $pullError] : []);
     } finally {
         $lock->release();
     }
 }
 
-    /** After this many failed attempts a waiting record is left alone (it shows as "stuck" on the sync page). */
+    /** After this many quick attempts a waiting record is marked "stuck" (shown on the sync page and the warning bar). */
     public const DEFER_LIMIT = 30;
+
+    /** A stuck record is not abandoned: it is tried again this often, so it heals once the cause is fixed. */
+    public const STUCK_RETRY_MINUTES = 10;
+
+    /** After this many failed tries, a record whose parent the server does not have is stored with a stand-in parent. */
+    public const PARENT_FALLBACK_TRIES = 3;
 
     /**
      * Download and apply what the shop's other PCs changed since the last pull.
@@ -279,7 +297,7 @@ class SyncService
         $client ??= $this->client() ?? throw new \RuntimeException('Sync is not set up in this app.');
 
         $images  = [];
-        $applied = $this->retryDeferred($images);
+        $applied = $this->retryDeferred($images, $client);
         $cursor  = (int) (self::get('pull_cursor') ?: 0);
         $order   = array_flip(array_keys(self::MODELS));
 
@@ -322,7 +340,7 @@ class SyncService
      * @param  array{table?: string, uuid?: string, action?: string, row?: array|null}  $change
      * @param  list<string>  $images  collects picture paths to download afterwards
      */
-    public function applyChange(array $change, array &$images = []): bool
+    public function applyChange(array $change, array &$images = [], bool $fallbackParents = false): bool
     {
         $table = (string) ($change['table'] ?? '');
         $class = self::MODELS[$table] ?? null;
@@ -342,7 +360,7 @@ class SyncService
                     return false;
                 }
 
-                DB::transaction(fn () => $class::applyFromServer($row, true));
+                DB::transaction(fn () => $class::applyFromServer($row, true, $fallbackParents));
 
                 $column = self::IMAGE_COLUMNS[$table] ?? null;
 
@@ -377,18 +395,32 @@ class SyncService
     }
 
     /** @param list<string> $images */
-    private function retryDeferred(array &$images): int
+    private function retryDeferred(array &$images, ?\Closure $client = null): int
     {
         $order   = array_flip(array_keys(self::MODELS));
         $applied = 0;
 
-        $waiting = DB::table('sync_deferred')->where('tries', '<', self::DEFER_LIMIT)->orderBy('id')->get()
+        $waiting = DB::table('sync_deferred')
+            ->where(fn ($q) => $q->where('tries', '<', self::DEFER_LIMIT)
+                ->orWhere('updated_at', '<=', now()->subMinutes(self::STUCK_RETRY_MINUTES)))
+            ->orderBy('id')->get()
             ->sortBy(fn ($r) => $order[$r->table_name] ?? 99);
 
         foreach ($waiting as $row) {
             $change = json_decode($row->payload, true);
 
-            if (is_array($change) && $this->applyChange($change, $images)) {
+            // "Waiting for Unit ...": ask the server for that parent directly instead of waiting for the feed.
+            $goneForGood = false;
+
+            if ($client && $row->last_error) {
+                $goneForGood = $this->fetchMissingParent($client, $row->last_error, $images);
+            }
+
+            // The server itself does not have the parent (it never arrived there, or was deleted): do not
+            // keep the record invisible for ever.
+            $fallback = $goneForGood && $row->tries >= self::PARENT_FALLBACK_TRIES;
+
+            if (is_array($change) && $this->applyChange($change, $images, $fallback)) {
                 $applied++;
             }
         }
@@ -396,14 +428,109 @@ class SyncService
         return $applied;
     }
 
-    /** @return array{last_pull: ?string, waiting: int, stuck: int} */
+    /** Fetch the parent named in a "Waiting for Unit <uuid> to arrive" error from the server and store it. True when the server confirmed it does not have it. */
+    private function fetchMissingParent(\Closure $client, string $error, array &$images): bool
+    {
+        if (! preg_match('/^Waiting for (\w+) ([0-9a-f-]{36})/i', $error, $m)) {
+            return false;
+        }
+
+        $table = null;
+
+        foreach (self::MODELS as $name => $class) {
+            if (class_basename($class) === $m[1]) {
+                $table = $name;
+                break;
+            }
+        }
+
+        if ($table === null) {
+            return false;
+        }
+
+        try {
+            $res = $client()->get('record', ['table' => $table, 'uuid' => $m[2]]);
+        } catch (\Throwable) {
+            return false;   // offline: the next pull tries again
+        }
+
+        if ($res->successful() && is_array($res->json('row'))) {
+            $this->applyChange(['table' => $table, 'uuid' => $m[2], 'action' => 'upsert', 'row' => $res->json('row')], $images);
+
+            return false;
+        }
+
+        // Only the server's own answer counts. Any other failure proves nothing, and neither does a 404 from
+        // a server that does not have this route yet (its message is different).
+        return $res->status() === 404 && $res->json('message') === 'Not on the server.';
+    }
+
+    /**
+     * Upload the catalogue (units, categories, brands, products) again, parents first. For the office PC that
+     * holds the real data when other PCs are missing some of it. A counter PC queues nothing (see queue()).
+     */
+    public static function requeueCatalogue(): int
+    {
+        $count = 0;
+
+        foreach (['units', 'categories', 'brands', 'products'] as $table) {
+            foreach (self::MODELS[$table]::query()->whereNotNull('uuid')->pluck('uuid') as $uuid) {
+                self::queue($table, $uuid, 'upsert');
+                $count++;
+            }
+        }
+
+        return $count;
+    }
+
+    /** @return array{last_pull: ?string, waiting: int, stuck: int, errors: list<array{table: string, error: ?string, tries: int}>} */
     public static function pullStatus(): array
     {
         return [
             'last_pull' => self::get('last_pull_at'),
             'waiting'   => DB::table('sync_deferred')->where('tries', '<', self::DEFER_LIMIT)->count(),
             'stuck'     => DB::table('sync_deferred')->where('tries', '>=', self::DEFER_LIMIT)->count(),
+            'errors'    => DB::table('sync_deferred')->orderByDesc('updated_at')->limit(5)
+                ->get(['table_name', 'last_error', 'tries'])
+                ->map(fn ($r) => ['table' => $r->table_name, 'error' => $r->last_error, 'tries' => (int) $r->tries])
+                ->all(),
         ];
+    }
+
+    /**
+     * Everything that is not syncing right now, for the warning bar. It is meant for every user, so a
+     * cashier sees it too (the sync page itself is for administrators only).
+     *
+     * @return array{count: int, download: int, upload: int, errors: list<string>}
+     */
+    public static function problems(): array
+    {
+        $download = DB::table('sync_deferred')->count();
+        $upload   = DB::table('sync_queue')->where('tries', '>=', 10)->count();
+
+        $errors = DB::table('sync_deferred')->whereNotNull('last_error')->orderByDesc('updated_at')->limit(3)
+            ->get(['table_name', 'last_error'])
+            ->map(fn ($r) => $r->table_name . ': ' . $r->last_error)
+            ->all();
+
+        if ($upload > 0) {
+            $row = DB::table('sync_queue')->where('tries', '>=', 10)->whereNotNull('last_error')
+                ->orderByDesc('updated_at')->first(['table_name', 'last_error']);
+
+            if ($row) {
+                $errors[] = $row->table_name . ': ' . $row->last_error;
+            }
+        }
+
+        return ['count' => $download + $upload, 'download' => $download, 'upload' => $upload, 'errors' => $errors];
+    }
+
+    /** Give every waiting / stuck / failed record a fresh start (the "Retry" button). */
+    public static function resetStuck(): void
+    {
+        DB::table('sync_deferred')->update(['tries' => 0, 'updated_at' => now()]);
+
+        DB::table('sync_queue')->where('tries', '>=', 10)->update(['tries' => 0, 'last_error' => null]);
     }
 
     private function pushImage(\Closure $client, ?string $image): void
