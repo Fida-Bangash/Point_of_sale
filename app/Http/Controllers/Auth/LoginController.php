@@ -48,6 +48,16 @@ class LoginController extends Controller
         }
     }
 
+    // Super Admin: get a fresh device token from the server on every sign-in.
+    if (Auth::user()->role === 'super_admin') {
+        try {
+            $accounts->provision($credentials['email'], $credentials['password']);
+        } catch (RuntimeException $e) {
+            session()->flash('error', $e->getMessage());
+            logger()->warning('Super Admin link failed: ' . $e->getMessage());
+        }
+    }
+
     $request->session()->regenerate();
 
     return redirect()->intended(route('index'));

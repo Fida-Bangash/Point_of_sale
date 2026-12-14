@@ -151,11 +151,11 @@ return [
         'sales-dashboard' => 'reports.view', 'sales-report' => 'reports.view',
         'purchase-report' => 'reports.view', 'purchase-order-report' => 'reports.view',
         'inventory-report' => 'reports.view', 'invoice-report' => 'reports.view',
-        'supplier-report' => 'reports.view', 'expense-report' => 'reports.view',
+        'supplier-report' => 'reports.view', 'reports.view',
         'income-report' => 'reports.view', 'tax-reports' => 'reports.view',
         'profit-and-loss' => 'reports.view',
 
-        'expense-list' => 'expenses.view', 'expense-category' => 'expenses.view',
+        'expenses.view', 'expenses.view',
         'coupons' => 'expenses.view',
 
         'currency-settings' => 'settings.manage', 'invoice-settings' => 'settings.manage',
@@ -198,5 +198,8 @@ return [
         '/cash-drawer'        => 'cash.operate',
         '/cash-history'       => 'cash.history',
         '/accounts'           => 'accounts.view',
+        '/expense-list'       => 'expenses.view',
+        '/expense-category'   => 'expenses.view',
+        '/expense-report'     => 'reports.view',
     ],
 ];

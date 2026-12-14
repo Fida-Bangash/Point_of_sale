@@ -56,6 +56,7 @@ class SyncService
         'cash_adjustments' => CashAdjustment::class,
         'money_accounts'  => MoneyAccount::class,
         'account_entries' => AccountEntry::class,
+        'expense_categories' => \App\Models\ExpenseCategory::class,
     ];
 
     public const IMAGE_COLUMNS = ['products' => 'image', 'shop_settings' => 'logo'];

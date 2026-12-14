@@ -30,6 +30,8 @@ use App\Http\Controllers\ShopController;
 use App\Http\Controllers\QuotationController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\CashDrawerController;
+use App\Http\Controllers\ExpenseController;
+use App\Http\Controllers\ExpenseCategoryController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -236,6 +238,37 @@ Route::post('/quotations/{quotation}/convert', [QuotationController::class, 'con
         Route::post('/accounts/{moneyAccount}/adjust', [AccountController::class, 'adjust'])
             ->whereNumber('moneyAccount')->name('accounts.adjust');
     });
+
+    // ---- Expenses & Expense Categories ----
+Route::middleware('can:expenses.view')->group(function () {
+    Route::get('/expense-list', [ExpenseController::class, 'index'])
+        ->name('expense-list');
+
+    Route::get('/expense-category', [ExpenseCategoryController::class, 'index'])
+        ->name('expense-category');
+});
+
+// Expense report
+Route::get('/expense-report', [ExpenseController::class, 'report'])
+    ->middleware('can:reports.view')
+    ->name('expense-report');
+
+// Create expense
+Route::post('/expenses', [ExpenseController::class, 'store'])
+    ->middleware('can:accounts.entry')
+    ->name('expenses.store');
+
+// Manage expenses and categories
+Route::middleware('can:accounts.manage')->group(function () {
+    Route::post('/expenses/{entry}/void', [ExpenseController::class, 'void'])
+        ->name('expenses.void');
+
+    Route::post('/expense-category', [ExpenseCategoryController::class, 'store'])
+        ->name('expense-categories.store');
+
+    Route::post('/expense-category/{category}/toggle', [ExpenseCategoryController::class, 'toggle'])
+        ->name('expense-categories.toggle');
+});
 
 
     // ---- Inventory ----

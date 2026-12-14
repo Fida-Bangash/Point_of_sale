@@ -8,6 +8,6 @@ return [
     // Master data: only an office PC uploads it. A counter (cashier) PC receives it. Keep in step with the server.
     'office_only' => [
         'units', 'categories', 'brands', 'products', 'shop_settings', 'customers',
-        'quotations', 'quotation_items', 'money_accounts', 'account_entries', 'cash_adjustments', 'users',
+        'quotations', 'quotation_items', 'expense_categories', 'money_accounts', 'account_entries', 'cash_adjustments', 'users',
     ],
 ];
