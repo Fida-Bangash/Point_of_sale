@@ -1,0 +1,66 @@
+<?php
+
+namespace App\Services;
+
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Profit and loss for a period, from the shop's own records (all PCs that have synced):
+ *
+ *   Net sales     = invoice totals (after discount) - value of goods returned
+ *   Cost of goods = purchase price of what was sold - purchase price of what came back onto the shelf
+ *   Gross profit  = net sales - cost of goods
+ *   Net profit    = gross profit - expenses (voided expenses left out, each counted on the day it was paid)
+ *
+ * An exchange is a return plus a new sale, so it is counted through those two.
+ */
+class ProfitLossService
+{
+    public function __construct(private readonly ExpenseService $expenses)
+    {
+    }
+
+    /** @param string $from Y-m-d  @param string $to Y-m-d */
+    public function forPeriod(string $from, string $to): array
+    {
+        $start = $from . ' 00:00:00';
+        $end   = $to . ' 23:59:59';
+
+        $sales = (float) DB::table('sales')->whereBetween('sold_at', [$start, $end])->sum('total');
+        $invoices = (int) DB::table('sales')->whereBetween('sold_at', [$start, $end])->count();
+
+        $returns = (float) DB::table('sale_returns')->whereBetween('returned_at', [$start, $end])->sum('refund_total');
+
+        $soldCost = (float) DB::table('sale_items')
+            ->join('sales', 'sales.id', '=', 'sale_items.sale_id')
+            ->whereBetween('sales.sold_at', [$start, $end])
+            ->sum(DB::raw('sale_items.quantity * sale_items.purchase_price'));
+
+        $returnedCost = (float) DB::table('sale_return_items')
+            ->join('sale_returns', 'sale_returns.id', '=', 'sale_return_items.sale_return_id')
+            ->whereBetween('sale_returns.returned_at', [$start, $end])
+            ->where('sale_return_items.restocked', true)
+            ->sum(DB::raw('sale_return_items.quantity * sale_return_items.purchase_price'));
+
+        $filters  = ['from' => $from, 'to' => $to];
+        $netSales = round($sales - $returns, 2) + 0.0;   // "+ 0.0": never show -0.00
+        $cost     = round($soldCost - $returnedCost, 2) + 0.0;
+        $gross    = round($netSales - $cost, 2) + 0.0;
+        $expenses = $this->expenses->total($filters);
+
+        return [
+            'from'          => $from,
+            'to'            => $to,
+            'invoices'      => $invoices,
+            'sales'         => round($sales, 2),
+            'returns'       => round($returns, 2),
+            'net_sales'     => $netSales,
+            'cost_of_goods' => $cost,
+            'gross_profit'  => $gross,
+            'expenses'      => $expenses,
+            'by_category'   => $this->expenses->byCategory($filters),
+            'net_profit'    => round($gross - $expenses, 2) + 0.0,
+            'margin'        => $netSales != 0.0 ? round(($gross - $expenses) / $netSales * 100, 1) : null,
+        ];
+    }
+}

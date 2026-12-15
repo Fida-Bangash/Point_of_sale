@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\AccountEntry;
 use App\Models\CashSession;
 use App\Models\Category;
+use App\Models\ExpenseCategory;
 use App\Models\MoneyAccount;
 use App\Models\Product;
 use App\Models\Unit;
@@ -32,6 +33,9 @@ class AccountsTest extends TestCase
 
         $this->accounts = app(AccountService::class);
         $this->accounts->ensureDefaults();
+
+        ExpenseCategory::createNamed('Rent');
+        ExpenseCategory::createNamed('Electricity');
     }
 
     private function account(string $code): MoneyAccount

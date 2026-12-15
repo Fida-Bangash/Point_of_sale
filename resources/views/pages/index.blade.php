@@ -1,19 +1,20 @@
 @extends('layouts.app')
 
-@section('title', 'Dreams Pos Admin Template')
+@section('title', 'Dashboard')
 
 @section('content')
 <div class="page-wrapper">
 			<div class="content">
 				<div class="row">
+					@can('reports.view')
 					<div class="col-xl-3 col-sm-6 col-12 d-flex">
 						<div class="dash-widget w-100">
 							<div class="dash-widgetimg">
 								<span><img src="{{ asset('assets/img/icons/dash1.svg') }}" alt="img"></span>
 							</div>
 							<div class="dash-widgetcontent">
-								<h5>$<span class="counters" data-count="307144.00">$307,144.00</span></h5>
-								<h6>Total Purchase Due</h6>
+								<h5>{{ $shop->currency_symbol }} <span class="counters" data-count="{{ number_format($stats['net_profit'], 2, '.', '') }}">{{ number_format($stats['net_profit'], 2) }}</span></h5>
+								<h6>Net Profit (this month)</h6>
 							</div>
 						</div>
 					</div>
@@ -23,8 +24,8 @@
 								<span><img src="{{ asset('assets/img/icons/dash2.svg') }}" alt="img"></span>
 							</div>
 							<div class="dash-widgetcontent">
-								<h5>$<span class="counters" data-count="4385.00">$4,385.00</span></h5>
-								<h6>Total Sales Due</h6>
+								<h5>{{ $shop->currency_symbol }} <span class="counters" data-count="{{ number_format($stats['expenses'], 2, '.', '') }}">{{ number_format($stats['expenses'], 2) }}</span></h5>
+								<h6>Total Expense Amount (this month)</h6>
 							</div>
 						</div>
 					</div>
@@ -34,8 +35,8 @@
 								<span><img src="{{ asset('assets/img/icons/dash3.svg') }}" alt="img"></span>
 							</div>
 							<div class="dash-widgetcontent">
-								<h5>$<span class="counters" data-count="385656.50">$385,656.50</span></h5>
-								<h6>Total Sale Amount</h6>
+								<h5>{{ $shop->currency_symbol }} <span class="counters" data-count="{{ number_format($stats['net_sales'], 2, '.', '') }}">{{ number_format($stats['net_sales'], 2) }}</span></h5>
+								<h6>Net Sales (this month)</h6>
 							</div>
 						</div>
 					</div>
@@ -45,15 +46,16 @@
 								<span><img src="{{ asset('assets/img/icons/dash4.svg') }}" alt="img"></span>
 							</div>
 							<div class="dash-widgetcontent">
-								<h5>$<span class="counters" data-count="40000.00">$400.00</span></h5>
-								<h6>Total Expense Amount</h6>
+								<h5>{{ $shop->currency_symbol }} <span class="counters" data-count="{{ number_format($stats['gross_profit'], 2, '.', '') }}">{{ number_format($stats['gross_profit'], 2) }}</span></h5>
+								<h6>Gross Profit (this month)</h6>
 							</div>
 						</div>
 					</div>
+					@endcan
 					<div class="col-xl-3 col-sm-6 col-12 d-flex">
 						<div class="dash-count">
 							<div class="dash-counts">
-								<h4>100</h4>
+								<h4>{{ number_format($stats['customers']) }}</h4>
 								<h5>Customers</h5>
 							</div>
 							<div class="dash-imgs">
@@ -86,8 +88,8 @@
 					<div class="col-xl-3 col-sm-6 col-12 d-flex">
 						<div class="dash-count das3">
 							<div class="dash-counts">
-								<h4>170</h4>
-								<h5>Sales Invoice</h5>
+								<h4>{{ number_format($stats['invoices']) }}</h4>
+								<h5>Sales Invoices (this month)</h5>
 							</div>
 							<div class="dash-imgs">
 								<i data-feather="file"></i>

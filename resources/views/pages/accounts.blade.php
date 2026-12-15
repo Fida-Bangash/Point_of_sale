@@ -83,6 +83,9 @@
                 <div class="card">
                     <div class="card-header"><h5 class="mb-0">Record an expense</h5></div>
                     <div class="card-body">
+                        @if ($counterPc)
+                        <p class="text-muted mb-0">Expenses are recorded on the office PC. On this counter PC use Cash out in the cash drawer.</p>
+                        @else
                         <form method="POST" action="{{ route('accounts.expense') }}" class="row g-2">
                             @csrf
                             <div class="col-md-6">
@@ -95,10 +98,13 @@
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label">Category</label>
-                                <input type="text" name="category" list="expense-categories" maxlength="100" class="form-control" placeholder="Rent, electricity, tea..." value="{{ old('category') }}" required>
-                                <datalist id="expense-categories">
-                                    @foreach ($categories as $c)<option value="{{ $c }}">@endforeach
-                                </datalist>
+                                <select name="category" class="form-select" required>
+                                    <option value="">Select category</option>
+                                    @foreach ($categories as $c)<option @selected(old('category') === $c)>{{ $c }}</option>@endforeach
+                                </select>
+                                @if ($categories->isEmpty())
+                                    <small class="text-muted">Add categories on the <a href="{{ url('/expense-category') }}">Expense Categories</a> page first.</small>
+                                @endif
                             </div>
                             <div class="col-md-4">
                                 <input type="number" step="0.01" min="0.01" name="amount" class="form-control" placeholder="Amount" required>
@@ -108,6 +114,7 @@
                             </div>
                             <div class="col-md-3 d-grid"><button class="btn btn-outline-primary">Save expense</button></div>
                         </form>
+                        @endif
                     </div>
                 </div>
             </div>

@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\AccountEntry;
+use App\Models\ExpenseCategory;
 use App\Models\MoneyAccount;
 use App\Models\ShopSetting;
 use App\Services\AccountService;
 use App\Support\Cents;
+use App\Support\DeviceIdentity;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -30,8 +32,8 @@ class AccountController extends Controller
             'allAccounts' => MoneyAccount::query()->orderBy('id')->get(),
             'recent'      => AccountEntry::query()->with(['account', 'user'])
                 ->latest('entry_date')->latest('id')->limit(15)->get(),
-            'categories'  => AccountEntry::query()->whereNotNull('category')
-                ->distinct()->orderBy('category')->pluck('category'),
+            'categories'  => ExpenseCategory::query()->active()->orderBy('name')->pluck('name'),
+            'counterPc'   => DeviceIdentity::isCounter(),
             'types'       => MoneyAccount::TYPES,
             'methods'     => MoneyAccount::METHODS,
         ]);

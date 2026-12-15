@@ -289,6 +289,9 @@ class AccountService
         ?string $note,
         ?int $userId,
     ): AccountEntry {
+        $expenses = app(ExpenseService::class);
+        $expenses->assertOfficePc();
+        $category = $expenses->activeCategory($category);
         $cents = $this->positive($amount);
 
         return DB::transaction(function () use ($account, $cents, $category, $note, $userId) {
