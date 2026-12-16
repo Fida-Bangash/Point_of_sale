@@ -29,7 +29,10 @@
     </div>
 
     @include('partials.scripts')
+    @include('partials.confirm-dialog')
     @stack('scripts')
+    {{-- After each page's own select2.min.js (pushed above), before the theme starts Select2 --}}
+    @include('partials.select2-zoom-fix')
 
     <script src="{{ asset('assets/js/theme-script.js') }}"></script>
     <script>jQuery.fx.off = true;</script>

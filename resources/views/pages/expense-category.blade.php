@@ -49,7 +49,7 @@
                                 @csrf<button class="btn btn-sm btn-outline-primary">{{ $c->is_active ? 'Switch off' : 'Switch on' }}</button>
                             </form>
                             @if ($count === 0)
-                            <form method="POST" action="{{ route('expense-categories.destroy', $c) }}" onsubmit="return confirm('Delete {{ $c->name }}?')">
+                            <form method="POST" action="{{ route('expense-categories.destroy', $c) }}" data-confirm="Delete {{ $c->name }}?">
                                 @csrf @method('DELETE')<button class="btn btn-sm btn-outline-danger">Delete</button>
                             </form>
                             @endif

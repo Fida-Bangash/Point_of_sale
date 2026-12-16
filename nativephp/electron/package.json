@@ -1,6 +1,6 @@
 {
     "name": "my-pos",
-    "version": "3.0.5",
+    "version": "3.0.6",
     "description": "POS system",
     "main": "./out/main/index.js",
     "author": "Fida Ullah",

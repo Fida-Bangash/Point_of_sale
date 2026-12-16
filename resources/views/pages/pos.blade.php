@@ -1410,7 +1410,7 @@
 				const x = h('i', null, '×');
 				x.addEventListener('click', async (e) => {
 					e.stopPropagation();
-					if (!confirm('Delete this held bill?')) return;
+					if (!(await posConfirm('Delete this held bill?'))) return;
 					try {
 						await api('DELETE', HELD_BASE + '/' + b.uuid);
 						if (activeHeld === b.uuid) activeHeld = null;
@@ -1458,7 +1458,7 @@
 			if (uuid === activeHeld) return;
 			showErr('');
 			if (cart.length) {
-				if (!confirm('Put the current cart on hold and open this bill?')) return;
+				if (!(await posConfirm('Put the current cart on hold and open this bill?', { danger: false }))) return;
 				if (!(await holdBill())) return;
 			}
 			try {
@@ -1536,7 +1536,7 @@
 
 					// Over the credit limit: admin/manager may override, everyone else must stop here
 					if (data.errors && data.errors.credit_limit) {
-						if (CAN_OVERRIDE_LIMIT && confirm(first + '\n\nOverride the credit limit and complete this sale?')) {
+						if (CAN_OVERRIDE_LIMIT && (await posConfirm(first + '\n\nOverride the credit limit and complete this sale?'))) {
 							return pay(method, Object.assign({}, opts, { received: received, override: true }));
 						}
 						showErr(first + (CAN_OVERRIDE_LIMIT ? '' : ' A manager or admin must approve this sale.'));
@@ -1650,8 +1650,8 @@
 		$('v-list').addEventListener('click', () => { view = 'list'; $('v-list').classList.add('pos-on'); $('v-grid').classList.remove('pos-on'); renderProducts(); });
 
 		$('hold').addEventListener('click', holdBill);
-		$('cancel').addEventListener('click', () => {
-			if (cart.length && !confirm('Clear the whole cart?')) return;
+		$('cancel').addEventListener('click', async () => {
+			if (cart.length && !(await posConfirm('Clear the whole cart?'))) return;
 			resetSale();
 		});
 		$('cust-toggle').addEventListener('click', () => {

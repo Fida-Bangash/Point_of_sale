@@ -131,7 +131,7 @@
                     <div class="d-flex gap-2 flex-wrap">
                         @foreach($roles as $role => $label)
                             <button type="submit" form="reset-{{ $role }}" class="btn btn-outline-secondary btn-sm"
-                                    onclick="return confirm('Reset {{ $label }} to the default permissions?')">
+                                    data-confirm="Reset {{ $label }} to the default permissions?">
                                 Reset {{ $label }}
                             </button>
                         @endforeach

@@ -17,6 +17,27 @@ div#global-loader,
 .login-body {
     min-height: calc(100vh / var(--ui-zoom, 1));
 }
+
+/* The dark layer behind a popup (Bootstrap modal) is 100vw x 100vh: same problem, it covered only part
+   of the window. */
+.modal-backdrop {
+    width: calc(100vw / var(--ui-zoom, 1));
+    height: calc(100vh / var(--ui-zoom, 1));
+}
+
+/* Sidebar: the theme and the script below give its scroll box a height in pixels from the window size.
+   That depends on when the script runs (the desktop app shows and resizes its window late), and it
+   used 60px for a 66px header. The sidebar itself is already pinned from below the header to the bottom
+   of the window, so the scroll box simply fills it: no pixels, no timing, and the last links stay
+   reachable. */
+.sidebar .slimScrollDiv,
+.sidebar .sidebar-inner.slimscroll {
+    height: 100% !important;
+}
+.sidebar .slimScrollDiv {
+    flex: 1 1 auto;
+    min-height: 0;
+}
 </style>
 <script>
 (function () {

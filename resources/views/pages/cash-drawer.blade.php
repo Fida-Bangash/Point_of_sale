@@ -109,7 +109,7 @@
                         <div class="card-header"><h5 class="mb-0">Close the day</h5></div>
                         <div class="card-body">
                             <form method="POST" action="{{ route('cash-drawer.close') }}"
-                                  onsubmit="return confirm('Close the day? This cannot be undone.');">
+                                  data-confirm="Close the day? This cannot be undone.">
                                 @csrf
                                 <div class="mb-3">
                                     <label class="form-label">Cash actually counted in the drawer</label>

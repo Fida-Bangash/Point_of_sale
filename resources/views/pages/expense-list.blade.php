@@ -74,7 +74,7 @@
                         @if ($isVoided)
                             <span class="badge bg-secondary">Voided</span>
                         @elseif (! $counterPc && auth()->user()->can('accounts.manage'))
-                            <form method="POST" action="{{ route('expenses.void', $e) }}" onsubmit="return confirm('Void this expense? The money goes back to {{ $e->account?->name }}.')">
+                            <form method="POST" action="{{ route('expenses.void', $e) }}" data-confirm="Void this expense? The money goes back to {{ $e->account?->name }}.">
                                 @csrf<button class="btn btn-sm btn-outline-danger">Void</button>
                             </form>
                         @endif

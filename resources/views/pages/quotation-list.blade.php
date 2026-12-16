@@ -108,7 +108,7 @@
 									</div>
 
 									<form method="POST" action="{{ route('quotations.destroy', $quotation) }}" class="d-inline"
-										onsubmit="return confirm('Delete quotation {{ $quotation->quotation_no }}?');">
+										data-confirm="Delete quotation {{ $quotation->quotation_no }}?">
 										@csrf
 										@method('DELETE')
 										<button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>

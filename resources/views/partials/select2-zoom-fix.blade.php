@@ -1,7 +1,8 @@
 {{-- Keeps Select2 dropdowns in the right place when the page is zoomed with the app's own zoom
      (CSS "zoom" on <html>, see partials/zoom.blade.php). Select2 works out the position in screen
      pixels but the zoomed page draws it again at that size, so the list lands in the wrong spot.
-     Include this AFTER select2.min.js and BEFORE assets/js/script.js. At 100% zoom it does nothing. --}}
+     Loaded once by layouts/app.blade.php, after each page's select2.min.js and before assets/js/script.js.
+     At 100% zoom it does nothing. --}}
 <script>
 (function ($) {
 	if (!$ || !$.fn || !$.fn.select2 || !$.fn.select2.amd) { return; }

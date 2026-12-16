@@ -270,7 +270,7 @@
 	document.getElementById('q-form').addEventListener('submit', function (e) {
 		if (!cart.length) {
 			e.preventDefault();
-			alert('Add at least one product to the quotation.');
+			posAlert('Add at least one product to the quotation.');
 		}
 	});
 
