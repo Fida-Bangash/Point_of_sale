@@ -46,6 +46,13 @@ return [
             'customers.statement'      => 'View / print customer statements',
             'customers.reports'        => 'Credit reports (debtors, aging, collections)',
         ],
+        'Suppliers & purchases' => [
+            'suppliers.view'   => 'View suppliers and their khata',
+            'suppliers.manage' => 'Add and edit suppliers',
+            'suppliers.pay'    => 'Pay suppliers and take refunds (money from the accounts)',
+            'purchases.view'   => 'View purchases and purchase returns',
+            'purchases.manage' => 'Record purchases (adds stock, updates rates) and return goods',
+        ],
         'Inventory' => [
             'products.view'   => 'View products',
             'products.manage' => 'Add, edit and delete products',
@@ -102,6 +109,8 @@ return [
         'customers.payment.create' => 'page', 'customers.payment.cancel' => 'page',
         'customers.adjust' => 'page', 'customers.statement' => 'page',
         'cash.adjust' => 'page', 'accounts.entry' => 'page', 'accounts.manage' => 'page',
+        'suppliers.view' => 'menu', 'suppliers.manage' => 'page', 'suppliers.pay' => 'page',
+        'purchases.view' => 'menu', 'purchases.manage' => 'page',
 
         // Linked under "More (sample pages)": these open the template pages, which show sample data only.
         'inventory.view' => 'menu', 'reports.view' => 'menu', 'expenses.view' => 'menu', 'hr.manage' => 'menu',
@@ -120,6 +129,7 @@ return [
             'customers.payment.create', 'customers.adjust', 'customers.statement', 'customers.reports',
             'products.view', 'products.manage', 'catalog.manage', 'inventory.view',
             'reports.view', 'expenses.view', 'cash.operate', 'cash.history', 'accounts.view', 'accounts.entry',
+            'suppliers.view', 'suppliers.manage', 'suppliers.pay', 'purchases.view', 'purchases.manage',
         ],
 
         // A cashier sells, looks at sales, quotations and customers, and runs the cash drawer.
@@ -134,6 +144,7 @@ return [
 
         'stock' => [
             'products.view', 'products.manage', 'catalog.manage', 'inventory.view',
+            'suppliers.view', 'purchases.view', 'purchases.manage',
         ],
     ],
 
@@ -144,14 +155,12 @@ return [
         'warranty' => 'inventory.view', 'barcode' => 'inventory.view', 'qrcode' => 'inventory.view',
         'expired-products' => 'inventory.view', 'low-stocks' => 'inventory.view',
         'manage-stocks' => 'inventory.view', 'stock-adjustment' => 'inventory.view',
-        'stock-transfer' => 'inventory.view', 'purchase-list' => 'inventory.view',
-        'purchase-returns' => 'inventory.view', 'suppliers' => 'inventory.view',
+        'stock-transfer' => 'inventory.view',
         'warehouse' => 'inventory.view',
 
         'sales-dashboard' => 'reports.view', 'sales-report' => 'reports.view',
-        'purchase-report' => 'reports.view', 'purchase-order-report' => 'reports.view',
+        'purchase-order-report' => 'reports.view',
         'inventory-report' => 'reports.view', 'invoice-report' => 'reports.view',
-        'supplier-report' => 'reports.view',
         'income-report' => 'reports.view', 'tax-reports' => 'reports.view',
 
         'coupons' => 'expenses.view',
@@ -180,6 +189,11 @@ return [
         '/sales-returns'      => 'sales.return',
         '/exchanges'          => 'sales.exchange',
         '/customers'          => 'customers.view',
+        '/suppliers'          => 'suppliers.view',
+        '/purchases'          => 'purchases.view',
+        '/purchase-list'      => 'purchases.view',
+        '/purchase-report'    => 'reports.view',
+        '/supplier-report'    => 'reports.view',
         '/customer-report'    => 'customers.reports',
         '/product-list'       => 'products.view',
         '/add-product'        => 'products.manage',

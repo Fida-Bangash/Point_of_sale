@@ -216,9 +216,11 @@ class AccountService
             'transfers_out'     => $entry(AccountEntry::TRANSFER_OUT),   // negative
             'expenses'          => $entry(AccountEntry::EXPENSE),        // negative
             'corrections'       => $entry(AccountEntry::ADJUSTMENT),
+            'suppliers'         => $entry(AccountEntry::SUPPLIER_PAYMENT) + $entry(AccountEntry::SUPPLIER_REFUND),
             'balance'           => $opening + $sales + $payments - $reversed - $refunds + $drawer
                 + $entry(AccountEntry::TRANSFER_IN) + $entry(AccountEntry::TRANSFER_OUT)
-                + $entry(AccountEntry::EXPENSE) + $entry(AccountEntry::ADJUSTMENT),
+                + $entry(AccountEntry::EXPENSE) + $entry(AccountEntry::ADJUSTMENT)
+                + $entry(AccountEntry::SUPPLIER_PAYMENT) + $entry(AccountEntry::SUPPLIER_REFUND),
         ];
     }
 
@@ -339,6 +341,40 @@ class AccountService
                 'entry_date'       => now(),
             ]);
         });
+    }
+
+    /**
+     * Money paid to a supplier (negative) or handed back by one (positive). Same rules as any money that
+     * leaves an account: the account must be on, the till needs an open day, and the money must be there.
+     */
+    public function supplierEntry(
+        MoneyAccount $account,
+        float $amount,
+        string $note,
+        ?string $ledgerUuid,
+        ?int $userId,
+    ): AccountEntry {
+        $cents = Cents::from(abs($amount));
+
+        if ($cents <= 0) {
+            throw ValidationException::withMessages(['amount' => 'Enter an amount greater than zero.']);
+        }
+
+        $this->assertUsable($account);
+
+        if ($amount < 0) {
+            $this->assertEnough($account, $cents);
+        }
+
+        return AccountEntry::create([
+            'money_account_id' => $account->id,
+            'user_id'          => $userId,
+            'type'             => $amount < 0 ? AccountEntry::SUPPLIER_PAYMENT : AccountEntry::SUPPLIER_REFUND,
+            'amount'           => $amount < 0 ? -round($cents / 100, 2) : round($cents / 100, 2),
+            'transfer_uuid'    => $ledgerUuid,   // links the money to its line in the supplier's khata
+            'note'             => $this->limit($note),
+            'entry_date'       => now(),
+        ]);
     }
 
     // ------------------------------------------------------------------ guards

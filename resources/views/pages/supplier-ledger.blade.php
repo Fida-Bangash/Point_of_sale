@@ -1,0 +1,157 @@
+@extends('layouts.app')
+
+@section('title', 'Supplier khata')
+
+@push('styles')
+<style>
+	.sl-head { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: flex-start; }
+	.sl-balance { padding: 16px 22px; border-radius: 12px; border: 1px solid #edf0f4; background: #fff; min-width: 220px; }
+	.sl-balance h3 { margin: 0; font-size: 24px; font-weight: 700; }
+	.sl-balance p { margin: 2px 0 0; color: #6b7280; font-size: 13px; }
+	.sl-owe { color: #ea5455; }
+	.sl-advance { color: #28c76f; }
+	.sl-sub { color: #6b7280; font-size: 13px; }
+	.amt-up { color: #ea5455; font-weight: 600; }
+	.amt-down { color: #28c76f; font-weight: 600; }
+	.field-note { display: block; margin-top: 4px; color: #6b7280; font-size: 12px; }
+	@media print { .sl-actions, .page-btn, .alert { display: none !important; } }
+</style>
+@endpush
+
+@section('content')
+@php $symbol = $shop->currency_symbol ?: 'Rs'; @endphp
+<div class="page-wrapper">
+	<div class="content">
+
+		@if(session('status'))
+		<div class="alert alert-success alert-dismissible fade show" role="alert">
+			{{ session('status') }}
+			<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+		</div>
+		@endif
+
+		@if($errors->any() && ! old('_form'))
+		<div class="alert alert-danger">{{ $errors->first() }}</div>
+		@endif
+
+		<div class="page-header">
+			<div class="page-title">
+				<h4>{{ $supplier->name }}</h4>
+				<h6>Supplier khata @unless($supplier->is_active) <span class="badge badge-linedanger ms-1">Inactive</span> @endunless</h6>
+			</div>
+			<div class="page-btn d-flex gap-2 d-print-none">
+				@if($canBuy)
+				<a href="{{ route('purchases.create', ['supplier_id' => $supplier->id]) }}" class="btn btn-primary">New purchase</a>
+				@endif
+				@if($canPay)
+				<button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#pay-supplier">Pay supplier</button>
+				@endif
+				<a href="{{ route('suppliers') }}" class="btn btn-outline-secondary">Back to suppliers</a>
+				<button type="button" class="btn btn-outline-primary" onclick="window.print()">Print</button>
+			</div>
+		</div>
+
+		<div class="card"><div class="card-body sl-head">
+			<div class="sl-sub">
+				@if($supplier->company)<div><strong>{{ $supplier->company }}</strong></div>@endif
+				<div>Phone: {{ $supplier->phone ?: '-' }}</div>
+				@if($supplier->email)<div>Email: {{ $supplier->email }}</div>@endif
+				@if($supplier->city || $supplier->address)<div>{{ collect([$supplier->address, $supplier->city])->filter()->implode(', ') }}</div>@endif
+				@if($supplier->notes)<div class="mt-1">{{ $supplier->notes }}</div>@endif
+			</div>
+			<div class="sl-balance">
+				@if($balance > 0)
+					<h3 class="sl-owe">{{ $symbol }} {{ number_format($balance, 2) }}</h3><p>You owe this supplier</p>
+				@elseif($balance < 0)
+					<h3 class="sl-advance">{{ $symbol }} {{ number_format(abs($balance), 2) }}</h3><p>Advance paid to this supplier</p>
+				@else
+					<h3>{{ $symbol }} 0.00</h3><p>Nothing owed</p>
+				@endif
+			</div>
+		</div></div>
+
+		<div class="card"><div class="card-body">
+			<div class="table-responsive"><table class="table">
+				<thead><tr><th>Date</th><th>Type</th><th>Note</th><th>By</th><th class="text-end">Amount</th><th class="text-end">Balance</th></tr></thead>
+				<tbody>
+				@forelse($rows as $row)
+					@php $e = $row['entry']; $amount = (float) $e->amount; @endphp
+					<tr>
+						<td>{{ $e->entry_date?->format('d M Y, h:i A') }}</td>
+						<td>{{ $e->typeLabel() }}</td>
+						<td>
+							{{ $e->note ?: '-' }}
+							@if($e->ref_uuid && isset($links[$e->ref_uuid]))
+								<a href="{{ route('purchases.show', $links[$e->ref_uuid]) }}" class="ms-1 d-print-none">View</a>
+							@endif
+						</td>
+						<td>{{ $e->user?->name ?: '-' }}</td>
+						<td class="text-end {{ $amount >= 0 ? 'amt-up' : 'amt-down' }}">{{ $amount >= 0 ? '+' : '-' }} {{ $symbol }} {{ number_format(abs($amount), 2) }}</td>
+						<td class="text-end">{{ $symbol }} {{ number_format($row['balance'], 2) }}</td>
+					</tr>
+				@empty
+					<tr><td colspan="6" class="text-center text-muted">No entries yet. Purchases and payments will show here.</td></tr>
+				@endforelse
+				</tbody>
+			</table></div>
+			<small class="text-muted">+ means you owe the supplier more (opening balance, purchases, refunds received). − means you owe less (payments, goods sent back).</small>
+		</div></div>
+
+	</div>
+</div>
+
+@if($canPay)
+<div class="modal fade" id="pay-supplier" tabindex="-1" aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered">
+		<div class="modal-content">
+			<form method="POST" action="{{ route('suppliers.payments.store', $supplier) }}">
+				@csrf
+				<input type="hidden" name="_form" value="pay-supplier">
+				<div class="modal-header">
+					<h4 class="modal-title">Pay {{ $supplier->name }}</h4>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+				<div class="modal-body">
+					@if(old('_form') === 'pay-supplier' && $errors->any())
+					<div class="alert alert-danger">{{ $errors->first() }}</div>
+					@endif
+					<div class="mb-3">
+						<label class="form-label">Amount <span class="text-danger">*</span></label>
+						<input type="number" step="0.01" min="0.01" name="amount" class="form-control" required
+							value="{{ old('amount', $balance > 0 ? number_format($balance, 2, '.', '') : '') }}">
+						<span class="field-note">You owe {{ $symbol }} {{ number_format(max($balance, 0), 2) }}. Paying more is kept as an advance.</span>
+					</div>
+					<div class="mb-3">
+						<label class="form-label">Paid from <span class="text-danger">*</span></label>
+						<select name="money_account_id" class="form-select" required>
+							@foreach($accounts as $acc)
+							<option value="{{ $acc->id }}" @selected((int) old('money_account_id') === $acc->id)>{{ $acc->name }}</option>
+							@endforeach
+						</select>
+						<span class="field-note">The money leaves this account. Paying from the Till needs an open day.</span>
+					</div>
+					<div class="mb-0">
+						<label class="form-label">Note</label>
+						<input type="text" name="note" maxlength="200" class="form-control" value="{{ old('note') }}" placeholder="e.g. cheque no, paid to salesman">
+					</div>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+					<button type="submit" class="btn btn-success">Save payment</button>
+				</div>
+			</form>
+		</div>
+	</div>
+</div>
+@endif
+@endsection
+
+@push('scripts')
+@if(old('_form') === 'pay-supplier' && $errors->any())
+<script>
+	document.addEventListener('DOMContentLoaded', function () {
+		bootstrap.Modal.getOrCreateInstance(document.getElementById('pay-supplier')).show();
+	});
+</script>
+@endif
+@endpush

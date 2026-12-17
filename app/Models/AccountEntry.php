@@ -24,12 +24,16 @@ class AccountEntry extends Model
     public const TRANSFER_OUT = 'transfer_out';
     public const EXPENSE      = 'expense';
     public const ADJUSTMENT   = 'adjustment';
+    public const SUPPLIER_PAYMENT = 'supplier_payment';   // negative: paid to a supplier
+    public const SUPPLIER_REFUND  = 'supplier_refund';    // positive: a supplier paid back for returned goods
 
     public const TYPE_LABELS = [
         self::TRANSFER_IN  => 'Transfer in',
         self::TRANSFER_OUT => 'Transfer out',
         self::EXPENSE      => 'Expense',
         self::ADJUSTMENT   => 'Correction',
+        self::SUPPLIER_PAYMENT => 'Supplier payment',
+        self::SUPPLIER_REFUND  => 'Supplier refund',
     ];
 
     /** Matches 'account_entries' in the server's sync.append_only. */

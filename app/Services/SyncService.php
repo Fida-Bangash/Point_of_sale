@@ -57,6 +57,12 @@ class SyncService
         'money_accounts'  => MoneyAccount::class,
         'account_entries' => AccountEntry::class,
         'expense_categories' => \App\Models\ExpenseCategory::class,
+        'suppliers'          => \App\Models\Supplier::class,
+        'supplier_ledger'    => \App\Models\SupplierLedger::class,   // after suppliers: each line needs its supplier
+        'purchases'             => \App\Models\Purchase::class,
+        'purchase_items'        => \App\Models\PurchaseItem::class,
+        'purchase_returns'      => \App\Models\PurchaseReturn::class,
+        'purchase_return_items' => \App\Models\PurchaseReturnItem::class,
     ];
 
     public const IMAGE_COLUMNS = ['products' => 'image', 'shop_settings' => 'logo'];

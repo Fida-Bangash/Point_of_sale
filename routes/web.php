@@ -34,6 +34,9 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\ProfitLossController;
 use App\Http\Controllers\ExpenseCategoryController;
+use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\PurchaseController;
+use App\Http\Controllers\PurchaseReportController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -161,6 +164,37 @@ Route::post('/quotations/{quotation}/convert', [QuotationController::class, 'con
         Route::post('/sales/{sale}/exchange', [ExchangeController::class, 'store'])->name('sales.exchange.store');
     });
 
+    // ---- Suppliers ----
+    Route::middleware('can:suppliers.view')->group(function () {
+        Route::get('/suppliers', [SupplierController::class, 'index'])->name('suppliers');
+        Route::get('/suppliers/{supplier}/ledger', [SupplierController::class, 'ledger'])
+            ->whereNumber('supplier')->name('suppliers.ledger');
+    });
+
+    Route::middleware('can:suppliers.manage')->group(function () {
+        Route::post('/suppliers', [SupplierController::class, 'store'])->name('suppliers.store');
+        Route::put('/suppliers/{supplier}', [SupplierController::class, 'update'])
+            ->whereNumber('supplier')->name('suppliers.update');
+    });
+
+    Route::post('/suppliers/{supplier}/payments', [SupplierController::class, 'pay'])
+        ->whereNumber('supplier')->middleware('can:suppliers.pay')->name('suppliers.payments.store');
+
+    // ---- Purchases ----
+    Route::middleware('can:purchases.view')->group(function () {
+        Route::get('/purchases', [PurchaseController::class, 'index'])->name('purchases');
+        Route::redirect('/purchase-list', '/purchases');   // the old theme link
+        Route::get('/purchases/{purchase}', [PurchaseController::class, 'show'])
+            ->whereNumber('purchase')->name('purchases.show');
+    });
+
+    Route::middleware('can:purchases.manage')->group(function () {
+        Route::get('/purchases/create', [PurchaseController::class, 'create'])->name('purchases.create');
+        Route::post('/purchases', [PurchaseController::class, 'store'])->name('purchases.store');
+        Route::post('/purchases/{purchase}/returns', [PurchaseController::class, 'storeReturn'])
+            ->whereNumber('purchase')->name('purchases.returns.store');
+    });
+
     // ---- Customers & credit ----
     Route::middleware('can:customers.view')->group(function () {
         Route::get('/customers', [CustomerController::class, 'index'])->name('customers');
@@ -251,6 +285,9 @@ Route::post('/quotations/{quotation}/convert', [QuotationController::class, 'con
     Route::middleware('can:reports.view')->group(function () {
         Route::get('/expense-report', [ExpenseController::class, 'report'])->name('expense-report');
         Route::get('/profit-and-loss', ProfitLossController::class)->name('profit-and-loss');
+        Route::get('/purchase-report', [PurchaseReportController::class, 'purchases'])->name('purchase-report');
+        Route::get('/supplier-report', [PurchaseReportController::class, 'suppliers'])->name('supplier-report');
+        Route::get('/supplier-report.csv', [PurchaseReportController::class, 'suppliersCsv'])->name('supplier-report.csv');
     });
 
     Route::post('/expenses', [ExpenseController::class, 'store'])

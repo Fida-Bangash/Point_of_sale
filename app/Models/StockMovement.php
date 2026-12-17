@@ -28,12 +28,16 @@ class StockMovement extends Model
     public const SALE       = 'sale';
     public const RETURN     = 'return';
     public const ADJUSTMENT = 'adjustment';   // restock or a manual correction
+    public const PURCHASE   = 'purchase';     // + bought from a supplier
+    public const PURCHASE_RETURN = 'purchase_return';   // - sent back to the supplier
 
     public const TYPE_LABELS = [
         self::OPENING    => 'Opening stock',
         self::SALE       => 'Sale',
         self::RETURN     => 'Return',
         self::ADJUSTMENT => 'Stock change',
+        self::PURCHASE   => 'Purchase',
+        self::PURCHASE_RETURN => 'Returned to supplier',
     ];
 
     /** Matches 'stock_movements' in the server's sync.append_only. */
@@ -76,7 +80,7 @@ class StockMovement extends Model
             'user_id'    => auth()->id(),
             'type'       => $type,
             'quantity'   => round($quantity, 3),
-            'ref_type'   => in_array($type, [self::SALE, self::RETURN], true) ? $type : null,
+            'ref_type'   => in_array($type, [self::SALE, self::RETURN, self::PURCHASE, self::PURCHASE_RETURN], true) ? $type : null,
             'ref_uuid'   => $refUuid,
             'note'       => $note,
             'moved_at'   => now(),

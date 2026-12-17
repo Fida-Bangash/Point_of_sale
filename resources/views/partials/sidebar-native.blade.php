@@ -75,6 +75,34 @@
 				</li>
 				@endif
 
+				@if($u->can('suppliers.view') || $u->can('purchases.view') || $u->can('reports.view'))
+				<li class="submenu-open">
+					<h6 class="submenu-hdr">Purchases</h6>
+					<ul>
+						@can('purchases.manage')
+						@unless(\App\Support\DeviceIdentity::isCounter())
+						<li><a href="{{ route('purchases.create') }}" class="{{ request()->is('purchases/create') ? 'active' : '' }}"><i
+									data-feather="plus-circle"></i><span>New Purchase</span></a></li>
+						@endunless
+						@endcan
+						@can('purchases.view')
+						<li><a href="{{ url('/purchases') }}" class="{{ request()->is('purchases') || request()->is('purchases/[0-9]*') ? 'active' : '' }}"><i
+									data-feather="shopping-bag"></i><span>Purchases</span></a></li>
+						@endcan
+						@can('suppliers.view')
+						<li><a href="{{ url('/suppliers') }}" class="{{ request()->is('suppliers*') ? 'active' : '' }}"><i
+									data-feather="truck"></i><span>Suppliers</span></a></li>
+						@endcan
+						@can('reports.view')
+						<li><a href="{{ url('/purchase-report') }}" class="{{ request()->is('purchase-report') ? 'active' : '' }}"><i
+									data-feather="bar-chart"></i><span>Purchase Report</span></a></li>
+						<li><a href="{{ url('/supplier-report') }}" class="{{ request()->is('supplier-report') ? 'active' : '' }}"><i
+									data-feather="file-text"></i><span>Supplier Report</span></a></li>
+						@endcan
+					</ul>
+				</li>
+				@endif
+
 				@if($u->canAnyPath(['/manage-stocks', '/sales-report', '/expense-list', '/employees-list']))
 				<li class="submenu-open">
 					<h6 class="submenu-hdr">More (sample pages)</h6>
@@ -84,16 +112,10 @@
 										data-feather="layers"></i><span>Manage Stock</span></a></li>
 						<li><a href="{{ url('/low-stocks') }}" class="{{ request()->is('low-stocks') ? 'active' : '' }}"><i
 										data-feather="alert-triangle"></i><span>Low Stocks</span></a></li>
-						<li><a href="{{ url('/purchase-list') }}" class="{{ request()->is('purchase-list') ? 'active' : '' }}"><i
-										data-feather="shopping-bag"></i><span>Purchases</span></a></li>
-						<li><a href="{{ url('/suppliers') }}" class="{{ request()->is('suppliers') ? 'active' : '' }}"><i
-										data-feather="truck"></i><span>Suppliers</span></a></li>
 						@endcan
 						@can('reports.view')
 						<li><a href="{{ url('/sales-report') }}" class="{{ request()->is('sales-report') ? 'active' : '' }}"><i
 										data-feather="bar-chart-2"></i><span>Sales Report</span></a></li>
-						<li><a href="{{ url('/purchase-report') }}" class="{{ request()->is('purchase-report') ? 'active' : '' }}"><i
-										data-feather="bar-chart"></i><span>Purchase Report</span></a></li>
 						<li><a href="{{ url('/inventory-report') }}" class="{{ request()->is('inventory-report') ? 'active' : '' }}"><i
 										data-feather="pie-chart"></i><span>Inventory Report</span></a></li>
 						<li><a href="{{ url('/profit-and-loss') }}" class="{{ request()->is('profit-and-loss') ? 'active' : '' }}"><i

@@ -1,317 +1,109 @@
 @extends('layouts.app')
-
-@section('title', 'Dreams Pos Admin Template')
+@section('title', 'Purchase Report')
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('assets/css/dataTables.bootstrap5.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/plugins/summernote/summernote-bs4.min.css') }}">
+<style>
+    .pr-stat { padding: 16px 20px; border: 1px solid #edf0f4; border-radius: 12px; background: #fff; height: 100%; }
+    .pr-stat h3 { margin: 0; font-size: 20px; font-weight: 700; }
+    .pr-stat p { margin: 2px 0 0; color: #6b7280; font-size: 13px; }
+    @media print { .d-print-none { display: none !important; } }
+</style>
 @endpush
 
 @section('content')
-<div class="page-wrapper">
-				<div class="content">
-					<div class="page-header">
-						<div class="add-item d-flex">
-							<div class="page-title">
-								<h4>Purchase Report</h4>
-								<h6>Manage Your Purchase Report</h6>
-							</div>
-						</div>
-						<ul class="table-top-head">
-							<li>
-								<a data-bs-toggle="tooltip" data-bs-placement="top" title="Pdf"><img src="{{ asset('assets/img/icons/pdf.svg') }}" alt="img"></a>
-							</li>
-							<li>
-								<a data-bs-toggle="tooltip" data-bs-placement="top" title="Excel"><img src="{{ asset('assets/img/icons/excel.svg') }}" alt="img"></a>
-							</li>
-							<li>
-								<a data-bs-toggle="tooltip" data-bs-placement="top" title="Print"><i data-feather="printer" class="feather-rotate-ccw"></i></a>
-							</li>
-							<li>
-								<a data-bs-toggle="tooltip" data-bs-placement="top" title="Refresh"><i data-feather="rotate-ccw" class="feather-rotate-ccw"></i></a>
-							</li>
-							<li>
-								<a data-bs-toggle="tooltip" data-bs-placement="top" title="Collapse" id="collapse-header"><i data-feather="chevron-up" class="feather-chevron-up"></i></a>
-							</li>
-						</ul>
-					</div>
-					
+@php
+    $qty  = fn ($v) => \App\Models\Product::trimNumber($v);
+    $from = \Illuminate\Support\Carbon::parse($filters['from'])->format('d M Y');
+    $to   = \Illuminate\Support\Carbon::parse($filters['to'])->format('d M Y');
+@endphp
+<div class="page-wrapper"><div class="content">
+    <div class="page-header">
+        <div class="page-title">
+            <h4>Purchase Report</h4>
+            <h6>{{ $from }} to {{ $to }}@if($filters['supplier_id']), {{ $suppliers->firstWhere('id', $filters['supplier_id'])?->name }}@endif</h6>
+        </div>
+        <div class="page-btn d-flex gap-2 d-print-none">
+            <a href="{{ route('supplier-report', ['from' => $filters['from'], 'to' => $filters['to']]) }}" class="btn btn-outline-secondary">Supplier Report</a>
+            <button type="button" class="btn btn-outline-primary" onclick="window.print()">Print</button>
+        </div>
+    </div>
 
-					<!-- /product list -->
-					<div class="card table-list-card">
-						<div class="card-body">
-							<div class="table-top">
-								<div class="search-set">
-									<div class="search-input">
-										<a href="" class="btn btn-searchset"><i data-feather="search" class="feather-search"></i></a>
-									</div>
-								</div>
-								<div class="search-path">
-									<div class="d-flex align-items-center">
-										<a class="btn btn-filter" id="filter_search">
-											<i data-feather="filter" class="filter-icon"></i>
-											<span><img src="{{ asset('assets/img/icons/closes.svg') }}" alt="img"></span>
-										</a>
-										
-									</div>
-									
-								</div>
-								<div class="form-sort">
-									<i data-feather="sliders" class="info-img"></i>
-									<select class="select">
-										<option>Sort by Date</option>
-										<option>25 9 23</option>
-										<option>12 9 23</option>
-									</select>
-								</div>
-							</div>
-							<!-- /Filter -->
-							<div class="card" id="filter_inputs">
-								<div class="card-body pb-0">
-									<div class="row">
-										<div class="col-lg-3">
-											<div class="input-blocks">
-												<i data-feather="box" class="info-img"></i>
-												<select class="select">
-													<option>Choose Product</option>
-													<option>Bold V3.2</option>
-													<option>Nike Jordan</option>
-												</select>
-											</div>
-										</div>
-										<div class="col-lg-9 col-sm-6 col-12">
-											<div class="input-blocks">
-												<a class="btn btn-filters ms-auto"> <i data-feather="search" class="feather-search"></i> Search </a>
-											</div>
-										</div>
-									</div>
-								</div>
-							</div>
-							<!-- /Filter -->
-							<div class="table-responsive">
-								<table class="table  datanew">
-									<thead>
-										<tr>
-											<th class="no-sort">
-												<label class="checkboxs">
-													<input type="checkbox" id="select-all">
-													<span class="checkmarks"></span>
-												</label>
-											</th>
-											<th>Product Name</th>
-											<th>Purchase Amount</th>
-											<th>Purchase Qty</th>
-											<th>Instock Qty</th>
-										</tr>
-									</thead>
-									<tbody>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td class="productimgname">
-												<div class="view-product me-2">
-													<a href="javascript:void(0);">
-														<img src="{{ asset('assets/img/products/stock-img-01.png') }}" alt="product">
-													</a>
-												</div>
-												<a href="javascript:void(0);">Lenovo 3rd Generation</a>
-											</td>
-											<td>$5000</td>
-											<td>500</td>
-											<td>100</td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td class="productimgname">
-												<div class="view-product me-2">
-													<a href="javascript:void(0);">
-														<img src="{{ asset('assets/img/products/stock-img-06.png') }}" alt="product">
-													</a>
-												</div>
-												<a href="javascript:void(0);">Bold V3.2</a>
-											</td>
-											<td>$1000</td>
-											<td>200</td>
-											<td>150</td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td class="productimgname">
-												<div class="view-product me-2">
-													<a href="javascript:void(0);">
-														<img src="{{ asset('assets/img/products/stock-img-02.png') }}" alt="product">
-													</a>
-												</div>
-												<a href="javascript:void(0);">Nike Jordan</a>
-											</td>
-											<td>$2000</td>
-											<td>350</td>
-											<td>200</td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td class="productimgname">
-												<div class="view-product me-2">
-													<a href="javascript:void(0);">
-														<img src="{{ asset('assets/img/products/stock-img-03.png') }}" alt="product">
-													</a>
-												</div>
-												<a href="javascript:void(0);">Apple Series 5 Watch</a>
-											</td>
-											<td>$500</td>
-											<td>120</td>
-											<td>50</td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td class="productimgname">
-												<div class="view-product me-2">
-													<a href="javascript:void(0);">
-														<img src="{{ asset('assets/img/products/stock-img-04.png') }}" alt="product">
-													</a>
-												</div>
-												<a href="javascript:void(0);">Amazon Echo Dot</a>
-											</td>
-											<td>$100</td>
-											<td>400</td>
-											<td>320</td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td class="productimgname">
-												<div class="view-product me-2">
-													<a href="javascript:void(0);">
-														<img src="{{ asset('assets/img/products/stock-img-05.png') }}" alt="product">
-													</a>
-												</div>
-												<a href="javascript:void(0);">Lobar Handy</a>
-											</td>
-											<td>$1500</td>
-											<td>170</td>
-											<td>80</td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td class="productimgname">
-												<div class="view-product me-2">
-													<a href="javascript:void(0);">
-														<img src="{{ asset('assets/img/products/expire-product-01.png') }}" alt="product">
-													</a>
-												</div>
-												<a href="javascript:void(0);">Red Premium Handy</a>
-											</td>
-											<td>$800</td>
-											<td>320</td>
-											<td>180</td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td class="productimgname">
-												<div class="view-product me-2">
-													<a href="javascript:void(0);">
-														<img src="{{ asset('assets/img/products/expire-product-02.png') }}" alt="product">
-													</a>
-												</div>
-												<a href="javascript:void(0);">Iphone 14 Pro</a>
-											</td>
-											<td>$1200</td>
-											<td>270</td>
-											<td>120</td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td class="productimgname">
-												<div class="view-product me-2">
-													<a href="javascript:void(0);">
-														<img src="{{ asset('assets/img/products/expire-product-03.png') }}" alt="product">
-													</a>
-												</div>
-												<a href="javascript:void(0);">Black Slim 200</a>
-											</td>
-											<td>$600</td>
-											<td>180</td>
-											<td>70</td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td class="productimgname">
-												<div class="view-product me-2">
-													<a href="javascript:void(0);">
-														<img src="{{ asset('assets/img/products/expire-product-04.png') }}" alt="product">
-													</a>
-												</div>
-												<a href="javascript:void(0);">Woodcraft Sandal</a>
-											</td>
-											<td>$300</td>
-											<td>450</td>
-											<td>300</td>
-										</tr>
-									</tbody>
-								</table>
-							</div>
-						</div>
-					</div>
-					<!-- /product list -->
-				</div>
-			</div>
+    <div class="card d-print-none"><div class="card-body">
+        <form class="row g-2">
+            <div class="col-md-3"><input type="date" name="from" value="{{ $filters['from'] }}" class="form-control"></div>
+            <div class="col-md-3"><input type="date" name="to" value="{{ $filters['to'] }}" class="form-control"></div>
+            <div class="col-md-4"><select name="supplier_id" class="form-select">
+                <option value="">All suppliers</option>
+                @foreach ($suppliers as $s)<option value="{{ $s->id }}" @selected($filters['supplier_id'] === $s->id)>{{ $s->name }}</option>@endforeach
+            </select></div>
+            <div class="col-md-2 d-grid"><button class="btn btn-primary">Show</button></div>
+        </form>
+        @if($errors->any())<div class="text-danger mt-2">{{ $errors->first() }}</div>@endif
+    </div></div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-3"><div class="pr-stat"><h3>{{ $shop->money($totals['total']) }}</h3><p>Bought ({{ $totals['count'] }} purchases)</p></div></div>
+        <div class="col-md-3"><div class="pr-stat"><h3>{{ $shop->money($totals['returned']) }}</h3><p>Goods returned</p></div></div>
+        <div class="col-md-3"><div class="pr-stat"><h3>{{ $shop->money($totals['net']) }}</h3><p>Net purchases</p></div></div>
+        <div class="col-md-3"><div class="pr-stat"><h3>{{ $shop->money($totals['on_credit']) }}</h3><p>Bought on credit (khata)</p></div></div>
+    </div>
+
+    <div class="card"><div class="card-body">
+        <table class="table table-sm mb-0">
+            <tbody>
+                <tr><td>Bill amount before discount</td><td class="text-end">{{ $shop->money($totals['subtotal']) }}</td></tr>
+                <tr><td>Discount received</td><td class="text-end">- {{ $shop->money($totals['discount']) }}</td></tr>
+                <tr><th>Purchases</th><th class="text-end">{{ $shop->money($totals['total']) }}</th></tr>
+                <tr><td>Paid at the time of purchase</td><td class="text-end">{{ $shop->money($totals['paid']) }}</td></tr>
+                <tr><td>Goods returned to suppliers</td><td class="text-end">- {{ $shop->money($totals['returned']) }}</td></tr>
+                <tr><td>Money received back for returns</td><td class="text-end">{{ $shop->money($totals['refunds']) }}</td></tr>
+                <tr><th>Net purchases</th><th class="text-end">{{ $shop->money($totals['net']) }}</th></tr>
+            </tbody>
+        </table>
+    </div></div>
+
+    @if($bySupplier->isNotEmpty())
+    <div class="card"><div class="card-body">
+        <h5 class="mb-3">By supplier</h5>
+        <div class="table-responsive"><table class="table">
+            <thead><tr><th>Supplier</th><th class="text-end">Purchases</th><th class="text-end">Bought</th><th class="text-end">Paid then</th><th class="text-end">Returned</th><th class="text-end">Net</th><th class="text-end">Share</th></tr></thead>
+            <tbody>
+            @foreach ($bySupplier as $r)
+                <tr>
+                    <td><a href="{{ route('purchase-report', ['from' => $filters['from'], 'to' => $filters['to'], 'supplier_id' => $r->supplier_id]) }}">{{ $r->name }}</a></td>
+                    <td class="text-end">{{ $r->count }}</td>
+                    <td class="text-end">{{ $shop->money($r->total) }}</td>
+                    <td class="text-end">{{ $shop->money($r->paid) }}</td>
+                    <td class="text-end">{{ $shop->money($r->returned) }}</td>
+                    <td class="text-end">{{ $shop->money($r->net) }}</td>
+                    <td class="text-end">{{ $totals['net'] > 0 ? number_format($r->net / $totals['net'] * 100, 1) : '0.0' }}%</td>
+                </tr>
+            @endforeach
+            </tbody>
+        </table></div>
+    </div></div>
+    @endif
+
+    <div class="card"><div class="card-body">
+        <h5 class="mb-3">By product</h5>
+        <div class="table-responsive"><table class="table">
+            <thead><tr><th>Product</th><th class="text-end">Qty bought</th><th class="text-end">Average rate</th><th class="text-end">Amount</th><th class="text-end">Qty returned</th><th class="text-end">Returned</th></tr></thead>
+            <tbody>
+            @forelse ($byProduct as $r)
+                <tr>
+                    <td>{{ $r->name }}</td>
+                    <td class="text-end">{{ $qty($r->qty) }}</td>
+                    <td class="text-end">{{ $shop->money($r->avg_rate) }}</td>
+                    <td class="text-end">{{ $shop->money($r->total) }}</td>
+                    <td class="text-end">{{ $r->returned_qty > 0 ? $qty($r->returned_qty) : '-' }}</td>
+                    <td class="text-end">{{ $r->returned > 0 ? $shop->money($r->returned) : '-' }}</td>
+                </tr>
+            @empty
+                <tr><td colspan="6" class="text-center text-muted">No purchases in these dates.</td></tr>
+            @endforelse
+            </tbody>
+        </table></div>
+        <small class="text-muted">Average rate is before the bill discount. Returns are counted on the day the goods went back.</small>
+    </div></div>
+</div></div>
 @endsection
-
-@push('scripts')
-<script src="{{ asset('assets/js/jquery.dataTables.min.js') }}"></script>
-<script src="{{ asset('assets/js/dataTables.bootstrap5.min.js') }}"></script>
-<script src="{{ asset('assets/js/moment.min.js') }}"></script>
-<script src="{{ asset('assets/js/bootstrap-datetimepicker.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/summernote/summernote-bs4.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/select2/js/select2.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/sweetalert/sweetalert2.all.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/sweetalert/sweetalerts.min.js') }}"></script>
-@endpush

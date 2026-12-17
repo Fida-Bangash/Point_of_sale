@@ -1,801 +1,422 @@
 @extends('layouts.app')
 
-@section('title', 'Dreams Pos Admin Template')
+@section('title', 'Suppliers')
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('assets/css/dataTables.bootstrap5.min.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/css/dataTables.bootstrap5.min.css') }}">
+<style>
+	.sup-stat { display: flex; align-items: center; gap: 14px; padding: 18px 20px; border: 1px solid #edf0f4; border-radius: 12px; background: #fff; height: 100%; }
+	.sup-stat .stat-icon { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+	.sup-stat .stat-icon svg { width: 22px; height: 22px; }
+	.sup-stat h3 { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.1; }
+	.sup-stat p { margin: 2px 0 0; color: #6b7280; font-size: 13px; }
+	.stat-total { background: #fff4e6; color: #ff9f43; }
+	.stat-owed { background: #fdeaea; color: #ea5455; }
+	.stat-clear { background: #e8f7ee; color: #28c76f; }
+	.bal-owe { color: #ea5455; font-weight: 600; }
+	.bal-advance { color: #28c76f; font-weight: 600; }
+	.sup-sub { display: block; color: #6b7280; font-size: 12px; }
+	.page-alert { display: flex; align-items: center; gap: 10px; }
+	.page-alert svg { width: 18px; height: 18px; }
+	.field-note { display: block; margin-top: 4px; color: #6b7280; font-size: 12px; }
+	.required-star { color: #ea5455; }
+	.modal-body .alert { margin-bottom: 16px; }
+</style>
 @endpush
 
 @section('content')
+@php
+	$symbol    = $shop->currency_symbol ?: 'Rs';
+	$owed      = $suppliers->filter(fn ($s) => (float) $s->balance > 0);
+	$totalOwed = round((float) $owed->sum('balance'), 2);
+	$addOld    = old('_form') === 'add-supplier';
+	$editOld   = old('_form') === 'edit-supplier';
+	$oldEdit   = \Illuminate\Support\Arr::only(old() ?? [], ['name', 'company', 'phone', 'email', 'city', 'address', 'notes']);
+@endphp
+
 <div class="page-wrapper">
-				<div class="content">
-					<div class="page-header">
-						<div class="add-item d-flex">
-							<div class="page-title">
-								<h4>Supplier List</h4>
-								<h6>Manage Your Supplier</h6>
-							</div>
-						</div>
-						<ul class="table-top-head">
-							<li>
-								<a data-bs-toggle="tooltip" data-bs-placement="top" title="Pdf"><img src="{{ asset('assets/img/icons/pdf.svg') }}" alt="img"></a>
-							</li>
-							<li>
-								<a data-bs-toggle="tooltip" data-bs-placement="top" title="Excel"><img src="{{ asset('assets/img/icons/excel.svg') }}" alt="img"></a>
-							</li>
-							<li>
-								<a data-bs-toggle="tooltip" data-bs-placement="top" title="Print"><i data-feather="printer" class="feather-rotate-ccw"></i></a>
-							</li>
-							<li>
-								<a data-bs-toggle="tooltip" data-bs-placement="top" title="Refresh"><i data-feather="rotate-ccw" class="feather-rotate-ccw"></i></a>
-							</li>
-							<li>
-								<a data-bs-toggle="tooltip" data-bs-placement="top" title="Collapse" id="collapse-header"><i data-feather="chevron-up" class="feather-chevron-up"></i></a>
-							</li>
-						</ul>
-						<div class="page-btn">
-							<a href="#" class="btn btn-added" data-bs-toggle="modal" data-bs-target="#add-units"><i data-feather="plus-circle" class="me-2"></i>Add New Supplier</a>
+	<div class="content">
+
+		@if(session('status'))
+		<div class="alert alert-success alert-dismissible fade show page-alert" role="alert">
+			<i data-feather="check-circle"></i>
+			<span>{{ session('status') }}</span>
+			<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+		</div>
+		@endif
+
+		@if($errors->has('supplier'))
+		<div class="alert alert-danger">{{ $errors->first('supplier') }}</div>
+		@endif
+
+		<div class="page-header">
+			<div class="add-item d-flex">
+				<div class="page-title">
+					<h4>Suppliers</h4>
+					<h6>Who you buy stock from, and how much you owe them</h6>
+				</div>
+			</div>
+			<ul class="table-top-head">
+				<li>
+					<a href="{{ route('suppliers') }}" data-bs-toggle="tooltip" data-bs-placement="top" title="Refresh"><i data-feather="rotate-ccw" class="feather-rotate-ccw"></i></a>
+				</li>
+				<li>
+					<a href="javascript:void(0);" onclick="window.print()" data-bs-toggle="tooltip" data-bs-placement="top" title="Print"><i data-feather="printer" class="feather-rotate-ccw"></i></a>
+				</li>
+			</ul>
+			@if($canManage)
+			<div class="page-btn">
+				<a href="#" class="btn btn-added" data-bs-toggle="modal" data-bs-target="#add-supplier">
+					<i data-feather="plus-circle" class="me-2"></i>Add New Supplier
+				</a>
+			</div>
+			@endif
+		</div>
+
+		@if($counterPc)
+		<div class="alert alert-info">Suppliers are added and edited on the office PC. This counter PC only shows them.</div>
+		@endif
+
+		<div class="row g-3 mb-4">
+			<div class="col-xl-4 col-sm-6">
+				<div class="sup-stat">
+					<div class="stat-icon stat-total"><i data-feather="truck"></i></div>
+					<div><h3>{{ $suppliers->count() }}</h3><p>Total suppliers</p></div>
+				</div>
+			</div>
+			<div class="col-xl-4 col-sm-6">
+				<div class="sup-stat">
+					<div class="stat-icon stat-owed"><i data-feather="trending-down"></i></div>
+					<div><h3>{{ $symbol }} {{ number_format($totalOwed, 2) }}</h3><p>Total you owe suppliers</p></div>
+				</div>
+			</div>
+			<div class="col-xl-4 col-sm-6">
+				<div class="sup-stat">
+					<div class="stat-icon stat-clear"><i data-feather="check-circle"></i></div>
+					<div><h3>{{ $owed->count() }}</h3><p>Suppliers you owe</p></div>
+				</div>
+			</div>
+		</div>
+
+		<div class="card table-list-card">
+			<div class="card-body">
+				<div class="table-top">
+					<div class="search-set">
+						<div class="search-input">
+							<a href="" class="btn btn-searchset"><i data-feather="search" class="feather-search"></i></a>
 						</div>
 					</div>
+				</div>
 
-
-					<!-- /product list -->
-					<div class="card table-list-card">
-						<div class="card-body">
-							<div class="table-top">
-								<div class="search-set">
-									<div class="search-input">
-										<a href="" class="btn btn-searchset"><i data-feather="search" class="feather-search"></i></a>
-									</div>
-								</div>
-								<div class="search-path">
-									<div class="d-flex align-items-center">
-										<a class="btn btn-filter" id="filter_search">
-											<i data-feather="filter" class="filter-icon"></i>
-											<span><img src="{{ asset('assets/img/icons/closes.svg') }}" alt="img"></span>
+				<div class="table-responsive">
+					<table class="table datanew" data-order='[]'>
+						<thead>
+							<tr>
+								<th>Supplier</th>
+								<th>Phone</th>
+								<th>City</th>
+								<th>You owe</th>
+								<th>Status</th>
+								<th class="no-sort text-center">Action</th>
+							</tr>
+						</thead>
+						<tbody>
+							@foreach($suppliers as $supplier)
+							@php $balance = round((float) ($supplier->balance ?? 0), 2); @endphp
+							<tr>
+								<td>
+									{{ $supplier->name }}
+									@if($supplier->company)<span class="sup-sub">{{ $supplier->company }}</span>@endif
+								</td>
+								<td>{{ $supplier->phone ?: '-' }}</td>
+								<td>{{ $supplier->city ?: '-' }}</td>
+								<td data-order="{{ $balance }}">
+									@if($balance > 0)
+										<span class="bal-owe">{{ $symbol }} {{ number_format($balance, 2) }}</span>
+										<span class="sup-sub">to pay</span>
+									@elseif($balance < 0)
+										<span class="bal-advance">{{ $symbol }} {{ number_format(abs($balance), 2) }}</span>
+										<span class="sup-sub">advance paid</span>
+									@else
+										<span class="text-muted">{{ $symbol }} 0.00</span>
+									@endif
+								</td>
+								<td>
+									@if($supplier->is_active)
+										<span class="badge badge-linesuccess">Active</span>
+									@else
+										<span class="badge badge-linedanger">Inactive</span>
+									@endif
+								</td>
+								<td class="action-table-data text-center">
+									<div class="edit-delete-action">
+										<a href="{{ route('suppliers.ledger', $supplier) }}" class="me-2 p-2" title="Khata">
+											<i data-feather="file-text" class="feather-file-text"></i>
 										</a>
+										@if($canManage)
+										<a data-bs-toggle="modal" data-bs-target="#edit-supplier" title="Edit supplier" class="p-2"
+											data-supplier-edit data-id="{{ $supplier->id }}"
+											data-name="{{ $supplier->name }}" data-company="{{ $supplier->company }}"
+											data-phone="{{ $supplier->phone }}" data-email="{{ $supplier->email }}"
+											data-address="{{ $supplier->address }}" data-city="{{ $supplier->city }}"
+											data-notes="{{ $supplier->notes }}" data-active="{{ $supplier->is_active ? 1 : 0 }}">
+											<i data-feather="edit" class="feather-edit"></i>
+										</a>
+										@endif
 									</div>
-								</div>
-								<div class="form-sort">
-									<i data-feather="sliders" class="info-img"></i>
-									<select class="select">
-										<option>Sort by Date</option>
-										<option>25 9 23</option>
-										<option>12 9 23</option>
-									</select>
-								</div>
-							</div>
-							<!-- /Filter -->
-							<div class="card" id="filter_inputs">
-								<div class="card-body pb-0">
-									<div class="row">
-										<div class="col-lg-3 col-sm-6 col-12">
-											<div class="input-blocks">
-												<i data-feather="user" class="info-img"></i>
-												<select class="select">
-													<option>Choose Supplier Name</option>
-													<option>Dazzle Shoes</option>
-													<option>A-Z Store</option>
-												</select>
-											</div>
-										</div>
-										<div class="col-lg-3 col-sm-6 col-12">
-											<div class="input-blocks">
-												<i data-feather="globe" class="info-img"></i>
-												<select class="select">
-													<option>Choose Country</option>
-													<option>Mexico</option>
-													<option>Italy</option>
-												</select>
-											</div>
-										</div>
-										<div class="col-lg-6 col-sm-6 col-12">
-											<div class="input-blocks">
-												<a class="btn btn-filters ms-auto"> <i data-feather="search" class="feather-search"></i> Search </a>
-											</div>
-										</div>
-									</div>
-								</div>
-							</div>
-							<!-- /Filter -->
-							<div class="table-responsive">
-								<table class="table datanew">
-									<thead>
-										<tr>
-											<th class="no-sort">
-												<label class="checkboxs">
-													<input type="checkbox" id="select-all">
-													<span class="checkmarks"></span>
-												</label>
-											</th>
-											<th>Supplier Name</th>
-											<th>code</th>
-											<th>email</th>
-											<th>Phone</th>
-											<th>Country</th>
-											<th class="no-sort">Action</th>
-										</tr>
-									</thead>
-									<tbody>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td>
-												<div class="productimgname">
-													<a href="javascript:void(0);" class="product-img supplier-img">
-														<img src="{{ asset('assets/img/supplier/supplier-01.png') }}" alt="product">
-													</a>
-													<div>
-														<a href="javascript:void(0);" class="ms-2">Apex Computers</a>
-													</div>
-													
-												</div>
-											</td>
-											<td>201</td>
-											<td>apexcomputers@example.com</td>
-											<td>+12163547758 </td>
-											<td>Germany</td>
-											<td class="action-table-data">
-												<div class="edit-delete-action">
-													<a class="me-2 p-2 mb-0" href="javascript:void(0);">
-														<i data-feather="eye" class="action-eye"></i>
-													</a>
-													<a class="me-2 p-2 mb-0" data-bs-toggle="modal" data-bs-target="#edit-units">
-														<i data-feather="edit" class="feather-edit"></i>
-													</a>
-													<a class="me-2 confirm-text p-2 mb-0" href="javascript:void(0);">
-														<i data-feather="trash-2" class="feather-trash-2"></i>
-													</a>
-												</div>
-											</td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td>
-												<div class="productimgname">
-													<a href="javascript:void(0);" class="product-img supplier-img">
-														<img src="{{ asset('assets/img/supplier/supplier-02.png') }}" alt="product">
-													</a>
-													<div>
-														<a href="javascript:void(0);" class="ms-2">Beats Headphones</a>
-													</div>
-													
-												</div>
-											</td>
-											<td>202</td>
-											<td>beatsheadphones@example.com</td>
-											<td>+16372895190 </td>
-											<td>Mexico</td>
-											<td class="action-table-data">
-												<div class="edit-delete-action">
-													<a class="me-2 p-2 mb-0" href="javascript:void(0);">
-														<i data-feather="eye" class="action-eye"></i>
-													</a>
-													<a class="me-2 p-2 mb-0" data-bs-toggle="modal" data-bs-target="#edit-units">
-														<i data-feather="edit" class="feather-edit"></i>
-													</a>
-													<a class="me-2 confirm-text p-2 mb-0" href="javascript:void(0);">
-														<i data-feather="trash-2" class="feather-trash-2"></i>
-													</a>
-												</div>
-											</td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td>
-												<div class="productimgname">
-													<a href="javascript:void(0);" class="product-img supplier-img">
-														<img src="{{ asset('assets/img/supplier/supplier-03.png') }}" alt="product">
-													</a>
-													<div>
-														<a href="javascript:void(0);" class="ms-2">Dazzle Shoes</a>
-													</div>
-													
-												</div>
-											</td>
-											<td>203</td>
-											<td>dazzleshoes@example.com</td>
-											<td>+17589201739</td>
-											<td>France</td>
-											<td class="action-table-data">
-												<div class="edit-delete-action">
-													<a class="me-2 p-2 mb-0" href="javascript:void(0);">
-														<i data-feather="eye" class="action-eye"></i>
-													</a>
-													<a class="me-2 p-2 mb-0" data-bs-toggle="modal" data-bs-target="#edit-units">
-														<i data-feather="edit" class="feather-edit"></i>
-													</a>
-													<a class="me-2 confirm-text p-2 mb-0" href="javascript:void(0);">
-														<i data-feather="trash-2" class="feather-trash-2"></i>
-													</a>
-												</div>
-											</td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td>
-												<div class="productimgname">
-													<a href="javascript:void(0);" class="product-img supplier-img">
-														<img src="{{ asset('assets/img/supplier/supplier-04.png') }}" alt="product">
-													</a>
-													<div>
-														<a href="javascript:void(0);" class="ms-2">Best Accessories</a>
-													</div>
-													
-												</div>
-											</td>
-											<td>204</td>
-											<td>bestaccessories@example.com</td>
-											<td>+18934092467</td>
-											<td>Italy</td>
-											<td class="action-table-data">
-												<div class="edit-delete-action">
-													<a class="me-2 p-2 mb-0" href="javascript:void(0);">
-														<i data-feather="eye" class="action-eye"></i>
-													</a>
-													<a class="me-2 p-2 mb-0" data-bs-toggle="modal" data-bs-target="#edit-units">
-														<i data-feather="edit" class="feather-edit"></i>
-													</a>
-													<a class="me-2 confirm-text p-2 mb-0" href="javascript:void(0);">
-														<i data-feather="trash-2" class="feather-trash-2"></i>
-													</a>
-												</div>
-											</td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td>
-												<div class="productimgname">
-													<a href="javascript:void(0);" class="product-img supplier-img">
-														<img src="{{ asset('assets/img/supplier/supplier-05.png') }}" alt="product">
-													</a>
-													<div>
-														<a href="javascript:void(0);" class="ms-2">A-Z Store</a>
-													</div>
-													
-												</div>
-											</td>
-											<td>205</td>
-											<td>atozstore@example.com</td>
-											<td>+12568749035</td>
-											<td>Belgium</td>
-											<td class="action-table-data">
-												<div class="edit-delete-action">
-													<a class="me-2 p-2 mb-0" href="javascript:void(0);">
-														<i data-feather="eye" class="action-eye"></i>
-													</a>
-													<a class="me-2 p-2 mb-0" data-bs-toggle="modal" data-bs-target="#edit-units">
-														<i data-feather="edit" class="feather-edit"></i>
-													</a>
-													<a class="me-2 confirm-text p-2 mb-0" href="javascript:void(0);">
-														<i data-feather="trash-2" class="feather-trash-2"></i>
-													</a>
-												</div>
-											</td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td>
-												<div class="productimgname">
-													<a href="javascript:void(0);" class="product-img supplier-img">
-														<img src="{{ asset('assets/img/supplier/supplier-06.png') }}" alt="product">
-													</a>
-													<div>
-														<a href="javascript:void(0);" class="ms-2">Hatimi Hardwares</a>
-													</div>
-													
-												</div>
-											</td>
-											<td>206</td>
-											<td>hatimihardwares@example.com</td>
-											<td>+19054674627</td>
-											<td>Austria</td>
-											<td class="action-table-data">
-												<div class="edit-delete-action">
-													<a class="me-2 p-2 mb-0" href="javascript:void(0);">
-														<i data-feather="eye" class="action-eye"></i>
-													</a>
-													<a class="me-2 p-2 mb-0" data-bs-toggle="modal" data-bs-target="#edit-units">
-														<i data-feather="edit" class="feather-edit"></i>
-													</a>
-													<a class="me-2 confirm-text p-2 mb-0" href="javascript:void(0);">
-														<i data-feather="trash-2" class="feather-trash-2"></i>
-													</a>
-												</div>
-											</td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td>
-												<div class="productimgname">
-													<a href="javascript:void(0);" class="product-img supplier-img">
-														<img src="{{ asset('assets/img/supplier/supplier-07.png') }}" alt="product">
-													</a>
-													<div>
-														<a href="javascript:void(0);" class="ms-2">Aesthetic Bags</a>
-													</div>
-													
-												</div>
-											</td>
-											<td>207</td>
-											<td>aestheticbags@example.com</td>
-											<td>+18943670365</td>
-											<td>India</td>
-											<td class="action-table-data">
-												<div class="edit-delete-action">
-													<a class="me-2 p-2 mb-0" href="javascript:void(0);">
-														<i data-feather="eye" class="action-eye"></i>
-													</a>
-													<a class="me-2 p-2 mb-0" data-bs-toggle="modal" data-bs-target="#edit-units">
-														<i data-feather="edit" class="feather-edit"></i>
-													</a>
-													<a class="me-2 confirm-text p-2 mb-0" href="javascript:void(0);">
-														<i data-feather="trash-2" class="feather-trash-2"></i>
-													</a>
-												</div>
-											</td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td>
-												<div class="productimgname">
-													<a href="javascript:void(0);" class="product-img supplier-img">
-														<img src="{{ asset('assets/img/supplier/supplier-08.png') }}" alt="product">
-													</a>
-													<div>
-														<a href="javascript:void(0);" class="ms-2">Alpha Mobiles</a>
-													</div>
-													
-												</div>
-											</td>
-											<td>208</td>
-											<td>alphamobiles@example.com</td>
-											<td>+16473894103</td>
-											<td>Greece</td>
-											<td class="action-table-data">
-												<div class="edit-delete-action">
-													<a class="me-2 p-2 mb-0" href="javascript:void(0);">
-														<i data-feather="eye" class="action-eye"></i>
-													</a>
-													<a class="me-2 p-2 mb-0" data-bs-toggle="modal" data-bs-target="#edit-units">
-														<i data-feather="edit" class="feather-edit"></i>
-													</a>
-													<a class="me-2 confirm-text p-2 mb-0" href="javascript:void(0);">
-														<i data-feather="trash-2" class="feather-trash-2"></i>
-													</a>
-												</div>
-											</td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td>
-												<div class="productimgname">
-													<a href="javascript:void(0);" class="product-img supplier-img">
-														<img src="{{ asset('assets/img/supplier/supplier-09.png') }}" alt="product">
-													</a>
-													<div>
-														<a href="javascript:void(0);" class="ms-2">Sigma Chairs</a>
-													</div>
-													
-												</div>
-											</td>
-											<td>209</td>
-											<td>sigmachairs@example.com</td>
-											<td>+17590274536</td>
-											<td>Japan</td>
-											<td class="action-table-data">
-												<div class="edit-delete-action">
-													<a class="me-2 p-2 mb-0" href="javascript:void(0);">
-														<i data-feather="eye" class="action-eye"></i>
-													</a>
-													<a class="me-2 p-2 mb-0" data-bs-toggle="modal" data-bs-target="#edit-units">
-														<i data-feather="edit" class="feather-edit"></i>
-													</a>
-													<a class="me-2 confirm-text p-2 mb-0" href="javascript:void(0);">
-														<i data-feather="trash-2" class="feather-trash-2"></i>
-													</a>
-												</div>
-											</td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td>
-												<div class="productimgname">
-													<a href="javascript:void(0);" class="product-img supplier-img">
-														<img src="{{ asset('assets/img/supplier/supplier-10.png') }}" alt="product">
-													</a>
-													<div>
-														<a href="javascript:void(0);" class="ms-2">Zenith Bags</a>
-													</div>
-													
-												</div>
-											</td>
-											<td>210</td>
-											<td>zenithbags@example.com</td>
-											<td>+12564098473</td>
-											<td>China</td>
-											<td class="action-table-data">
-												<div class="edit-delete-action">
-													<a class="me-2 p-2 mb-0" href="javascript:void(0);">
-														<i data-feather="eye" class="action-eye"></i>
-													</a>
-													<a class="me-2 p-2 mb-0" data-bs-toggle="modal" data-bs-target="#edit-units">
-														<i data-feather="edit" class="feather-edit"></i>
-													</a>
-													<a class="me-2 confirm-text p-2 mb-0" href="javascript:void(0);">
-														<i data-feather="trash-2" class="feather-trash-2"></i>
-													</a>
-												</div>
-											</td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td>
-												<div class="productimgname">
-													<a href="javascript:void(0);" class="product-img supplier-img">
-														<img src="{{ asset('assets/img/supplier/supplier-07.png') }}" alt="product">
-													</a>
-													<div>
-														<a href="javascript:void(0);" class="ms-2">Aesthetic Bags</a>
-													</div>
-													
-												</div>
-											</td>
-											<td>211</td>
-											<td>aestheticbags@example.com</td>
-											<td>+18943670365</td>
-											<td>India</td>
-											<td class="action-table-data">
-												<div class="edit-delete-action">
-													<a class="me-2 p-2 mb-0" href="javascript:void(0);">
-														<i data-feather="eye" class="action-eye"></i>
-													</a>
-													<a class="me-2 p-2 mb-0" data-bs-toggle="modal" data-bs-target="#edit-units">
-														<i data-feather="edit" class="feather-edit"></i>
-													</a>
-													<a class="me-2 confirm-text p-2 mb-0" href="javascript:void(0);">
-														<i data-feather="trash-2" class="feather-trash-2"></i>
-													</a>
-												</div>
-											</td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td class="productimgname">
-												<a href="javascript:void(0);" class="product-img supplier-img">
-													<img src="{{ asset('assets/img/supplier/supplier-05.png') }}" alt="product">
-												</a>
-												<a href="javascript:void(0);" class="ms-2">A-Z Store</a>
-											</td>
-											<td>212</td>
-											<td>atozstore@example.com</td>
-											<td>+12568749035 </td>
-											<td>Angola</td>
-											<td class="action-table-data">
-												<div class="edit-delete-action">
-													<a class="me-2 p-2 mb-0" href="javascript:void(0);">
-														<i data-feather="eye" class="action-eye"></i>
-													</a>
-													<a class="me-2 p-2 mb-0" data-bs-toggle="modal" data-bs-target="#edit-units">
-														<i data-feather="edit" class="feather-edit"></i>
-													</a>
-													<a class="me-2 confirm-text p-2 mb-0" href="javascript:void(0);">
-														<i data-feather="trash-2" class="feather-trash-2"></i>
-													</a>
-												</div>
-											</td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td>
-												<div class="productimgname">
-													<a href="javascript:void(0);" class="product-img supplier-img">
-														<img src="{{ asset('assets/img/supplier/supplier-03.png') }}" alt="product">
-													</a>
-													<div>
-														<a href="javascript:void(0);" class="ms-2">Dazzle Shoes</a>
-													</div>
-													
-												</div>
-											</td>
-											<td>213</td>
-											<td>dazzleshoes@example.com</td>
-											<td>+17589201739</td>
-											<td>Albania</td>
-											<td class="action-table-data">
-												<div class="edit-delete-action">
-													<a class="me-2 p-2 mb-0" href="javascript:void(0);">
-														<i data-feather="eye" class="action-eye"></i>
-													</a>
-													<a class="me-2 p-2 mb-0" data-bs-toggle="modal" data-bs-target="#edit-units">
-														<i data-feather="edit" class="feather-edit"></i>
-													</a>
-													<a class="me-2 confirm-text p-2 mb-0" href="javascript:void(0);">
-														<i data-feather="trash-2" class="feather-trash-2"></i>
-													</a>
-												</div>
-											</td>
-										</tr>
-									</tbody>
-								</table>
-							</div>
-						</div>
-					</div>
-					<!-- /product list -->
+								</td>
+							</tr>
+							@endforeach
+						</tbody>
+					</table>
 				</div>
 			</div>
+		</div>
 
-<div class="modal fade" id="add-units">
-				<div class="modal-dialog modal-dialog-centered custom-modal-two">
-					<div class="modal-content">
-						<div class="page-wrapper-new p-0">
-							<div class="content">
-								<div class="modal-header border-0 custom-modal-header">
-									<div class="page-title">
-										<h4>Add Supplier</h4>
-									</div>
-									<button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-										<span aria-hidden="true">&times;</span>
-									</button>
-								</div>
-								<div class="modal-body custom-modal-body">
-									<form action="{{ url('/suppliers') }}">
-										<div class="row">
-											<div class="col-lg-12">
-												<div class="new-employee-field">
-													<span>Avatar</span>
-													<div class="profile-pic-upload mb-2">
-														<div class="profile-pic">
-															<span><i data-feather="plus-circle" class="plus-down-add"></i> Profile Photo</span>
-														</div>
-														<div class="input-blocks mb-0">
-															<div class="image-upload mb-0">
-																<input type="file">
-																<div class="image-uploads">
-																	<h4>Change Image</h4>
-																</div>
-															</div>
-														</div>
-													</div>
-												</div>
-											</div>
-											<div class="col-lg-4">
-												<div class="input-blocks">
-													<label>Supplier Name</label>
-													<input type="text" class="form-control">
-												</div>
-											</div>
-											<div class="col-lg-4">
-												<div class="input-blocks">
-													<label>Email</label>
-													<input type="email" class="form-control">
-												</div>
-											</div>
-											<div class="col-lg-4">
-												<div class="input-blocks">
-													<label>Phone</label>
-													<input type="text" class="form-control">
-												</div>
-											</div>
-											<div class="col-lg-12">
-												<div class="input-blocks">
-													<label>Address</label>
-													<input type="text" class="form-control">
-												</div>
-											</div>
-											<div class="col-lg-6 col-sm-10 col-10">
-												<div class="input-blocks">
-													<label>City</label>
-													<select class="select">
-														<option>Choose</option>
-														<option>Varrel</option>
-													</select>
-												</div>
-											</div>
-											<div class="col-lg-6 col-sm-10 col-10">
-												<div class="input-blocks">
-													<label>Country</label>
-													<select class="select">
-														<option>Choose</option>
-														<option>Germany</option>
-														<option>Mexico</option>
-													</select>
-												</div>
-											</div>
-											
-											<div class="col-md-12">
-												<div class="mb-0 input-blocks">
-													<label class="form-label">Descriptions</label>
-													<textarea class="form-control mb-1"></textarea>
-													<p>Maximum 600 Characters</p>
-												</div>	
-											</div>
-										</div>
-										
-										<div class="modal-footer-btn">
-											<button type="button" class="btn btn-cancel me-2" data-bs-dismiss="modal">Cancel</button>
-											<button type="submit" class="btn btn-submit">Submit</button>
-										</div>
-									</form>
-								</div>
-							</div>
-						</div>
+	</div>
+</div>
+
+@if($canManage)
+{{-- ===================== Add supplier modal ===================== --}}
+<div class="modal fade" id="add-supplier" tabindex="-1" aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered custom-modal-two">
+		<div class="modal-content">
+			<div class="page-wrapper-new p-0">
+				<div class="content">
+					<div class="modal-header border-0 custom-modal-header">
+						<div class="page-title"><h4>Add Supplier</h4></div>
+						<button type="button" class="close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
 					</div>
-				</div>
-			</div>
-			
+					<div class="modal-body custom-modal-body">
 
-		
-		<div class="modal fade" id="edit-units">
-			<div class="modal-dialog modal-dialog-centered custom-modal-two">
-				<div class="modal-content">
-					<div class="page-wrapper-new p-0">
-						<div class="content">
-							<div class="modal-header border-0 custom-modal-header">
-								<div class="page-title">
-									<h4>Edit Supplier</h4>
-								</div>
-								<button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-									<span aria-hidden="true">&times;</span>
-								</button>
-							</div>
-							<div class="modal-body custom-modal-body">
-								<form action="{{ url('/suppliers') }}">
-									<div class="row">
-										<div class="col-lg-12">
-											<div class="new-employee-field">
-												<span>Avatar</span>
-												<div class="profile-pic-upload edit-pic">
-													<div class="profile-pic">
-														<span><img src="{{ asset('assets/img/supplier/edit-supplier.jpg') }}" alt=""></span>
-														<div class="close-img">
-															<i data-feather="x" class="info-img"></i>
-														</div>
-													</div>
-													<div class="input-blocks mb-0">
-														<div class="image-upload mb-0">
-															<input type="file">
-															<div class="image-uploads">
-																<h4>Change Image</h4>
-															</div>
-														</div>
-													</div>
-												</div>
-											</div>
-										</div>
-										<div class="col-lg-4">
-											<div class="input-blocks">
-												<label>Supplier Name</label>
-												<input type="text" placeholder="Apex Computers">
-											</div>
-										</div>
-										<div class="col-lg-4">
-											<div class="input-blocks">
-												<label>Email</label>
-												<input type="email" placeholder="apexcomputers@example.com">
-											</div>
-										</div>
-										<div class="col-lg-4">
-											<div class="input-blocks">
-												<label>Phone</label>
-												<input type="text" placeholder="+12163547758 ">
-											</div>
-										</div>
-										<div class="col-lg-12">
-											<div class="input-blocks">
-												<label>Address</label>
-												<input type="text" placeholder="Budapester Strasse 2027259 ">
-											</div>
-										</div>
-										<div class="col-lg-6 col-sm-10 col-10">
-											<div class="input-blocks">
-												<label>City</label>
-												<select class="select">
-													<option>Varrel</option>
-												</select>
-											</div>
-										</div>
-										<div class="col-lg-6 col-sm-10 col-10">
-											<div class="input-blocks">
-												<label>Country</label>
-												<select class="select">
-													<option>Germany</option>
-													<option>France</option>
-													<option>Mexico</option>
-												</select>
-											</div>
-										</div>
-										
-										<div class="mb-0 input-blocks">
-											<label class="form-label">Descriptions</label>
-											<textarea class="form-control mb-1"></textarea>
-											<p>Maximum 600 Characters</p>
-										</div>	
-									</div>
-									
-									<div class="modal-footer-btn">
-										<button type="button" class="btn btn-cancel me-2" data-bs-dismiss="modal">Cancel</button>
-										<button type="submit" class="btn btn-submit">Submit</button>
-									</div>
-								</form>
-							</div>
+						@if($addOld && $errors->any())
+						<div class="alert alert-danger">
+							<ul class="mb-0">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
 						</div>
+						@endif
+
+						<form action="{{ route('suppliers.store') }}" method="POST">
+							@csrf
+							<input type="hidden" name="_form" value="add-supplier">
+
+							<div class="row">
+								<div class="col-lg-6">
+									<div class="input-blocks">
+										<label>Name <span class="required-star">*</span></label>
+										<input type="text" name="name" class="form-control" maxlength="255" required
+											value="{{ $addOld ? old('name') : '' }}">
+									</div>
+								</div>
+								<div class="col-lg-6">
+									<div class="input-blocks">
+										<label>Company</label>
+										<input type="text" name="company" class="form-control" maxlength="255"
+											value="{{ $addOld ? old('company') : '' }}">
+									</div>
+								</div>
+								<div class="col-lg-6">
+									<div class="input-blocks">
+										<label>Phone</label>
+										<input type="text" name="phone" class="form-control" inputmode="tel" maxlength="20"
+											placeholder="03001234567" value="{{ $addOld ? old('phone') : '' }}">
+									</div>
+								</div>
+								<div class="col-lg-6">
+									<div class="input-blocks">
+										<label>Email</label>
+										<input type="email" name="email" class="form-control" maxlength="255"
+											value="{{ $addOld ? old('email') : '' }}">
+									</div>
+								</div>
+								<div class="col-lg-6">
+									<div class="input-blocks">
+										<label>City</label>
+										<input type="text" name="city" class="form-control" maxlength="100" value="{{ $addOld ? old('city') : '' }}">
+									</div>
+								</div>
+								<div class="col-lg-6">
+									<div class="input-blocks">
+										<label>Address</label>
+										<input type="text" name="address" class="form-control" maxlength="500" value="{{ $addOld ? old('address') : '' }}">
+									</div>
+								</div>
+								<div class="col-lg-6">
+									<div class="input-blocks">
+										<label>Opening balance ({{ $symbol }})</label>
+										<input type="number" name="opening_balance" class="form-control" min="0" step="0.01"
+											placeholder="0.00" value="{{ $addOld ? old('opening_balance') : '' }}">
+										<span class="field-note">What you already owe this supplier from your old khata.</span>
+									</div>
+								</div>
+								<div class="col-lg-6">
+									<div class="input-blocks">
+										<label>Status</label>
+										<select class="select" name="is_active">
+											<option value="1" @selected(! $addOld || old('is_active') === '1')>Active</option>
+											<option value="0" @selected($addOld && old('is_active') === '0')>Inactive</option>
+										</select>
+									</div>
+								</div>
+								<div class="col-lg-12">
+									<div class="input-blocks">
+										<label>Notes</label>
+										<input type="text" name="notes" class="form-control" maxlength="500" value="{{ $addOld ? old('notes') : '' }}">
+									</div>
+								</div>
+							</div>
+							<div class="modal-footer-btn">
+								<button type="button" class="btn btn-cancel me-2" data-bs-dismiss="modal">Cancel</button>
+								<button type="submit" class="btn btn-submit">Add supplier</button>
+							</div>
+						</form>
 					</div>
 				</div>
 			</div>
 		</div>
+	</div>
+</div>
+
+{{-- ===================== Edit supplier modal ===================== --}}
+<div class="modal fade" id="edit-supplier" tabindex="-1" aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered custom-modal-two">
+		<div class="modal-content">
+			<div class="page-wrapper-new p-0">
+				<div class="content">
+					<div class="modal-header border-0 custom-modal-header">
+						<div class="page-title"><h4>Edit Supplier</h4></div>
+						<button type="button" class="close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+					</div>
+					<div class="modal-body custom-modal-body">
+
+						@if($editOld && $errors->any())
+						<div class="alert alert-danger">
+							<ul class="mb-0">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
+						</div>
+						@endif
+
+						<form id="edit-supplier-form" method="POST" action="#">
+							@csrf
+							@method('PUT')
+							<input type="hidden" name="_form" value="edit-supplier">
+							<input type="hidden" name="_id" id="edit-supplier-id" value="{{ $editOld ? old('_id') : '' }}">
+
+							<div class="row">
+								<div class="col-lg-6">
+									<div class="input-blocks">
+										<label>Name <span class="required-star">*</span></label>
+										<input type="text" name="name" id="edit-supplier-name" class="form-control" maxlength="255" required>
+									</div>
+								</div>
+								<div class="col-lg-6">
+									<div class="input-blocks">
+										<label>Company</label>
+										<input type="text" name="company" id="edit-supplier-company" class="form-control" maxlength="255">
+									</div>
+								</div>
+								<div class="col-lg-6">
+									<div class="input-blocks">
+										<label>Phone</label>
+										<input type="text" name="phone" id="edit-supplier-phone" class="form-control" inputmode="tel" maxlength="20" placeholder="03001234567">
+									</div>
+								</div>
+								<div class="col-lg-6">
+									<div class="input-blocks">
+										<label>Email</label>
+										<input type="email" name="email" id="edit-supplier-email" class="form-control" maxlength="255">
+									</div>
+								</div>
+								<div class="col-lg-6">
+									<div class="input-blocks">
+										<label>City</label>
+										<input type="text" name="city" id="edit-supplier-city" class="form-control" maxlength="100">
+									</div>
+								</div>
+								<div class="col-lg-6">
+									<div class="input-blocks">
+										<label>Address</label>
+										<input type="text" name="address" id="edit-supplier-address" class="form-control" maxlength="500">
+									</div>
+								</div>
+								<div class="col-lg-6">
+									<div class="input-blocks">
+										<label>Status</label>
+										<select class="select" name="is_active" id="edit-supplier-status">
+											<option value="1">Active</option>
+											<option value="0">Inactive</option>
+										</select>
+										<span class="field-note">The balance is not changed here; it only moves through the khata.</span>
+									</div>
+								</div>
+								<div class="col-lg-12">
+									<div class="input-blocks">
+										<label>Notes</label>
+										<input type="text" name="notes" id="edit-supplier-notes" class="form-control" maxlength="500">
+									</div>
+								</div>
+							</div>
+							<div class="modal-footer-btn">
+								<button type="button" class="btn btn-cancel me-2" data-bs-dismiss="modal">Cancel</button>
+								<button type="submit" class="btn btn-submit">Save changes</button>
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+@endif
 @endsection
 
 @push('scripts')
 <script src="{{ asset('assets/js/jquery.dataTables.min.js') }}"></script>
 <script src="{{ asset('assets/js/dataTables.bootstrap5.min.js') }}"></script>
-<script src="{{ asset('assets/js/moment.min.js') }}"></script>
-<script src="{{ asset('assets/js/bootstrap-datetimepicker.min.js') }}"></script>
 <script src="{{ asset('assets/plugins/select2/js/select2.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/sweetalert/sweetalert2.all.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/sweetalert/sweetalerts.min.js') }}"></script>
+@if($canManage)
+<script>
+	document.addEventListener('DOMContentLoaded', function () {
+		var baseUrl = "{{ url('/suppliers') }}/";
+		var fields  = ['name', 'company', 'phone', 'email', 'city', 'address', 'notes'];
+
+		function setValue(id, value) {
+			var el = document.getElementById(id);
+			if (el) el.value = value == null ? '' : value;
+		}
+
+		function setStatus(value) {
+			setValue('edit-supplier-status', String(value));
+			if (window.jQuery) window.jQuery('#edit-supplier-status').trigger('change');
+		}
+
+		document.getElementById('add-supplier').addEventListener('hidden.bs.modal', function () {
+			this.querySelector('form').reset();
+		});
+
+		// Edit icons fill the modal (works after table search or pagination too).
+		document.addEventListener('click', function (e) {
+			var edit = e.target.closest('[data-supplier-edit]');
+			if (!edit) return;
+
+			setValue('edit-supplier-id', edit.dataset.id);
+			document.getElementById('edit-supplier-form').action = baseUrl + edit.dataset.id;
+			fields.forEach(function (f) { setValue('edit-supplier-' + f, edit.dataset[f]); });
+			setStatus(edit.dataset.active);
+		});
+
+		// Reopen the same modal when validation fails.
+		@if ($errors->any() && in_array(old('_form'), ['add-supplier', 'edit-supplier'], true))
+		var failed = document.getElementById(@json(old('_form')));
+		if (failed && window.bootstrap) {
+			@if (old('_form') === 'edit-supplier')
+			var old = @json($oldEdit);
+			document.getElementById('edit-supplier-form').action = baseUrl + @json(old('_id'));
+			fields.forEach(function (f) { setValue('edit-supplier-' + f, old[f]); });
+			setStatus(@json(old('is_active')));
+			@endif
+			new bootstrap.Modal(failed).show();
+		}
+		@endif
+	});
+</script>
+@endif
 @endpush

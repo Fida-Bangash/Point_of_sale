@@ -66,7 +66,7 @@
 					<div class="col-xl-3 col-sm-6 col-12 d-flex">
 						<div class="dash-count das1">
 							<div class="dash-counts">
-								<h4>110</h4>
+								<h4>{{ number_format($stats['suppliers']) }}</h4>
 								<h5>Suppliers</h5>
 							</div>
 							<div class="dash-imgs">
@@ -77,8 +77,8 @@
 					<div class="col-xl-3 col-sm-6 col-12 d-flex">
 						<div class="dash-count das2">
 							<div class="dash-counts">
-								<h4>150</h4>
-								<h5>Purchase Invoice</h5>
+								<h4>{{ number_format($stats['purchases']) }}</h4>
+								<h5>Purchases (this month)</h5>
 							</div>
 							<div class="dash-imgs">
 								<img src="{{ asset('assets/img/icons/file-text-icon-01.svg') }}" class="img-fluid" alt="icon">
@@ -103,36 +103,20 @@
 					<div class="col-xl-7 col-sm-12 col-12 d-flex">
 						<div class="card flex-fill">
 							<div class="card-header d-flex justify-content-between align-items-center">
-								<h5 class="card-title mb-0">Purchase & Sales</h5>
-								<div class="graph-sets">
-									<ul class="mb-0">
-										<li>
-											<span>Sales</span>
-										</li>
-										<li>
-											<span>Purchase</span>
-										</li>
-									</ul>
-									<div class="dropdown dropdown-wraper">
-										<button class="btn btn-light btn-sm dropdown-toggle" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
-											2023
-										</button>
-										<ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-											<li>
-												<a href="javascript:void(0);" class="dropdown-item">2023</a>
-											</li>
-											<li>
-												<a href="javascript:void(0);" class="dropdown-item">2022</a>
-											</li>
-											<li>
-												<a href="javascript:void(0);" class="dropdown-item">2021</a>
-											</li>
-										</ul>
-									</div>
+								<h5 class="card-title mb-0">Purchase &amp; Sales <small class="text-muted fw-normal">last 12 months</small></h5>
+								@if($chart)
+								<div class="text-end small">
+									<div>Bought this month: <strong>{{ $shop->money($stats['purchased']) }}</strong></div>
+									<div>You owe suppliers: <strong class="text-danger">{{ $shop->money($stats['owed']) }}</strong></div>
 								</div>
+								@endif
 							</div>
 							<div class="card-body">
-								<div id="sales_charts"></div>
+								@if($chart)
+								<div id="purchase_sales_chart"></div>
+								@else
+								<p class="text-muted mb-0">Only people who may see reports see sales and purchase figures.</p>
+								@endif
 							</div>
 						</div>
 					</div>
@@ -384,6 +368,27 @@
 @push('scripts')
 <script src="{{ asset('assets/plugins/apexchart/apexcharts.min.js') }}"></script>
 <script src="{{ asset('assets/plugins/apexchart/chart-data.js') }}"></script>
+@if($chart)
+<script>
+(function () {
+	const data = @json($chart);
+	const symbol = @json($shop->currency_symbol ?: 'Rs');
+	const el = document.querySelector('#purchase_sales_chart');
+	if (!el || typeof ApexCharts === 'undefined') return;
+	new ApexCharts(el, {
+		series: [{ name: 'Sales', data: data.sales }, { name: 'Purchases', data: data.purchases }],
+		colors: ['#28C76F', '#EA5455'],
+		chart: { type: 'bar', height: 320, toolbar: { show: false } },
+		plotOptions: { bar: { columnWidth: '45%', borderRadius: 3 } },
+		dataLabels: { enabled: false },
+		xaxis: { categories: data.labels },
+		yaxis: { labels: { formatter: v => Math.round(v).toLocaleString('en-US') } },
+		tooltip: { y: { formatter: v => symbol + ' ' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) } },
+		legend: { position: 'top' },
+	}).render();
+})();
+</script>
+@endif
 <script src="{{ asset('assets/plugins/sweetalert/sweetalert2.all.min.js') }}"></script>
 <script src="{{ asset('assets/plugins/sweetalert/sweetalerts.min.js') }}"></script>
 @endpush

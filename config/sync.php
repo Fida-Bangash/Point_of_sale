@@ -9,5 +9,6 @@ return [
     'office_only' => [
         'units', 'categories', 'brands', 'products', 'shop_settings', 'customers',
         'quotations', 'quotation_items', 'expense_categories', 'money_accounts', 'account_entries', 'cash_adjustments', 'users',
+        'suppliers', 'supplier_ledger', 'purchases', 'purchase_items', 'purchase_returns', 'purchase_return_items',
     ],
 ];

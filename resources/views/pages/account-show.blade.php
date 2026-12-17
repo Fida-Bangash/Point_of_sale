@@ -16,6 +16,7 @@
     $lines[] = ['Transfers out', $statement['transfers_out']];
     $lines[] = ['Expenses', $statement['expenses']];
     $lines[] = ['Corrections', $statement['corrections']];
+    $lines[] = ['Suppliers (paid / refunds)', $statement['suppliers'] ?? 0];
 @endphp
 <div class="page-wrapper">
     <div class="content">
