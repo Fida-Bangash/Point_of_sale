@@ -13,7 +13,17 @@ class UserController extends Controller
 {
   public function index()
 {
-    return view('pages.users', ['users' => User::orderBy('name')->get()]);
+    // Last login and last change of each person, from the activity log
+    $last = fn (array $actions) => \App\Models\ActivityLog::query()->whereNotNull('user_id')
+        ->when($actions, fn ($q) => $q->whereIn('action', $actions), fn ($q) => $q->whereNotIn('action', ['login', 'logout']))
+        ->selectRaw('user_id, MAX(logged_at) AS at')->groupBy('user_id')->pluck('at', 'user_id');
+
+    return view('pages.users', [
+        'users'      => User::orderBy('name')->get(),
+        'lastLogin'  => $last(['login']),
+        'lastChange' => $last([]),
+        'roleHelp'   => config('permissions.role_help', []),
+    ]);
 }
 
 public function store(Request $request, ServerAccounts $accounts)

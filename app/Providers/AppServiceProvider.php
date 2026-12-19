@@ -37,6 +37,11 @@ class AppServiceProvider extends ServiceProvider
             Gate::define($permission, fn (User $user) => $user->hasPermission($permission));
         }
 
+        // Who changed what (Activity Log)
+        \App\Support\ActivityLogger::register();
+        Event::listen(\Illuminate\Auth\Events\Login::class, fn ($e) => \App\Support\ActivityLogger::record('login', 'user', $e->user->uuid ?? null, $e->user->name, [], $e->user));
+        Event::listen(\Illuminate\Auth\Events\Logout::class, fn ($e) => $e->user ? \App\Support\ActivityLogger::record('logout', 'user', $e->user->uuid ?? null, $e->user->name, [], $e->user) : null);
+
         View::composer('layouts.app', function ($view) {
             try {
                 $view->with('shop', ShopSetting::current());

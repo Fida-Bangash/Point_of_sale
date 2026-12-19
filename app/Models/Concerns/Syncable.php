@@ -108,7 +108,11 @@ trait Syncable
     $m->uuid = $row['uuid'];
 
     foreach (static::SYNC_COLUMNS as $c) {
-        $m->{$c} = $row[$c] ?? null;
+        // A column the sender does not know yet (an older server or PC) keeps its value here,
+        // or the table's default on a new row, instead of being wiped to NULL.
+        if (array_key_exists($c, $row)) {
+            $m->{$c} = $row[$c];
+        }
     }
 
     $required = $m->requiredSyncParents();

@@ -162,6 +162,30 @@ class PurchaseReportService
         })->sortByDesc('balance')->values();
     }
 
+    /**
+     * Returns in a period grouped by why the goods went back, biggest value first.
+     *
+     * @return Collection<int, object{reason:string, label:string, count:int, total:float, refund:float}>
+     */
+    public function byReason(string $from, string $to, ?int $supplierId = null): Collection
+    {
+        [$start, $end] = $this->range($from, $to);
+
+        return PurchaseReturn::query()->whereBetween('returned_at', [$start, $end])
+            ->when($supplierId, fn ($q) => $q->where('supplier_id', $supplierId))
+            ->selectRaw('reason, COUNT(*) as n, COALESCE(SUM(total),0) as total, COALESCE(SUM(refund),0) as refund')
+            ->groupBy('reason')
+            ->get()
+            ->map(fn ($r) => (object) [
+                'reason' => $r->reason,
+                'label'  => PurchaseReturn::REASONS[$r->reason] ?? PurchaseReturn::REASONS['other'],
+                'count'  => (int) $r->n,
+                'total'  => round((float) $r->total, 2),
+                'refund' => round((float) $r->refund, 2),
+            ])
+            ->sortByDesc('total')->values();
+    }
+
     /** Net purchases per calendar month for the last $months months (oldest first), keyed 'Y-m'. */
     public function monthly(int $months = 12): array
     {

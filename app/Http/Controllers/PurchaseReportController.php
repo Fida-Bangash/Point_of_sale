@@ -25,6 +25,7 @@ class PurchaseReportController extends Controller
             'totals'     => $this->reports->totals($f['from'], $f['to'], $f['supplier_id']),
             'bySupplier' => $f['supplier_id'] ? collect() : $this->reports->bySupplier($f['from'], $f['to']),
             'byProduct'  => $this->reports->byProduct($f['from'], $f['to'], $f['supplier_id']),
+            'byReason'   => $this->reports->byReason($f['from'], $f['to'], $f['supplier_id']),
         ]);
     }
 

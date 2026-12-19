@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\MoneyAccount;
 use App\Models\Product;
 use App\Models\Purchase;
+use App\Models\PurchaseReturn;
 use App\Models\ShopSetting;
 use App\Models\Supplier;
 use App\Services\AccountService;
@@ -12,6 +13,7 @@ use App\Services\PurchaseService;
 use App\Support\DeviceIdentity;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class PurchaseController extends Controller
@@ -57,13 +59,21 @@ class PurchaseController extends Controller
 
         $accounts->ensureDefaults();
 
+        // "Receive goods" of a purchase order: its supplier and what is still to come, at the ordered rates
+        $order = $request->integer('order') ? \App\Models\PurchaseOrder::query()->with('items')->find($request->integer('order')) : null;
+        abort_if($order && ! $order->isOpen(), 404);
+
         return view('pages.purchase-create', [
+            'order'     => $order,
+            'orderItems'=> $order ? $order->items->filter(fn ($i) => $i->product_id && $i->remaining() > 0)->map(fn ($i) => [
+                'product_id' => $i->product_id, 'quantity' => $i->remaining(), 'unit_cost' => (float) $i->unit_cost,
+            ])->values()->all() : [],
             'suppliers' => Supplier::query()->active()->orderBy('name')->get(['id', 'name', 'company']),
             'products'  => Product::query()->where('is_active', true)->orderBy('name')
                 ->get(['id', 'name', 'sku', 'barcode', 'purchase_price', 'selling_price', 'quantity']),
             'accounts'  => MoneyAccount::query()->where('is_active', true)->orderBy('id')->get(['id', 'name']),
             'canPay'    => $request->user()->can('suppliers.pay'),
-            'supplierId'=> $request->integer('supplier_id') ?: null,
+            'supplierId'=> $order?->supplier_id ?? ($request->integer('supplier_id') ?: null),
             'shop'      => ShopSetting::current(),
         ]);
     }
@@ -83,6 +93,8 @@ class PurchaseController extends Controller
             'items.*.quantity'      => ['nullable', 'numeric', 'max:9999999'],
             'items.*.unit_cost'     => ['nullable', 'numeric', 'min:0', 'max:9999999999.99'],
             'items.*.selling_price' => ['nullable', 'numeric', 'min:0', 'max:9999999999.99'],
+            'items.*.expiry_date'   => ['nullable', 'date_format:Y-m-d'],
+            'purchase_order_id'     => ['nullable', 'integer'],
         ], [
             'supplier_id.required' => 'Choose the supplier.',
             'items.required'       => 'Add at least one product to the purchase.',
@@ -92,9 +104,21 @@ class PurchaseController extends Controller
             throw ValidationException::withMessages(['paid' => 'You may not pay suppliers. Save the purchase with nothing paid.']);
         }
 
-        $purchase = $this->purchases->create($data, $request->user()->id);
+        $order = ! empty($data['purchase_order_id']) ? \App\Models\PurchaseOrder::query()->findOrFail((int) $data['purchase_order_id']) : null;
 
-        return redirect()->route('purchases.show', $purchase)->with('status', 'Purchase ' . $purchase->purchase_no . ' saved. Stock and rates are updated.');
+        // The purchase and the order it fills are saved together, or not at all
+        $purchase = \Illuminate\Support\Facades\DB::transaction(function () use ($data, $request, $order) {
+            $purchase = $this->purchases->create($data, $request->user()->id);
+            if ($order) {
+                app(\App\Services\PurchaseOrderService::class)->receive($order, $purchase->load('items'));
+            }
+
+            return $purchase;
+        });
+
+        $note = $order ? ' Order ' . $order->order_no . ' is ' . strtolower($order->fresh()->statusLabel()) . '.' : '';
+
+        return redirect()->route('purchases.show', $purchase)->with('status', 'Purchase ' . $purchase->purchase_no . ' saved. Stock and rates are updated.' . $note);
     }
 
     public function show(Request $request, Purchase $purchase)
@@ -118,7 +142,11 @@ class PurchaseController extends Controller
             'quantities.*'     => ['nullable', 'numeric', 'min:0', 'max:9999999'],
             'refund'           => ['nullable', 'numeric', 'min:0', 'max:9999999999.99'],
             'money_account_id' => ['nullable', 'integer'],
+            'reason'           => ['required', Rule::in(array_keys(PurchaseReturn::REASONS))],
             'note'             => ['nullable', 'string', 'max:500'],
+        ], [
+            'reason.required' => 'Choose why the goods are going back.',
+            'reason.in'       => 'Choose why the goods are going back.',
         ]);
 
         if ((float) ($data['refund'] ?? 0) > 0 && ! $request->user()->can('suppliers.pay')) {
@@ -132,6 +160,7 @@ class PurchaseController extends Controller
             isset($data['money_account_id']) ? (int) $data['money_account_id'] : null,
             $data['note'] ?? null,
             $request->user()->id,
+            $data['reason'],
         );
 
         return back()->with('status', 'Return ' . $return->return_no . ' saved. Stock and the supplier\'s khata are updated.');

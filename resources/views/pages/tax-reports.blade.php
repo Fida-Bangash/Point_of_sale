@@ -1,441 +1,125 @@
 @extends('layouts.app')
-
-@section('title', 'Dreams Pos Admin Template')
+@section('title', 'Tax Report')
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('assets/plugins/daterangepicker/daterangepicker.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/dataTables.bootstrap5.min.css') }}">
+@include('partials.report-styles')
 @endpush
 
 @section('content')
-<div class="page-wrapper">
-				<div class="content">
-					<div class="page-header justify-content-between">
-						<div class="page-title">
-							<h4>Tax Reports</h4>
-							<h6>Manage your Tax Reports</h6>
-						</div>
-						<ul class="table-top-head">
-							<li>
-								<a data-bs-toggle="tooltip" data-bs-placement="top" title="Pdf"><img src="{{ asset('assets/img/icons/pdf.svg') }}" alt="img"></a>
-							</li>
-							<li>
-								<a data-bs-toggle="tooltip" data-bs-placement="top" title="Excel"><img src="{{ asset('assets/img/icons/excel.svg') }}" alt="img"></a>
-							</li>
-							<li>
-								<a data-bs-toggle="tooltip" data-bs-placement="top" title="Print"><i data-feather="printer" class="feather-rotate-ccw"></i></a>
-							</li>
-							<li>
-								<a data-bs-toggle="tooltip" data-bs-placement="top" title="Refresh"><i data-feather="rotate-ccw" class="feather-rotate-ccw"></i></a>
-							</li>
-							<li>
-								<a data-bs-toggle="tooltip" data-bs-placement="top" title="Collapse" id="collapse-header"><i data-feather="chevron-up" class="feather-chevron-up"></i></a>
-							</li>
-						</ul>
-					</div>
-					
+@php
+    $from = \Illuminate\Support\Carbon::parse($filters['from'])->format('d M Y');
+    $to   = \Illuminate\Support\Carbon::parse($filters['to'])->format('d M Y');
+    $groupUrl = fn (string $g) => url()->current() . '?' . http_build_query(array_merge(request()->except('group'), ['group' => $g]));
+    $taxOn = $shop->tax_mode !== 'off' && (float) $shop->tax_rate > 0;
+@endphp
+<div class="page-wrapper"><div class="content">
+    <div class="page-header">
+        <div class="page-title">
+            <h4>Tax Report</h4>
+            <h6>{{ $from }} to {{ $to }} · tax charged on the bills, less the tax given back on returns</h6>
+        </div>
+        <div class="page-btn d-flex gap-2 d-print-none">
+            <a href="{{ route('tax-reports.csv', request()->query()) }}" class="btn btn-outline-secondary">Download Excel (CSV)</a>
+            <button type="button" class="btn btn-outline-primary" onclick="window.print()">Print</button>
+        </div>
+    </div>
 
-					<!-- /product list -->
-					<div class="card table-list-card">
-						<div class="card-body">
-							<div class="tabs-set">
-								<ul class="nav nav-tabs" id="myTab" role="tablist">
-									<li class="nav-item" role="presentation">
-									  <button class="nav-link active" id="purchase-tab" data-bs-toggle="tab" data-bs-target="#purchase2" type="button" role="tab" aria-controls="purchase2" aria-selected="true">Purchase Tax Report</button>
-									</li>
-									<li class="nav-item" role="presentation">
-									  <button class="nav-link" id="sales-tab" data-bs-toggle="tab" data-bs-target="#sales2" type="button" role="tab" aria-controls="sales2" aria-selected="false">Sales Tax Report</button>
-									</li>
-								</ul>
-								  <div class="tab-content" id="myTabContent">
-									<div class="tab-pane fade show active" id="purchase2" role="tabpanel" aria-labelledby="purchase-tab">
-										<div class="table-top">
-											<div class="search-set">
-												<div class="search-input">
-													<a href="" class="btn btn-searchset"><i data-feather="search" class="feather-search"></i></a>
-												</div>
-											</div>
-											<div class="search-path">
-												<div class="d-flex align-items-center">
-													<a class="btn btn-filter" id="filter_search">
-														<i data-feather="filter" class="filter-icon"></i>
-														<span><img src="{{ asset('assets/img/icons/closes.svg') }}" alt="img"></span>
-													</a>
-													<a href="" class="me-3 layout-box"><i data-feather="layout" class="feather-search"></i></a>
-												</div>
-												
-											</div>
-											<div class="form-sort">
-												<i data-feather="sliders" class="info-img"></i>
-												<select class="select">
-													<option>Sort by Date</option>
-													<option>Newest</option>
-													<option>Oldest</option>
-												</select>
-											</div>
-										</div>
-										<!-- /Filter -->
-										<div class="card" id="filter_inputs">
-											<div class="card-body pb-0">
-												<div class="row">
-													<div class="col-lg-2 col-sm-6 col-12">
-														<div class="input-blocks">
-															<i data-feather="zap" class="info-img"></i>
-															<select class="select">
-																<option>Choose Category</option>
-																<option>Computers</option>
-															</select>
-														</div>
-													</div>
-													<div class="col-lg-2 col-sm-6 col-12">
-														<div class="input-blocks">
-															<i data-feather="credit-card" class="info-img"></i>
-															<select class="select">
-																<option>Payment Method</option>
-																<option>Complete</option>
-																<option>Inprogress</option>
-															</select>
-														</div>
-													</div>
-													<div class="col-lg-3 col-sm-6 col-12">
-														<div class="input-blocks">
-															<div class="position-relative daterange-wraper">
-																<input type="text" class="form-control" name="datetimes" placeholder="From Date - To Date" >
-																<i data-feather="calendar" class="feather-14 info-img"></i>
-															</div>
-														</div>
-													</div>
-													<div class="col-lg-3 col-sm-6 col-12 ms-auto">
-														<div class="input-blocks">
-															<a class="btn btn-filters ms-auto"> <i data-feather="search" class="feather-search"></i> Search </a>
-														</div>
-													</div>
-												</div>
-											</div>
-										</div>
-										<!-- /Filter -->
-										<div class="table-responsive">
-											<table class="table datanew">
-												<thead>
-													<tr>
-														<th>
-															<label class="checkboxs">
-																<input type="checkbox">
-																<span class="checkmarks"></span>
-															</label>
-														</th>
-														<th>Supplier</th>
-														<th>Date</th>
-														<th>Ref No</th>
-														<th>Total Amount</th>
-														<th>Payment Method</th>
-														<th>Discount</th>
-														<th>Tax Amount</th>
-													</tr>
-												</thead>
-												<tbody>
-													<tr>
-														<td>
-															<label class="checkboxs">
-																<input type="checkbox">
-																<span class="checkmarks"></span>
-															</label>
-														</td>
-														<td>Lavi</td>
-														<td>12 Jul 2023</td>
-														<td class="ref-number">#4237300</td>
-														<td>$30,000</td>
-														<td class="payment-info">
-															<a href="javascript:void(0);"> <img src="{{ asset('assets/img/icons/pay.svg') }}" alt="Pay"> </a>
-														</td>
-														<td>10</td>
-														<td>$457</td>
-													</tr>
-													<tr>
-														<td>
-															<label class="checkboxs">
-																<input type="checkbox">
-																<span class="checkmarks"></span>
-															</label>
-														</td>
-														<td>Anthony</td>
-														<td>18 Aug 2023</td>
-														<td class="ref-number">#5628954</td>
-														<td>$45,000</td>
-														<td class="payment-info">
-															<a href="javascript:void(0);"> <img src="{{ asset('assets/img/icons/stripe.svg') }}" alt="Pay"> </a>
-														</td>
-														<td>12</td>
-														<td>$265</td>
-													</tr>
-													<tr>
-														<td>
-															<label class="checkboxs">
-																<input type="checkbox">
-																<span class="checkmarks"></span>
-															</label>
-														</td>
-														<td>Colleen</td>
-														<td>27 Aug 2023</td>
-														<td class="ref-number">#8745239</td>
-														<td>$26,000</td>
-														<td class="payment-info">
-															<a href="javascript:void(0);"> <img src="{{ asset('assets/img/icons/razorpay.svg') }}" alt="Pay"> </a>
-														</td>
-														<td>08</td>
-														<td>$980</td>
-													</tr>
-													<tr>
-														<td>
-															<label class="checkboxs">
-																<input type="checkbox">
-																<span class="checkmarks"></span>
-															</label>
-														</td>
-														<td>Victor</td>
-														<td>05 Sep 2023</td>
-														<td class="ref-number">#9814586</td>
-														<td>$18,000</td>
-														<td class="payment-info">
-															<a href="javascript:void(0);"> <img src="{{ asset('assets/img/icons/pay.svg') }}" alt="Pay"> </a>
-														</td>
-														<td>15</td>
-														<td>$561</td>
-													</tr>
-													<tr>
-														<td>
-															<label class="checkboxs">
-																<input type="checkbox">
-																<span class="checkmarks"></span>
-															</label>
-														</td>
-														<td>Tracy</td>
-														<td>23 Sep 2023</td>
-														<td class="ref-number">#7590325</td>
-														<td>$52,000</td>
-														<td class="payment-info">
-															<a href="javascript:void(0);"> <img src="{{ asset('assets/img/icons/pay.svg') }}" alt="Pay"> </a>
-														</td>
-														<td>20</td>
-														<td>$382</td>
-													</tr>
-												</tbody>
-											</table>
-										</div>
-									</div>
-									<div class="tab-pane fade" id="sales2" role="tabpanel" aria-labelledby="sales-tab">
-										<div class="table-top">
-											<div class="search-set">
-												<div class="search-input">
-													<a href="" class="btn btn-searchset"><i data-feather="search" class="feather-search"></i></a>
-												</div>
-											</div>
-											<div class="search-path">
-												<a class="btn btn-filter" id="filter_search2">
-													<i data-feather="filter" class="filter-icon"></i>
-													<span><img src="{{ asset('assets/img/icons/closes.svg') }}" alt="img"></span>
-												</a>
-											</div>
-											<div class="form-sort">
-												<i data-feather="sliders" class="info-img"></i>
-												<select class="select">
-													<option>Sort by Date</option>
-													<option>Newest</option>
-													<option>Oldest</option>
-												</select>
-											</div>
-										</div>
-										<!-- /Filter -->
-										<div class="card" id="filter_inputs2">
-											<div class="card-body pb-0">
-												<div class="row">
-													<div class="col-lg-2 col-sm-6 col-12">
-														<div class="input-blocks">
-															<i data-feather="zap" class="info-img"></i>
-															<select class="select">
-																<option>Choose Category</option>
-																<option>Computers</option>
-															</select>
-														</div>
-													</div>
-													<div class="col-lg-2 col-sm-6 col-12">
-														<div class="input-blocks">
-															<i data-feather="credit-card" class="info-img"></i>
-															<select class="select">
-																<option>Payment Method</option>
-																<option>Complete</option>
-																<option>Inprogress</option>
-															</select>
-														</div>
-													</div>
-													<div class="col-lg-3 col-sm-6 col-12">
-														<div class="input-blocks">
-															<i data-feather="calendar" class="info-img"></i>
-															<div class="input-groupicon">
-																<input type="text" class="datetimepicker" placeholder="From Date - To Date" >
-															</div>
-														</div>
-													</div>
-													<div class="col-lg-3 col-sm-6 col-12 ms-auto">
-														<div class="input-blocks">
-															<a class="btn btn-filters ms-auto"> <i data-feather="search" class="feather-search"></i> Search </a>
-														</div>
-													</div>
-												</div>
-											</div>
-										</div>
-										<!-- /Filter -->
-										<div class="table-responsive">
-											<table class="table datanew">
-												<thead>
-													<tr>
-														<th>
-															<label class="checkboxs">
-																<input type="checkbox">
-																<span class="checkmarks"></span>
-															</label>
-														</th>
-														<th>Customer</th>
-														<th>Date</th>
-														<th>Invoice Number</th>
-														<th>Total Amount</th>
-														<th>Payment Method</th>
-														<th>Discount</th>
-														<th>Tax Amount</th>
-													</tr>
-												</thead>
-												<tbody>
-													<tr>
-														<td>
-															<label class="checkboxs">
-																<input type="checkbox">
-																<span class="checkmarks"></span>
-															</label>
-														</td>
-														<td class="userimgname">
-															<a href="javascript:void(0);" class="product-img">
-																<img src="{{ asset('assets/img/users/user-01.jpg') }}" alt="product">
-															</a>
-															<a href="javascript:void(0);">Mitchum Daniel</a>
-														</td>
-														<td>12 Jul 2023</td>
-														<td class="ref-number">INV4237300</td>
-														<td>$30,000</td>
-														<td class="payment-info">
-															<a href="javascript:void(0);"> <img src="{{ asset('assets/img/icons/pay.svg') }}" alt="Pay"> </a>
-														</td>
-														<td>10</td>
-														<td>$457</td>
-													</tr>
-													<tr>
-														<td>
-															<label class="checkboxs">
-																<input type="checkbox">
-																<span class="checkmarks"></span>
-															</label>
-														</td>
-														<td class="userimgname">
-															<a href="javascript:void(0);" class="product-img">
-																<img src="{{ asset('assets/img/users/user-02.jpg') }}" alt="product">
-															</a>
-															<a href="javascript:void(0);">Susan Lopez</a>
-														</td>
-														<td>04 Aug 2023</td>
-														<td class="ref-number">INV5385083</td>
-														<td>$27,000</td>
-														<td class="payment-info">
-															<a href="javascript:void(0);"> <img src="{{ asset('assets/img/icons/stripe.svg') }}" alt="Pay"> </a>
-														</td>
-														<td>08</td>
-														<td>$382</td>
-													</tr>
-													<tr>
-														<td>
-															<label class="checkboxs">
-																<input type="checkbox">
-																<span class="checkmarks"></span>
-															</label>
-														</td>
-														<td class="userimgname">
-															<a href="javascript:void(0);" class="product-img">
-																<img src="{{ asset('assets/img/users/user-03.jpg') }}" alt="product">
-															</a>
-															<a href="javascript:void(0);">Robert</a>
-														</td>
-														<td>25 Aug 2023</td>
-														<td class="ref-number">INV7609368</td>
-														<td>$45,000</td>
-														<td class="payment-info">
-															<a href="javascript:void(0);"> <img src="{{ asset('assets/img/icons/razorpay.svg') }}" alt="Pay"> </a>
-														</td>
-														<td>15</td>
-														<td>$649</td>
-													</tr>
-													<tr>
-														<td>
-															<label class="checkboxs">
-																<input type="checkbox">
-																<span class="checkmarks"></span>
-															</label>
-														</td>
-														<td class="userimgname">
-															<a href="javascript:void(0);" class="product-img">
-																<img src="{{ asset('assets/img/users/user-04.jpg') }}" alt="product">
-															</a>
-															<a href="javascript:void(0);">Russell Belle</a>
-														</td>
-														<td>16 Sep 2023</td>
-														<td class="ref-number">INV2750916</td>
-														<td>$18,000</td>
-														<td class="payment-info">
-															<a href="javascript:void(0);"> <img src="{{ asset('assets/img/icons/pay.svg') }}" alt="Pay"> </a>
-														</td>
-														<td>12</td>
-														<td>$104</td>
-													</tr>
-													<tr>
-														<td>
-															<label class="checkboxs">
-																<input type="checkbox">
-																<span class="checkmarks"></span>
-															</label>
-														</td>
-														<td class="userimgname">
-															<a href="javascript:void(0);" class="product-img">
-																<img src="{{ asset('assets/img/users/user-05.jpg') }}" alt="product">
-															</a>
-															<a href="javascript:void(0);">Edward Muniz</a>
-														</td>
-														<td>28 Oct 2023</td>
-														<td class="ref-number">INV3478305</td>
-														<td>$22,000</td>
-														<td class="payment-info">
-															<a href="javascript:void(0);"> <img src="{{ asset('assets/img/icons/pay.svg') }}" alt="Pay"> </a>
-														</td>
-														<td>20</td>
-														<td>$290</td>
-													</tr>
-												</tbody>
-											</table>
-										</div>
-									</div>
-								</div>	
-							</div>
-						</div>
-					</div>
-					<!-- /product list -->
-				</div>
-			</div>
+    @include('partials.report-tabs')
+
+    <div class="alert {{ $taxOn ? 'alert-info' : 'alert-warning' }} d-flex justify-content-between align-items-center d-print-none">
+        <span>
+            @if($taxOn)
+                Tax now: <strong>{{ $shop->tax_name }} {{ \App\Models\Product::trimNumber($shop->tax_rate) }}%</strong>,
+                {{ $shop->tax_mode === 'inclusive' ? 'already included in the prices' : 'added on top of the bill' }}.
+                Old bills keep the tax they were made with.
+            @else
+                Tax is switched off, so new bills charge no tax. Bills made while it was on still show here.
+            @endif
+        </span>
+        @can('settings.manage')<a href="{{ route('tax-rates') }}" class="btn btn-sm btn-outline-primary">Tax settings</a>@endcan
+    </div>
+
+    <div class="card d-print-none"><div class="card-body">
+        <form class="row g-2">
+            <input type="hidden" name="group" value="{{ $filters['group'] }}">
+            <div class="col-md-3"><input type="date" name="from" value="{{ $filters['from'] }}" class="form-control" aria-label="From"></div>
+            <div class="col-md-3"><input type="date" name="to" value="{{ $filters['to'] }}" class="form-control" aria-label="To"></div>
+            <div class="col-md-2 d-grid"><button class="btn btn-primary">Show</button></div>
+            <div class="col-md-4 d-flex justify-content-md-end">
+                <div class="rp-tabs mb-0">
+                    <a href="{{ $groupUrl('day') }}" class="{{ $filters['group'] === 'day' ? 'active' : '' }}">By day</a>
+                    <a href="{{ $groupUrl('month') }}" class="{{ $filters['group'] === 'month' ? 'active' : '' }}">By month</a>
+                </div>
+            </div>
+        </form>
+        @include('partials.report-quick-dates')
+        @if($errors->any())<div class="text-danger mt-2">{{ $errors->first() }}</div>@endif
+    </div></div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-3"><div class="rp-stat"><h3>{{ $shop->money($totals['tax']) }}</h3><p>Tax charged · {{ $totals['bills'] }} of {{ $totals['all_bills'] }} bills</p></div></div>
+        <div class="col-md-3"><div class="rp-stat"><h3 class="{{ $totals['tax_back'] > 0 ? 'rp-bad' : '' }}">{{ $shop->money($totals['tax_back']) }}</h3><p>Tax given back on returns</p></div></div>
+        <div class="col-md-3"><div class="rp-stat"><h3 class="rp-good">{{ $shop->money($totals['net']) }}</h3><p>Net tax to pay</p></div></div>
+        <div class="col-md-3"><div class="rp-stat"><h3>{{ $shop->money($totals['taxable']) }}</h3><p>Taxable sales (before tax)</p></div></div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <div class="card"><div class="card-body">
+                <h5 class="mb-2">{{ $filters['group'] === 'month' ? 'By month' : 'By day' }}</h5>
+                <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead><tr>
+                        <th>{{ $filters['group'] === 'month' ? 'Month' : 'Day' }}</th><th class="text-end">Taxed bills</th>
+                        <th class="text-end">Taxable value</th><th class="text-end">Tax</th>
+                        <th class="text-end">Returned</th><th class="text-end">Net tax</th>
+                    </tr></thead>
+                    <tbody>
+                    @forelse($periods as $p)
+                        <tr>
+                            <td>{{ $p->label }}</td><td class="text-end">{{ $p->bills }}</td>
+                            <td class="text-end">{{ $shop->money($p->taxable) }}</td><td class="text-end">{{ $shop->money($p->tax) }}</td>
+                            <td class="text-end">{{ $p->tax_back > 0 ? '- ' . $shop->money($p->tax_back) : '—' }}</td>
+                            <td class="text-end fw-semibold">{{ $shop->money($p->net) }}</td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="6" class="text-center text-muted py-4">No bill in this period charged tax.</td></tr>
+                    @endforelse
+                    </tbody>
+                    @if($periods->isNotEmpty())
+                    <tfoot><tr class="fw-bold">
+                        <td>Total</td><td class="text-end">{{ $totals['bills'] }}</td>
+                        <td class="text-end">{{ $shop->money($totals['taxable']) }}</td><td class="text-end">{{ $shop->money($totals['tax']) }}</td>
+                        <td class="text-end">{{ $totals['tax_back'] > 0 ? '- ' . $shop->money($totals['tax_back']) : '—' }}</td>
+                        <td class="text-end">{{ $shop->money($totals['net']) }}</td>
+                    </tr></tfoot>
+                    @endif
+                </table>
+                </div>
+            </div></div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card"><div class="card-body">
+                <h5 class="mb-2">By tax rate</h5>
+                <table class="table table-sm mb-0">
+                    <tbody>
+                    @forelse($byRate as $r)
+                        <tr>
+                            <td>{{ $r->label }}<div class="text-muted small">{{ $r->mode }} · {{ $r->bills }} bills</div></td>
+                            <td class="text-end">{{ $shop->money($r->tax) }}<div class="text-muted small">on {{ $shop->money($r->taxable) }}</div></td>
+                        </tr>
+                    @empty
+                        <tr><td class="text-muted">No tax charged.</td></tr>
+                    @endforelse
+                    </tbody>
+                </table>
+            </div></div>
+            <div class="card"><div class="card-body small text-muted">
+                <strong class="text-dark d-block mb-1">How it is worked out</strong>
+                Tax is what each bill charged when it was made. When goods come back, the same share of tax
+                is taken off: refund × (bill tax ÷ bill total). Net tax = tax charged − tax returned.
+            </div></div>
+        </div>
+    </div>
+</div></div>
 @endsection
-
-@push('scripts')
-<script src="{{ asset('assets/js/jquery.dataTables.min.js') }}"></script>
-<script src="{{ asset('assets/js/dataTables.bootstrap5.min.js') }}"></script>
-<script src="{{ asset('assets/js/moment.min.js') }}"></script>
-<script src="{{ asset('assets/js/bootstrap-datetimepicker.min.js') }}"></script>
-<script src="{{ asset('assets/js/moment.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/daterangepicker/daterangepicker.js') }}"></script>
-<script src="{{ asset('assets/plugins/select2/js/select2.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/sweetalert/sweetalert2.all.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/sweetalert/sweetalerts.min.js') }}"></script>
-@endpush

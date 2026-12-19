@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ShopSetting;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Storage;
 
 class ShopSettingController extends Controller
@@ -38,6 +39,31 @@ class ShopSettingController extends Controller
         $shop->update($data);
 
         return back()->with('status', 'Shop settings saved successfully.');
+    }
+
+    public function tax()
+    {
+        return view('pages.tax-rates', ['shop' => ShopSetting::current()]);
+    }
+
+    /** The one tax of the shop (e.g. GST 18%), added on top of the prices or already inside them. */
+    public function updateTax(Request $request)
+    {
+        $data = $request->validate([
+            'tax_name'   => ['required', 'string', 'max:30'],
+            'tax_rate'   => ['required', 'numeric', 'min:0', 'max:100'],
+            'tax_mode'   => ['required', Rule::in(array_keys(ShopSetting::TAX_MODES))],
+            'tax_number' => ['nullable', 'string', 'max:50'],
+        ]);
+
+        // "No tax" keeps the rate typed in, so switching it back on later is one click
+        if ((float) $data['tax_rate'] <= 0) {
+            $data['tax_mode'] = ShopSetting::TAX_OFF;
+        }
+
+        ShopSetting::current()->update($data);
+
+        return back()->with('status', 'Tax settings saved. New bills use them from now on; old bills keep the tax they were made with.');
     }
 
     private function prepare(Request $request): void

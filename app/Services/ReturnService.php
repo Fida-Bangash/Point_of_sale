@@ -179,9 +179,11 @@ class ReturnService
             ->get()
             ->keyBy('sale_item_id');
 
-        // Share of the bill discount that every line carries (1.0 = no discount)
-        $subtotal = (float) $sale->subtotal;
-        $ratio    = $subtotal > 0 ? (float) $sale->total / $subtotal : 1.0;
+        // A line first loses its own offer (sale_items.discount). What is left of the bill discount
+        // (customer / extra discount) and any tax added on top is then shared out by value.
+        // (1.0 = no discount and no added tax)
+        $base  = round((float) $sale->subtotal - (float) $items->sum(fn (SaleItem $i) => (float) $i->discount), 2);
+        $ratio = $base > 0 ? (float) $sale->total / $base : 1.0;
 
         return $items->mapWithKeys(function (SaleItem $item) use ($returned, $ratio) {
             $done = $returned->get($item->id);
@@ -193,7 +195,7 @@ class ReturnService
                 'sold'      => $sold,
                 'returned'  => $back,
                 'available' => max(0.0, round($sold - $back, 3)),
-                'net_line'  => round((float) $item->line_total * $ratio, 2),
+                'net_line'  => round(((float) $item->line_total - (float) $item->discount) * $ratio, 2),
                 'refunded'  => round((float) ($done?->amount ?? 0), 2),
             ]];
         });

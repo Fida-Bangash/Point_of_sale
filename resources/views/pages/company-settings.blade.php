@@ -156,7 +156,7 @@
 						</div>
 					</div>
 					<div class="new-logo ms-auto">
-						<img id="logo-preview" src="{{ $shop->logoUrl() ?? asset('assets/img/logo-small.png') }}" alt="Logo" style="max-height:60px;width:auto;">
+						<img id="logo-preview" src="{{ $shop->logoUrl() ?? asset('assets/img/smartbiz/brand-mark.svg') }}" alt="Logo" style="max-height:60px;width:auto;">
 						@if($shop->logo)
 						<label class="d-block mt-2 mb-0">
 							<input type="checkbox" name="remove_logo" value="1" @checked(old('remove_logo'))> Remove logo

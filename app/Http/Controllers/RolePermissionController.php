@@ -21,6 +21,7 @@ class RolePermissionController extends Controller
             'groups'    => $permissions->groups(),
             'roles'     => $permissions->editableRoles(),
             'matrix'    => $permissions->matrix(),
+            'roleHelp'  => config('permissions.role_help', []),
             'userCount' => User::query()->selectRaw('role, COUNT(*) AS total')->groupBy('role')->pluck('total', 'role'),
         ]);
     }
@@ -33,6 +34,7 @@ class RolePermissionController extends Controller
     ]);
 
     $granted = (array) $request->input('perm', []);
+    $before  = $permissions->matrix();
 
     $rows = [];
     foreach (array_keys($permissions->editableRoles()) as $role) {
@@ -57,6 +59,7 @@ class RolePermissionController extends Controller
     }
 
     $permissions->save($granted);
+    $this->logChanges($permissions, $before);
 
     return back()->with('status', 'Saved on the server. Every shop PC gets the new permissions on its next sync.');
 }
@@ -73,10 +76,36 @@ class RolePermissionController extends Controller
         return back()->withErrors(['perm' => $e->getMessage()]);
     }
 
+    $before = $permissions->matrix();
     $permissions->reset($data['role'] ?? null);
+    $this->logChanges($permissions, $before, 'reset to defaults');
 
     $label = isset($data['role']) ? $permissions->roles()[$data['role']] : 'All roles';
 
     return back()->with('status', "{$label} reset to the default permissions.");
 }
+
+    /** Activity log: "Manager: Today's rates allowed → not allowed". */
+    private function logChanges(PermissionService $permissions, array $before, string $label = 'Roles & permissions'): void
+    {
+        $after   = (new PermissionService())->matrix();
+        $roles   = $permissions->roles();
+        $labels  = $permissions->labels();
+        $changes = [];
+
+        foreach ($after as $role => $perms) {
+            foreach ($perms as $key => $allowed) {
+                if (($before[$role][$key] ?? false) !== $allowed) {
+                    $changes[($roles[$role] ?? $role) . ': ' . ($labels[$key] ?? $key)] = [
+                        ($before[$role][$key] ?? false) ? 'allowed' : 'not allowed',
+                        $allowed ? 'allowed' : 'not allowed',
+                    ];
+                }
+            }
+        }
+
+        if ($changes) {
+            \App\Support\ActivityLogger::record('permissions', 'roles', null, ucfirst($label), $changes);
+        }
+    }
 }

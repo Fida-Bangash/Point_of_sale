@@ -10,13 +10,27 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /** Goods sent back to the supplier from one purchase. */
 #[Fillable([
-    'return_no', 'purchase_id', 'supplier_id', 'user_id', 'total', 'refund', 'money_account_id', 'note', 'returned_at',
+    'return_no', 'purchase_id', 'supplier_id', 'user_id', 'total', 'refund', 'money_account_id', 'reason', 'note', 'returned_at',
 ])]
 class PurchaseReturn extends Model
 {
     use Syncable;
 
-    public const SYNC_COLUMNS = ['return_no', 'total', 'refund', 'note', 'returned_at'];
+    public const SYNC_COLUMNS = ['return_no', 'total', 'refund', 'reason', 'note', 'returned_at'];
+
+    /** Why the goods went back. */
+    public const REASONS = [
+        'damaged'    => 'Damaged / broken',
+        'extra'      => 'Extra (more than ordered)',
+        'wrong_item' => 'Wrong item',
+        'expired'    => 'Expired / near expiry',
+        'other'      => 'Other',
+    ];
+
+    public function reasonLabel(): string
+    {
+        return self::REASONS[$this->reason] ?? self::REASONS['other'];
+    }
 
     public function syncRelations(): array
     {

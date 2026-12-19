@@ -37,6 +37,17 @@ class DashboardController extends Controller
                 'owed'         => $reports ? $purchases->totalOwed() : 0,
             ],
             'chart' => $reports ? $this->chart($profitLoss, $purchases) : null,
+            'showMoney'   => $reports,
+            'topProducts' => \Illuminate\Support\Facades\DB::table('sale_items')->join('sales', 'sales.id', '=', 'sale_items.sale_id')
+                ->whereBetween('sales.sold_at', [now()->startOfMonth(), now()])
+                ->selectRaw('sale_items.product_name AS name, SUM(sale_items.quantity) AS qty, SUM(sale_items.line_total - sale_items.discount) AS value')
+                ->groupBy('sale_items.product_name')->orderByDesc('qty')->limit(6)->get(),
+            'expiryLots'  => request()->user()?->can('inventory.view')
+                ? app(\App\Services\StockAgeService::class)->expiryLots(30)->take(6)
+                : null,
+            'lowStock' => request()->user()?->can('inventory.view')
+                ? StockController::lowStockQuery()->selectRaw('COUNT(*) as n, SUM(CASE WHEN quantity <= 0 THEN 1 ELSE 0 END) as out_of_stock')->first()
+                : null,
         ]);
     }
 

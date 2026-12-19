@@ -257,10 +257,12 @@ class PurchaseTest extends TestCase
 
         $this->actingAs($admin)->post(route('purchases.returns.store', $purchase), [
             'quantities' => [$teaLine->id => '4'],
-            'refund' => '200', 'money_account_id' => $this->account('bank')->id, 'note' => 'damaged',
+            'refund' => '200', 'money_account_id' => $this->account('bank')->id, 'reason' => 'damaged', 'note' => 'packets torn',
         ])->assertSessionHasNoErrors();
 
         $return = PurchaseReturn::firstOrFail();
+        $this->assertSame('damaged', $return->reason);
+        $this->assertDatabaseHas('supplier_ledger', ['type' => 'return', 'note' => 'Returned ' . $return->return_no . ' (' . $purchase->purchase_no . '), damaged / broken']);
         $this->assertSame(396.0, (float) $return->total);   // 4 x 99 (110 less the 10% discount)
         $this->assertSame(26.0, (float) $this->tea->refresh()->quantity);
         $this->assertDatabaseHas('stock_movements', ['type' => StockMovement::PURCHASE_RETURN, 'quantity' => -4, 'ref_uuid' => $return->uuid]);
@@ -270,15 +272,20 @@ class PurchaseTest extends TestCase
         $this->assertSame(1200.0, $this->balance('bank'));
 
         // cannot send back more than was bought
-        $this->actingAs($admin)->post(route('purchases.returns.store', $purchase), ['quantities' => [$teaLine->id => '17']])
+        $this->actingAs($admin)->post(route('purchases.returns.store', $purchase), ['quantities' => [$teaLine->id => '17'], 'reason' => 'extra'])
             ->assertSessionHasErrors('quantities');
         // nor take back more money than the goods are worth
         $this->actingAs($admin)->post(route('purchases.returns.store', $purchase), [
-            'quantities' => [$teaLine->id => '1'], 'refund' => '500', 'money_account_id' => $this->account('bank')->id,
+            'quantities' => [$teaLine->id => '1'], 'refund' => '500', 'money_account_id' => $this->account('bank')->id, 'reason' => 'extra',
         ])->assertSessionHasErrors('refund');
+        // the reason must be given, and be one of the list
+        $this->actingAs($admin)->post(route('purchases.returns.store', $purchase), ['quantities' => [$teaLine->id => '1']])
+            ->assertSessionHasErrors('reason');
+        $this->actingAs($admin)->post(route('purchases.returns.store', $purchase), ['quantities' => [$teaLine->id => '1'], 'reason' => 'gift'])
+            ->assertSessionHasErrors('reason');
         $this->assertSame(1, PurchaseReturn::count());
 
-        $this->actingAs($admin)->get(route('purchases.show', $purchase))->assertOk()->assertSee($return->return_no)->assertSee('damaged');
+        $this->actingAs($admin)->get(route('purchases.show', $purchase))->assertOk()->assertSee($return->return_no)->assertSee('Damaged / broken')->assertSee('packets torn');
     }
 
     public function test_goods_already_sold_cannot_be_sent_back(): void
@@ -289,9 +296,39 @@ class PurchaseTest extends TestCase
 
         $this->sugar->refresh()->update(['quantity' => 2]);   // 3 of the 5 were sold
 
-        $this->actingAs($admin)->post(route('purchases.returns.store', $sugarLine->purchase_id), ['quantities' => [$sugarLine->id => '3']])
+        $this->actingAs($admin)->post(route('purchases.returns.store', $sugarLine->purchase_id), ['quantities' => [$sugarLine->id => '3'], 'reason' => 'expired'])
             ->assertSessionHasErrors('quantities');
         $this->assertSame(0, PurchaseReturn::count());
+    }
+
+    public function test_the_purchase_returns_page_lists_and_filters_returns(): void
+    {
+        $admin = $this->user('admin');
+        $this->actingAs($admin)->post(route('purchases.store'), $this->form())->assertSessionHasNoErrors();
+        $purchase  = Purchase::firstOrFail();
+        $teaLine   = $purchase->items()->where('product_id', $this->tea->id)->firstOrFail();
+        $sugarLine = $purchase->items()->where('product_id', $this->sugar->id)->firstOrFail();
+
+        $this->actingAs($admin)->post(route('purchases.returns.store', $purchase), ['quantities' => [$teaLine->id => '2'], 'reason' => 'damaged', 'note' => 'wet boxes'])
+            ->assertSessionHasNoErrors();
+        $this->actingAs($admin)->post(route('purchases.returns.store', $purchase), ['quantities' => [$sugarLine->id => '1'], 'reason' => 'extra'])
+            ->assertSessionHasNoErrors();
+        [$damaged, $extra] = PurchaseReturn::orderBy('id')->get()->all();
+
+        $this->actingAs($admin)->get(route('purchase-returns'))->assertOk()
+            ->assertSee($damaged->return_no)->assertSee($extra->return_no)->assertSee('wet boxes')
+            ->assertSee('Damaged / broken')->assertSee('Extra (more than ordered)')->assertSee($purchase->purchase_no);
+
+        $this->actingAs($admin)->get(route('purchase-returns', ['reason' => 'extra']))->assertOk()
+            ->assertSee($extra->return_no)->assertDontSee($damaged->return_no);
+
+        $this->actingAs($admin)->get(route('purchase-returns', ['reason' => 'gift']))->assertSessionHasErrors('reason');
+
+        // the report splits returns by reason
+        $this->actingAs($admin)->get(route('purchase-report'))->assertOk()->assertSee('Returns by reason')->assertSee('Damaged / broken');
+
+        // a cashier may not see purchases
+        $this->actingAs($this->user('cashier'))->get(route('purchase-returns'))->assertForbidden();
     }
 
     // ------------------------------------------------------------------ who may do what

@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'invoice_no', 'user_id', 'customer_name', 'subtotal', 'discount', 'total',
+    'discount_note', 'tax_name', 'tax_rate', 'tax_mode', 'tax_amount',
     'paid', 'change_amount', 'credit_amount', 'previous_balance', 'exchange_credit', 'customer_id',
     'payment_method', 'status', 'note', 'sold_at',
 ])]
@@ -41,6 +42,7 @@ class Sale extends Model
         'invoice_no', 'customer_name', 'subtotal', 'discount', 'total', 'paid',
         'change_amount', 'credit_amount', 'previous_balance', 'exchange_credit',
         'payment_method', 'status', 'note', 'sold_at',
+        'discount_note', 'tax_name', 'tax_rate', 'tax_mode', 'tax_amount',
     ];
 
     public function syncRelations(): array
@@ -56,6 +58,8 @@ class Sale extends Model
         return [
             'subtotal'      => 'decimal:2',
             'discount'      => 'decimal:2',
+            'tax_rate'      => 'decimal:2',
+            'tax_amount'    => 'decimal:2',
             'total'         => 'decimal:2',
             'paid'          => 'decimal:2',
             'change_amount' => 'decimal:2',
@@ -90,6 +94,12 @@ class Sale extends Model
     public static function checkoutMethods(): array
     {
         return self::PAYMENT_METHODS + [self::CREDIT_METHOD => 'Credit (Udhaar)'];
+    }
+
+    /** "GST 18%" */
+    public function taxLabel(): string
+    {
+        return trim(($this->tax_name ?: 'Tax') . ' ' . rtrim(rtrim(number_format((float) $this->tax_rate, 2, '.', ''), '0'), '.') . '%');
     }
 
     public function customer(): BelongsTo

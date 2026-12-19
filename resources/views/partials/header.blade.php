@@ -4,15 +4,11 @@
 
 			<!-- Logo -->
 			<div class="header-left active">
-				<a href="{{ url('/') }}" class="logo logo-normal">
-				<img src="{{ $shop?->logoUrl() ?? asset('assets/img/logo.png') }}" alt="{{ $shop?->shop_name }}" style="max-height:40px;width:auto;">
-				</a>
-				<a href="{{ url('/') }}" class="logo logo-white">
-				<img src="{{ $shop?->logoUrl() ?? asset('assets/img/logo-white.png') }}" alt="{{ $shop?->shop_name }}" style="max-height:40px;width:auto;">
-				</a>
-				<a href="{{ url('/') }}" class="logo-small">
-				<img src="{{ $shop?->logoUrl() ?? asset('assets/img/logo-small.png') }}" alt="{{ $shop?->shop_name }}" style="max-height:40px;width:auto;">
-				</a>
+				@php $shopName = $shop?->shop_name ?: config('pos.brand'); @endphp
+				{{-- SmartBiz logo (orange bag + white wordmark on the navy logo area); the shop name shows as a tooltip --}}
+				<a href="{{ url('/') }}" class="logo logo-normal pp-brand" title="{{ $shopName }}"><img src="{{ asset('assets/img/smartbiz/brand-logo-dark.svg') }}" alt="{{ config('pos.brand') }}" class="pp-lockup"></a>
+				<a href="{{ url('/') }}" class="logo logo-white pp-brand" title="{{ $shopName }}"><img src="{{ asset('assets/img/smartbiz/brand-logo-dark.svg') }}" alt="{{ config('pos.brand') }}" class="pp-lockup"></a>
+				<a href="{{ url('/') }}" class="logo-small pp-brand" title="{{ $shopName }}"><img src="{{ asset('assets/img/smartbiz/brand-mark.svg') }}" alt="{{ config('pos.brand') }}" class="pp-lockup-mark"></a>
 				<a id="toggle_btn" href="javascript:void(0);">
 					<i data-feather="chevrons-left" class="feather-16"></i>
 				</a>

@@ -330,6 +330,13 @@
 		color: var(--pred);
 	}
 
+	.pos-timed {
+		font-size: 11px;
+		color: #175cd3;
+		font-weight: 600;
+		margin-top: 2px;
+	}
+
 	.pos-soldout {
 		color: #d6525f;
 		font-weight: 800;
@@ -486,6 +493,12 @@
 	.pos-ln-sub {
 		color: var(--pmuted);
 		font-size: 12px;
+	}
+
+	.pos-ln-offer {
+		color: #067647;
+		font-size: 12px;
+		font-weight: 600;
 	}
 
 	.pos-stepper {
@@ -972,7 +985,7 @@
 					<button type="button" class="pos-link pos-green" id="pos-cust-new">+ New customer</button>
 				</div>
 
-				<div class="pos-disc-row" id="pos-disc-row"><span>Discount</span><span id="pos-disc-val"></span></div>
+				<div id="pos-adj"></div>
 				<div class="pos-total"><span>Total</span><b id="pos-total"></b></div>
 
 				<div class="pos-paygrid">
@@ -1004,7 +1017,7 @@
 		<h3>Payment details</h3>
 		<div class="pos-two">
 			<div><label for="pos-m-method">Payment method</label><select id="pos-m-method"></select></div>
-			<div><label for="pos-m-discount">Discount</label><input type="number" id="pos-m-discount" min="0"
+			<div><label for="pos-m-discount">Extra discount</label><input type="number" id="pos-m-discount" min="0"
 					step="any"></div>
 		</div>
 		<div class="pos-two">
@@ -1013,6 +1026,7 @@
 			<div id="pos-m-walkin"><label for="pos-m-customer">Walk-in name (optional)</label><input type="text"
 					id="pos-m-customer" maxlength="255"></div>
 		</div>
+		<div id="pos-m-adj"></div>
 		<div class="pos-sum"><span>Total</span><span id="pos-m-total"></span></div>
 		<div class="pos-sum"><span>Change</span><span id="pos-m-change"></span></div>
 		<div class="pos-sum" id="pos-m-credit-row" style="display:none"><span>On credit (udhaar)</span><span id="pos-m-credit"></span></div>
@@ -1053,6 +1067,9 @@
 		const CAN_OVERRIDE_LIMIT = @json($canOverrideCreditLimit);
 		const HELD_URL = @json(route('pos.held'));
 		const HELD_BASE = @json(url('/pos/held'));
+		const OFFERS = @json($offers);   // running discount rules
+		const TAX = @json($tax);         // { name, rate, mode: off | exclusive | inclusive }
+		const AUTO_PRINT = @json($autoPrint);
 
 		const ICONS = {
 			search: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
@@ -1090,9 +1107,9 @@
 		let category = '';
 		let query = '';
 		let view = 'grid';
-		let cart = [];        // { id, name, price, stock, qty }
+		let cart = [];        // { id, name, price, stock, qty, cat }
 		let customer = '';      // walk-in name, or the name of the selected customer
-		let selected = null;    // registered customer: { id, name, phone, balance, credit_limit }
+		let selected = null;    // registered customer: { id, name, phone, balance, credit_limit, discount_percent }
 		let discount = 0;
 		let held = [];          // held bills from the server
 		let activeHeld = null;  // uuid of the held bill that is open in the cart
@@ -1123,10 +1140,55 @@
 			return data;
 		}
 
-		function totals() {
+		// The best running offer for one cart line, or null. Must match SaleService::price on the server.
+		function lineOffer(l) {
+			const lineTotal = round2(l.price * l.qty);
+			let best = null;
+			OFFERS.forEach((r) => {
+				if (l.qty + 0.0005 < r.min_quantity) return;
+				if (r.scope === 'category' && r.category_id !== l.cat) return;
+				if (r.scope === 'product' && r.product_id !== l.id) return;
+				let off = r.type === 'amount' ? round2(r.value * l.qty) : round2(lineTotal * r.value / 100);
+				off = Math.min(Math.max(off, 0), lineTotal);
+				if (off > 0 && (!best || off > best.off)) best = { off: off, name: r.name };
+			});
+			return best;
+		}
+
+		// Same order as the server: offers, the customer's own %, the extra discount, then tax
+		function totals(manual) {
 			const subtotal = round2(cart.reduce((s, l) => s + round2(l.price * l.qty), 0));
-			const disc = Math.min(Math.max(discount || 0, 0), subtotal);
-			return { subtotal: subtotal, discount: disc, total: round2(subtotal - disc) };
+			const offers = round2(cart.reduce((s, l) => { const o = lineOffer(l); return s + (o ? o.off : 0); }, 0));
+			let left = round2(subtotal - offers);
+			const pct = selected ? (selected.discount_percent || 0) : 0;
+			const cust = pct > 0 ? Math.min(round2(left * pct / 100), left) : 0;
+			left = round2(left - cust);
+			const extra = Math.min(Math.max(round2(manual != null ? manual : (discount || 0)), 0), left);
+			const net = round2(left - extra);
+			let tax = 0;
+			if (TAX.mode === 'exclusive') tax = round2(net * TAX.rate / 100);
+			if (TAX.mode === 'inclusive') tax = round2(net - net / (1 + TAX.rate / 100));
+			return {
+				subtotal: subtotal, offers: offers, customer: cust, customerPct: pct, extra: extra,
+				discount: extra, tax: tax, total: TAX.mode === 'exclusive' ? round2(net + tax) : net,
+			};
+		}
+
+		// Discount and tax lines under the cart (and in the "More" popup)
+		function renderAdj(box, t) {
+			box.innerHTML = '';
+			const row = (label, value, cls) => {
+				const r = h('div', 'pos-disc-row' + (cls ? ' ' + cls : ''));
+				r.style.display = 'flex';
+				r.append(h('span', null, label), h('span', null, value));
+				box.appendChild(r);
+			};
+			if (t.offers > 0 || t.customer > 0 || t.extra > 0 || TAX.mode !== 'off') row('Subtotal', money(t.subtotal));
+			if (t.offers > 0) row('Offers', '- ' + money(t.offers));
+			if (t.customer > 0) row('Customer discount ' + t.customerPct + '%', '- ' + money(t.customer));
+			if (t.extra > 0) row('Extra discount', '- ' + money(t.extra));
+			if (TAX.mode === 'exclusive') row(TAX.name + ' ' + TAX.rate + '%', '+ ' + money(t.tax));
+			if (TAX.mode === 'inclusive') row('Includes ' + TAX.name + ' ' + TAX.rate + '%', money(t.tax));
 		}
 
 		// ---- products ----
@@ -1140,7 +1202,14 @@
 				const data = await res.json();
 				if (token !== loadToken) return;
 				products = data;
+				// A timed price may have started or ended: lines in the cart follow the rate of now
+				let changed = false;
+				cart.forEach((l) => {
+					const p = data.find((x) => x.id === l.id);
+					if (p && Math.abs(p.price - l.price) > 0.001) { l.price = p.price; changed = true; }
+				});
 				renderProducts();
+				if (changed) renderCart();
 			} catch (e) {
 				showErr('Could not load products.');
 			}
@@ -1185,6 +1254,10 @@
 				const price = h('span', 'pos-price', money(p.price));
 				if (p.unit) price.appendChild(h('small', null, ' / ' + p.unit));
 				row.appendChild(price);
+				if (p.timed) {
+					const tag = h('div', 'pos-timed', '⏰ ' + p.timed + (p.base_price !== p.price ? ' (was ' + money(p.base_price) + ')' : ''));
+					card.appendChild(tag);
+				}
 
 				if (out) {
 					row.appendChild(h('span', 'pos-soldout', 'Sold out'));
@@ -1224,7 +1297,7 @@
 				line.qty = next;
 				line.stock = p.stock;
 			} else {
-				cart.push({ id: p.id, name: p.name, price: p.price, stock: p.stock, qty: 1 });
+				cart.push({ id: p.id, name: p.name, price: p.price, stock: p.stock, qty: 1, cat: p.category_id });
 			}
 			renderAll();
 		}
@@ -1251,6 +1324,8 @@
 				const info = h('div');
 				info.appendChild(h('div', 'pos-ln-name', l.name));
 				info.appendChild(h('div', 'pos-ln-sub', '× ' + money(l.price)));
+				const offer = lineOffer(l);
+				if (offer) info.appendChild(h('div', 'pos-ln-offer', offer.name + ': - ' + money(offer.off)));
 
 				const stepper = h('div', 'pos-stepper');
 				const dec = h('button');
@@ -1296,8 +1371,7 @@
 			const qty = cart.reduce((s, l) => s + l.qty, 0);
 			$('summary').textContent = cart.length + ' items · ' + qtyText(qty) + ' qty';
 			$('total').textContent = money(t.total);
-			$('disc-row').style.display = t.discount > 0 ? 'flex' : 'none';
-			$('disc-val').textContent = '- ' + money(t.discount);
+			renderAdj($('adj'), t);
 		}
 
 		// ---- registered customer ----
@@ -1319,6 +1393,7 @@
 			const sub = h('small', null, selected.phone + ' · ');
 			sub.appendChild(h('span', selected.balance > 0 ? 'pos-owes' : null, balanceText(selected)));
 			if (selected.credit_limit != null) sub.appendChild(document.createTextNode(' · limit ' + money(selected.credit_limit)));
+			if (selected.discount_percent > 0) sub.appendChild(h('span', 'pos-ln-offer', ' · ' + selected.discount_percent + '% discount'));
 			info.appendChild(sub);
 
 			const x = h('button', null, '×');
@@ -1335,12 +1410,14 @@
 			$('cust').classList.remove('pos-open');
 			showErr('');
 			renderCustomer();
+			renderCart();   // the customer's own discount changes the total
 		}
 
 		function clearCustomer() {
 			selected = null;
 			customer = '';
 			renderCustomer();
+			renderCart();
 		}
 
 		let custToken = 0;
@@ -1463,7 +1540,7 @@
 			}
 			try {
 				const bill = await api('GET', HELD_BASE + '/' + uuid);
-				cart = bill.items.map((l) => ({ id: l.id, name: l.name, price: l.price, stock: l.stock, qty: l.qty }));
+				cart = bill.items.map((l) => ({ id: l.id, name: l.name, price: l.price, stock: l.stock, qty: l.qty, cat: l.category_id }));
 				selected = bill.customer || null;
 				customer = bill.customer_name || '';
 				discount = bill.discount || 0;
@@ -1521,6 +1598,8 @@
 						items: cart.map((l) => ({ product_id: l.id, quantity: l.qty })),
 						discount: t.discount,
 						paid: received,
+						// Nothing typed: "exact" means whatever the server works out the total to be
+						paid_exact: opts.received == null && method !== 'credit',
 						payment_method: method,
 						customer_id: selected ? selected.id : null,
 						customer_name: customer || null,
@@ -1547,7 +1626,7 @@
 					load(); // stock may have changed
 					return;
 				}
-				window.location.href = data.receipt_url + (opts.print ? '?print=1' : '');
+				window.location.href = data.receipt_url + (opts.print || AUTO_PRINT ? '?print=1' : '');
 			} catch (e) {
 				showErr('Something went wrong. Please try again.');
 				setBusy(false);
@@ -1576,9 +1655,9 @@
 		}
 		function closeMore() { $('mask').classList.remove('pos-open'); }
 		function updateMore() {
-			const sub = totals().subtotal;
-			const disc = Math.min(Math.max(parseFloat($('m-discount').value) || 0, 0), sub);
-			const total = round2(sub - disc);
+			const mt = totals(parseFloat($('m-discount').value) || 0);
+			const total = mt.total;
+			renderAdj($('m-adj'), mt);
 			const typed = parseFloat($('m-received').value);
 			const isCredit = $('m-method').value === 'credit';
 			// Blank means "exact total", except for the Credit method where blank means "nothing paid now"
@@ -1709,6 +1788,8 @@
 		renderCustomer();
 		renderCart();
 		load();
+		// Timed prices change with the clock: refresh the list (and the cart rates) every 2 minutes
+		setInterval(load, 120000);
 		window.addEventListener('focus', loadHeld);
 	})();
 </script>

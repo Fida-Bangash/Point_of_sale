@@ -1,302 +1,96 @@
 @extends('layouts.app')
-
-@section('title', 'Dreams Pos Admin Template')
+@section('title', 'Invoices')
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('assets/css/dataTables.bootstrap5.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/plugins/daterangepicker/daterangepicker.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/plugins/summernote/summernote-bs4.min.css') }}">
+@include('partials.report-styles')
 @endpush
 
 @section('content')
-<div class="page-wrapper">
-				<div class="content">
-					<div class="page-header">
-						<div class="add-item d-flex">
-							<div class="page-title">
-								<h4>Invoice Report	</h4>
-								<h6>Manage Your Invoice Report</h6>
-							</div>
-						</div>
-						<ul class="table-top-head">
-							<li>
-								<a data-bs-toggle="tooltip" data-bs-placement="top" title="Pdf"><img src="{{ asset('assets/img/icons/pdf.svg') }}" alt="img"></a>
-							</li>
-							<li>
-								<a data-bs-toggle="tooltip" data-bs-placement="top" title="Excel"><img src="{{ asset('assets/img/icons/excel.svg') }}" alt="img"></a>
-							</li>
-							<li>
-								<a data-bs-toggle="tooltip" data-bs-placement="top" title="Print"><i data-feather="printer" class="feather-rotate-ccw"></i></a>
-							</li>
-							<li>
-								<a data-bs-toggle="tooltip" data-bs-placement="top" title="Refresh"><i data-feather="rotate-ccw" class="feather-rotate-ccw"></i></a>
-							</li>
-							<li>
-								<a data-bs-toggle="tooltip" data-bs-placement="top" title="Collapse" id="collapse-header"><i data-feather="chevron-up" class="feather-chevron-up"></i></a>
-							</li>
-						</ul>
-					</div>
-					
+@php
+    $from = \Illuminate\Support\Carbon::parse($filters['from'])->format('d M Y');
+    $to   = \Illuminate\Support\Carbon::parse($filters['to'])->format('d M Y');
+    $statusUrl = fn (?string $s) => url()->current() . '?' . http_build_query(array_filter(array_merge(request()->except(['status', 'page']), ['status' => $s])));
+@endphp
+<div class="page-wrapper"><div class="content">
+    <div class="page-header">
+        <div class="page-title">
+            <h4>Invoices</h4>
+            <h6>{{ $from }} to {{ $to }} · every bill with what was paid, put on khata and returned</h6>
+        </div>
+        <div class="page-btn d-flex gap-2 d-print-none">
+            <a href="{{ route('invoice-report.csv', request()->query()) }}" class="btn btn-outline-secondary">Download Excel (CSV)</a>
+            <button type="button" class="btn btn-outline-primary" onclick="window.print()">Print</button>
+        </div>
+    </div>
 
-					<!-- /product list -->
-					<div class="card table-list-card">
-						<div class="card-body">
-							<div class="table-top">
-								<div class="search-set">
-									<div class="search-input">
-										<a href="" class="btn btn-searchset"><i data-feather="search" class="feather-search"></i></a>
-									</div>
-								</div>
-								<div class="search-path">
-									<div class="d-flex align-items-center">
-										<a class="btn btn-filter" id="filter_search">
-											<i data-feather="filter" class="filter-icon"></i>
-											<span><img src="{{ asset('assets/img/icons/closes.svg') }}" alt="img"></span>
-										</a>
-										
-									</div>
-									
-								</div>
-								<div class="form-sort">
-									<i data-feather="sliders" class="info-img"></i>
-									<select class="select">
-										<option>Sort by Date</option>
-										<option>25 9 23</option>
-										<option>12 9 23</option>
-									</select>
-								</div>
-							</div>
-							<!-- /Filter -->
-							<div class="card" id="filter_inputs">
-								<div class="card-body pb-0">
-									<div class="row">
-										<div class="col-lg-3 col-sm-6 col-12">
-											<div class="input-blocks">
-												<i data-feather="user" class="info-img"></i>
-												<select class="select">
-													<option>Choose Name</option>
-													<option>Rose</option>
-													<option>Kaitlin</option>
-												</select>
-											</div>
-										</div>
-										<div class="col-lg-3 col-sm-6 col-12">
-											<div class="input-blocks">
-												<i data-feather="stop-circle" class="info-img"></i>
-												<select class="select">
-													<option>Choose Status</option>
-													<option>Paid</option>
-													<option>Unpaid</option>
-													<option>Overdue</option>
-												</select>
-											</div>
-										</div>
-										<div class="col-lg-3 col-sm-6 col-12">
-											<div class="input-blocks">
-												<div class="position-relative daterange-wraper">
-													<input type="text" class="form-control" name="datetimes" placeholder="From Date - To Date" >
-													<i data-feather="calendar" class="feather-14 info-img"></i>
-												</div>
-											</div>
-										</div>
-										<div class="col-lg-3 col-sm-6 col-12">
-											<div class="input-blocks">
-												<a class="btn btn-filters ms-auto"> <i data-feather="search" class="feather-search"></i> Search </a>
-											</div>
-										</div>
-									</div>
-								</div>
-							</div>
-							<!-- /Filter -->
-							<div class="table-responsive">
-								<table class="table  datanew">
-									<thead>
-										<tr>
-											<th class="no-sort">
-												<label class="checkboxs">
-													<input type="checkbox" id="select-all">
-													<span class="checkmarks"></span>
-												</label>
-											</th>
-											<th>Invoice No</th>
-											<th>Customer</th>
-											<th>Due Date</th>
-											<th>Amount</th>
-											<th>Paid</th>
-											<th>Amount Due</th>
-											<th>Status</th>
-										</tr>
-									</thead>
-									<tbody>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td>INV001</td>
-											<td>Thomas</td>
-											<td>19 Jan 2023</td>
-											<td>$1000</td>
-											<td>$1000</td>
-											<td>$0.00</td>
-											<td><span class="badge badge-linesuccess">Paid</span></td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td>INV002</td>
-											<td>Rose</td>
-											<td>25 Jan 2023</td>
-											<td>$1500</td>
-											<td>$0.00</td>
-											<td>$1500</td>
-											<td><span class="badge badge-linedanger">Unpaid</span></td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td>INV003</td>
-											<td>Benjamin</td>
-											<td>05 Feb 2023</td>
-											<td>$1800</td>
-											<td>$1800</td>
-											<td>$0.00</td>
-											<td><span class="badge badge-linesuccess">Paid</span></td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td>INV004</td>
-											<td>Kaitlin</td>
-											<td>15 Feb 2023</td>
-											<td>$2000</td>
-											<td>$1000</td>
-											<td>$1000</td>
-											<td><span class="badge badges-warning">Overdue</span></td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td>INV005</td>
-											<td>Lilly</td>
-											<td>18 Mar 2023</td>
-											<td>$800</td>
-											<td>$800</td>
-											<td>$0.00</td>
-											<td><span class="badge badge-linesuccess">Paid</span></td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td>INV006</td>
-											<td>Freda</td>
-											<td>24 Mar 2023</td>
-											<td>$750</td>
-											<td>$0.00</td>
-											<td>$750</td>
-											<td><span class="badge badge-linedanger">Unpaid</span></td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td>INV007</td>
-											<td>Alwin</td>
-											<td>12 Apr 2023</td>
-											<td>$1300</td>
-											<td>$1300</td>
-											<td>$0.00</td>
-											<td><span class="badge badge-linesuccess">Paid</span></td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td>INV008</td>
-											<td>Maybelle</td>
-											<td>24 Apr 2023</td>
-											<td>$1100</td>
-											<td>$1100</td>
-											<td>$0.00</td>
-											<td><span class="badge badge-linesuccess">Paid</span></td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td>INV009</td>
-											<td>Ellen</td>
-											<td>03 May 2023</td>
-											<td>$2300</td>
-											<td>$2300</td>
-											<td>$0.00</td>
-											<td><span class="badge badge-linesuccess">Paid</span></td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td>INV010</td>
-											<td>Grace</td>
-											<td>29 May 2023</td>
-											<td>$1700</td>
-											<td>$1700</td>
-											<td>$0.00</td>
-											<td><span class="badge badge-linesuccess">Paid</span></td>
-										</tr>
-									</tbody>
-								</table>
-							</div>
-						</div>
-					</div>
-					<!-- /product list -->
-				</div>
-			</div>
+    <div class="card d-print-none"><div class="card-body">
+        <form class="row g-2">
+            <input type="hidden" name="status" value="{{ $filters['status'] }}">
+            <div class="col-md-2"><input type="date" name="from" value="{{ $filters['from'] }}" class="form-control" aria-label="From"></div>
+            <div class="col-md-2"><input type="date" name="to" value="{{ $filters['to'] }}" class="form-control" aria-label="To"></div>
+            <div class="col-md-3"><input type="search" name="q" value="{{ $filters['q'] }}" class="form-control" placeholder="Invoice no. or customer" aria-label="Search"></div>
+            <div class="col-md-3"><select name="payment_method" class="form-select" aria-label="Payment">
+                <option value="">All payment types</option>
+                @foreach($methods as $k => $label)<option value="{{ $k }}" @selected($filters['payment_method'] === $k)>{{ $label }}</option>@endforeach
+            </select></div>
+            <div class="col-md-2 d-grid"><button class="btn btn-primary">Show</button></div>
+        </form>
+        @include('partials.report-quick-dates')
+        @if($errors->any())<div class="text-danger mt-2">{{ $errors->first() }}</div>@endif
+    </div></div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-3"><div class="rp-stat"><h3>{{ $shop->money($totals['total']) }}</h3><p>{{ $totals['bills'] }} invoices</p></div></div>
+        <div class="col-md-3"><div class="rp-stat"><h3 class="rp-good">{{ $shop->money($totals['received']) }}</h3><p>Received at the counter</p></div></div>
+        <div class="col-md-3"><div class="rp-stat"><h3 class="{{ $totals['credit'] > 0 ? 'rp-bad' : '' }}">{{ $shop->money($totals['credit']) }}</h3><p>Put on khata · {{ $totals['credit_bills'] }} bills</p></div></div>
+        <div class="col-md-3"><div class="rp-stat"><h3>{{ $shop->money($totals['net']) }}</h3><p>Net after {{ $shop->money($totals['returned']) }} returned</p></div></div>
+    </div>
+
+    <div class="card"><div class="card-body">
+        <div class="rp-tabs d-print-none">
+            <a href="{{ $statusUrl(null) }}" class="{{ ! $filters['status'] ? 'active' : '' }}">All</a>
+            @foreach($statuses as $k => $label)
+                <a href="{{ $statusUrl($k) }}" class="{{ $filters['status'] === $k ? 'active' : '' }}">{{ $label }}</a>
+            @endforeach
+        </div>
+        <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+            <thead><tr>
+                <th>Invoice</th><th>Date</th><th>Customer</th><th>Payment</th>
+                <th class="text-end">Total</th><th class="text-end">Received</th><th class="text-end">On khata</th>
+                <th class="text-end">Returned</th><th>Status</th><th class="d-print-none"></th>
+            </tr></thead>
+            <tbody>
+            @forelse($invoices as $s)
+                @php
+                    [$label, $badge] = $service->invoiceState($s);
+                    $received = round((float) $s->paid - (float) $s->change_amount, 2);
+                @endphp
+                <tr>
+                    <td class="fw-semibold">{{ $s->invoice_no }}</td>
+                    <td>{{ $s->sold_at?->format('d M Y, h:i A') }}<div class="text-muted small">{{ $s->user?->name }}</div></td>
+                    <td>
+                        @if($s->customer_id && auth()->user()->can('customers.view'))
+                            <a href="{{ url('/customers/' . $s->customer_id) }}">{{ $s->customer?->name ?? $s->customer_name }}</a>
+                        @else
+                            {{ $s->customer_name ?: 'Walk-in' }}
+                        @endif
+                    </td>
+                    <td>{{ $s->paymentLabel() }}</td>
+                    <td class="text-end">{{ $shop->money($s->total) }}</td>
+                    <td class="text-end">{{ $shop->money($received) }}</td>
+                    <td class="text-end">{{ (float) $s->credit_amount > 0 ? $shop->money($s->credit_amount) : '—' }}</td>
+                    <td class="text-end">{{ (float) $s->returned_total > 0 ? '- ' . $shop->money($s->returned_total) : '—' }}</td>
+                    <td><span class="badge {{ $badge }}">{{ $label }}</span></td>
+                    <td class="text-end d-print-none"><a href="{{ route('sales.receipt', $s->id) }}" class="btn btn-sm btn-outline-primary">View</a></td>
+                </tr>
+            @empty
+                <tr><td colspan="10" class="text-center text-muted py-4">No invoices match.</td></tr>
+            @endforelse
+            </tbody>
+        </table>
+        </div>
+        <div class="mt-3 d-print-none">{{ $invoices->links('pagination::bootstrap-5') }}</div>
+    </div></div>
+</div></div>
 @endsection
-
-@push('scripts')
-<script src="{{ asset('assets/js/jquery.dataTables.min.js') }}"></script>
-<script src="{{ asset('assets/js/dataTables.bootstrap5.min.js') }}"></script>
-<script src="{{ asset('assets/js/moment.min.js') }}"></script>
-<script src="{{ asset('assets/js/bootstrap-datetimepicker.min.js') }}"></script>
-<script src="{{ asset('assets/js/moment.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/daterangepicker/daterangepicker.js') }}"></script>
-<script src="{{ asset('assets/plugins/summernote/summernote-bs4.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/select2/js/select2.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/sweetalert/sweetalert2.all.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/sweetalert/sweetalerts.min.js') }}"></script>
-@endpush

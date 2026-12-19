@@ -1,314 +1,104 @@
 @extends('layouts.app')
 
-@section('title', 'Dreams Pos Admin Template')
-
-@push('styles')
-    <link rel="stylesheet" href="{{ asset('assets/plugins/summernote/summernote-bs4.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/dataTables.bootstrap5.min.css') }}">
-@endpush
+@section('title', 'Tax')
 
 @section('content')
+@php
+	$modes = \App\Models\ShopSetting::TAX_MODES;
+	$mode  = old('tax_mode', $shop->tax_mode ?: 'off');
+	$rate  = (float) old('tax_rate', $shop->tax_rate);
+@endphp
 <div class="page-wrapper">
-				<div class="content settings-content">
-					<div class="page-header settings-pg-header">
-						<div class="add-item d-flex">
-							<div class="page-title">
-								<h4>Settings</h4>
-								<h6>Manage your settings on portal</h6>
-							</div>
-						</div>
-						<ul class="table-top-head">
-							<li>
-								<a data-bs-toggle="tooltip" data-bs-placement="top" title="Refresh"><i data-feather="rotate-ccw" class="feather-rotate-ccw"></i></a>
-							</li>
-							<li>
-								<a data-bs-toggle="tooltip" data-bs-placement="top" title="Collapse" id="collapse-header"><i data-feather="chevron-up" class="feather-chevron-up"></i></a>
-							</li>
-						</ul>
-					</div>
-					<div class="row">
-						<div class="col-xl-12">
-							 <div class="settings-wrapper d-flex">
-								<div class="sidebars settings-sidebar theiaStickySidebar" id="sidebar2">
-									<div class="sidebar-inner slimscroll">
-										<div id="sidebar-menu5" class="sidebar-menu">
-											<ul>
-												<li class="submenu-open">
-													<ul>
-														<li class="submenu">
-															<a href="javascript:void(0);"><i data-feather="settings"></i><span>General Settings</span><span class="menu-arrow"></span></a>
-															<ul>
-																<li><a href="{{ url('/notification') }}">Notifications</a></li>														
-															</ul>
-														</li>
-														<li class="submenu">
-															<a href="javascript:void(0);"><i data-feather="airplay"></i><span>Website Settings</span><span class="menu-arrow"></span></a>
-															<ul>
-																<li><a href="{{ url('/company-settings') }}">Company Settings </a></li>
-														
-																<li><a href="{{ url('/prefixes') }}">Prefixes</a></li>
-															</ul>
-														</li>
-														<li class="submenu">
-															<a href="javascript:void(0);"><i data-feather="archive"></i><span>App Settings</span><span class="menu-arrow"></span></a>
-															<ul>
-																<li><a href="{{ url('/invoice-settings') }}">Invoice</a></li>
-																<li><a href="{{ url('/printer-settings') }}">Printer </a></li>
-																<li><a href="{{ url('/pos-settings') }}">POS</a></li>
-																
-															</ul>
-														</li>
-														<li class="submenu">
-															<a href="javascript:void(0);" class="active subdrop"><i data-feather="credit-card"></i><span>Financial Settings</span><span class="menu-arrow"></span></a>
-															<ul>
-																
-																<li><a href="{{ url('/tax-rates') }}" class="active">Tax Rates</a></li>
-																<li><a href="{{ url('/currency-settings') }}">Currencies</a></li>
-															</ul>
-														</li>
-													
-													</ul>								
-												</li>
-												
-											</ul>
-										</div>
-									</div>
-								</div>
-								<div class="settings-page-wrap w-50">
-									<div class="setting-title">
-										<h4>Tax Rates</h4>
-									</div>
-									<div class="page-header bank-settings justify-content-end">
-										<div class="page-btn">
-											<a href="#" class="btn btn-added" data-bs-toggle="modal" data-bs-target="#add-tax"><i data-feather="plus-circle" class="me-2"></i>Add New Tax Rate</a>
-										</div>
-									</div>
-									<div class="row">
-										<div class="col-lg-12">
-											<div class="card table-list-card">
-												<div class="card-body">
-													<div class="table-top">
-														<div class="search-set">
-															<div class="search-input">
-																<a href="" class="btn btn-searchset"><i data-feather="search" class="feather-search"></i></a>
-															</div>
-														</div>
-													</div>
-													<div class="table-responsive">
-														<table class="table datanew">
-															<thead>
-																<tr>
-																	<th class="no-sort">
-																		<label class="checkboxs">
-																			<input type="checkbox" id="select-all">
-																			<span class="checkmarks"></span>
-																		</label>
-																	</th>
-																	<th>Name</th>
-																	<th>Tax rates% </th>
-																	<th>Created On</th>
-																	<th class="no-sort text-end">Action</th>
-																</tr>
-															</thead>
-															<tbody>
-																<tr>
-																	<td>
-																		<label class="checkboxs">
-																			<input type="checkbox">
-																			<span class="checkmarks"></span>
-																		</label>
-																	</td>
-																	<td>
-																		VAT
-																	</td>
-																	<td>
-																		16
-																	</td>
-																	<td>
-																		12 Jul 2023		
-																	</td>
-																	<td class="action-table-data justify-content-end">
-																		<div class="edit-delete-action">
-																			<a class="me-2 p-2" href="#" data-bs-toggle="modal" data-bs-target="#edit-tax">
-																				<i data-feather="edit" class="feather-edit"></i>
-																			</a>
-																			<a class="confirm-text p-2" href="javascript:void(0);">
-																				<i data-feather="trash-2" class="feather-trash-2"></i>
-																			</a>
-																		</div>
-																		
-																	</td>
-																</tr>
-																<tr>
-																	<td>
-																		<label class="checkboxs">
-																			<input type="checkbox">
-																			<span class="checkmarks"></span>
-																		</label>
-																	</td>
-																	<td>
-																		TGST
-																	</td>
-																	<td>
-																		14
-																	</td>
-																	<td>
-																		17 Jul 2023				
-																	</td>
-																	<td class="action-table-data justify-content-end">
-																		<div class="edit-delete-action">
-																			<a class="me-2 p-2" href="#" data-bs-toggle="modal" data-bs-target="#edit-tax">
-																				<i data-feather="edit" class="feather-edit"></i>
-																			</a>
-																			<a class="confirm-text p-2" href="javascript:void(0);">
-																				<i data-feather="trash-2" class="feather-trash-2"></i>
-																			</a>
-																		</div>
-																		
-																	</td>
-																</tr>
-																<tr>
-																	<td>
-																		<label class="checkboxs">
-																			<input type="checkbox">
-																			<span class="checkmarks"></span>
-																		</label>
-																	</td>
-																	<td>
-																		HST
-																	</td>
-																	<td>
-																		12
-																	</td>
-																	<td>
-																		23 Jul 2023			
-																	</td>
-																	<td class="action-table-data justify-content-end">
-																		<div class="edit-delete-action">
-																			<a class="me-2 p-2" href="#" data-bs-toggle="modal" data-bs-target="#edit-tax">
-																				<i data-feather="edit" class="feather-edit"></i>
-																			</a>
-																			<a class="confirm-text p-2" href="javascript:void(0);">
-																				<i data-feather="trash-2" class="feather-trash-2"></i>
-																			</a>
-																		</div>
-																	</td>
-																</tr>																	
-															</tbody>
-														</table>
-													</div>
-												</div>
-											</div>
-										</div>
-									</div>
-								</div>
-							</div>						
-						</div>
-					</div>
-				</div>
-			</div>
-<div class="modal fade" id="add-tax">
-			<div class="modal-dialog modal-dialog-centered custom-modal-two">
-				<div class="modal-content">
-					<div class="page-wrapper-new p-0">
-						<div class="content">
-							<div class="modal-header border-0 custom-modal-header">
-								<div class="page-title">
-									<h4>Add Tax Rates</h4>
-								</div>
-								<div class="status-toggle modal-status d-flex justify-content-between align-items-center ms-auto me-2">
-									<input type="checkbox" id="user1" class="check" checked>
-									<label for="user1" class="checktoggle">	</label>
-								</div>
-								<button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-									<span aria-hidden="true">&times;</span>
-								</button>
-							</div>
-							<div class="modal-body custom-modal-body">
-								<form action="{{ url('/tax-rates') }}">
-									<div class="row">
-										<div class="col-lg-12">
-											<div class="mb-3">
-												<label class="form-label">Name <span> *</span></label>
-												<input type="text" class="form-control">
-											</div>
-										</div>
-										<div class="col-lg-12">
-											<div class="mb-0">
-												<label class="form-label">Tax Rate % <span> *</span></label>
-												<input type="text" class="form-control">
-											</div>
-										</div>
-									</div>
-									<div class="modal-footer-btn">
-										<button type="button" class="btn btn-cancel me-2" data-bs-dismiss="modal">Cancel</button>
-										<button type="submit" class="btn btn-submit">Submit</button>
-									</div>
-								</form>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-		
+	<div class="content">
 
-		
-		<div class="modal fade" id="edit-tax">
-			<div class="modal-dialog modal-dialog-centered custom-modal-two">
-				<div class="modal-content">
-					<div class="page-wrapper-new p-0">
-						<div class="content">
-							<div class="modal-header border-0 custom-modal-header">
-								<div class="page-title">
-									<h4>Edit Tax Rates</h4>
-								</div>
-								<div class="status-toggle modal-status d-flex justify-content-between align-items-center ms-auto me-2">
-									<input type="checkbox" id="user4" class="check" checked>
-									<label for="user4" class="checktoggle">	</label>
-								</div>
-								<button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-									<span aria-hidden="true">&times;</span>
-								</button>
-							</div>
-							<div class="modal-body custom-modal-body">
-								<form action="{{ url('/tax-rates') }}">
-									<div class="row">
-										<div class="col-lg-12">
-											<div class="mb-3">
-												<label class="form-label">Name <span> *</span></label>
-												<input type="text" class="form-control" value="VAT">
-											</div>
-										</div>
-										<div class="col-lg-12">
-											<div class="mb-0">
-												<label class="form-label">Tax Rate % <span> *</span></label>
-												<input type="text" class="form-control" value="16">
-											</div>
-										</div>
-									</div>
-									<div class="modal-footer-btn">
-										<button type="button" class="btn btn-cancel me-2" data-bs-dismiss="modal">Cancel</button>
-										<button type="submit" class="btn btn-submit">Save Changes</button>
-									</div>
-								</form>
-							</div>
-						</div>
-					</div>
-				</div>
+		@if(session('status'))
+		<div class="alert alert-success alert-dismissible fade show" role="alert">
+			{{ session('status') }}
+			<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+		</div>
+		@endif
+
+		<div class="page-header">
+			<div class="page-title">
+				<h4>Tax</h4>
+				<h6>Set the shop's tax (e.g. GST 18%) and how it shows on the bill</h6>
 			</div>
 		</div>
+
+		<div class="row">
+			<div class="col-lg-7">
+				<div class="card"><div class="card-body">
+					@if($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
+					<form method="POST" action="{{ route('tax-rates.update') }}" id="tax-form">
+						@csrf
+						@method('PUT')
+						<div class="row g-3">
+							<div class="col-sm-6">
+								<label class="form-label">Tax name <span class="text-danger">*</span></label>
+								<input type="text" name="tax_name" maxlength="30" class="form-control" required value="{{ old('tax_name', $shop->tax_name ?: 'GST') }}" placeholder="GST">
+							</div>
+							<div class="col-sm-6">
+								<label class="form-label">Rate (%) <span class="text-danger">*</span></label>
+								<input type="number" name="tax_rate" id="tax-rate" min="0" max="100" step="0.01" class="form-control" required value="{{ $rate }}">
+							</div>
+							<div class="col-12">
+								<label class="form-label">How is the tax charged?</label>
+								@foreach($modes as $k => $label)
+								<div class="form-check">
+									<input class="form-check-input" type="radio" name="tax_mode" id="tax-mode-{{ $k }}" value="{{ $k }}" @checked($mode === $k)>
+									<label class="form-check-label" for="tax-mode-{{ $k }}">{{ $label }}</label>
+								</div>
+								@endforeach
+								<small class="text-muted d-block mt-1">
+									<b>Added on top:</b> a Rs 1,000 bill at 18% becomes Rs 1,180.
+									<b>Already included:</b> the customer still pays Rs 1,000; the bill shows Rs 152.54 of it is tax.
+								</small>
+							</div>
+							<div class="col-sm-6">
+								<label class="form-label">Tax / NTN number (printed on the bill)</label>
+								<input type="text" name="tax_number" maxlength="50" class="form-control" value="{{ old('tax_number', $shop->tax_number) }}">
+							</div>
+						</div>
+						<div class="mt-3"><button type="submit" class="btn btn-primary">Save tax settings</button></div>
+					</form>
+				</div></div>
+			</div>
+			<div class="col-lg-5">
+				<div class="card"><div class="card-body">
+					<h5 class="mb-2">Example bill of Rs 1,000</h5>
+					<table class="table table-sm mb-0" id="tax-example">
+						<tr><td>Items</td><td class="text-end" id="tx-sub"></td></tr>
+						<tr><td id="tx-name"></td><td class="text-end" id="tx-tax"></td></tr>
+						<tr class="fw-bold"><td>Customer pays</td><td class="text-end" id="tx-total"></td></tr>
+					</table>
+					<p class="text-muted small mt-2 mb-0">Old bills never change: each bill keeps the tax it was made with.
+						Tax collected is left out of net sales in Profit &amp; Loss, because it is not the shop's income.</p>
+				</div></div>
+			</div>
+		</div>
+	</div>
+</div>
 @endsection
 
-@push('scripts')
-<script src="{{ asset('assets/js/jquery.dataTables.min.js') }}"></script>
-<script src="{{ asset('assets/js/dataTables.bootstrap5.min.js') }}"></script>
-<script src="{{ asset('assets/js/moment.min.js') }}"></script>
-<script src="{{ asset('assets/js/bootstrap-datetimepicker.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/summernote/summernote-bs4.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/select2/js/select2.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/theia-sticky-sidebar/ResizeSensor.js') }}"></script>
-<script src="{{ asset('assets/plugins/theia-sticky-sidebar/theia-sticky-sidebar.js') }}"></script>
-<script src="{{ asset('assets/plugins/sweetalert/sweetalert2.all.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/sweetalert/sweetalerts.min.js') }}"></script>
+@push('scripts_after')
+<script>
+	(function () {
+		const form = document.getElementById('tax-form');
+		const fmt = (n) => 'Rs ' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+		function show() {
+			const rate = parseFloat(document.getElementById('tax-rate').value) || 0;
+			const mode = rate > 0 ? (form.querySelector('[name=tax_mode]:checked') || {}).value : 'off';
+			const name = form.querySelector('[name=tax_name]').value || 'Tax';
+			let tax = 0, total = 1000;
+			if (mode === 'exclusive') { tax = Math.round(1000 * rate) / 100; total = 1000 + tax; }
+			if (mode === 'inclusive') { tax = Math.round((1000 - 1000 / (1 + rate / 100)) * 100) / 100; }
+			document.getElementById('tx-sub').textContent = fmt(1000);
+			document.getElementById('tx-name').textContent = mode === 'off' ? 'No tax' : name + ' ' + rate + '%' + (mode === 'inclusive' ? ' (included)' : '');
+			document.getElementById('tx-tax').textContent = mode === 'off' ? '-' : fmt(tax);
+			document.getElementById('tx-total').textContent = fmt(total);
+		}
+		form.addEventListener('input', show);
+		show();
+	})();
+</script>
 @endpush

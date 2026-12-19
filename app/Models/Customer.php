@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['name', 'phone', 'address', 'city', 'credit_limit', 'is_active', 'notes'])]
+#[Fillable(['name', 'phone', 'address', 'city', 'credit_limit', 'discount_percent', 'is_active', 'notes'])]
 class Customer extends Model
 {
     use Syncable;
@@ -15,12 +15,13 @@ class Customer extends Model
     /** Pakistani mobile number, 11 digits, after normalizePhone(): 03001234567 */
     public const PHONE_REGEX = '/^03\d{9}$/';
 
-    public const SYNC_COLUMNS = ['name', 'phone', 'address', 'city', 'credit_limit', 'is_active', 'notes'];
+    public const SYNC_COLUMNS = ['name', 'phone', 'address', 'city', 'credit_limit', 'discount_percent', 'is_active', 'notes'];
 
     protected function casts(): array
     {
         return [
             'credit_limit' => 'decimal:2',
+            'discount_percent' => 'decimal:2',
             'is_active'    => 'boolean',
         ];
     }
@@ -47,6 +48,12 @@ class Customer extends Model
         return round((float) $this->ledger()->sum('amount'), 2);
     }
 
+    /** "5%" (no trailing zeros) */
+    public function discountText(): string
+    {
+        return rtrim(rtrim(number_format((float) $this->discount_percent, 2, '.', ''), '0'), '.') . '%';
+    }
+
     /**
      * Compact shape used by the POS screen.
      *
@@ -64,6 +71,7 @@ class Customer extends Model
             'phone'        => $this->phone,
             'balance'      => $balance,
             'credit_limit' => $this->credit_limit === null ? null : (float) $this->credit_limit,
+            'discount_percent' => (float) $this->discount_percent,
             'is_active'    => (bool) $this->is_active,
         ];
     }

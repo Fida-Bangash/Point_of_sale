@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 2 112 112" width="256" height="256" role="img" aria-label="SmartBiz">
+  <defs>
+    <linearGradient id="biBag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB45E"/><stop offset="1" stop-color="#F5841F"/></linearGradient>
+    <linearGradient id="biHandle" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F08A2A"/><stop offset=".5" stop-color="#FFB45E"/><stop offset="1" stop-color="#F08A2A"/></linearGradient>
+    <linearGradient id="biDisc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E3D68"/><stop offset="1" stop-color="#0B1E3A"/></linearGradient>
+  </defs>
+  <g>
+    <path d="M37 33 V27 C37 13 63 13 63 27 V33" fill="none" stroke="url(#biHandle)" stroke-width="7" stroke-linecap="round"/>
+    <rect x="15" y="27" width="70" height="52" rx="15" fill="url(#biBag)"/>
+    <path d="M21 35 Q22 31 27 31 H48" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="37" cy="36" r="3.6" fill="#C9661A"/><circle cx="63" cy="36" r="3.6" fill="#C9661A"/>
+    <circle cx="50" cy="78" r="27" fill="url(#biDisc)" stroke="#fff" stroke-width="5"/>
+    <path d="M33 70 A19 19 0 0 1 58 60" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="4" stroke-linecap="round"/>
+    <text x="50.5" y="92" text-anchor="middle" font-family="'Segoe UI','Segoe UI Variable Display','Helvetica Neue',Arial,sans-serif" font-weight="800" font-style="italic" font-size="40" fill="#fff">S</text>
+  </g>
+</svg>

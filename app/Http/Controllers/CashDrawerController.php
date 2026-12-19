@@ -19,9 +19,10 @@ class CashDrawerController extends Controller
 {
     private const MONEY = ['required', 'numeric', 'min:0', 'max:9999999999.99'];
 
-    public function index(CashSummaryService $summaries)
+    public function index(CashSummaryService $summaries, \App\Services\DayCloseService $dayClose)
     {
         $session = CashSession::current();
+        $checklist = $session ? $dayClose->checklist(request()->user()) : [];
 
         return view('pages.cash-drawer', [
             'shop'       => ShopSetting::current(),
@@ -29,6 +30,8 @@ class CashDrawerController extends Controller
             'summary'    => $session ? $summaries->forSession($session) : null,
             'movements'  => $session ? $session->movements()->with('user')->latest('moved_at')->get() : collect(),
             'lastClosed' => CashSession::query()->where('status', CashSession::STATUS_CLOSED)->latest('closed_at')->first(),
+            'checklist'  => $checklist,
+            'warnings'   => \App\Services\DayCloseService::warnings($checklist),
         ]);
     }
 
@@ -60,17 +63,35 @@ class CashDrawerController extends Controller
         return redirect()->route('cash-drawer')->with('success', 'Cash movement recorded.');
     }
 
-    public function close(Request $request, CashSessionService $service)
+    public function close(Request $request, CashSessionService $service, \App\Services\DayCloseService $dayClose)
     {
         $data = $request->validate([
-            'counted_cash' => self::MONEY,
-            'closing_note' => ['nullable', 'string', 'max:500'],
+            'counted_cash'      => self::MONEY,
+            'closing_note'      => ['nullable', 'string', 'max:500'],
+            'checklist_checked' => ['nullable', 'boolean'],
         ]);
 
         $session = CashSession::current();
         abort_if($session === null, 422, 'There is no open day.');
 
-        $closed = $service->close($session, $data['counted_cash'], $data['closing_note'] ?? null, $request->user()?->id);
+        // The checklist never blocks the close, but open points must be looked at first
+        $open = array_values(array_filter($dayClose->checklist($request->user()), fn ($i) => ! $i['ok']));
+        if ($open !== [] && $request->has('checklist_checked') && ! $request->boolean('checklist_checked')) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'checklist_checked' => 'Tick that you have gone through the day-close checklist.',
+            ]);
+        }
+
+        $note = trim((string) ($data['closing_note'] ?? '')) ?: null;
+        // An empty note on a short / over day must still be refused, so the checklist is added only to a real note
+        // or to a day with no difference
+        $even = \App\Support\Cents::from($data['counted_cash']) === \App\Support\Cents::from(app(CashSummaryService::class)->forSession($session)['expected']);
+        if ($open !== [] && $request->has('checklist_checked') && ($note !== null || $even)) {
+            $note = trim(($note ? $note . ' ' : '') . '[Checklist left open: ' . implode(', ', array_column($open, 'label')) . ']');
+            $note = mb_substr($note, 0, 500);
+        }
+
+        $closed = $service->close($session, $data['counted_cash'], $note, $request->user()?->id);
 
         return redirect()->route('cash-sessions.show', $closed)->with('success', 'Day closed.');
     }

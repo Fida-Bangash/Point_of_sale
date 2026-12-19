@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\CashSession;
 use App\Models\Category;
 use App\Models\Customer;
+use App\Models\DiscountRule;
 use App\Models\HeldBill;
 use App\Models\Product;
 use App\Models\Sale;
@@ -26,6 +27,14 @@ class PosController extends Controller
             'canOverrideCreditLimit' => $this->canOverrideCreditLimit($request),
             'categories'   => Category::where('is_active', true)->orderBy('name')->get(['id', 'name']),
             'canSeeMargin' => $this->canSeeMargin($request),
+            // The POS shows the same discounts and tax the server will charge (SaleService::price)
+            'offers'       => DiscountRule::query()->running()->get()->map(fn (DiscountRule $r) => [
+                'id' => $r->id, 'name' => $r->name, 'type' => $r->type, 'value' => (float) $r->value, 'scope' => $r->scope,
+                'category_id' => $r->category_id, 'product_id' => $r->product_id, 'min_quantity' => (float) $r->min_quantity,
+            ])->values(),
+            'tax'          => array_combine(['name', 'rate', 'mode'], ShopSetting::current()->tax()),
+            // This PC's printer setting: print every receipt by itself, or only with "Instant print"
+            'autoPrint'    => \App\Support\PrinterSettings::all()['auto_print'] !== 'off',
         ]);
     }
 
@@ -55,19 +64,25 @@ class PosController extends Controller
             });
         }
 
+        $timed = app(\App\Services\TimedPriceService::class);
+
         $products = $query
             ->orderByRaw('quantity <= 0')   // sold-out items go last
             ->orderBy('name')
             ->limit(200)
             ->get()
-            ->map(function (Product $p) use ($margin) {
+            ->map(function (Product $p) use ($margin, $timed) {
+                [$price, $rule] = $timed->priceFor($p);   // a timed rate, if one runs now
                 $row = [
                     'id'       => $p->id,
                     'name'     => $p->name,
                     'sku'      => $p->sku,
                     'barcode'  => $p->barcode,
                     'category' => $p->category?->name,
-                    'price'    => (float) $p->selling_price,
+                    'category_id' => $p->category_id,
+                    'price'    => $price,
+                    'base_price' => (float) $p->selling_price,
+                    'timed'    => $rule?->name,
                     'stock'    => (float) $p->quantity,
                     'alert'    => (float) $p->alert_quantity,
                     'unit'     => $p->unit?->short_name,
@@ -97,6 +112,7 @@ class PosController extends Controller
             'items.*.quantity'     => ['required', 'numeric', 'gt:0', 'max:99999'],
             'discount'             => ['nullable', 'numeric', 'min:0'],
             'paid'                 => ['required', 'numeric', 'min:0'],
+            'paid_exact'           => ['nullable', 'boolean'],
             'payment_method'       => ['required', Rule::in(array_keys(Sale::checkoutMethods()))],
             'customer_id'          => ['nullable', 'integer', 'exists:customers,id'],
             'customer_name'        => ['nullable', 'string', 'max:255'],

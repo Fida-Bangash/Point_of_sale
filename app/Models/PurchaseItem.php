@@ -9,13 +9,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
-    'purchase_id', 'product_id', 'product_name', 'quantity', 'unit_cost', 'line_total', 'previous_cost', 'selling_price',
+    'purchase_id', 'product_id', 'product_name', 'quantity', 'unit_cost', 'line_total', 'previous_cost', 'selling_price', 'expiry_date',
 ])]
 class PurchaseItem extends Model
 {
     use Syncable;
 
-    public const SYNC_COLUMNS = ['product_name', 'quantity', 'unit_cost', 'line_total', 'previous_cost', 'selling_price'];
+    public const SYNC_COLUMNS = ['product_name', 'quantity', 'unit_cost', 'line_total', 'previous_cost', 'selling_price', 'expiry_date'];
 
     public function syncRelations(): array
     {
@@ -40,7 +40,7 @@ class PurchaseItem extends Model
     {
         return [
             'quantity' => 'decimal:3', 'unit_cost' => 'decimal:2', 'line_total' => 'decimal:2',
-            'previous_cost' => 'decimal:2', 'selling_price' => 'decimal:2',
+            'previous_cost' => 'decimal:2', 'selling_price' => 'decimal:2', 'expiry_date' => 'date:Y-m-d',
         ];
     }
 

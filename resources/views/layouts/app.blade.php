@@ -7,7 +7,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="description" content="POS - Admin Panel">
     <meta name="robots" content="noindex, nofollow">
-    <title>{{ $shop?->shop_name ?? config('app.name') }}</title>
+    <title>{{ $shop?->shop_name ? $shop->shop_name . ' · ' : '' }}{{ config('pos.brand') }}</title>
 
     @include('partials.head')
     @stack('styles')
@@ -132,7 +132,7 @@
             var b = document.createElement('button');
             b.type = 'button';
             b.textContent = 'Retry now';
-            b.style.cssText = 'margin-top:8px;border:0;border-radius:8px;padding:6px 14px;font-weight:700;color:#fff;background:#ff9f43;cursor:pointer';
+            b.style.cssText = 'margin-top:8px;border:0;border-radius:8px;padding:6px 14px;font-weight:700;color:#fff;background:#b3863a;cursor:pointer';
             b.onclick = async function () {
                 b.disabled = true; b.textContent = 'Retrying...';
                 try {

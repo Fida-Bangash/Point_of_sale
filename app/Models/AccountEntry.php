@@ -26,6 +26,7 @@ class AccountEntry extends Model
     public const ADJUSTMENT   = 'adjustment';
     public const SUPPLIER_PAYMENT = 'supplier_payment';   // negative: paid to a supplier
     public const SUPPLIER_REFUND  = 'supplier_refund';    // positive: a supplier paid back for returned goods
+    public const JOURNAL          = 'journal';            // accounting voucher, scheme claim or cheque (category says which)
 
     public const TYPE_LABELS = [
         self::TRANSFER_IN  => 'Transfer in',
@@ -34,6 +35,7 @@ class AccountEntry extends Model
         self::ADJUSTMENT   => 'Correction',
         self::SUPPLIER_PAYMENT => 'Supplier payment',
         self::SUPPLIER_REFUND  => 'Supplier refund',
+        self::JOURNAL          => 'Accounting entry',
     ];
 
     /** Matches 'account_entries' in the server's sync.append_only. */

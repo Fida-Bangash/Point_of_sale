@@ -89,6 +89,7 @@ class PurchaseService
                     'line_total'    => $row['line_total'],
                     'previous_cost' => $product->purchase_price,
                     'selling_price' => $row['selling_price'],
+                    'expiry_date'   => $row['expiry_date'],
                 ]);
 
                 // save() (not increment): the stock movement is written and the new rates are synced.
@@ -100,6 +101,7 @@ class PurchaseService
                 }
 
                 $product->stockContext = [StockMovement::PURCHASE, $purchase->uuid];
+                $product->priceSource  = 'purchase';
                 $product->save();
             }
 
@@ -155,10 +157,15 @@ class PurchaseService
         ?int $accountId,
         ?string $note,
         ?int $userId,
+        string $reason = 'other',
     ): PurchaseReturn {
         $this->assertOfficePc();
 
-        return DB::transaction(function () use ($purchase, $quantities, $refund, $accountId, $note, $userId) {
+        if (! array_key_exists($reason, PurchaseReturn::REASONS)) {
+            throw ValidationException::withMessages(['reason' => 'Choose why the goods are going back.']);
+        }
+
+        return DB::transaction(function () use ($purchase, $quantities, $refund, $accountId, $note, $userId, $reason) {
             $purchase = Purchase::query()->lockForUpdate()->findOrFail($purchase->id);
             $lines    = [];
 
@@ -218,6 +225,7 @@ class PurchaseService
                 'total'            => $total,
                 'refund'           => $refund,
                 'money_account_id' => $account?->id,
+                'reason'           => $reason,
                 'note'             => $this->clean($note, 500),
                 'returned_at'      => now(),
             ]);
@@ -242,7 +250,7 @@ class PurchaseService
             $supplier = $purchase->supplier;
             $label    = $return->return_no;
 
-            $this->ledgerLine($supplier, SupplierLedger::TYPE_RETURN, -$total, 'Returned ' . $label . ' (' . $purchase->purchase_no . ')', 'purchase_return', $return->uuid, $userId);
+            $this->ledgerLine($supplier, SupplierLedger::TYPE_RETURN, -$total, 'Returned ' . $label . ' (' . $purchase->purchase_no . ')' . ($reason !== 'other' ? ', ' . strtolower($return->reasonLabel()) : ''), 'purchase_return', $return->uuid, $userId);
 
             if ($refund > 0) {
                 $line = $this->ledgerLine($supplier, SupplierLedger::TYPE_REFUND, $refund, 'Refund for ' . $label, 'purchase_return', $return->uuid, $userId);
@@ -339,6 +347,11 @@ class PurchaseService
                 throw ValidationException::withMessages(['items' => 'The selling price of ' . $product->name . ' cannot be negative.']);
             }
 
+            $expiry = ! empty($item['expiry_date']) ? Carbon::parse($item['expiry_date'])->toDateString() : null;
+            if ($expiry !== null && $expiry < today()->toDateString()) {
+                throw ValidationException::withMessages(['items' => 'The expiry date of ' . $product->name . ' has already passed. Do not take in expired goods.']);
+            }
+
             if ($sell !== null && round((float) $product->selling_price, 2) === $sell) {
                 $sell = null;   // unchanged: nothing to record
             }
@@ -349,6 +362,7 @@ class PurchaseService
                 'unit_cost'     => $cost,
                 'line_total'    => round($qty * $cost, 2),
                 'selling_price' => $sell,
+                'expiry_date'   => $expiry,
             ];
         }
 

@@ -16,7 +16,7 @@
     .rp-off { color: #c4c9d0; font-size: 16px; }
     .rp-count { display: block; font-weight: 400; font-size: 11px; color: #8a92a0; }
     .rp-perm-key { display: block; font-size: 11px; color: #9aa1ad; }
-    .rp-table input[type=checkbox] { width: 18px; height: 18px; cursor: pointer; accent-color: #ff9f43; }
+    .rp-table input[type=checkbox] { width: 18px; height: 18px; cursor: pointer; accent-color: #b3863a; }
     .rp-actions { display: flex; gap: 10px; justify-content: space-between; align-items: center; padding: 14px; flex-wrap: wrap; }
     .rp-note { background: #fff8ec; border: 1px solid #ffe3b8; color: #8a5a00; border-radius: 6px; padding: 10px 14px; font-size: 13px; margin-bottom: 16px; }
     .rp-scroll { overflow-x: auto; }
@@ -25,6 +25,11 @@
     .rp-badge-page { background: #eef1ff; color: #4a5bd4; }
     .rp-badge-web  { background: #f1f2f4; color: #7a828f; }
     .rp-legend { margin-top: 8px; font-size: 12px; }
+    .rp-help { display: block; font-weight: 400; font-size: 11px; color: #8a92a0; max-width: 160px; white-space: normal; margin: 2px auto 0; }
+    .rp-tools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; padding: 12px 14px; border-bottom: 1px solid #f0f1f3; }
+    .rp-tools input[type=search] { max-width: 280px; }
+    .rp-dirty { color: #b54708; font-size: 13px; display: none; }
+    tr.rp-hide { display: none; }
 </style>
 @endpush
 
@@ -69,6 +74,19 @@
             @method('PUT')
 
             <div class="rp-card">
+                <div class="rp-tools">
+                    <input type="search" id="rp-search" onkeydown="if (event.key === 'Enter') event.preventDefault()" class="form-control form-control-sm" placeholder="Find a permission, e.g. rates, refund …">
+                    <span class="text-muted small">Copy</span>
+                    <select id="rp-copy-from" class="form-select form-select-sm w-auto" aria-label="Copy from role">
+                        @foreach($roles as $role => $label)<option value="{{ $role }}">{{ $label }}</option>@endforeach
+                    </select>
+                    <span class="text-muted small">to</span>
+                    <select id="rp-copy-to" class="form-select form-select-sm w-auto" aria-label="Copy to role">
+                        @foreach($roles as $role => $label)<option value="{{ $role }}" @selected($loop->last)>{{ $label }}</option>@endforeach
+                    </select>
+                    <button type="button" id="rp-copy" class="btn btn-sm btn-outline-secondary">Copy ticks</button>
+                    <span class="rp-dirty ms-auto" id="rp-dirty">Not saved yet — press "Save changes".</span>
+                </div>
                 <div class="rp-scroll">
                     <table class="rp-table">
                         <thead>
@@ -76,13 +94,14 @@
                                 <th>Permission</th>
                                 <th>Super Admin<span class="rp-count">{{ $userCount['super_admin'] ?? 0 }} user(s)</span></th>
                                 @foreach($roles as $role => $label)
-                                    <th>{{ $label }}<span class="rp-count">{{ $userCount[$role] ?? 0 }} user(s)</span></th>
+                                    <th>{{ $label }}<span class="rp-count">{{ $userCount[$role] ?? 0 }} user(s) · <span class="rp-on" data-role="{{ $role }}"></span> allowed</span>
+                                        @if(! empty($roleHelp[$role]))<span class="rp-help">{{ $roleHelp[$role] }}</span>@endif</th>
                                 @endforeach
                             </tr>
                         </thead>
                         <tbody>
                             @foreach($groups as $group => $items)
-                                <tr class="rp-group">
+                                <tr class="rp-group" data-group="{{ \Illuminate\Support\Str::slug($group) }}">
                                     <td>{{ $group }}</td>
                                     <td class="rp-cell"></td>
                                     @foreach($roles as $role => $label)
@@ -101,7 +120,7 @@
                                         $surface   = config('permissions.surface')[$key] ?? null;
                                         $surfaceText = ['menu' => 'Menu link', 'page' => 'Inside a page'][$surface] ?? null;
                                     @endphp
-                                    <tr>
+                                    <tr class="rp-row" data-group="{{ \Illuminate\Support\Str::slug($group) }}" data-text="{{ strtolower($group . ' ' . $text . ' ' . $key) }}">
                                         <td>
                                             {{ $text }}
                                             @if($surfaceText)<span class="rp-badge rp-badge-{{ $surface }}">{{ $surfaceText }}</span>@endif
@@ -174,6 +193,43 @@
                 cells(t.dataset.role, t.dataset.group).forEach(function (b) { b.checked = t.checked; });
             });
         });
+        // Count of ticks per role, in the header
+        function counts() {
+            form.querySelectorAll('.rp-on').forEach(function (el) {
+                el.textContent = form.querySelectorAll('input[name^="perm["][data-role="' + el.dataset.role + '"]:checked').length;
+            });
+        }
+        counts();
+        form.addEventListener('change', function () {
+            counts();
+            document.getElementById('rp-dirty').style.display = 'inline';
+        });
+
+        // Search: show only matching rows (and their group heading)
+        document.getElementById('rp-search').addEventListener('input', function () {
+            var q = this.value.trim().toLowerCase(), shown = {};
+            form.querySelectorAll('tr.rp-row').forEach(function (tr) {
+                var hit = q === '' || tr.dataset.text.indexOf(q) !== -1;
+                tr.classList.toggle('rp-hide', !hit);
+                if (hit) shown[tr.dataset.group] = true;
+            });
+            form.querySelectorAll('tr.rp-group').forEach(function (tr) {
+                tr.classList.toggle('rp-hide', !shown[tr.dataset.group]);
+            });
+        });
+
+        // Copy every tick of one role to another (then Save)
+        document.getElementById('rp-copy').addEventListener('click', function () {
+            var from = document.getElementById('rp-copy-from').value, to = document.getElementById('rp-copy-to').value;
+            if (from === to) return;
+            form.querySelectorAll('input[name^="perm["][data-role="' + to + '"]').forEach(function (b) {
+                var src = form.querySelector('input[name="' + b.name.replace('perm[' + to + ']', 'perm[' + from + ']') + '"]');
+                b.checked = !!(src && src.checked);
+            });
+            form.querySelectorAll('.rp-group-toggle[data-role="' + to + '"]').forEach(syncToggle);
+            form.dispatchEvent(new Event('change'));
+        });
+
         form.querySelectorAll('input[name^="perm["]').forEach(function (b) {
             b.addEventListener('change', function () {
                 var t = form.querySelector('.rp-group-toggle[data-role="' + b.dataset.role + '"][data-group="' + b.dataset.group + '"]');

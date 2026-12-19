@@ -105,6 +105,8 @@ class QuotationService
                     'unit_price' => (float) $item->unit_price,
                 ])->all(),
                 'discount'         => $locked->discount,
+                // The quoted prices and discount were agreed with the customer: no automatic offers on top
+                'auto_discounts'   => false,
                 'paid'             => $payment['paid'],
                 'payment_method'   => $payment['payment_method'],
                 'customer_id'      => $locked->customer_id,

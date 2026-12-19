@@ -116,7 +116,7 @@ class PurchaseReportTest extends TestCase
         $teaLine  = $purchase->items()->where('product_id', $this->tea->id)->firstOrFail();
         $admin    = $this->user('admin');
 
-        $this->actingAs($admin)->post(route('purchases.returns.store', $purchase), ['quantities' => [$teaLine->id => '2']])
+        $this->actingAs($admin)->post(route('purchases.returns.store', $purchase), ['quantities' => [$teaLine->id => '2'], 'reason' => 'damaged'])
             ->assertSessionHasNoErrors();
         $returned = (float) PurchaseReturn::firstOrFail()->total;   // 2 x 110 less the bill discount
 

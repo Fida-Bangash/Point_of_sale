@@ -41,7 +41,7 @@ class PermissionSurfaceTest extends TestCase
     public function test_the_default_cashier_only_gets_what_a_cashier_needs(): void
     {
         $this->assertEqualsCanonicalizing(
-            ['pos.use', 'sales.view', 'quotations.view', 'customers.view', 'cash.operate'],
+            ['pos.use', 'sales.view', 'quotations.view', 'customers.view', 'cash.operate', 'purchases.request'],
             config('permissions.defaults.cashier')
         );
     }

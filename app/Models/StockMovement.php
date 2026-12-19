@@ -80,7 +80,11 @@ class StockMovement extends Model
             'user_id'    => auth()->id(),
             'type'       => $type,
             'quantity'   => round($quantity, 3),
-            'ref_type'   => in_array($type, [self::SALE, self::RETURN, self::PURCHASE, self::PURCHASE_RETURN], true) ? $type : null,
+            'ref_type'   => match (true) {
+                in_array($type, [self::SALE, self::RETURN, self::PURCHASE, self::PURCHASE_RETURN], true) => $type,
+                $type === self::ADJUSTMENT && $refUuid !== null                                     => 'stock_adjustment',
+                default                                                                               => null,
+            },
             'ref_uuid'   => $refUuid,
             'note'       => $note,
             'moved_at'   => now(),

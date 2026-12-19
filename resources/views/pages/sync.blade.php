@@ -4,7 +4,7 @@
 
 @push('styles')
 <style>
-	.sy { --o: #ff9f43; --oh: #f08a24; --ol: #fff1e0; --line: #eceef1; --mut: #6b7280; --ink: #212b36; }
+	.sy { --o: #b3863a; --oh: #9b7230; --ol: #f8f1e3; --line: #eceef1; --mut: #6b7280; --ink: #212b36; }
 
 	.sy-card {
 		background: #fff;
@@ -75,7 +75,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 10px;
-		box-shadow: 0 6px 16px rgba(255, 159, 67, .4);
+		box-shadow: 0 6px 16px rgba(179, 134, 58, .4);
 		cursor: pointer;
 		transition: background .15s, transform .15s;
 	}

@@ -1,349 +1,123 @@
 @extends('layouts.app')
 
-@section('title', 'Dreams Pos Admin Template')
+@section('title', 'Stock Report')
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('assets/css/dataTables.bootstrap5.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/plugins/summernote/summernote-bs4.min.css') }}">
+<style>
+	.sr-stat { padding: 16px 20px; border: 1px solid #edf0f4; border-radius: 12px; background: #fff; height: 100%; }
+	.sr-stat h3 { margin: 0; font-size: 22px; font-weight: 700; }
+	.sr-stat p { margin: 2px 0 0; color: #6b7280; font-size: 13px; }
+	.sr-sub { display: block; color: #6b7280; font-size: 12px; }
+	.sr-badge { display: inline-block; white-space: nowrap; padding: 2px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+	.sr-badge.in { background: #e7f6ec; color: #067647; }
+	.sr-badge.low { background: #fff4e5; color: #b54708; }
+	.sr-badge.out { background: #fde8e8; color: #b42318; }
+	.sr-neg { color: #b42318; }
+	@media print { .sr-noprint { display: none !important; } }
+</style>
 @endpush
 
 @section('content')
 <div class="page-wrapper">
-				<div class="content">
-					<div class="page-header">
-						<div class="add-item d-flex">
-							<div class="page-title">
-								<h4>Inventory Report</h4>
-								<h6>Manage Your Inventory Report</h6>
-							</div>
-						</div>
-						<ul class="table-top-head">
-							<li>
-								<a data-bs-toggle="tooltip" data-bs-placement="top" title="Pdf"><img src="{{ asset('assets/img/icons/pdf.svg') }}" alt="img"></a>
-							</li>
-							<li>
-								<a data-bs-toggle="tooltip" data-bs-placement="top" title="Excel"><img src="{{ asset('assets/img/icons/excel.svg') }}" alt="img"></a>
-							</li>
-							<li>
-								<a data-bs-toggle="tooltip" data-bs-placement="top" title="Print"><i data-feather="printer" class="feather-rotate-ccw"></i></a>
-							</li>
-							<li>
-								<a data-bs-toggle="tooltip" data-bs-placement="top" title="Refresh"><i data-feather="rotate-ccw" class="feather-rotate-ccw"></i></a>
-							</li>
-							<li>
-								<a data-bs-toggle="tooltip" data-bs-placement="top" title="Collapse" id="collapse-header"><i data-feather="chevron-up" class="feather-chevron-up"></i></a>
-							</li>
-						</ul>
-					</div>
-					
+	<div class="content">
 
-					<!-- /product list -->
-					<div class="card table-list-card">
-						<div class="card-body">
-							<div class="table-top">
-								<div class="search-set">
-									<div class="search-input">
-										<a href="" class="btn btn-searchset"><i data-feather="search" class="feather-search"></i></a>
-									</div>
-								</div>
-								<div class="search-path">
-									<div class="d-flex align-items-center">
-										<a class="btn btn-filter" id="filter_search">
-											<i data-feather="filter" class="filter-icon"></i>
-											<span><img src="{{ asset('assets/img/icons/closes.svg') }}" alt="img"></span>
-										</a>
-										
-									</div>
-									
-								</div>
-								<div class="form-sort">
-									<i data-feather="sliders" class="info-img"></i>
-									<select class="select">
-										<option>Sort by Date</option>
-										<option>25 9 23</option>
-										<option>12 9 23</option>
-									</select>
-								</div>
-							</div>
-							<!-- /Filter -->
-							<div class="card" id="filter_inputs">
-								<div class="card-body pb-0">
-									<div class="row">
-										<div class="col-lg-3">
-											<div class="input-blocks">
-												<i data-feather="box" class="info-img"></i>
-												<select class="select">
-													<option>Choose Product</option>
-													<option>Bold V3.2</option>
-													<option>Nike Jordan</option>
-												</select>
-											</div>
-										</div>
-										<div class="col-lg-3">
-											<div class="input-blocks">
-												<i data-feather="zap" class="info-img"></i>
-												<select class="select">
-													<option>Choose Category</option>
-													<option>Accessories</option>
-													<option>Shoe</option>
-												</select>
-											</div>
-										</div>
-										<div class="col-lg-6 col-sm-6 col-12">
-											<div class="input-blocks">
-												<a class="btn btn-filters ms-auto"> <i data-feather="search" class="feather-search"></i> Search </a>
-											</div>
-										</div>
-									</div>
-								</div>
-							</div>
-							<!-- /Filter -->
-							<div class="table-responsive">
-								<table class="table  datanew">
-									<thead>
-										<tr>
-											<th class="no-sort">
-												<label class="checkboxs">
-													<input type="checkbox" id="select-all">
-													<span class="checkmarks"></span>
-												</label>
-											</th>
-											<th>Product Name</th>
-											<th>SKU</th>
-											<th>Category</th>
-											<th>Brand</th>
-											<th>Unit</th>
-											<th>Instock Qty</th>
-										</tr>
-									</thead>
-									<tbody>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td class="productimgname">
-												<div class="view-product me-2">
-													<a href="javascript:void(0);">
-														<img src="{{ asset('assets/img/products/stock-img-01.png') }}" alt="product">
-													</a>
-												</div>
-												<a href="javascript:void(0);">Lenovo 3rd Generation</a>
-											</td>
-											<td>PT001</td>
-											<td>Computers</td>
-											<td>N/D</td>
-											<td>pc</td>
-											<td>100</td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td class="productimgname">
-												<div class="view-product me-2">
-													<a href="javascript:void(0);">
-														<img src="{{ asset('assets/img/products/stock-img-06.png') }}" alt="product">
-													</a>
-												</div>
-												<a href="javascript:void(0);">Bold V3.2</a>
-											</td>
-											<td>PT002</td>
-											<td>Accessories</td>
-											<td>N/D</td>
-											<td>pc</td>
-											<td>150</td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td class="productimgname">
-												<div class="view-product me-2">
-													<a href="javascript:void(0);">
-														<img src="{{ asset('assets/img/products/stock-img-02.png') }}" alt="product">
-													</a>
-												</div>
-												<a href="javascript:void(0);">Nike Jordan</a>
-											</td>
-											<td>PT003</td>
-											<td>Shoe</td>
-											<td>N/D</td>
-											<td>pc</td>
-											<td>170</td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td class="productimgname">
-												<div class="view-product me-2">
-													<a href="javascript:void(0);">
-														<img src="{{ asset('assets/img/products/stock-img-03.png') }}" alt="product">
-													</a>
-												</div>
-												<a href="javascript:void(0);">Apple Series 5 Watch</a>
-											</td>
-											<td>PT004</td>
-											<td>Accessories</td>
-											<td>N/D</td>
-											<td>pc</td>
-											<td>120</td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td class="productimgname">
-												<div class="view-product me-2">
-													<a href="javascript:void(0);">
-														<img src="{{ asset('assets/img/products/stock-img-04.png') }}" alt="product">
-													</a>
-												</div>
-												<a href="javascript:void(0);">Amazon Echo Dot</a>
-											</td>
-											<td>PT005</td>
-											<td>Accessories</td>
-											<td>N/D</td>
-											<td>pc</td>
-											<td>80</td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td class="productimgname">
-												<div class="view-product me-2">
-													<a href="javascript:void(0);">
-														<img src="{{ asset('assets/img/products/stock-img-05.png') }}" alt="product">
-													</a>
-												</div>
-												<a href="javascript:void(0);">Lobar Handy</a>
-											</td>
-											<td>PT006</td>
-											<td>Furnitures</td>
-											<td>N/D</td>
-											<td>pc</td>
-											<td>200</td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td class="productimgname">
-												<div class="view-product me-2">
-													<a href="javascript:void(0);">
-														<img src="{{ asset('assets/img/products/expire-product-01.png') }}" alt="product">
-													</a>
-												</div>
-												<a href="javascript:void(0);">Red Premium Handy</a>
-											</td>
-											<td>PT007</td>
-											<td>Accessories</td>
-											<td>N/D</td>
-											<td>pc</td>
-											<td>230</td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td class="productimgname">
-												<div class="view-product me-2">
-													<a href="javascript:void(0);">
-														<img src="{{ asset('assets/img/products/expire-product-02.png') }}" alt="product">
-													</a>
-												</div>
-												<a href="javascript:void(0);">Iphone 14 Pro</a>
-											</td>
-											<td>PT008</td>
-											<td>Phone</td>
-											<td>N/D</td>
-											<td>pc</td>
-											<td>370</td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td class="productimgname">
-												<div class="view-product me-2">
-													<a href="javascript:void(0);">
-														<img src="{{ asset('assets/img/products/expire-product-03.png') }}" alt="product">
-													</a>
-												</div>
-												<a href="javascript:void(0);">Black Slim 200</a>
-											</td>
-											<td>PT009</td>
-											<td>Furnitures</td>
-											<td>N/D</td>
-											<td>pc</td>
-											<td>260</td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td class="productimgname">
-												<div class="view-product me-2">
-													<a href="javascript:void(0);">
-														<img src="{{ asset('assets/img/products/expire-product-04.png') }}" alt="product">
-													</a>
-												</div>
-												<a href="javascript:void(0);">Woodcraft Sandal</a>
-											</td>
-											<td>PT010</td>
-											<td>Bags</td>
-											<td>N/D</td>
-											<td>pc</td>
-											<td>340</td>
-										</tr>
-									</tbody>
-								</table>
-							</div>
-						</div>
-					</div>
-					<!-- /product list -->
-				</div>
+		<div class="page-header">
+			<div class="page-title">
+				<h4>Stock Report</h4>
+				<h6>What is on the shelf now{{ $showValue ? ' and what it is worth' : '' }}</h6>
 			</div>
-@endsection
+			<div class="page-btn sr-noprint d-flex gap-2">
+				<a href="{{ route('inventory-report.csv', request()->query()) }}" class="btn btn-outline-primary">Download CSV</a>
+				<button type="button" class="btn btn-outline-secondary" onclick="window.print()">Print</button>
+			</div>
+		</div>
 
-@push('scripts')
-<script src="{{ asset('assets/js/jquery.dataTables.min.js') }}"></script>
-<script src="{{ asset('assets/js/dataTables.bootstrap5.min.js') }}"></script>
-<script src="{{ asset('assets/js/moment.min.js') }}"></script>
-<script src="{{ asset('assets/js/bootstrap-datetimepicker.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/summernote/summernote-bs4.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/select2/js/select2.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/sweetalert/sweetalert2.all.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/sweetalert/sweetalerts.min.js') }}"></script>
-@endpush
+		<div class="card sr-noprint"><div class="card-body">
+			<form method="GET" action="{{ route('inventory-report') }}" class="row g-2 align-items-end">
+				<div class="col-sm-3">
+					<label class="form-label">Search</label>
+					<input type="text" name="q" class="form-control" value="{{ $filters['q'] }}" placeholder="Name, SKU or barcode">
+				</div>
+				<div class="col-sm-3">
+					<label class="form-label">Category</label>
+					<select name="category_id" class="form-select">
+						<option value="">All categories</option>
+						@foreach($categories as $c)
+						<option value="{{ $c->id }}" @selected((int) $filters['category_id'] === $c->id)>{{ $c->name }}</option>
+						@endforeach
+					</select>
+				</div>
+				<div class="col-sm-2">
+					<label class="form-label">Stock</label>
+					<select name="status" class="form-select">
+						@foreach(['all' => 'All', 'in' => 'In stock', 'low' => 'Low', 'out' => 'Out of stock'] as $k => $label)
+						<option value="{{ $k }}" @selected($filters['status'] === $k)>{{ $label }}</option>
+						@endforeach
+					</select>
+				</div>
+				<div class="col-sm-2">
+					<div class="form-check mb-2">
+						<input class="form-check-input" type="checkbox" name="inactive" value="1" id="sr-inactive" @checked($filters['inactive'])>
+						<label class="form-check-label" for="sr-inactive">Include inactive</label>
+					</div>
+				</div>
+				<div class="col-sm-2">
+					<button type="submit" class="btn btn-primary w-100">Show</button>
+				</div>
+			</form>
+			@if($errors->any())<div class="text-danger mt-2">{{ $errors->first() }}</div>@endif
+		</div></div>
+
+		<div class="row g-3 mb-3">
+			<div class="col-md"><div class="sr-stat"><h3>{{ $totals['products'] }}</h3><p>Products</p></div></div>
+			@if($showValue)
+			<div class="col-md"><div class="sr-stat"><h3>{{ $shop->money($totals['cost']) }}</h3><p>Stock value (at purchase rate)</p></div></div>
+			<div class="col-md"><div class="sr-stat"><h3>{{ $shop->money($totals['retail']) }}</h3><p>Value at selling price</p></div></div>
+			<div class="col-md"><div class="sr-stat"><h3>{{ $shop->money($totals['profit']) }}</h3><p>Expected profit when all is sold</p></div></div>
+			@endif
+			<div class="col-md"><div class="sr-stat"><h3><a href="{{ route('low-stocks') }}" class="text-warning">{{ $totals['low'] }}</a> / <span class="text-danger">{{ $totals['out'] }}</span></h3><p>Low / out of stock</p></div></div>
+		</div>
+
+		<div class="card"><div class="card-body">
+			<div class="table-responsive"><table class="table">
+				<thead><tr>
+					<th>Product</th><th>Category</th><th class="text-end">In stock</th><th class="text-end">Alert at</th>
+					@if($showValue)
+					<th class="text-end">Purchase rate</th><th class="text-end">Stock value</th><th class="text-end">Selling rate</th><th class="text-end">At selling price</th>
+					@endif
+					<th>Status</th>
+				</tr></thead>
+				<tbody>
+				@forelse($rows as $r)
+					@php $p = $r->product; @endphp
+					<tr>
+						<td>{{ $p->name }}@if($p->sku)<span class="sr-sub">{{ $p->sku }}</span>@endif @unless($p->is_active)<span class="sr-sub">Inactive</span>@endunless</td>
+						<td>{{ $p->category?->name ?: '-' }}</td>
+						<td class="text-end {{ (float) $p->quantity < 0 ? 'sr-neg' : '' }}">{{ $p->qty() }} {{ $p->unit?->short_name }}</td>
+						<td class="text-end">{{ $p->alertQty() }}</td>
+						@if($showValue)
+						<td class="text-end">{{ $shop->money($p->purchase_price) }}</td>
+						<td class="text-end">{{ $shop->money($r->cost) }}</td>
+						<td class="text-end">{{ $shop->money($p->selling_price) }}</td>
+						<td class="text-end">{{ $shop->money($r->retail) }}</td>
+						@endif
+						<td><span class="sr-badge {{ $r->status }}">{{ $r->statusLabel }}</span></td>
+					</tr>
+				@empty
+					<tr><td colspan="{{ $showValue ? 9 : 5 }}" class="text-center text-muted">No products match.</td></tr>
+				@endforelse
+				</tbody>
+				@if($showValue && $rows->isNotEmpty())
+				<tfoot><tr>
+					<th colspan="5">Total</th>
+					<th class="text-end">{{ $shop->money($totals['cost']) }}</th><th></th>
+					<th class="text-end">{{ $shop->money($totals['retail']) }}</th><th></th>
+				</tr></tfoot>
+				@endif
+			</table></div>
+			<small class="text-muted">Stock value = quantity × the last purchase rate. A product below zero counts as 0. "Low" means at or under its alert quantity.</small>
+		</div></div>
+
+	</div>
+</div>
+@endsection

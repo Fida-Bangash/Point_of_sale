@@ -7,7 +7,8 @@ use Illuminate\Support\Facades\DB;
 /**
  * Profit and loss for a period, from the shop's own records (all PCs that have synced):
  *
- *   Net sales     = invoice totals (after discount) - value of goods returned
+ *   Net sales     = invoice totals (after discount) - value of goods returned - tax collected
+ *   Tax collected = tax on the bills - the tax share of what was refunded (it belongs to the government, not the shop)
  *   Cost of goods = purchase price of what was sold - purchase price of what came back onto the shelf
  *   Gross profit  = net sales - cost of goods
  *   Net profit    = gross profit - expenses (voided expenses left out, each counted on the day it was paid)
@@ -31,6 +32,15 @@ class ProfitLossService
 
         $returns = (float) DB::table('sale_returns')->whereBetween('returned_at', [$start, $end])->sum('refund_total');
 
+        // A refund gives back its share of the bill's tax: refund x (tax of that bill / total of that bill)
+        $salesTax    = (float) DB::table('sales')->whereBetween('sold_at', [$start, $end])->sum('tax_amount');
+        $returnedTax = (float) DB::table('sale_returns')
+            ->join('sales', 'sales.id', '=', 'sale_returns.sale_id')
+            ->whereBetween('sale_returns.returned_at', [$start, $end])
+            ->where('sales.total', '>', 0)
+            ->sum(DB::raw('sale_returns.refund_total * sales.tax_amount / sales.total'));
+        $tax = round($salesTax - $returnedTax, 2) + 0.0;
+
         $soldCost = (float) DB::table('sale_items')
             ->join('sales', 'sales.id', '=', 'sale_items.sale_id')
             ->whereBetween('sales.sold_at', [$start, $end])
@@ -43,7 +53,7 @@ class ProfitLossService
             ->sum(DB::raw('sale_return_items.quantity * sale_return_items.purchase_price'));
 
         $filters  = ['from' => $from, 'to' => $to];
-        $netSales = round($sales - $returns, 2) + 0.0;   // "+ 0.0": never show -0.00
+        $netSales = round($sales - $returns - $tax, 2) + 0.0;   // "+ 0.0": never show -0.00
         $cost     = round($soldCost - $returnedCost, 2) + 0.0;
         $gross    = round($netSales - $cost, 2) + 0.0;
         $expenses = $this->expenses->total($filters);
@@ -54,6 +64,7 @@ class ProfitLossService
             'invoices'      => $invoices,
             'sales'         => round($sales, 2),
             'returns'       => round($returns, 2),
+            'tax'           => $tax,
             'net_sales'     => $netSales,
             'cost_of_goods' => $cost,
             'gross_profit'  => $gross,

@@ -25,6 +25,9 @@
             <tbody>
                 <tr><td>Sales ({{ $pl['invoices'] }} invoices, after discount)</td><td class="text-end">{{ $shop->money($pl['sales']) }}</td></tr>
                 <tr><td>Less: returns</td><td class="text-end">- {{ $shop->money($pl['returns']) }}</td></tr>
+                @if ($pl['tax'] != 0)
+                <tr><td>Less: tax collected <small class="text-muted">(not the shop's income)</small></td><td class="text-end">- {{ $shop->money($pl['tax']) }}</td></tr>
+                @endif
                 <tr class="fw-bold"><td>Net sales</td><td class="text-end">{{ $shop->money($pl['net_sales']) }}</td></tr>
                 <tr><td>Less: cost of goods sold</td><td class="text-end">- {{ $shop->money($pl['cost_of_goods']) }}</td></tr>
                 <tr class="fw-bold table-light"><td>Gross profit</td><td class="text-end">{{ $shop->money($pl['gross_profit']) }}</td></tr>

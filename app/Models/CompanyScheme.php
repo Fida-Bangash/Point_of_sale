@@ -1,0 +1,76 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Concerns\Syncable;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/**
+ * A company's offer to the shop ("Rs 5 back on every pack sold in December", "2% on purchases this
+ * quarter"). The shop sells / buys as usual; this works out what the company owes, and the claims
+ * received against it.
+ */
+#[Fillable([
+    'name', 'company', 'supplier_id', 'scope', 'product_id', 'category_id', 'brand_id', 'basis', 'claim_type',
+    'claim_value', 'starts_on', 'ends_on', 'note', 'is_active',
+])]
+class CompanyScheme extends Model
+{
+    use Syncable;
+
+    public const SCOPES = ['product' => 'One product', 'category' => 'A category', 'brand' => 'A brand'];
+    public const BASES  = ['sale' => 'On what is sold', 'purchase' => 'On what is bought'];
+    public const CLAIMS = ['per_unit' => 'Amount per unit', 'percent' => '% of the value'];
+
+    public const SYNC_COLUMNS = ['name', 'company', 'scope', 'basis', 'claim_type', 'claim_value', 'starts_on', 'ends_on', 'note', 'is_active'];
+
+    public function syncRelations(): array
+    {
+        return [
+            'supplier_id' => [Supplier::class, 'supplier_uuid'],
+            'product_id'  => [Product::class, 'product_uuid'],
+            'category_id' => [Category::class, 'category_uuid'],
+            'brand_id'    => [Brand::class, 'brand_uuid'],
+        ];
+    }
+
+    protected function optionalSyncParents(): array
+    {
+        return ['supplier_id', 'product_id', 'category_id', 'brand_id'];
+    }
+
+    protected function casts(): array
+    {
+        return ['claim_value' => 'decimal:2', 'starts_on' => 'date', 'ends_on' => 'date', 'is_active' => 'boolean'];
+    }
+
+    public function supplier(): BelongsTo { return $this->belongsTo(Supplier::class); }
+    public function product(): BelongsTo { return $this->belongsTo(Product::class); }
+    public function category(): BelongsTo { return $this->belongsTo(Category::class); }
+    public function brand(): BelongsTo { return $this->belongsTo(Brand::class); }
+    public function claims(): HasMany { return $this->hasMany(SchemeClaim::class); }
+
+    public function scopeText(): string
+    {
+        return match ($this->scope) {
+            'product'  => $this->product?->name ?? 'a product',
+            'category' => 'Category: ' . ($this->category?->name ?? '-'),
+            default    => 'Brand: ' . ($this->brand?->name ?? '-'),
+        };
+    }
+
+    public function claimText(string $symbol = 'Rs'): string
+    {
+        return $this->claim_type === 'percent'
+            ? rtrim(rtrim(number_format((float) $this->claim_value, 2), '0'), '.') . '% of the ' . ($this->basis === 'sale' ? 'sale' : 'purchase') . ' value'
+            : $symbol . ' ' . number_format((float) $this->claim_value, 2) . ' per unit ' . ($this->basis === 'sale' ? 'sold' : 'bought');
+    }
+
+    public function isRunning(): bool
+    {
+        return $this->is_active && today()->betweenIncluded($this->starts_on, $this->ends_on);
+    }
+}

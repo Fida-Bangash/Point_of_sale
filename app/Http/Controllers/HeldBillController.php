@@ -86,10 +86,10 @@ class HeldBillController extends Controller
                     'barcode'      => $p->barcode,
                     'sku'          => $p->sku,
                     'name'         => $p->name,
-                    'price'        => (float) $p->selling_price,
+                    'price'        => $now = app(\App\Services\TimedPriceService::class)->priceFor($p)[0],
                     'quantity'     => $qty,
                 ];
-                $subtotal += round($qty * (float) $p->selling_price, 2);
+                $subtotal += round($qty * $now, 2);
             }
 
             $subtotal = round($subtotal, 2);
@@ -146,7 +146,7 @@ class HeldBillController extends Controller
                 $qty = $stock;
             }
 
-            $price = (float) $product->selling_price;
+            $price = app(\App\Services\TimedPriceService::class)->priceFor($product)[0];
             if (abs($price - (float) $row['price']) > 0.001) {
                 $warnings[] = "\"{$product->name}\": price changed from " . (float) $row['price'] . " to {$price}.";
             }
@@ -157,6 +157,7 @@ class HeldBillController extends Controller
                 'price' => $price,
                 'stock' => $stock,
                 'qty'   => $qty,
+                'category_id' => $product->category_id,
             ];
         }
 

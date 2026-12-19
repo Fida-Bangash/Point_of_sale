@@ -30,9 +30,9 @@
         border: 0; border-radius: 8px; padding: 8px 18px; font-weight: 600; cursor: pointer;
     }
     .pos-dialog-cancel { background: #eef0f3; color: #374151; }
-    .pos-dialog-ok { background: #ff9f43; color: #fff; }
+    .pos-dialog-ok { background: #0e1628; color: #fff; }
     .pos-dialog-ok.is-danger { background: #ea5455; }
-    .pos-dialog-actions button:focus-visible { outline: 3px solid rgba(255, 159, 67, .45); outline-offset: 2px; }
+    .pos-dialog-actions button:focus-visible { outline: 3px solid rgba(179, 134, 58, .45); outline-offset: 2px; }
 </style>
 <script>
 (function () {

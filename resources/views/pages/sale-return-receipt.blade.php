@@ -1,3 +1,4 @@
+@php $design = $design ?? $shop->receiptDesign(); @endphp
 <!DOCTYPE html>
 <html lang="en">
 
@@ -60,26 +61,8 @@
             line-height: 1.4;
         }
 
-        @if($size ==='a4') .receipt {
-            width: 190mm;
-            font-size: 14px;
-        }
-
-        @page {
-            size: A4;
-            margin: 10mm;
-        }
-
-        @else .receipt {
-            width: 76mm;
-        }
-
-        @page {
-            size: 80mm auto;
-            margin: 0;
-        }
-
-        @endif .center {
+        @include('partials.receipt.css')
+         .center {
             text-align: center;
         }
 
@@ -148,11 +131,11 @@
 
 <body>
     <div class="toolbar">
-        <button type="button" onclick="window.print()">Print</button>
+        <button type="button" onclick="posPrint()">Print</button>
         <a href="{{ route('sales-returns') }}" class="light">Sales Returns</a>
         <a href="{{ route('sales-list') }}" class="light">Sales List</a>
         @if($size === 'a4')
-        <a href="{{ route('sales-returns.receipt', $return) }}" class="light">80mm</a>
+        <a href="{{ route('sales-returns.receipt', $return) }}" class="light">Receipt</a>
         @else
         <a href="{{ route('sales-returns.receipt', [$return, 'size' => 'a4']) }}" class="light">A4</a>
         @endif
@@ -163,16 +146,7 @@
     @endif
 
     <div class="receipt">
-        <div class="center">
-            @if($shop->logoUrl())
-            <img src="{{ $shop->logoUrl() }}" alt="" class="logo">
-            @endif
-            <div class="shop-name">{{ $shop->shop_name }}</div>
-            @if($shop->fullAddress())<div>{{ $shop->fullAddress() }}</div>@endif
-            @if($shop->phone)<div>Tel: {{ $shop->phone }}</div>@endif
-            @if($shop->tax_number)<div>NTN/STRN: {{ $shop->tax_number }}</div>@endif
-            <div class="title">RETURN / REFUND</div>
-        </div>
+        @include('partials.receipt.header', ['title' => 'RETURN / REFUND'])
 
         <div class="line"></div>
 
@@ -248,9 +222,7 @@
         <div class="center">Signature: ____________________</div>
     </div>
 
-    @if(request()->boolean('print'))
-    <script>window.addEventListener('load', function () { window.print(); });</script>
-    @endif
+    @include('partials.receipt.print')
 </body>
 
 </html>

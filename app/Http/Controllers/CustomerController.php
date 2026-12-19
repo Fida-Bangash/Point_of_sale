@@ -25,6 +25,7 @@ class CustomerController extends Controller
             'customers'   => $customers,
             'shop'        => ShopSetting::current(),
             'canSetLimit' => $this->canSetLimit($request),
+            'canSetDiscount' => $request->user()->can('discounts.manage'),
         ]);
     }
 
@@ -140,6 +141,7 @@ class CustomerController extends Controller
             'address'      => ['nullable', 'string', 'max:500'],
             'city'         => ['nullable', 'string', 'max:100'],
             'credit_limit' => ['nullable', 'numeric', 'min:0', 'max:9999999999.99'],
+            'discount_percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'is_active'    => ['required', 'boolean'],
             'notes'        => ['nullable', 'string', 'max:500'],
         ];
@@ -166,6 +168,13 @@ class CustomerController extends Controller
 
         if (! $this->canSetLimit($request)) {
             unset($data['credit_limit']);
+        }
+
+        // Only someone who manages discounts may give a customer one; an empty box means no discount
+        if (! $request->user()->can('discounts.manage') || ! $request->has('discount_percent')) {
+            unset($data['discount_percent']);
+        } else {
+            $data['discount_percent'] = round((float) ($data['discount_percent'] ?? 0), 2);
         }
 
         return $data;

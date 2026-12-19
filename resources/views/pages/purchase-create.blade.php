@@ -20,7 +20,7 @@
 @section('content')
 @php
 	$symbol   = $shop->currency_symbol ?: 'Rs';
-	$oldItems = collect(old('items', []))->filter(fn ($i) => ! empty($i['product_id']))->values();
+	$oldItems = collect(old('items', $orderItems ?? []))->filter(fn ($i) => ! empty($i['product_id']))->values();
 	$catalog  = $products->map(fn ($p) => [
 		'id' => $p->id, 'name' => $p->name, 'code' => $p->sku ?: $p->barcode,
 		'cost' => (float) $p->purchase_price, 'sell' => (float) $p->selling_price, 'qty' => (float) $p->quantity,
@@ -41,12 +41,18 @@
 		<div class="alert alert-danger">{{ $errors->first() }}</div>
 		@endif
 
+		@if(! empty($order))
+		<div class="alert alert-info">Receiving goods of order <a href="{{ route('purchase-orders.show', $order) }}"><b>{{ $order->order_no }}</b></a>.
+			The lines below are what is still to come. Change the quantities to what really arrived, and remove what did not come.</div>
+		@endif
+
 		@if($suppliers->isEmpty())
 		<div class="alert alert-warning">Add a supplier first on the <a href="{{ route('suppliers') }}">Suppliers</a> page.</div>
 		@endif
 
 		<form method="POST" action="{{ route('purchases.store') }}" id="purchase-form">
 			@csrf
+			@if(! empty($order))<input type="hidden" name="purchase_order_id" value="{{ $order->id }}">@endif
 			<div class="card"><div class="card-body"><div class="row g-3">
 				<div class="col-md-4">
 					<label class="form-label">Supplier <span class="text-danger">*</span></label>
@@ -78,11 +84,11 @@
 
 				<div class="table-responsive mt-3"><table class="table pc-table">
 					<thead><tr>
-						<th>Product</th><th style="width:110px">Quantity</th><th style="width:130px">Purchase rate</th>
+						<th>Product</th><th style="width:150px">Expiry <small class="text-muted">(if any)</small></th><th style="width:110px">Quantity</th><th style="width:130px">Purchase rate</th>
 						<th style="width:130px">Selling price</th><th class="text-end">Line total</th><th></th>
 					</tr></thead>
 					<tbody id="pc-rows">
-						<tr id="pc-empty"><td colspan="6" class="text-center text-muted">No products yet. Pick one above.</td></tr>
+						<tr id="pc-empty"><td colspan="7" class="text-center text-muted">No products yet. Pick one above.</td></tr>
 					</tbody>
 				</table></div>
 				<small class="text-muted">Selling price is optional: leave it as it is to keep the current price.</small>
@@ -139,6 +145,7 @@
 
 	const money = v => symbol + ' ' + (Math.round(v * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 	const num = v => { const n = parseFloat(v); return isNaN(n) ? 0 : n; };
+	const today = @json(now()->toDateString());
 	const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 	function addRow(productId, values) {
@@ -161,6 +168,7 @@
 		tr.innerHTML =
 			'<td class="pc-name">' + esc(p.name) + '<small>In stock: ' + p.qty + ' &middot; last rate ' + money(p.cost) + '</small>' +
 				'<input type="hidden" name="items[' + i + '][product_id]" value="' + p.id + '"></td>' +
+			'<td><input type="date" class="form-control" min="' + today + '" name="items[' + i + '][expiry_date]" value="' + esc(v.expiry_date ?? '') + '" aria-label="Expiry date"></td>' +
 			'<td><input type="number" step="0.001" min="0.001" required class="form-control pc-qty" name="items[' + i + '][quantity]" value="' + esc(v.quantity ?? 1) + '"></td>' +
 			'<td><input type="number" step="0.01" min="0" required class="form-control pc-cost" name="items[' + i + '][unit_cost]" value="' + esc(v.unit_cost ?? p.cost) + '"><span class="pc-hint"></span></td>' +
 			'<td><input type="number" step="0.01" min="0" class="form-control" name="items[' + i + '][selling_price]" value="' + esc(v.selling_price ?? p.sell) + '"></td>' +

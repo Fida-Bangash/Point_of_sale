@@ -4,13 +4,15 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <meta name="robots" content="noindex, nofollow">
-        <title>Sign in - {{ config('app.name') }}</title>
+        <title>Sign in - {{ config('pos.brand') }}</title>
 
-        <link rel="shortcut icon" type="image/x-icon" href="{{ asset('assets/img/favicon.png') }}">
+        <link rel="icon" type="image/svg+xml" href="{{ asset('assets/img/smartbiz/brand-icon.svg') }}">
+        <link rel="shortcut icon" type="image/png" href="{{ asset('assets/img/favicon.png') }}">
         <link rel="stylesheet" href="{{ asset('assets/css/bootstrap.min.css') }}">
         <link rel="stylesheet" href="{{ asset('assets/plugins/fontawesome/css/fontawesome.min.css') }}">
         <link rel="stylesheet" href="{{ asset('assets/plugins/fontawesome/css/all.min.css') }}">
         <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
+        <link rel="stylesheet" href="{{ asset('assets/css/pos-pro.css') }}?v={{ @filemtime(public_path('assets/css/pos-pro.css')) }}">
 
         <style>
             /* Same layout as reset-password / register: form on the left half, picture on the right half
@@ -20,13 +22,37 @@
 
             /* Illustration like the register page; uses the 3x HD version (2118x3222)
                so it stays sharp on a half-screen panel */
-            .signin-wrap .login-img { background: #fec38c; overflow: hidden; }
-            .signin-wrap .login-img img {
-                width: 100%;
-                height: 100vh;
-                object-fit: cover;
-                object-position: center;
+            /* Right half: the shop's own panel (midnight with a gold glow) */
+            .signin-wrap .login-img {
+                overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center;
+                background: radial-gradient(circle at 25% 20%, rgba(210, 167, 90, .32), rgba(210, 167, 90, 0) 42%),
+                            radial-gradient(circle at 85% 90%, rgba(210, 167, 90, .18), rgba(210, 167, 90, 0) 38%),
+                            linear-gradient(160deg, #18233b, #0e1628 60%, #070c17) !important;
             }
+            .signin-wrap .login-img::before {
+                content: ""; position: absolute; inset: 0;
+                background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+                background-size: 44px 44px;
+                mask-image: radial-gradient(circle at center, #000 30%, transparent 75%);
+            }
+            .si-panel { position: relative; max-width: 440px; padding: 40px; color: #fff; }
+            .si-mark {
+                width: 64px; height: 64px; border-radius: 18px; display: flex; align-items: center; justify-content: center;
+                background: linear-gradient(135deg, #d2a75a, #b3863a); color: #0e1628; font-size: 30px; font-weight: 800;
+                box-shadow: 0 18px 40px rgba(179, 134, 58, .35), inset 0 0 0 1px rgba(255,255,255,.3); margin-bottom: 28px;
+            }
+            .si-logo { width: 84px; height: 94px; margin-bottom: 26px; filter: drop-shadow(0 18px 36px rgba(179, 134, 58, .35)); }
+            .si-gold { background: linear-gradient(180deg, #FFB45E, #F5841F); -webkit-background-clip: text; background-clip: text; color: transparent; }
+            .si-panel h2 { color: #fff; font-size: 34px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 10px; }
+            .si-panel p { color: #b6bfd1; font-size: 15px; line-height: 1.6; margin-bottom: 28px; }
+            .si-panel ul { list-style: none; padding: 0; margin: 0; }
+            .si-panel li { display: flex; gap: 12px; align-items: flex-start; color: #e3e7ef; font-size: 14px; padding: 10px 0; border-top: 1px solid rgba(255,255,255,.07); }
+            .si-panel li span.si-dot { flex: 0 0 22px; height: 22px; border-radius: 7px; background: rgba(210, 167, 90, .18); color: #ecd3a0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; }
+            .si-panel li small { display: block; color: #8f99ae; font-size: 12.5px; }
+            .si-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 34px; }
+            .si-brand .pp-mark { width: 44px; height: 44px; flex-basis: 44px; font-size: 20px; border-radius: 12px; margin: 0; }
+            .si-brand b { display: block; color: #0e1628; font-size: 18px; font-weight: 800; line-height: 1.1; }
+            .si-brand small { color: #b3863a; font-size: 10.5px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
 
             .signin-wrap .login-userset {
                 width: 100%;
@@ -51,8 +77,8 @@
             }
             .signin-wrap .form-login input:focus,
             .signin-wrap .pass-input:focus {
-                border-color: #ff9f43;
-                box-shadow: 0 0 0 3px rgba(255, 159, 67, .2);
+                border-color: #b3863a;
+                box-shadow: 0 0 0 3px rgba(179, 134, 58, .2);
                 outline: 0;
             }
             .signin-wrap .is-invalid { border-color: #dc3545 !important; }
@@ -60,7 +86,9 @@
             .field-hint { color: #6b7280; font-size: 13px; margin-top: 6px; display: block; min-height: 18px; }
             .field-hint.bad { color: #dc3545; }
 
-            .signin-wrap .btn-login { height: 48px; border-radius: 8px; font-weight: 600; }
+            .signin-wrap .btn-login { height: 50px; border-radius: 12px; font-weight: 700; background: #0e1628 !important; border: 1px solid #0e1628 !important; color: #fff !important; width: 100%; box-shadow: 0 10px 24px rgba(14, 22, 40, .18); }
+            .signin-wrap .btn-login:hover { background: #24314f !important; }
+            .signin-wrap .login-userheading h3 { font-size: 28px; color: #0e1628; }
             .form-status { margin: 10px 0 0; text-align: center; font-size: 13px; color: #6b7280; min-height: 18px; }
 
             @media (max-width: 575.98px) {
@@ -88,12 +116,15 @@
                        <form method="POST" action="{{ url('/signin') }}" id="signin-form" novalidate>
                             @csrf
                             <div class="login-userset">
-                                <div class="login-logo logo-normal">
-                                    <img src="{{ asset('assets/img/logo.png') }}" alt="{{ config('app.name') }}">
+                                @php
+                                    $siShop = rescue(fn () => \App\Models\ShopSetting::current(), null, false);
+                                    $siName = $siShop?->shop_name ?: config('pos.brand');
+                                    $siLogo = rescue(fn () => $siShop?->logoUrl(), null, false);
+                                    $siInitial = mb_strtoupper(mb_substr(trim($siName), 0, 1)) ?: 'P';
+                                @endphp
+                                <div class="si-brand">
+                                    <img src="{{ asset('assets/img/smartbiz/brand-logo.svg') }}" alt="{{ config('pos.brand') }}" style="height:64px;width:auto;">
                                 </div>
-                                <a href="{{ url('/') }}" class="login-logo logo-white">
-                                    <img src="{{ asset('assets/img/logo-white.png') }}" alt="{{ config('app.name') }}">
-                                </a>
 
                                 <div class="login-userheading">
                                     <h3>Sign in</h3>
@@ -160,7 +191,7 @@
                                 
 
                                 <!-- <div class="my-4 d-flex justify-content-center align-items-center copyright-text">
-                                    <p>&copy; {{ date('Y') }} {{ config('app.name') }}. All rights reserved.</p>
+                                    <p>&copy; {{ date('Y') }} {{ config('pos.brand') }}. All rights reserved.</p>
                                 </div> -->
                             </div>
                         </form>
@@ -168,7 +199,16 @@
                     </div>
 
                     <div class="login-img">
-                        <img src="{{ asset('assets/img/authentication/login02-hd.png') }}" alt="" decoding="async">
+                        <div class="si-panel">
+                            <img src="{{ asset('assets/img/smartbiz/brand-mark.svg') }}" alt="" class="si-logo">
+                            <h2>Smart<span class="si-gold">Biz</span></h2>
+                            <p>{{ $siShop?->shop_name ? $siShop->shop_name . ' — ' : '' }}billing, stock, khata and accounts in one place, on every counter.</p>
+                            <ul>
+                                <li><span class="si-dot">1</span><span>Fast billing<small>Barcode, held bills, receipts in a second</small></span></li>
+                                <li><span class="si-dot">2</span><span>Stock &amp; khata<small>Purchases, expiry, customers and suppliers</small></span></li>
+                                <li><span class="si-dot">3</span><span>Works offline<small>Every PC syncs with the office when online</small></span></li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
             </div>

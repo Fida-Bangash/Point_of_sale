@@ -10,7 +10,7 @@
 	.cust-stat .stat-icon svg { width: 22px; height: 22px; }
 	.cust-stat h3 { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.1; }
 	.cust-stat p { margin: 2px 0 0; color: #6b7280; font-size: 13px; }
-	.stat-total { background: #fff4e6; color: #ff9f43; }
+	.stat-total { background: #fff4e6; color: #b3863a; }
 	.stat-owed { background: #fdeaea; color: #ea5455; }
 	.stat-clear { background: #e8f7ee; color: #28c76f; }
 	.bal-owes { color: #ea5455; font-weight: 600; }
@@ -160,7 +160,7 @@
 											data-customer-edit data-id="{{ $customer->id }}"
 											data-name="{{ $customer->name }}" data-phone="{{ $customer->phone }}"
 											data-address="{{ $customer->address }}" data-city="{{ $customer->city }}"
-											data-limit="{{ $customer->credit_limit }}" data-notes="{{ $customer->notes }}"
+											data-limit="{{ $customer->credit_limit }}" data-discount="{{ (float) $customer->discount_percent ?: '' }}" data-notes="{{ $customer->notes }}"
 											data-active="{{ $customer->is_active ? 1 : 0 }}">
 											<i data-feather="edit" class="feather-edit"></i>
 										</a>
@@ -241,6 +241,15 @@
 										<input type="number" name="credit_limit" class="form-control" min="0" step="0.01"
 											placeholder="No limit" value="{{ $addOld ? old('credit_limit') : '' }}">
 										<span class="field-note">Leave empty for no limit.</span>
+									</div>
+								</div>
+								@endif
+								@if($canSetDiscount)
+								<div class="col-lg-6">
+									<div class="input-blocks">
+										<label>Discount on every bill (%)</label>
+										<input type="number" name="discount_percent" class="form-control" min="0" max="100" step="0.01"
+											placeholder="0" value="{{ $addOld ? old('discount_percent') : '' }}">
 									</div>
 								</div>
 								@endif
@@ -329,6 +338,14 @@
 									</div>
 								</div>
 								@endif
+								@if($canSetDiscount)
+								<div class="col-lg-6">
+									<div class="input-blocks">
+										<label>Discount on every bill (%)</label>
+										<input type="number" name="discount_percent" id="edit-customer-discount" class="form-control" min="0" max="100" step="0.01" placeholder="0">
+									</div>
+								</div>
+								@endif
 								<div class="col-lg-6">
 									<div class="input-blocks">
 										<label>Status</label>
@@ -388,6 +405,7 @@
 			setValue('edit-customer-city', edit.dataset.city);
 			setValue('edit-customer-address', edit.dataset.address);
 			setValue('edit-customer-limit', edit.dataset.limit);
+			setValue('edit-customer-discount', edit.dataset.discount);
 			setValue('edit-customer-notes', edit.dataset.notes);
 			setValue('edit-customer-status', edit.dataset.active);
 
@@ -406,6 +424,7 @@
 			setValue('edit-customer-city', @json(old('city')));
 			setValue('edit-customer-address', @json(old('address')));
 			setValue('edit-customer-limit', @json(old('credit_limit')));
+			setValue('edit-customer-discount', @json(old('discount_percent')));
 			setValue('edit-customer-notes', @json(old('notes')));
 			setValue('edit-customer-status', @json(old('is_active')));
 			@endif

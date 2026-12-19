@@ -3,6 +3,12 @@
 return [
 
     /*
+    | The product's name and logo, shown in the app (header, sign-in, window title).
+    | APP_NAME stays as it is: the desktop app keeps its data in a folder named after it.
+    */
+    'brand' => env('POS_BRAND', 'SmartBiz'),
+
+    /*
     |--------------------------------------------------------------------------
     | Held bills
     |--------------------------------------------------------------------------

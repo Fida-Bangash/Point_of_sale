@@ -24,6 +24,10 @@
 	$left     = $purchase->items->mapWithKeys(fn ($i) => [$i->id => round((float) $i->quantity - (float) $i->returnItems->sum('quantity'), 3)]);
 	$canReturn = $canManage && $left->contains(fn ($q) => $q > 0);
 	$returnOld = old('_form') === 'purchase-return';
+	// Opened from the expiry list: "return this lot"
+	$askItem   = $canReturn && ! $returnOld ? request()->integer('return_item') : 0;
+	$askQty    = $askItem && isset($left[$askItem]) ? min((float) request('return_qty'), $left[$askItem]) : null;
+	$askReason = $askItem ? (string) request('return_reason', 'expired') : null;
 @endphp
 <div class="page-wrapper">
 	<div class="content">
@@ -83,6 +87,7 @@
 						<td>
 							{{ $item->product_name }}
 							@if($item->selling_price !== null)<span class="d-block ps-sub">Selling price set to {{ $money($item->selling_price) }}</span>@endif
+							@if($item->expiry_date)<span class="d-block ps-sub {{ $item->expiry_date->lt(today()) ? 'text-danger' : '' }}">Expiry {{ $item->expiry_date->format('d M Y') }}{{ $item->expiry_date->lt(today()) ? ' (expired)' : '' }}</span>@endif
 						</td>
 						<td class="text-end">{{ $qty($item->quantity) }}</td>
 						<td class="text-end">{{ $money($item->unit_cost) }}</td>
@@ -104,12 +109,13 @@
 		<div class="card"><div class="card-body">
 			<h5 class="mb-3">Goods returned to the supplier</h5>
 			<div class="table-responsive"><table class="table">
-				<thead><tr><th>Date</th><th>Return</th><th>Items</th><th class="text-end">Value</th><th class="text-end">Money back</th><th>By</th></tr></thead>
+				<thead><tr><th>Date</th><th>Return</th><th>Reason</th><th>Items</th><th class="text-end">Value</th><th class="text-end">Money back</th><th>By</th></tr></thead>
 				<tbody>
 				@foreach($purchase->returns as $ret)
 					<tr>
 						<td>{{ $ret->returned_at->format('d M Y, h:i A') }}</td>
 						<td>{{ $ret->return_no }}@if($ret->note)<span class="d-block ps-sub">{{ $ret->note }}</span>@endif</td>
+						<td>{{ $ret->reasonLabel() }}</td>
 						<td>{{ $ret->items->map(fn ($i) => $i->product_name . ' × ' . $qty($i->quantity))->implode(', ') }}</td>
 						<td class="text-end">{{ $money($ret->total) }}</td>
 						<td class="text-end">{{ (float) $ret->refund > 0 ? $money($ret->refund) . ' (' . ($ret->account?->name ?? '-') . ')' : '-' }}</td>
@@ -150,7 +156,7 @@
 								<td class="text-end">{{ $qty($left[$item->id]) }}</td>
 								<td class="text-end">{{ $money($netCost($item)) }}</td>
 								<td><input type="number" step="0.001" min="0" max="{{ $left[$item->id] }}" class="form-control pr-qty" data-rate="{{ $netCost($item) }}"
-									name="quantities[{{ $item->id }}]" value="{{ old('quantities.' . $item->id) }}"></td>
+									name="quantities[{{ $item->id }}]" value="{{ old('quantities.' . $item->id, $askItem === $item->id && $askQty > 0 ? $qty($askQty) : null) }}"></td>
 							</tr>
 						@endforeach
 						</tbody>
@@ -174,9 +180,20 @@
 						</div>
 					</div>
 					@endif
-					<div class="mt-3">
-						<label class="form-label">Reason / note</label>
-						<input type="text" name="note" maxlength="500" class="form-control" value="{{ old('note') }}" placeholder="e.g. damaged, expired, wrong item">
+					<div class="row g-3 mt-0">
+						<div class="col-md-5">
+							<label class="form-label">Why is it going back? <span class="text-danger">*</span></label>
+							<select name="reason" class="form-select" required>
+								<option value="">Choose a reason</option>
+								@foreach(\App\Models\PurchaseReturn::REASONS as $key => $label)
+								<option value="{{ $key }}" @selected(old('reason', $askReason) === $key)>{{ $label }}</option>
+								@endforeach
+							</select>
+						</div>
+						<div class="col-md-7">
+							<label class="form-label">Note</label>
+							<input type="text" name="note" maxlength="500" class="form-control" value="{{ old('note') }}" placeholder="e.g. 3 packets torn, batch 22B">
+						</div>
 					</div>
 				</div>
 				<div class="modal-footer">
@@ -203,7 +220,7 @@
 	};
 	document.querySelectorAll('.pr-qty').forEach(i => i.addEventListener('input', recalc));
 	recalc();
-	@if($returnOld && $errors->any())
+	@if(($returnOld && $errors->any()) || $askItem)
 	document.addEventListener('DOMContentLoaded', () => bootstrap.Modal.getOrCreateInstance(document.getElementById('purchase-return')).show());
 	@endif
 })();

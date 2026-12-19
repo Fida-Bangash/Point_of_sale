@@ -1,655 +1,238 @@
 @extends('layouts.app')
 
-@section('title', 'Dreams Pos Admin Template')
+@section('title', 'Stock Adjustment')
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('assets/css/dataTables.bootstrap5.min.css') }}">
+<style>
+	.sa-stat { padding: 16px 20px; border: 1px solid #edf0f4; border-radius: 12px; background: #fff; height: 100%; }
+	.sa-stat h3 { margin: 0; font-size: 22px; font-weight: 700; }
+	.sa-stat p { margin: 2px 0 0; color: #6b7280; font-size: 13px; }
+	.sa-sub { display: block; color: #6b7280; font-size: 12px; }
+	.sa-in { color: #067647; font-weight: 600; }
+	.sa-out { color: #b42318; font-weight: 600; }
+	.sa-reason { display: inline-block; white-space: nowrap; padding: 2px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; background: #f3f4f6; color: #374151; }
+	.sa-reason.damaged, .sa-reason.lost { background: #fde8e8; color: #b42318; }
+	.sa-reason.expired { background: #fff4e5; color: #b54708; }
+	.sa-reason.found { background: #e7f6ec; color: #067647; }
+	.sa-reason.count { background: #e8f1fd; color: #175cd3; }
+	.sa-reason.own_use { background: #f1e8fd; color: #6941c6; }
+	.sa-modes .btn-check:checked + .btn { color: #fff; }
+	#sa-preview { min-height: 22px; }
+</style>
 @endpush
 
 @section('content')
+@php
+	$reasons  = \App\Models\StockAdjustment::REASONS;
+	$qty      = fn ($v) => \App\Models\Product::trimNumber($v);
+	$lost     = (float) $adjustments->where('value', '<', 0)->sum('value');
+	$added    = (float) $adjustments->where('value', '>', 0)->sum('value');
+@endphp
 <div class="page-wrapper">
-				<div class="content">
-					<div class="page-header">
-						<div class="add-item d-flex">
-							<div class="page-title">
-								<h4>Stock Adjustment</h4>
-								<h6>Manage your stock adjustment</h6>
-							</div>							
-						</div>
-						<ul class="table-top-head">
-							<li>
-								<a data-bs-toggle="tooltip" data-bs-placement="top" title="Pdf"><img src="{{ asset('assets/img/icons/pdf.svg') }}" alt="img"></a>
-							</li>
-							<li>
-								<a data-bs-toggle="tooltip" data-bs-placement="top" title="Excel"><img src="{{ asset('assets/img/icons/excel.svg') }}" alt="img"></a>
-							</li>
-							<li>
-								<a data-bs-toggle="tooltip" data-bs-placement="top" title="Print"><i data-feather="printer" class="feather-rotate-ccw"></i></a>
-							</li>
-							<li>
-								<a data-bs-toggle="tooltip" data-bs-placement="top" title="Refresh"><i data-feather="rotate-ccw" class="feather-rotate-ccw"></i></a>
-							</li>
-							<li>
-								<a data-bs-toggle="tooltip" data-bs-placement="top" title="Collapse" id="collapse-header"><i data-feather="chevron-up" class="feather-chevron-up"></i></a>
-							</li>
-						</ul>
-						<div class="page-btn">
-							<a href="#" class="btn btn-added" data-bs-toggle="modal" data-bs-target="#add-units"><i data-feather="plus-circle" class="me-2"></i>Add New</a>
-						</div>
-					</div>
-					<!-- /product list -->
-					<div class="card table-list-card">
-						<div class="card-body">
-							<div class="table-top">
-								<div class="search-set">
-									<div class="search-input">
-										<a href="" class="btn btn-searchset"><i data-feather="search" class="feather-search"></i></a>
-									</div>
-								</div>
-								<div class="search-path">
-									<div class="d-flex align-items-center">
-										<a class="btn btn-filter" id="filter_search">
-											<i data-feather="filter" class="filter-icon"></i>
-											<span><img src="{{ asset('assets/img/icons/closes.svg') }}" alt="img"></span>
-										</a>
-										<div class="layout-hide-box">
-											<a href="javascript:void(0);" class="me-3 layout-box"><i data-feather="layout" class="feather-search"></i></a>
-											<div class="layout-drop-item card">
-												<div class="drop-item-head">
-													<h5>Want to manage datatable?</h5>
-													<p>Please drag and drop your column to reorder your table and enable see option as you want.</p>
-												</div>
-												<ul>
-													<li>
-														<div class="status-toggle modal-status d-flex justify-content-between align-items-center">
-															<span class="status-label"><i data-feather="menu" class="feather-menu"></i>Shop</span>
-															<input type="checkbox" id="option1" class="check" checked>
-															<label for="option1" class="checktoggle">	</label>
-														</div>
-													</li>
-													<li>
-														<div class="status-toggle modal-status d-flex justify-content-between align-items-center">
-															<span class="status-label"><i data-feather="menu" class="feather-menu"></i>Product</span>
-															<input type="checkbox" id="option2" class="check" checked>
-															<label for="option2" class="checktoggle">	</label>
-														</div>
-													</li>
-													<li>
-														<div class="status-toggle modal-status d-flex justify-content-between align-items-center">
-															<span class="status-label"><i data-feather="menu" class="feather-menu"></i>Reference No</span>
-															<input type="checkbox" id="option3" class="check" checked>
-															<label for="option3" class="checktoggle">	</label>
-														</div>
-													</li>
-													<li>
-														<div class="status-toggle modal-status d-flex justify-content-between align-items-center">
-															<span class="status-label"><i data-feather="menu" class="feather-menu"></i>Date</span>
-															<input type="checkbox" id="option4" class="check" checked>
-															<label for="option4" class="checktoggle">	</label>
-														</div>
-													</li>
-													<li>
-														<div class="status-toggle modal-status d-flex justify-content-between align-items-center">
-															<span class="status-label"><i data-feather="menu" class="feather-menu"></i>Responsible Person</span>
-															<input type="checkbox" id="option5" class="check" checked>
-															<label for="option5" class="checktoggle">	</label>
-														</div>
-													</li>
-													<li>
-														<div class="status-toggle modal-status d-flex justify-content-between align-items-center">
-															<span class="status-label"><i data-feather="menu" class="feather-menu"></i>Notes</span>
-															<input type="checkbox" id="option6" class="check" checked>
-															<label for="option6" class="checktoggle">	</label>
-														</div>
-													</li>
-													<li>
-														<div class="status-toggle modal-status d-flex justify-content-between align-items-center">
-															<span class="status-label"><i data-feather="menu" class="feather-menu"></i>Quantity</span>
-															<input type="checkbox" id="option7" class="check" checked>
-															<label for="option7" class="checktoggle">	</label>
-														</div>
-													</li>
-													<li>
-														<div class="status-toggle modal-status d-flex justify-content-between align-items-center">
-															<span class="status-label"><i data-feather="menu" class="feather-menu"></i>Actions</span>
-															<input type="checkbox" id="option8" class="check" checked>
-															<label for="option8" class="checktoggle">	</label>
-														</div>
-													</li>
-												</ul>
-											</div>
-										</div>
-									</div>
-								</div>
-								<div class="form-sort">
-									<i data-feather="sliders" class="info-img"></i>
-									<select class="select">
-										<option>Sort by Date</option>
-										<option>Newest</option>
-										<option>Oldest</option>
-									</select>
-								</div>
-							</div>
-							<!-- /Filter -->
-							<div class="card" id="filter_inputs">
-								<div class="card-body pb-0">
-									<div class="row">
-										<div class="col-lg-2 col-sm-6 col-12">
-											<div class="input-blocks">
-												<i data-feather="archive" class="info-img"></i>
-												<select class="select">
-													<option>Choose Warehouse</option>
-													<option>Lobar Handy</option>
-													<option>Quaint Warehouse</option>
-													<option>Traditional Warehouse</option>
-													<option>Cool Warehouse</option>
-												</select>
-											</div>
-										</div>
-										<div class="col-lg-2 col-sm-6 col-12">
-											<div class="input-blocks">
-												<i data-feather="box" class="info-img"></i>
-												<select class="select">
-													<option>Choose Product</option>
-													<option>Nike Jordan</option>
-													<option>Apple Series 5 Watch</option>
-													<option>Amazon Echo Dot</option>
-													<option>Lobar Handy</option>
-												</select>
-											</div>
-										</div>
-										<div class="col-lg-2 col-sm-6 col-12">
-											<div class="input-blocks">
-												<i data-feather="calendar" class="info-img"></i>
-												<div class="input-groupicon">
-													<input type="text" class="datetimepicker" placeholder="Choose Date" >
-												</div>
-											</div>
-										</div>
-										<div class="col-lg-2 col-sm-6 col-12">
-											<div class="input-blocks">
-												<i data-feather="user" class="info-img"></i>
-												<select class="select">
-													<option>Choose Person</option>
-													<option>Steven</option>
-													<option>Gravely</option>
-												</select>
-											</div>
-										</div>
-										<div class="col-lg-4 col-sm-6 col-12 ms-auto">
-											<div class="input-blocks">
-												<a class="btn btn-filters ms-auto"> <i data-feather="search" class="feather-search"></i> Search </a>
-											</div>
-										</div>
-									</div>
-								</div>
-							</div>
-							<!-- /Filter -->
-							<div class="table-responsive">
-								<table class="table  datanew">
-									<thead>
-										<tr>
-											<th class="no-sort">
-												<label class="checkboxs">
-													<input type="checkbox" id="select-all">
-													<span class="checkmarks"></span>
-												</label>
-											</th>
-											<th>Warehouse</th>
-											<th>Shop</th>
-											<th>Product</th>
-											<th>Date</th>
-											<th>Person</th>
-											<th>Notes</th>
-											<th class="no-sort">Action</th>
-										</tr>
-									</thead>
-									<tbody>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td>Lobar Handy </td>
-											<td>Selosy </td>
-											<td>
-												<div class="productimgname">
-													<a href="javascript:void(0);" class="product-img stock-img">
-														<img src="{{ asset('assets/img/products/stock-img-02.png') }}" alt="product">
-													</a>
-													<a href="javascript:void(0);">Nike Jordan</a>
-												</div>												
-											</td>
-											<td>25 Jul 2023</td>
-											<td>
-												<div class="userimgname">
-													<a href="javascript:void(0);" class="product-img">
-														<img src="{{ asset('assets/img/users/user-08.jpg') }}" alt="product">
-													</a>
-													<a href="javascript:void(0);">Steven</a>
-												</div>
-											</td>
-											<td><a href="#" class="view-note" data-bs-toggle="modal" data-bs-target="#view-notes">View Note</a></td>
-											<td class="action-table-data">
-												<div class="edit-delete-action">
-													<a class="me-2 p-2" href="#" data-bs-toggle="modal" data-bs-target="#edit-units">
-														<i data-feather="edit" class="feather-edit"></i>
-													</a>
-													<a class="confirm-text p-2" href="javascript:void(0);">
-														<i data-feather="trash-2" class="feather-trash-2"></i>
-													</a>
-												</div>
-												
-											</td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td>Quaint Warehouse </td>
-											<td>Logerro </td>
-											<td>
-												<div class="productimgname">
-													<a href="javascript:void(0);" class="product-img stock-img">
-														<img src="{{ asset('assets/img/products/stock-img-03.png') }}" alt="product">
-													</a>
-													<a href="javascript:void(0);">Apple Series 5 Watch</a>
-												</div>												
-											</td>
-											<td>28 Jul 2023</td>
-											<td>
-												<div class="userimgname">
-													<a href="javascript:void(0);" class="product-img">
-														<img src="{{ asset('assets/img/users/user-04.jpg') }}" alt="product">
-													</a>
-													<a href="javascript:void(0);">Gravely</a>
-												</div>
-											</td>
-											<td><a href="#" class="view-note" data-bs-toggle="modal" data-bs-target="#view-notes">View Note</a></td>
-											<td class="action-table-data">
-												<div class="edit-delete-action">
-													<a class="me-2 p-2" href="#" data-bs-toggle="modal" data-bs-target="#edit-units">
-														<i data-feather="edit" class="feather-edit"></i>
-													</a>
-													<a class="confirm-text p-2" href="javascript:void(0);">
-														<i data-feather="trash-2" class="feather-trash-2"></i>
-													</a>
-												</div>
-												
-											</td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td>Traditional Warehouse </td>
-											<td>Vesloo </td>
-											<td>
-												<div class="productimgname">
-													<a href="javascript:void(0);" class="product-img stock-img">
-														<img src="{{ asset('assets/img/products/stock-img-04.png') }}" alt="product">
-													</a>
-													<a href="javascript:void(0);">Amazon Echo Dot</a>
-												</div>												
-											</td>
-											<td>24 Jul 2023</td>
-											<td>
-												<div class="userimgname">
-													<a href="javascript:void(0);" class="product-img">
-														<img src="{{ asset('assets/img/users/user-09.jpg') }}" alt="product">
-													</a>
-													<a href="javascript:void(0);">Kevin</a>
-												</div>
-											</td>
-											<td><a href="#" class="view-note" data-bs-toggle="modal" data-bs-target="#view-notes">View Note</a></td>
-											<td class="action-table-data">
-												<div class="edit-delete-action">
-													<a class="me-2 p-2" href="#" data-bs-toggle="modal" data-bs-target="#edit-units">
-														<i data-feather="edit" class="feather-edit"></i>
-													</a>
-													<a class="confirm-text p-2" href="javascript:void(0);">
-														<i data-feather="trash-2" class="feather-trash-2"></i>
-													</a>
-												</div>
-												
-											</td>
-										</tr>
-										<tr>
-											<td>
-												<label class="checkboxs">
-													<input type="checkbox">
-													<span class="checkmarks"></span>
-												</label>
-											</td>
-											<td>Cool Warehouse </td>
-											<td>Crompy</td>
-											<td>
-												<div class="productimgname">
-													<a href="javascript:void(0);" class="product-img stock-img">
-														<img src="{{ asset('assets/img/products/stock-img-05.png') }}" alt="product">
-													</a>
-													<a href="javascript:void(0);">Lobar Handy</a>
-												</div>												
-											</td>
-											<td>15 Jul 2023</td>
-											<td>
-												<div class="userimgname">
-													<a href="javascript:void(0);" class="product-img">
-														<img src="{{ asset('assets/img/users/user-10.jpg') }}" alt="product">
-													</a>
-													<a href="javascript:void(0);">Grillo</a>
-												</div>
-											</td>
-											<td><a href="#" class="view-note" data-bs-toggle="modal" data-bs-target="#view-notes">View Note</a></td>
-											<td class="action-table-data">
-												<div class="edit-delete-action">
-													<a class="me-2 p-2" href="#" data-bs-toggle="modal" data-bs-target="#edit-units">
-														<i data-feather="edit" class="feather-edit"></i>
-													</a>
-													<a class="confirm-text p-2" href="javascript:void(0);">
-														<i data-feather="trash-2" class="feather-trash-2"></i>
-													</a>
-												</div>
-												
-											</td>
-										</tr>
-									</tbody>
-								</table>
-							</div>
-						</div>
-					</div>
-					<!-- /product list -->
-				</div>
-			</div>
+	<div class="content">
 
-<div class="modal fade" id="add-units">
-			<div class="modal-dialog modal-dialog-centered stock-adjust-modal">
-				<div class="modal-content">
-					<div class="page-wrapper-new p-0">
-						<div class="content">
-							<div class="modal-header border-0 custom-modal-header">
-								<div class="page-title">
-									<h4>Add Adjustment</h4>
-								</div>
-								<button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-									<span aria-hidden="true">&times;</span>
-								</button>
-							</div>
-							<div class="modal-body custom-modal-body">
-								<form action="{{ url('/stock-adjustment') }}">
-									<div class="input-blocks search-form">
-										<label>Product</label>
-										<input type="text" class="form-control">
-										<i data-feather="search" class="feather-search"></i>
-									</div>
-									<div class="row">
-										<div class="col-lg-6">
-											<div class="input-blocks">
-												<label>Warehouse</label>
-												<select class="select">
-													<option>Choose</option>
-													<option>Lobar Handy</option>
-													<option>Quaint Warehouse</option>
-												</select>
-											</div>
-										</div>
-										<div class="col-lg-6">
-											<div class="input-blocks">
-												<label>Reference Number</label>
-												<input type="text" class="form-control">
-											</div>
-										</div>
-										<div class="col-lg-12">
-											<div class="modal-body-table">
-												<div class="table-responsive">
-													<table class="table  datanew">
-														<thead>
-															<tr>
-																<th>Product</th>
-																<th>SKU</th>
-																<th>Category</th>
-																<th>Qty</th>
-																<th>Type</th>
-																<th class="no-sort">Action</th>
-															</tr>
-														</thead>
-														<tbody>
-															<tr>
-																<td>
-																	<div class="productimgname">
-																		<a href="javascript:void(0);" class="product-img stock-img">
-																			<img src="{{ asset('assets/img/products/stock-img-02.png') }}" alt="product">
-																		</a>
-																		<a href="javascript:void(0);">Nike Jordan</a>
-																	</div>												
-																</td>
-																<td>PT002</td>
-																<td>Nike</td>
-																<td>
-																	<div class="product-quantity">
-																		<span class="quantity-btn"><i data-feather="minus-circle" class="feather-search"></i></span>
-																		<input type="text" class="quntity-input" value="2">
-																		<span class="quantity-btn">+<i data-feather="plus-circle" class="plus-circle"></i></span>
-																	</div>
-																</td>
-																<td>
-																	<select class="select">
-																		<option>Addition</option>
-																		<option>Addition</option>
-																		<option>Addition</option>
-																	</select>
-																</td>
-																<td class="action-table-data">
-																	<div class="edit-delete-action">
-																		<a class="me-2 p-2" href="#" data-bs-toggle="modal" data-bs-target="#edit-units">
-																			<i data-feather="edit" class="feather-edit"></i>
-																		</a>
-																		<a class="confirm-text p-2" href="javascript:void(0);">
-																			<i data-feather="trash-2" class="feather-trash-2"></i>
-																		</a>
-																	</div>
-																</td>
-															</tr>
-														</tbody>
-													</table>
-												</div>
-											</div>
-											
-										</div>
-										<div class="col-lg-12">
-											<div class="input-blocks">
-												<label>Responsible Person</label>
-												<select class="select">
-													<option>Choose</option>
-													<option>Steven</option>
-													<option>Gravely</option>
-												</select>
-											</div>
-										</div>
-									</div>
-									
-									<div class="col-lg-12">
-										<div class="input-blocks summer-description-box">
-											<label>Notes</label>
-											<textarea class="form-control"></textarea>
-										</div>
-									</div>
-									<div class="modal-footer-btn">
-										<button type="button" class="btn btn-cancel me-2" data-bs-dismiss="modal">Cancel</button>
-										<button type="submit" class="btn btn-submit">Create Adjustment</button>
-									</div>
-								</form>
-							</div>
-						</div>
-					</div>
-				</div>
+		@if(session('status'))
+		<div class="alert alert-success alert-dismissible fade show" role="alert">
+			{{ session('status') }}
+			<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+		</div>
+		@endif
+
+		<div class="page-header">
+			<div class="page-title">
+				<h4>Stock Adjustment</h4>
+				<h6>Take out damaged, expired or lost stock, or set the stock to what you counted</h6>
 			</div>
 		</div>
-		
 
-		
-		<div class="modal fade" id="edit-units">
-			<div class="modal-dialog modal-dialog-centered stock-adjust-modal">
-				<div class="modal-content">
-					<div class="page-wrapper-new p-0">
-						<div class="content">
-							<div class="modal-header border-0 custom-modal-header">
-								<div class="page-title">
-									<h4>Edit Adjustment</h4>
-								</div>
-								<button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-									<span aria-hidden="true">&times;</span>
-								</button>
-							</div>
-							<div class="modal-body custom-modal-body">
-								<form action="{{ url('/stock-adjustment') }}">
-									<div class="input-blocks search-form">
-										<label>Product</label>
-										<input type="text" class="form-control" value="Nike Jordan">
-										<i data-feather="search" class="feather-search"></i>
-									</div>
-									<div class="row">
-										<div class="col-lg-6">
-											<div class="input-blocks">
-												<label>Warehouse</label>
-												<select class="select">
-													<option>Lobar Handy</option>
-													<option>Quaint Warehouse</option>
-												</select>
-											</div>
-										</div>
-										<div class="col-lg-6">
-											<div class="input-blocks">
-												<label>Reference Number</label>
-												<input type="text" value="PT002">
-											</div>
-										</div>
-										<div class="col-lg-12">
-											<div class="modal-body-table">
-												<div class="table-responsive">
-													<table class="table  datanew">
-														<thead>
-															<tr>
-																<th>Product</th>
-																<th>SKU</th>
-																<th>Category</th>
-																<th>Qty</th>
-																<th>Type</th>
-																<th class="no-sort">Action</th>
-															</tr>
-														</thead>
-														<tbody>
-															<tr>
-																<td>
-																	<div class="productimgname">
-																		<a href="javascript:void(0);" class="product-img stock-img">
-																			<img src="{{ asset('assets/img/products/stock-img-02.png') }}" alt="product">
-																		</a>
-																		<a href="javascript:void(0);">Nike Jordan</a>
-																	</div>												
-																</td>
-																<td>PT002</td>
-																<td>Nike</td>
-																<td>
-																	<div class="product-quantity">
-																		<span class="quantity-btn"><i data-feather="minus-circle" class="feather-search"></i></span>
-																		<input type="text" class="quntity-input" value="2">
-																		<span class="quantity-btn">+<i data-feather="plus-circle" class="plus-circle"></i></span>
-																	</div>
-																</td>
-																<td>
-																	<select class="select">
-																		<option>Addition</option>
-																		<option>Addition</option>
-																		<option>Addition</option>
-																	</select>
-																</td>
-																<td class="action-table-data">
-																	<div class="edit-delete-action">
-																		<a class="me-2 p-2" href="#" data-bs-toggle="modal" data-bs-target="#edit-units">
-																			<i data-feather="edit" class="feather-edit"></i>
-																		</a>
-																		<a class="confirm-text p-2" href="javascript:void(0);">
-																			<i data-feather="trash-2" class="feather-trash-2"></i>
-																		</a>
-																	</div>
-																	
-																</td>
-															</tr>
-														</tbody>
-													</table>
-												</div>
-											</div>
-											
-										</div>
-										<div class="col-lg-12">
-											<div class="input-blocks">
-												<label>Responsible Person</label>
-												<select class="select">
-													<option>Steven</option>
-													<option>Gravely</option>
-												</select>
-											</div>
-										</div>
-									</div>
-									
-									<div class="col-lg-12">
-										<div class="input-blocks summer-description-box">
-											<label>Notes</label>
-											<textarea class="form-control">The Jordan brand is owned by Nike (owned by the Knight family), as, at the time, the company was building its strategy to work with athletes to launch shows that could inspire consumers.Although Jordan preferred Converse and Adidas, they simply could not match the offer Nike made. </textarea>
-										</div>
-									</div>
-									<div class="modal-footer-btn">
-										<button type="button" class="btn btn-cancel me-2" data-bs-dismiss="modal">Cancel</button>
-										<button type="submit" class="btn btn-submit">Save Changes</button>
-									</div>
-								</form>
-							</div>
+		@if($counterPc)
+		<div class="alert alert-info">Stock is adjusted on the office PC. This counter PC can only view adjustments.</div>
+		@endif
+
+		@if($canAdjust)
+		<div class="card"><div class="card-body">
+			<h5 class="mb-3">New adjustment</h5>
+			@if($errors->any() && old('_form') === 'stock-adjust')
+			<div class="alert alert-danger">{{ $errors->first() }}</div>
+			@endif
+			<form method="POST" action="{{ route('stock-adjustment.store') }}" id="sa-form">
+				@csrf
+				<input type="hidden" name="_form" value="stock-adjust">
+				<div class="row g-3">
+					<div class="col-lg-4">
+						<label class="form-label">Product <span class="text-danger">*</span></label>
+						<select name="product_id" id="sa-product" class="form-select" required>
+							<option value="">Choose a product</option>
+							@foreach($products as $p)
+							<option value="{{ $p->id }}" data-qty="{{ (float) $p->quantity }}" data-unit="{{ $p->unit?->short_name }}"
+								@selected((int) old('product_id', $productId) === $p->id)>{{ $p->name }}{{ $p->sku ? ' (' . $p->sku . ')' : '' }} · in stock {{ $p->qty() }}</option>
+							@endforeach
+						</select>
+					</div>
+					<div class="col-lg-4">
+						<label class="form-label">What to do</label>
+						<div class="btn-group w-100 sa-modes" role="group">
+							@foreach(['out' => 'Take out', 'in' => 'Add', 'count' => 'Set to count'] as $k => $label)
+							<input type="radio" class="btn-check" name="mode" id="sa-mode-{{ $k }}" value="{{ $k }}" @checked(old('mode', 'out') === $k)>
+							<label class="btn btn-outline-{{ $k === 'out' ? 'danger' : ($k === 'in' ? 'success' : 'primary') }}" for="sa-mode-{{ $k }}">{{ $label }}</label>
+							@endforeach
 						</div>
 					</div>
-				</div>
-			</div>
-		</div>
-		
-
-		
-		<div class="modal fade" id="view-notes">
-			<div class="modal-dialog modal-dialog-centered">
-				<div class="modal-content">
-					<div class="page-wrapper-new p-0">
-						<div class="content">
-							<div class="modal-header border-0 custom-modal-header">
-								<div class="page-title">
-									<h4>Notes</h4>
-								</div>
-								<button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-									<span aria-hidden="true">&times;</span>
-								</button>
-							</div>
-							<div class="modal-body custom-modal-body">
-								<p>The Jordan brand is owned by Nike (owned by the Knight family), as, at the time, the company was building its strategy to work with athletes to launch shows that could inspire consumers.Although Jordan preferred Converse and Adidas, they simply could not match the offer Nike made. Jordan also signed with Nike because he loved the way they wanted to market him with the banned colored shoes. Nike promised to cover the fine Jordan would receive from the NBA.</p>
-							</div>
-						</div>
+					<div class="col-lg-4">
+						<label class="form-label" id="sa-qty-label">Quantity <span class="text-danger">*</span></label>
+						<input type="number" step="0.001" min="0" name="quantity" id="sa-qty" class="form-control" value="{{ old('quantity', request('quantity')) }}" required>
+					</div>
+					<div class="col-lg-4">
+						<label class="form-label">Reason <span class="text-danger">*</span></label>
+						<select name="reason" id="sa-reason" class="form-select" required>
+							<option value="">Choose a reason</option>
+							@foreach($reasons as $k => [$label, $way])
+							<option value="{{ $k }}" data-way="{{ $way }}" @selected(old('reason', request('reason')) === $k)>{{ $label }}</option>
+							@endforeach
+						</select>
+					</div>
+					<div class="col-lg-6">
+						<label class="form-label">Note</label>
+						<input type="text" name="note" maxlength="500" class="form-control" value="{{ old('note', request('note')) }}" placeholder="e.g. 2 bottles broken while unloading">
+					</div>
+					<div class="col-lg-2 d-flex align-items-end">
+						<button type="submit" class="btn btn-primary w-100">Save</button>
 					</div>
 				</div>
-			</div>
+				<div id="sa-preview" class="mt-2 text-muted"></div>
+			</form>
+		</div></div>
+		@endif
+
+		<div class="card"><div class="card-body">
+			<form method="GET" action="{{ route('stock-adjustment') }}" class="row g-2 align-items-end">
+				<div class="col-sm-2">
+					<label class="form-label">From</label>
+					<input type="date" name="from" class="form-control" value="{{ $filters['from'] }}">
+				</div>
+				<div class="col-sm-2">
+					<label class="form-label">To</label>
+					<input type="date" name="to" class="form-control" value="{{ $filters['to'] }}">
+				</div>
+				<div class="col-sm-3">
+					<label class="form-label">Reason</label>
+					<select name="reason" class="form-select">
+						<option value="">All reasons</option>
+						@foreach($reasons as $k => [$label])
+						<option value="{{ $k }}" @selected($filters['reason'] === $k)>{{ $label }}</option>
+						@endforeach
+					</select>
+				</div>
+				<div class="col-sm-3">
+					<label class="form-label">Product</label>
+					<input type="text" name="q" class="form-control" value="{{ $filters['q'] }}" placeholder="Product name">
+				</div>
+				<div class="col-sm-2">
+					<button type="submit" class="btn btn-primary w-100">Show</button>
+				</div>
+			</form>
+			@if($errors->any() && old('_form') !== 'stock-adjust')<div class="text-danger mt-2">{{ $errors->first() }}</div>@endif
+		</div></div>
+
+		<div class="row g-3 mb-3">
+			<div class="col-md-4"><div class="sa-stat"><h3>{{ $adjustments->count() }}</h3><p>Adjustments</p></div></div>
+			@if($showValue)
+			<div class="col-md-4"><div class="sa-stat"><h3 class="sa-out">{{ $shop->money(-$lost) }}</h3><p>Stock lost (at purchase rate)</p></div></div>
+			<div class="col-md-4"><div class="sa-stat"><h3 class="sa-in">{{ $shop->money($added) }}</h3><p>Stock added back</p></div></div>
+			@endif
 		</div>
+
+		@if($showValue && $byReason->isNotEmpty())
+		<div class="card"><div class="card-body">
+			<h5 class="mb-3">By reason</h5>
+			<div class="row g-2">
+				@foreach($reasons as $k => [$label])
+					@continue(! $byReason->has($k))
+					<div class="col-md">
+						<span class="sa-reason {{ $k }}">{{ $label }}</span>
+						<div class="mt-1"><strong class="{{ $byReason[$k]['value'] < 0 ? 'sa-out' : 'sa-in' }}">{{ $shop->money($byReason[$k]['value']) }}</strong>
+							<span class="text-muted">· {{ $byReason[$k]['count'] }}</span></div>
+					</div>
+				@endforeach
+			</div>
+		</div></div>
+		@endif
+
+		<div class="card"><div class="card-body">
+			<div class="table-responsive"><table class="table">
+				<thead><tr>
+					<th>Date</th><th>No.</th><th>Product</th><th class="text-end">Change</th><th>Reason</th>
+					@if($showValue)<th class="text-end">Value</th>@endif
+					<th>By</th>
+				</tr></thead>
+				<tbody>
+				@forelse($adjustments as $a)
+					<tr>
+						<td>{{ $a->adjusted_at->format('d M Y, h:i A') }}</td>
+						<td>{{ $a->adjustment_no }}</td>
+						<td>{{ $a->product_name }}</td>
+						<td class="text-end {{ (float) $a->quantity < 0 ? 'sa-out' : 'sa-in' }}">{{ (float) $a->quantity > 0 ? '+' : '' }}{{ $qty($a->quantity) }} {{ $a->product?->unit?->short_name }}</td>
+						<td><span class="sa-reason {{ $a->reason }}">{{ $a->reasonLabel() }}</span>@if($a->note)<span class="sa-sub">{{ $a->note }}</span>@endif</td>
+						@if($showValue)<td class="text-end">{{ $shop->money($a->value) }}</td>@endif
+						<td>{{ $a->user?->name ?: '-' }}</td>
+					</tr>
+				@empty
+					<tr><td colspan="{{ $showValue ? 7 : 6 }}" class="text-center text-muted">No stock adjustments in these dates.</td></tr>
+				@endforelse
+				</tbody>
+			</table></div>
+			<small class="text-muted">An adjustment cannot be edited or deleted. To undo a mistake, make another one the other way.</small>
+		</div></div>
+
+	</div>
+</div>
 @endsection
 
+@if($canAdjust)
 @push('scripts')
-<script src="{{ asset('assets/js/jquery.dataTables.min.js') }}"></script>
-<script src="{{ asset('assets/js/dataTables.bootstrap5.min.js') }}"></script>
-<script src="{{ asset('assets/js/moment.min.js') }}"></script>
-<script src="{{ asset('assets/js/bootstrap-datetimepicker.min.js') }}"></script>
 <script src="{{ asset('assets/plugins/select2/js/select2.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/sweetalert/sweetalert2.all.min.js') }}"></script>
-<script src="{{ asset('assets/plugins/sweetalert/sweetalerts.min.js') }}"></script>
+<script>
+(function () {
+	const product = document.getElementById('sa-product');
+	const qty     = document.getElementById('sa-qty');
+	const reason  = document.getElementById('sa-reason');
+	const label   = document.getElementById('sa-qty-label');
+	const preview = document.getElementById('sa-preview');
+	const trim    = (n) => String(Math.round(n * 1000) / 1000);
+
+	const mode = () => (document.querySelector('input[name="mode"]:checked') || {}).value || 'out';
+
+	const update = () => {
+		const m = mode();
+		label.firstChild.textContent = m === 'count' ? 'Counted quantity ' : 'Quantity ';
+
+		// Only offer reasons that fit the direction (damaged etc. only take out, found only adds).
+		[...reason.options].forEach(o => {
+			const way = o.dataset.way;
+			o.hidden = !!way && ((m === 'in' && way === 'out') || (m === 'out' && way === 'in'));
+		});
+		if (reason.selectedOptions[0] && reason.selectedOptions[0].hidden) reason.value = '';
+
+		const opt = product.selectedOptions[0];
+		const q   = parseFloat(qty.value);
+		if (!opt || !opt.value || isNaN(q)) { preview.textContent = ''; return; }
+
+		const now   = parseFloat(opt.dataset.qty) || 0;
+		const after = m === 'out' ? now - q : (m === 'in' ? now + q : q);
+		const unit  = opt.dataset.unit ? ' ' + opt.dataset.unit : '';
+		preview.textContent = 'Stock now ' + trim(now) + unit + ' → after saving ' + trim(after) + unit
+			+ (m === 'count' ? ' (' + (after - now >= 0 ? '+' : '') + trim(after - now) + ')' : '');
+		preview.className = 'mt-2 ' + (after < 0 ? 'text-danger' : 'text-muted');
+	};
+
+	document.querySelectorAll('input[name="mode"]').forEach(r => r.addEventListener('change', update));
+	qty.addEventListener('input', update);
+	product.addEventListener('change', update);
+	if (window.jQuery && jQuery.fn.select2) {
+		jQuery(product).select2({ width: '100%' }).on('change', update);
+	}
+	update();
+})();
+</script>
 @endpush
+@endif

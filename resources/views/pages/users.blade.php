@@ -28,7 +28,7 @@
     .user-stat .stat-icon svg { width: 22px; height: 22px; }
     .user-stat h3 { margin: 0; font-size: 24px; font-weight: 700; line-height: 1.1; }
     .user-stat p { margin: 2px 0 0; color: #6b7280; font-size: 13px; }
-    .stat-total   { background: #fff4e6; color: #ff9f43; }
+    .stat-total   { background: #fff4e6; color: #b3863a; }
     .stat-active  { background: #e8f7ee; color: #28c76f; }
     .stat-inactive{ background: #fdeaea; color: #ea5455; }
     .stat-admin   { background: #eceafd; color: #7367f0; }
@@ -40,7 +40,7 @@
         height: 40px;
         border-radius: 50%;
         background: #fff4e6;
-        color: #ff9f43;
+        color: #b3863a;
         font-weight: 700;
         font-size: 16px;
         display: flex;
@@ -53,7 +53,7 @@
     .you-tag {
         font-size: 11px;
         font-weight: 600;
-        color: #ff9f43;
+        color: #b3863a;
         background: #fff4e6;
         border-radius: 20px;
         padding: 1px 8px;
@@ -72,7 +72,7 @@
     .role-admin   { background: #eceafd; color: #7367f0; }
     .role-manager { background: #e1f3fc; color: #00a2e8; }
     .role-cashier { background: #e8f7ee; color: #28c76f; }
-    .role-stock   { background: #fff4e6; color: #ff9f43; }
+    .role-stock   { background: #fff4e6; color: #b3863a; }
 
     /* Edit icon is centered under the "Action" header */
     .user-actions { display: flex; justify-content: center; width: 100%; }
@@ -205,6 +205,7 @@
                                 <th>Phone</th>
                                 <th>Role</th>
                                 <th>Created On</th>
+                                <th>Last seen</th>
                                 <th>Status</th>
                                 <th class="no-sort text-center">Action</th>
                             </tr>
@@ -225,8 +226,18 @@
                                     </div>
                                 </td>
                                 <td>{{ $user->phone ?: '—' }}</td>
-                                <td><span class="role-badge role-{{ $user->role }}">{{ $user->roleLabel() }}</span></td>
+                                <td><span class="role-badge role-{{ $user->role }}" title="{{ $roleHelp[$user->role] ?? '' }}">{{ $user->roleLabel() }}</span></td>
                                 <td>{{ $user->created_at?->format('d M Y') }}</td>
+                                <td class="small">
+                                    @php $seen = isset($lastLogin[$user->id]) ? \Illuminate\Support\Carbon::parse($lastLogin[$user->id]) : null; @endphp
+                                    {{ $seen ? 'Login ' . $seen->diffForHumans() : 'Never logged in here' }}
+                                    @if(isset($lastChange[$user->id]))
+                                    <br><span class="text-muted">Last change {{ \Illuminate\Support\Carbon::parse($lastChange[$user->id])->diffForHumans() }}</span>
+                                    @endif
+                                    @can('activity.view')
+                                    <br><a href="{{ route('activity-log', ['user_id' => $user->id, 'from' => now()->subDays(30)->toDateString()]) }}">See activity</a>
+                                    @endcan
+                                </td>
                                 <td>
                                     @if($user->is_active)
                                         <span class="badge badge-linesuccess">Active</span>

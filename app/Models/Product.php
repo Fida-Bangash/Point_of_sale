@@ -24,8 +24,11 @@ class Product extends Model
         'alert_quantity', 'description', 'image', 'is_active',
     ];
 
-    /** Why the stock is changing right now: [type, reference uuid]. Set by the services before save(). */
+    /** Why the stock is changing right now: [type, reference uuid, note?]. Set by the services before save(). */
     public ?array $stockContext = null;
+
+    /** Where a rate change comes from (rates, purchase, edit, import). Set by the services before save(). */
+    public ?string $priceSource = null;
 
     protected static function booted(): void
     {
@@ -37,6 +40,23 @@ class Product extends Model
         });
 
         static::updated(function (self $product) {
+            // Every change of a rate is written down too (a synced copy is saved quietly, so it is not repeated).
+            if ($product->wasChanged('purchase_price') || $product->wasChanged('selling_price')) {
+                PriceChange::create([
+                    'product_id'         => $product->id,
+                    'user_id'            => auth()->id(),
+                    'product_name'       => $product->name,
+                    'old_purchase_price' => $product->getOriginal('purchase_price'),
+                    'new_purchase_price' => $product->purchase_price,
+                    'old_selling_price'  => $product->getOriginal('selling_price'),
+                    'new_selling_price'  => $product->selling_price,
+                    'source'             => $product->priceSource ?? 'edit',
+                    'changed_at'         => now(),
+                ]);
+            }
+
+            $product->priceSource = null;
+
             if (! $product->wasChanged('quantity')) {
                 return;
             }
@@ -44,9 +64,9 @@ class Product extends Model
             $delta = round((float) $product->quantity - (float) $product->getOriginal('quantity'), 3);
 
             if ($delta != 0.0) {
-                [$type, $ref] = $product->stockContext ?? [StockMovement::ADJUSTMENT, null];
+                [$type, $ref, $note] = array_pad($product->stockContext ?? [StockMovement::ADJUSTMENT, null], 3, null);
 
-                StockMovement::record($product, $delta, $type, $ref);
+                StockMovement::record($product, $delta, $type, $ref, $note);
             }
 
             $product->stockContext = null;   // the reason belongs to this one change only

@@ -4,13 +4,15 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <meta name="robots" content="noindex, nofollow">
-        <title>Reset password - {{ config('app.name') }}</title>
+        <title>Reset password - {{ config('pos.brand') }}</title>
 
-        <link rel="shortcut icon" type="image/x-icon" href="{{ asset('assets/img/favicon.png') }}">
+        <link rel="icon" type="image/svg+xml" href="{{ asset('assets/img/smartbiz/brand-icon.svg') }}">
+        <link rel="shortcut icon" type="image/png" href="{{ asset('assets/img/favicon.png') }}">
         <link rel="stylesheet" href="{{ asset('assets/css/bootstrap.min.css') }}">
         <link rel="stylesheet" href="{{ asset('assets/plugins/fontawesome/css/fontawesome.min.css') }}">
         <link rel="stylesheet" href="{{ asset('assets/plugins/fontawesome/css/all.min.css') }}">
         <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
+        <link rel="stylesheet" href="{{ asset('assets/css/pos-pro.css') }}?v={{ @filemtime(public_path('assets/css/pos-pro.css')) }}">
 
         <style>
             /* Left half is one full-height white panel, illustration fills the right half
@@ -44,8 +46,8 @@
             }
             .reset-wrap .pass-input:focus,
             .reset-wrap .pass-inputs:focus {
-                border-color: #ff9f43;
-                box-shadow: 0 0 0 3px rgba(255, 159, 67, .2);
+                border-color: #b3863a;
+                box-shadow: 0 0 0 3px rgba(179, 134, 58, .2);
                 outline: 0;
             }
             .reset-wrap .is-invalid { border-color: #dc3545 !important; }
@@ -84,10 +86,10 @@
                         <form action="#" id="reset-form" novalidate>
                             <div class="login-userset">
                                 <div class="login-logo logo-normal">
-                                    <img src="{{ asset('assets/img/logo.png') }}" alt="{{ config('app.name') }}">
+                                    <img src="{{ asset('assets/img/smartbiz/brand-logo.svg') }}" alt="{{ config('pos.brand') }}">
                                 </div>
                                 <a href="{{ url('/') }}" class="login-logo logo-white">
-                                    <img src="{{ asset('assets/img/logo-white.png') }}" alt="{{ config('app.name') }}">
+                                    <img src="{{ asset('assets/img/smartbiz/brand-logo-dark.svg') }}" alt="{{ config('pos.brand') }}">
                                 </a>
 
                                 <div class="login-userheading">
@@ -130,7 +132,7 @@
                                 </div>
 
                                 <!-- <div class="my-4 d-flex justify-content-center align-items-center copyright-text">
-                                    <p>&copy; {{ date('Y') }} {{ config('app.name') }}. All rights reserved.</p>
+                                    <p>&copy; {{ date('Y') }} {{ config('pos.brand') }}. All rights reserved.</p>
                                 </div> -->
                             </div>
                         </form>

@@ -105,6 +105,28 @@
                 </div>
 
                 <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">Before you close: checklist</h5>
+                            @if ($warnings)<span class="badge bg-warning text-dark">{{ $warnings }} to look at</span>@else<span class="badge bg-success">All clear</span>@endif
+                        </div>
+                        <ul class="list-group list-group-flush">
+                            @foreach ($checklist as $item)
+                            <li class="list-group-item d-flex align-items-start gap-2">
+                                <span class="fs-5 lh-1" aria-hidden="true">{{ $item['ok'] ? '✅' : '⚠️' }}</span>
+                                <div class="flex-fill">
+                                    <div class="fw-semibold">{{ $item['label'] }}</div>
+                                    <div class="small {{ $item['ok'] ? 'text-muted' : '' }}">{{ $item['detail'] }}</div>
+                                </div>
+                                @if (! $item['ok'] && $item['url'])
+                                <a href="{{ url($item['url']) }}" class="btn btn-sm btn-outline-primary text-nowrap">{{ $item['link'] }}</a>
+                                @endif
+                            </li>
+                            @endforeach
+                            <li class="list-group-item small text-muted">Also: count the cash, note any cash in / out, and check today's expenses are entered.</li>
+                        </ul>
+                    </div>
+
                     <div class="card border-primary">
                         <div class="card-header"><h5 class="mb-0">Close the day</h5></div>
                         <div class="card-body">
@@ -120,6 +142,13 @@
                                     <label class="form-label">Note <span class="text-muted">(required if short or over)</span></label>
                                     <textarea name="closing_note" rows="2" maxlength="500" class="form-control">{{ old('closing_note') }}</textarea>
                                 </div>
+                                @if ($warnings)
+                                <input type="hidden" name="checklist_checked" value="0">
+                                <label class="form-check mb-3">
+                                    <input type="checkbox" class="form-check-input" name="checklist_checked" value="1" required>
+                                    <span class="form-check-label">I have gone through the checklist ({{ $warnings }} point(s) left open are written in the closing note)</span>
+                                </label>
+                                @endif
                                 <button class="btn btn-danger">Close day</button>
                             </form>
                         </div>

@@ -54,7 +54,7 @@
 
 	.pf-icon-details {
 		background: #fff4e6;
-		color: #ff9f43;
+		color: #b3863a;
 	}
 
 	.pf-icon-password {
@@ -73,7 +73,7 @@
 		border-radius: 50%;
 		margin: 0 auto 16px;
 		background: #fff4e6;
-		color: #ff9f43;
+		color: #b3863a;
 		font-size: 44px;
 		font-weight: 700;
 		display: flex;
@@ -114,7 +114,7 @@
 
 	.pf-role-stock {
 		background: #fff4e6;
-		color: #ff9f43;
+		color: #b3863a;
 	}
 
 	.pf-facts {

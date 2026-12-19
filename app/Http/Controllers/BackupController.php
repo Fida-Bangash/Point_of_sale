@@ -29,6 +29,9 @@ class BackupController extends Controller
 
             $connection->statement("VACUUM INTO '" . str_replace("'", "''", $path) . "'");
 
+            // Remembered for the day-close checklist
+            \App\Services\SyncService::put('last_backup_at', now()->toDateTimeString());
+
             return response()->download($path,$name)->deleteFileAfterSend(true);
     }
 }

@@ -105,5 +105,25 @@
         </table></div>
         <small class="text-muted">Average rate is before the bill discount. Returns are counted on the day the goods went back.</small>
     </div></div>
+
+    @if($byReason->isNotEmpty())
+    <div class="card"><div class="card-body">
+        <h5 class="mb-3">Returns by reason</h5>
+        <div class="table-responsive"><table class="table">
+            <thead><tr><th>Reason</th><th class="text-end">Returns</th><th class="text-end">Value sent back</th><th class="text-end">Money back</th><th class="text-end">Share</th></tr></thead>
+            <tbody>
+            @foreach ($byReason as $r)
+                <tr>
+                    <td><a href="{{ route('purchase-returns', ['from' => $filters['from'], 'to' => $filters['to'], 'supplier_id' => $filters['supplier_id'], 'reason' => $r->reason]) }}">{{ $r->label }}</a></td>
+                    <td class="text-end">{{ $r->count }}</td>
+                    <td class="text-end">{{ $shop->money($r->total) }}</td>
+                    <td class="text-end">{{ $r->refund > 0 ? $shop->money($r->refund) : '-' }}</td>
+                    <td class="text-end">{{ $totals['returned'] > 0 ? number_format($r->total / $totals['returned'] * 100, 1) : '0.0' }}%</td>
+                </tr>
+            @endforeach
+            </tbody>
+        </table></div>
+    </div></div>
+    @endif
 </div></div>
 @endsection

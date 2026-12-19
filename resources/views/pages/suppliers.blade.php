@@ -10,7 +10,7 @@
 	.sup-stat .stat-icon svg { width: 22px; height: 22px; }
 	.sup-stat h3 { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.1; }
 	.sup-stat p { margin: 2px 0 0; color: #6b7280; font-size: 13px; }
-	.stat-total { background: #fff4e6; color: #ff9f43; }
+	.stat-total { background: #fff4e6; color: #b3863a; }
 	.stat-owed { background: #fdeaea; color: #ea5455; }
 	.stat-clear { background: #e8f7ee; color: #28c76f; }
 	.bal-owe { color: #ea5455; font-weight: 600; }

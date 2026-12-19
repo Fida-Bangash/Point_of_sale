@@ -72,7 +72,7 @@ class ExchangeService
 
             // 2. Price the new goods (this also checks their stock, after the return restocked)
             $discount = $data['discount'] ?? 0;
-            $priced   = $this->sales->price($newItems, $discount);
+            $priced   = $this->sales->price($newItems, $discount, $original->customer);
             $newTotal = $priced['total'];
 
             // 3. The money difference

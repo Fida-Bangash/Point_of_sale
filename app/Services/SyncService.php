@@ -63,6 +63,20 @@ class SyncService
         'purchase_items'        => \App\Models\PurchaseItem::class,
         'purchase_returns'      => \App\Models\PurchaseReturn::class,
         'purchase_return_items' => \App\Models\PurchaseReturnItem::class,
+        'purchase_orders'       => \App\Models\PurchaseOrder::class,
+        'purchase_order_items'  => \App\Models\PurchaseOrderItem::class,
+        'purchase_requests'     => \App\Models\PurchaseRequest::class,
+        'stock_adjustments'     => \App\Models\StockAdjustment::class,
+        'price_changes'         => \App\Models\PriceChange::class,
+        'discount_rules'        => \App\Models\DiscountRule::class,
+        'timed_prices'          => \App\Models\TimedPrice::class,
+        'company_schemes'       => \App\Models\CompanyScheme::class,
+        'scheme_claims'         => \App\Models\SchemeClaim::class,
+        'ledger_heads'          => \App\Models\LedgerHead::class,
+        'journal_entries'       => \App\Models\JournalEntry::class,
+        'account_notes'         => \App\Models\AccountNote::class,
+        'cheques'               => \App\Models\Cheque::class,
+        'activity_logs'         => \App\Models\ActivityLog::class,
     ];
 
     public const IMAGE_COLUMNS = ['products' => 'image', 'shop_settings' => 'logo'];

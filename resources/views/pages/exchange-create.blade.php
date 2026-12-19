@@ -147,6 +147,11 @@
 								<tr><td>New goods (total)</td><td class="text-end" id="ex-total">{{ $shop->money(0) }}</td></tr>
 								<tr class="fw-bold"><td id="ex-result-label">Even exchange</td><td class="text-end" id="ex-result">{{ $shop->money(0) }}</td></tr>
 							</table>
+							@if($shop->tax()[2] !== 'off' || \App\Models\DiscountRule::query()->running()->exists())
+							<p class="text-muted small mb-0">Running offers{{ $shop->tax()[2] !== 'off' ? ' and ' . $shop->tax()[0] . ' ' . (float) $shop->tax()[1] . '%' : '' }}
+								are worked out when you save, so the final amount can differ from this preview.
+								Leave "Paid" empty to take the exact amount.</p>
+							@endif
 						</div>
 
 						<div class="col-md-6">

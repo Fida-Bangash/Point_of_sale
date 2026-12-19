@@ -1,3 +1,4 @@
+@php $design = $design ?? $shop->receiptDesign(); @endphp
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,13 +12,8 @@
 		.toolbar a.light { background: #fff; color: #ff9f43; }
 
 		.receipt { background: #fff; margin: 12px auto; padding: 4mm; font-size: 12px; line-height: 1.4; }
-		@if($size === 'a4')
-		.receipt { width: 190mm; font-size: 14px; }
-		@page { size: A4; margin: 10mm; }
-		@else
-		.receipt { width: 76mm; }
-		@page { size: 80mm auto; margin: 0; }
-		@endif
+		@include('partials.receipt.css')
+        
 
 		.center { text-align: center; }
 		.right { text-align: right; }
@@ -47,25 +43,17 @@
 	$after    = $entry->balanceAfter();
 @endphp
 	<div class="toolbar">
-		<button type="button" onclick="window.print()">Print</button>
+		<button type="button" onclick="posPrint()">Print</button>
 		<a href="{{ route('customers.ledger', $customer) }}" class="light">Ledger</a>
 		@if($size === 'a4')
-			<a href="{{ route('customers.payments.receipt', [$customer, $entry]) }}" class="light">80mm</a>
+			<a href="{{ route('customers.payments.receipt', [$customer, $entry]) }}" class="light">Receipt</a>
 		@else
 			<a href="{{ route('customers.payments.receipt', [$customer, $entry, 'size' => 'a4']) }}" class="light">A4</a>
 		@endif
 	</div>
 
 	<div class="receipt">
-		<div class="center">
-			@if($shop->logoUrl())
-				<img src="{{ $shop->logoUrl() }}" alt="" class="logo">
-			@endif
-			<div class="shop-name">{{ $shop->shop_name }}</div>
-			@if($shop->fullAddress())<div>{{ $shop->fullAddress() }}</div>@endif
-			@if($shop->phone)<div>Tel: {{ $shop->phone }}</div>@endif
-			<div class="title">PAYMENT RECEIPT</div>
-		</div>
+		@include('partials.receipt.header', ['title' => 'PAYMENT RECEIPT'])
 
 		@if($cancelledBy)
 			<div class="cancelled">CANCELLED</div>
@@ -110,8 +98,9 @@
 
 		@if($shop->receipt_footer)
 			<div class="line"></div>
-			<div class="center">{{ $shop->receipt_footer }}</div>
+			<div class="center">{!! nl2br(e($shop->receipt_footer)) !!}</div>
 		@endif
 	</div>
+@include('partials.receipt.print')
 </body>
 </html>

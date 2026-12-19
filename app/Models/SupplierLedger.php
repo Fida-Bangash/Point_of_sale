@@ -24,6 +24,8 @@ class SupplierLedger extends Model
     public const TYPE_PAYMENT  = 'payment';    // - money paid to the supplier
     public const TYPE_RETURN   = 'return';     // - goods sent back
     public const TYPE_REFUND   = 'refund';     // + money the supplier handed back for returned goods
+    public const TYPE_NOTE     = 'note';       // +/- a credit or debit note
+    public const TYPE_SCHEME   = 'scheme';     // - a company scheme claim taken off the khata
 
     public const TYPES = [
         self::TYPE_OPENING  => 'Opening balance',
@@ -31,6 +33,8 @@ class SupplierLedger extends Model
         self::TYPE_PAYMENT  => 'Payment',
         self::TYPE_RETURN   => 'Goods returned',
         self::TYPE_REFUND   => 'Refund received',
+        self::TYPE_NOTE     => 'Credit / debit note',
+        self::TYPE_SCHEME   => 'Scheme claim',
     ];
 
     public const SYNC_COLUMNS = ['type', 'amount', 'ref_type', 'ref_uuid', 'note', 'entry_date'];
