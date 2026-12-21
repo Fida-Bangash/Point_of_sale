@@ -13,9 +13,13 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['role' =>\App\Http\Middleware\RoleMiddleware::class]);
-        $middleware->redirectGuestsTo('/signin');
+        $middleware->redirectGuestsTo(fn () => \App\Models\User::where('is_active', true)->whereNotNull('pin_hash')->exists()
+        ? '/pin': '/signin');
         $middleware->redirectUsersTo('/'); 
-        $middleware->web(append: [\App\Http\Middleware\EnsureUserIsActive::class]);
+        $middleware->web(append: [
+        \App\Http\Middleware\EnsureUserIsActive::class,
+        \App\Http\Middleware\EnsureUnlocked::class,
+]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

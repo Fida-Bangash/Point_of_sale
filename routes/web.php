@@ -42,6 +42,7 @@ use App\Http\Controllers\ProductImportController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\PurchaseReportController;
+use App\Http\Controllers\PinController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -69,6 +70,9 @@ Route::get('/recovery-code', $disabled)->name('recovery.show');
 Route::post('/recovery-code', $disabled)->name('recovery.done');
 
 
+Route::get('/pin', [PinController::class, 'show'])->name('pin.show');
+Route::post('/pin', [PinController::class, 'unlock'])->name('pin.unlock');
+
 $pages([
     'coming-soon', 'under-maintenance', 'error-404',
     'error-500', 'reset-password',
@@ -89,6 +93,11 @@ Route::middleware('auth')->group(function () use ($pages)
 
     
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+
+    // PIN management routes (authenticated users only)
+    Route::post('/pin/lock', [PinController::class, 'lock'])->name('pin.lock');
+    Route::get('/pin/manage', [PinController::class, 'manage'])->name('pin.manage');
+    Route::put('/pin/{user}', [PinController::class, 'update'])->name('pin.update');
 
     Route::post('/sync/run', [SyncController::class, 'run'])->name('sync.run');
     Route::get('/sync/status', [SyncController::class, 'status'])->name('sync.status');

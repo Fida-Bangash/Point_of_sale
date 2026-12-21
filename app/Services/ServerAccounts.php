@@ -119,15 +119,26 @@ class ServerAccounts
         return User::where('uuid', $row['uuid'])->firstOrFail();
     }
 
-    private function apply(array $rows): void
-    {
-        DB::transaction(function () use ($rows) {
-            foreach ($rows as $row) {
-                // Recovery codes no longer exist: passwords are managed on the server.
-                User::applyFromServer($row + ['recovery_code' => null]);
+   public function setPin(User $actor, string $password, User $target, ?string $pin): void
+{
+    $response = $this->call('put', "/api/accounts/{$target->uuid}/pin", $actor, $password, ['pin' => $pin]);
+
+    $this->store($response->json('user'));
+}
+
+private function apply(array $rows): void
+{
+    DB::transaction(function () use ($rows) {
+        foreach ($rows as $row) {
+            User::applyFromServer($row + ['recovery_code' => null]);
+
+            // Query builder keeps the PIN hash out of table sync.
+            if (array_key_exists('pin_hash', $row)) {
+                DB::table('users')->where('uuid', $row['uuid'])->update(['pin_hash' => $row['pin_hash']]);
             }
-        });
-    }
+        }
+    });
+}
 
     /** Super Admin PC only: calls the Super Admin API with this PC's device token. */
 private function superCall(string $method, string $path, array $data = []): Response

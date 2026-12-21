@@ -634,5 +634,30 @@ body .pos-app, body .pos-mask {
 .header .header-left { background: #0e1628 !important; border-right: 1px solid rgba(255,255,255,.06) !important; border-bottom: 1px solid rgba(255,255,255,.06) !important; }
 .header .header-left a.pp-brand img.pp-lockup { height: 42px !important; width: auto !important; max-width: 170px !important; margin: 0 !important; display: block; }
 .header .header-left a.pp-brand img.pp-lockup-mark { height: 40px !important; width: auto !important; max-width: none !important; margin: 0 auto !important; display: block; }
-.header .header-left #toggle_btn { background: rgba(255,255,255,.08) !important; color: var(--pp-gold-3) !important; }
-.header .header-left #toggle_btn svg { color: var(--pp-gold-3); stroke: var(--pp-gold-3); }
+
+/* ---- Sidebar collapse arrow: a gold round button on the sidebar's edge, visible open or collapsed ---- */
+.header .header-left #toggle_btn {
+	position: absolute; right: -15px; top: 50%; transform: translateY(-50%);
+	width: 30px; height: 30px; border-radius: 50%;
+	display: flex; align-items: center; justify-content: center;
+	background: linear-gradient(135deg, #e6c27e, #b3863a) !important;
+	color: #0e1628 !important;
+	border: 3px solid #f3f4f8;
+	box-shadow: 0 6px 16px rgba(14, 22, 40, .28), inset 0 0 0 1px rgba(255, 255, 255, .35);
+	opacity: 1 !important; z-index: 1002; cursor: pointer;
+	transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.header .header-left #toggle_btn:hover {
+	background: linear-gradient(135deg, #f1d79f, #c99a48) !important;
+	transform: translateY(-50%) scale(1.08);
+	box-shadow: 0 8px 22px rgba(179, 134, 58, .45), inset 0 0 0 1px rgba(255, 255, 255, .45);
+}
+.header .header-left #toggle_btn:focus-visible { outline: 2px solid #b3863a; outline-offset: 2px; }
+.header .header-left #toggle_btn svg {
+	width: 16px; height: 16px; stroke: #0e1628 !important; color: #0e1628 !important; stroke-width: 2.6;
+	transition: transform .25s ease;
+}
+.header .header-left #toggle_btn::before, .header .header-left #toggle_btn::after { display: none !important; }
+/* Open: arrow points left (collapse). Collapsed: it points right (open). */
+.header .header-left.active #toggle_btn svg { transform: rotate(0deg) !important; }
+body.mini-sidebar .header .header-left #toggle_btn svg { transform: rotate(180deg) !important; }

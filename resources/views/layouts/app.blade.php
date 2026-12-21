@@ -37,6 +37,7 @@
     <script src="{{ asset('assets/js/theme-script.js') }}"></script>
     <script>jQuery.fx.off = true;</script>
     <script src="{{ asset('assets/js/script.js') }}"></script>
+    @include('partials.sidebar-toggle')
             <script>
     (function ($) {
         var KEY = 'sidebarScroll';
@@ -165,6 +166,8 @@
         setTimeout(sync, 15000);
     })();
     </script>
+
+    @include('partials.pin-lock')
 </body>
 
 </html>
