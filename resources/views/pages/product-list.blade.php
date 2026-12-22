@@ -47,17 +47,17 @@
 
 	.stat-total {
 		background: #fff4e6;
-		color: #b3863a;
+		color: #8a6420;
 	}
 
 	.stat-active {
 		background: #e8f7ee;
-		color: #28c76f;
+		color: #0d7a55;
 	}
 
 	.stat-inactive {
 		background: #fdeaea;
-		color: #ea5455;
+		color: #b42318;
 	}
 
 	/* ---- Table ---- */
@@ -81,22 +81,22 @@
 
 	.cat-c1 {
 		background: #fff4e6;
-		color: #b3863a;
+		color: #8a6420;
 	}
 
 	.cat-c2 {
 		background: #e8f7ee;
-		color: #28c76f;
+		color: #0d7a55;
 	}
 
 	.cat-c3 {
 		background: #eceafd;
-		color: #7367f0;
+		color: #5b3fb0;
 	}
 
 	.cat-c4 {
 		background: #e1f3fc;
-		color: #00a2e8;
+		color: #0b6596;
 	}
 
 	.cat-cell .cat-name {
@@ -163,7 +163,7 @@
 	}
 
 	.required-star {
-		color: #ea5455;
+		color: #b42318;
 	}
 
 	.modal-body .alert {
@@ -181,7 +181,7 @@
 		height: 56px;
 		border-radius: 50%;
 		background: #fdeaea;
-		color: #ea5455;
+		color: #b42318;
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -209,8 +209,8 @@
 	}
 
 	.btn-delete-confirm {
-		background: #ea5455;
-		border: 1px solid #ea5455;
+		background: #b42318;
+		border: 1px solid #b42318;
 		color: #fff;
 		border-radius: 8px;
 		font-weight: 600;
@@ -218,15 +218,15 @@
 	}
 
 	.btn-delete-confirm:hover {
-		background: #d94546;
-		border-color: #d94546;
+		background: #961c12;
+		border-color: #961c12;
 		color: #fff;
 	}
 
 	/* ---- Products ---- */
 	.prod-thumb { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
 	.sku-text { color: #6b7280; font-size: 12px; }
-	.stock-low { color: #ea5455; font-weight: 600; }
+	.stock-low { color: #b42318; font-weight: 600; }
 	.stock-ok { color: #1b2230; font-weight: 600; }
 	.stock-unit { color: #6b7280; font-weight: 400; margin-left: 2px; }
 </style>

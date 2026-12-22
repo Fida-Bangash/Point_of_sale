@@ -11,7 +11,7 @@
         <link rel="stylesheet" href="{{ asset('assets/css/bootstrap.min.css') }}">
         <link rel="stylesheet" href="{{ asset('assets/plugins/fontawesome/css/fontawesome.min.css') }}">
         <link rel="stylesheet" href="{{ asset('assets/plugins/fontawesome/css/all.min.css') }}">
-        <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
+        <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}?v={{ @filemtime(public_path('assets/css/style.css')) }}">
         <link rel="stylesheet" href="{{ asset('assets/css/pos-pro.css') }}?v={{ @filemtime(public_path('assets/css/pos-pro.css')) }}">
 
         <style>
@@ -52,7 +52,7 @@
             .si-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 34px; }
             .si-brand .pp-mark { width: 44px; height: 44px; flex-basis: 44px; font-size: 20px; border-radius: 12px; margin: 0; }
             .si-brand b { display: block; color: #0e1628; font-size: 18px; font-weight: 800; line-height: 1.1; }
-            .si-brand small { color: #b3863a; font-size: 10.5px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+            .si-brand small { color: #8a6420; font-size: 10.5px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
 
             .signin-wrap .login-userset {
                 width: 100%;

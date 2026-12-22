@@ -123,12 +123,25 @@ export default {
               }
             : {}),
     },
-    nsis: {
+    // nsis: {
+    //     artifactName: appName + '-${version}-setup.${ext}',
+    //     shortcutName: '${productName}',
+    //     uninstallDisplayName: '${productName}',
+    //     createDesktopShortcut: 'always',
+    //     deleteAppDataOnUninstall: deleteAppDataOnUninstall,
+    // },
+        nsis: {
         artifactName: appName + '-${version}-setup.${ext}',
         shortcutName: '${productName}',
         uninstallDisplayName: '${productName}',
         createDesktopShortcut: 'always',
+        createStartMenuShortcut: true,
         deleteAppDataOnUninstall: deleteAppDataOnUninstall,
+        oneClick: false,
+        perMachine: false,
+        allowToChangeInstallationDirectory: true,
+        license: 'build/license.txt',
+        runAfterFinish: true,
     },
     protocols: {
         name: deepLinkProtocol,

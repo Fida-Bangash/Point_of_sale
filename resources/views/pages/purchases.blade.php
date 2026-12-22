@@ -7,7 +7,7 @@
 	.pu-stat { padding: 16px 20px; border: 1px solid #edf0f4; border-radius: 12px; background: #fff; height: 100%; }
 	.pu-stat h3 { margin: 0; font-size: 22px; font-weight: 700; }
 	.pu-stat p { margin: 2px 0 0; color: #6b7280; font-size: 13px; }
-	.pu-due { color: #ea5455; font-weight: 600; }
+	.pu-due { color: #b42318; font-weight: 600; }
 	.pu-sub { display: block; color: #6b7280; font-size: 12px; }
 </style>
 @endpush

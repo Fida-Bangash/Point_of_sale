@@ -133,7 +133,7 @@
             var b = document.createElement('button');
             b.type = 'button';
             b.textContent = 'Retry now';
-            b.style.cssText = 'margin-top:8px;border:0;border-radius:8px;padding:6px 14px;font-weight:700;color:#fff;background:#b3863a;cursor:pointer';
+            b.style.cssText = 'margin-top:8px;border:0;border-radius:8px;padding:6px 14px;font-weight:700;color:#fff;background: #8a6420;cursor:pointer';
             b.onclick = async function () {
                 b.disabled = true; b.textContent = 'Retrying...';
                 try {

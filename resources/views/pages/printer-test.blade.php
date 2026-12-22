@@ -8,7 +8,7 @@
 		* { box-sizing: border-box; }
 		body { margin: 0; background: #f3f4f6; color: #000; }
 		.toolbar { padding: 10px; text-align: center; background: #fff; border-bottom: 1px solid #ddd; font-family: Arial, sans-serif; }
-		.toolbar a, .toolbar button { display: inline-block; margin: 0 4px; padding: 6px 12px; border: 1px solid #ff9f43; background: #ff9f43; color: #fff; border-radius: 4px; text-decoration: none; cursor: pointer; font-size: 13px; }
+		.toolbar a, .toolbar button { display: inline-block; margin: 0 4px; padding: 6px 12px; border: 1px solid #8a6420; background: #8a6420; color: #fff; border-radius: 4px; text-decoration: none; cursor: pointer; font-size: 13px; }
 @include('partials.receipt.css')
 		.center { text-align: center; }
 		.logo { max-height: 60px; max-width: 100%; margin-bottom: 4px; }

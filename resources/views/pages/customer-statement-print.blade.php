@@ -7,7 +7,7 @@
 		* { box-sizing: border-box; }
 		body { margin: 0; background: #f3f4f6; font-family: Arial, sans-serif; color: #111; font-size: 13px; }
 		.toolbar { padding: 10px; text-align: center; background: #fff; border-bottom: 1px solid #ddd; }
-		.toolbar button { padding: 6px 14px; border: 1px solid #ff9f43; background: #ff9f43; color: #fff; border-radius: 4px; cursor: pointer; }
+		.toolbar button { padding: 6px 14px; border: 1px solid #8a6420; background: #8a6420; color: #fff; border-radius: 4px; cursor: pointer; }
 		.sheet { width: 190mm; margin: 12px auto; background: #fff; padding: 8mm; }
 		@page { size: A4; margin: 10mm; }
 		h1 { font-size: 20px; margin: 0; } h2 { font-size: 15px; margin: 14px 0 4px; }

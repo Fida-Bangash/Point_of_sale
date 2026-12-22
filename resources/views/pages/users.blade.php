@@ -28,10 +28,10 @@
     .user-stat .stat-icon svg { width: 22px; height: 22px; }
     .user-stat h3 { margin: 0; font-size: 24px; font-weight: 700; line-height: 1.1; }
     .user-stat p { margin: 2px 0 0; color: #6b7280; font-size: 13px; }
-    .stat-total   { background: #fff4e6; color: #b3863a; }
-    .stat-active  { background: #e8f7ee; color: #28c76f; }
-    .stat-inactive{ background: #fdeaea; color: #ea5455; }
-    .stat-admin   { background: #eceafd; color: #7367f0; }
+    .stat-total   { background: #fff4e6; color: #8a6420; }
+    .stat-active  { background: #e8f7ee; color: #0d7a55; }
+    .stat-inactive{ background: #fdeaea; color: #b42318; }
+    .stat-admin   { background: #eceafd; color: #5b3fb0; }
 
     /* ---- Table ---- */
     .user-cell { display: flex; align-items: center; gap: 12px; }
@@ -40,7 +40,7 @@
         height: 40px;
         border-radius: 50%;
         background: #fff4e6;
-        color: #b3863a;
+        color: #8a6420;
         font-weight: 700;
         font-size: 16px;
         display: flex;
@@ -53,7 +53,7 @@
     .you-tag {
         font-size: 11px;
         font-weight: 600;
-        color: #b3863a;
+        color: #8a6420;
         background: #fff4e6;
         border-radius: 20px;
         padding: 1px 8px;
@@ -68,11 +68,11 @@
         font-size: 12px;
         font-weight: 600;
     }
-    .role-super_admin { background: #fde8ea; color: #ea5455; }
-    .role-admin   { background: #eceafd; color: #7367f0; }
-    .role-manager { background: #e1f3fc; color: #00a2e8; }
-    .role-cashier { background: #e8f7ee; color: #28c76f; }
-    .role-stock   { background: #fff4e6; color: #b3863a; }
+    .role-super_admin { background: #fde8ea; color: #b42318; }
+    .role-admin   { background: #eceafd; color: #5b3fb0; }
+    .role-manager { background: #e1f3fc; color: #0b6596; }
+    .role-cashier { background: #e8f7ee; color: #0d7a55; }
+    .role-stock   { background: #fff4e6; color: #8a6420; }
 
     /* Edit icon is centered under the "Action" header */
     .user-actions { display: flex; justify-content: center; width: 100%; }
@@ -93,7 +93,7 @@
     }
     .role-help strong { color: #1b2230; }
     .field-note { color: #6b7280; font-size: 12px; margin-top: 4px; display: block; }
-    .required-star { color: #ea5455; }
+    .required-star { color: #b42318; }
     .modal-body .alert { border-radius: 10px; font-size: 14px; }
     .actor-password { margin-top: 8px; padding-top: 16px; border-top: 1px solid #eef0f3; }
     .actor-password label { display: block; margin-bottom: 6px; font-weight: 500; }

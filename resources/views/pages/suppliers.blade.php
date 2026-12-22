@@ -10,16 +10,16 @@
 	.sup-stat .stat-icon svg { width: 22px; height: 22px; }
 	.sup-stat h3 { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.1; }
 	.sup-stat p { margin: 2px 0 0; color: #6b7280; font-size: 13px; }
-	.stat-total { background: #fff4e6; color: #b3863a; }
-	.stat-owed { background: #fdeaea; color: #ea5455; }
-	.stat-clear { background: #e8f7ee; color: #28c76f; }
-	.bal-owe { color: #ea5455; font-weight: 600; }
-	.bal-advance { color: #28c76f; font-weight: 600; }
+	.stat-total { background: #fff4e6; color: #8a6420; }
+	.stat-owed { background: #fdeaea; color: #b42318; }
+	.stat-clear { background: #e8f7ee; color: #0d7a55; }
+	.bal-owe { color: #b42318; font-weight: 600; }
+	.bal-advance { color: #0d7a55; font-weight: 600; }
 	.sup-sub { display: block; color: #6b7280; font-size: 12px; }
 	.page-alert { display: flex; align-items: center; gap: 10px; }
 	.page-alert svg { width: 18px; height: 18px; }
 	.field-note { display: block; margin-top: 4px; color: #6b7280; font-size: 12px; }
-	.required-star { color: #ea5455; }
+	.required-star { color: #b42318; }
 	.modal-body .alert { margin-bottom: 16px; }
 </style>
 @endpush

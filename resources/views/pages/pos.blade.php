@@ -25,10 +25,10 @@
 		box-sizing: border-box;
 	}
 
-	/* Theme colors: primary orange #FF9F43, secondary navy #092C4C (same as the rest of the app) */
+	/* Theme colors: primary orange #8a6420, secondary navy #092C4C (same as the rest of the app) */
 	.pos-app,
 	.pos-mask {
-		--pg: #ff9f43;
+		--pg: #8a6420;
 		--pgh: #f08a24;
 		--pgd: #092c4c;
 		--pgl: #fff1e0;
@@ -254,7 +254,7 @@
 	}
 
 	.pos-card.pos-out {
-		opacity: .55;
+		opacity: .95;
 		cursor: not-allowed;
 		background: #f8fafc;
 	}
@@ -338,7 +338,7 @@
 	}
 
 	.pos-soldout {
-		color: #d6525f;
+		color: #b42318;
 		font-weight: 800;
 		font-size: 12px;
 	}
@@ -1088,7 +1088,7 @@
 		const svg = (name, size) => '<svg viewBox="0 0 24 24" width="' + (size || 18) + '" height="' + (size || 18) +
 			'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONS[name] + '</svg>';
 
-		const TILE_COLORS = [['#fde8e8', '#b42318'], ['#e0f2e9', '#15803d'], ['#e0ecff', '#1d4ed8'], ['#fff1d6', '#b45309'], ['#efe6ff', '#6d28d9'], ['#e0f7fa', '#0e7490']];
+		const TILE_COLORS = [['#fde8e8', '#b42318'], ['#e0f2e9', '#11632f'], ['#e0ecff', '#1d4ed8'], ['#fff1d6', '#92400e'], ['#efe6ff', '#6d28d9'], ['#e0f7fa', '#0e7490']];
 
 		// $('search') -> element with id "pos-search" (all ids on this page start with "pos-")
 		const $ = (id) => document.getElementById('pos-' + id);

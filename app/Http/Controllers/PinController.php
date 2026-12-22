@@ -38,14 +38,14 @@ class PinController extends Controller
         $key  = 'pin:' . $user->id;
 
         if (RateLimiter::tooManyAttempts($key, 5)) {
-            return back()->withErrors(['pin' => 'Too many attempts. Try again in ' . RateLimiter::availableIn($key) . ' seconds.']);
+            return back()->withInput($request->only('user_id'))->withErrors(['pin' => 'Too many attempts. Try again in ' . RateLimiter::availableIn($key) . ' seconds.']);
         }
 
         if (! Hash::check($data['pin'], $user->pin_hash)) {
             RateLimiter::hit($key, 300);
             ActivityLogger::record('pin_failed', 'user', $user->uuid, $user->name, user: $user);
 
-            return back()->withErrors(['pin' => 'Incorrect PIN.']);
+            return back()->withInput($request->only('user_id'))->withErrors(['pin' => 'Incorrect PIN.']);
         }
 
         RateLimiter::clear($key);

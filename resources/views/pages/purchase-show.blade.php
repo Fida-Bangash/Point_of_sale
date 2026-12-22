@@ -8,8 +8,8 @@
 	.ps-sub { color: #6b7280; font-size: 13px; }
 	.ps-totals { min-width: 260px; }
 	.ps-totals .line { display: flex; justify-content: space-between; gap: 24px; padding: 4px 0; }
-	.ps-up { color: #ea5455; font-size: 12px; }
-	.ps-down { color: #28c76f; font-size: 12px; }
+	.ps-up { color: #b42318; font-size: 12px; }
+	.ps-down { color: #0d7a55; font-size: 12px; }
 	.field-note { display: block; margin-top: 4px; color: #6b7280; font-size: 12px; }
 	@media print { .page-btn, .alert, .d-print-none { display: none !important; } }
 </style>

@@ -54,12 +54,12 @@
 
 	.pf-icon-details {
 		background: #fff4e6;
-		color: #b3863a;
+		color: #8a6420;
 	}
 
 	.pf-icon-password {
 		background: #eceafd;
-		color: #7367f0;
+		color: #5b3fb0;
 	}
 
 	/* ---- Identity card ---- */
@@ -73,7 +73,7 @@
 		border-radius: 50%;
 		margin: 0 auto 16px;
 		background: #fff4e6;
-		color: #b3863a;
+		color: #8a6420;
 		font-size: 44px;
 		font-weight: 700;
 		display: flex;
@@ -99,22 +99,22 @@
 
 	.pf-role-admin {
 		background: #eceafd;
-		color: #7367f0;
+		color: #5b3fb0;
 	}
 
 	.pf-role-manager {
 		background: #e1f3fc;
-		color: #00a2e8;
+		color: #0b6596;
 	}
 
 	.pf-role-cashier {
 		background: #e8f7ee;
-		color: #28c76f;
+		color: #0d7a55;
 	}
 
 	.pf-role-stock {
 		background: #fff4e6;
-		color: #b3863a;
+		color: #8a6420;
 	}
 
 	.pf-facts {
@@ -154,7 +154,7 @@
 
 	/* ---- Forms ---- */
 	.pf-required {
-		color: #ea5455;
+		color: #b42318;
 	}
 
 	.pf-note {
@@ -165,7 +165,7 @@
 	}
 
 	.pf-error {
-		color: #ea5455;
+		color: #b42318;
 		font-size: 13px;
 		margin-top: 4px;
 		display: block;

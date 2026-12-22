@@ -4,7 +4,7 @@
 
 @push('styles')
 <style>
-	.sy { --o: #b3863a; --oh: #9b7230; --ol: #f8f1e3; --line: #eceef1; --mut: #6b7280; --ink: #212b36; }
+	.sy { --o: #8a6420; --oh: #6f5019; --ol: #f8f1e3; --line: #eceef1; --mut: #6b7280; --ink: #212b36; }
 
 	.sy-card {
 		background: #fff;
@@ -57,10 +57,10 @@
 		font-size: 12px;
 		font-weight: 700;
 		background: var(--ol);
-		color: #b45309;
+		color: #92400e;
 	}
 
-	.sy-pill.sy-ok { background: #e8f8ee; color: #15803d; }
+	.sy-pill.sy-ok { background: #e8f8ee; color: #11632f; }
 	.sy-pill.sy-bad { background: #fee2e2; color: #b91c1c; }
 	.sy-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 
@@ -93,8 +93,8 @@
 		border: 1px solid;
 	}
 
-	.sy-msg.success { background: #e8f8ee; color: #15803d; border-color: #bbf0cf; }
-	.sy-msg.info { background: var(--ol); color: #b45309; border-color: #ffd9a8; }
+	.sy-msg.success { background: #e8f8ee; color: #11632f; border-color: #bbf0cf; }
+	.sy-msg.info { background: var(--ol); color: #92400e; border-color: #ffd9a8; }
 	.sy-msg.warning { background: #fff7e6; color: #92400e; border-color: #fde2a8; }
 	.sy-msg.danger { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
 

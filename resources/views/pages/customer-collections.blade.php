@@ -4,8 +4,8 @@
 
 @push('styles')
 <style>
-	.bal-owes { color: #ea5455; font-weight: 600; }
-	.bal-clear { color: #28c76f; font-weight: 600; }
+	.bal-owes { color: #b42318; font-weight: 600; }
+	.bal-clear { color: #0d7a55; font-weight: 600; }
 	.stat-card { padding: 18px 20px; border: 1px solid #edf0f4; border-radius: 12px; background: #fff; height: 100%; }
 	.stat-card h4 { margin: 0; font-weight: 700; }
 	.stat-card p { margin: 2px 0 0; color: #6b7280; font-size: 13px; }

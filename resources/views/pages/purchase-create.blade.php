@@ -12,8 +12,8 @@
 	.pc-totals .row-line { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed #edf0f4; }
 	.pc-totals .row-line strong { font-size: 18px; }
 	.field-note { display: block; margin-top: 4px; color: #6b7280; font-size: 12px; }
-	.pc-up { color: #ea5455; font-size: 12px; }
-	.pc-down { color: #28c76f; font-size: 12px; }
+	.pc-up { color: #b42318; font-size: 12px; }
+	.pc-down { color: #0d7a55; font-size: 12px; }
 </style>
 @endpush
 

@@ -12,20 +12,20 @@
     .rp-table td.rp-cell { text-align: center; width: 110px; }
     .rp-group td { background: #f7f8fb; font-weight: 600; color: #1b2230; font-size: 13px; }
     .rp-group .rp-cell label { font-weight: 400; font-size: 12px; color: #6b7280; cursor: pointer; margin: 0; }
-    .rp-locked { color: #28c76f; font-size: 18px; }
-    .rp-off { color: #c4c9d0; font-size: 16px; }
-    .rp-count { display: block; font-weight: 400; font-size: 11px; color: #8a92a0; }
-    .rp-perm-key { display: block; font-size: 11px; color: #9aa1ad; }
+    .rp-locked { color: #0d7a55; font-size: 18px; }
+    .rp-off { color: #7b8496; font-size: 16px; }
+    .rp-count { display: block; font-weight: 400; font-size: 11px; color: #5c6578; }
+    .rp-perm-key { display: block; font-size: 11px; color: #5c6578; }
     .rp-table input[type=checkbox] { width: 18px; height: 18px; cursor: pointer; accent-color: #b3863a; }
     .rp-actions { display: flex; gap: 10px; justify-content: space-between; align-items: center; padding: 14px; flex-wrap: wrap; }
     .rp-note { background: #fff8ec; border: 1px solid #ffe3b8; color: #8a5a00; border-radius: 6px; padding: 10px 14px; font-size: 13px; margin-bottom: 16px; }
     .rp-scroll { overflow-x: auto; }
     .rp-badge { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 10px; font-size: 10.5px; font-weight: 500; vertical-align: middle; }
-    .rp-badge-menu { background: #e8f8ee; color: #1a8f4c; }
+    .rp-badge-menu { background: #e8f8ee; color: #0d7a55; }
     .rp-badge-page { background: #eef1ff; color: #4a5bd4; }
     .rp-badge-web  { background: #f1f2f4; color: #7a828f; }
     .rp-legend { margin-top: 8px; font-size: 12px; }
-    .rp-help { display: block; font-weight: 400; font-size: 11px; color: #8a92a0; max-width: 160px; white-space: normal; margin: 2px auto 0; }
+    .rp-help { display: block; font-weight: 400; font-size: 11px; color: #5c6578; max-width: 160px; white-space: normal; margin: 2px auto 0; }
     .rp-tools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; padding: 12px 14px; border-bottom: 1px solid #f0f1f3; }
     .rp-tools input[type=search] { max-width: 280px; }
     .rp-dirty { color: #b54708; font-size: 13px; display: none; }

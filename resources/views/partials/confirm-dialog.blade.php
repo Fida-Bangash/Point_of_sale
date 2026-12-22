@@ -31,7 +31,7 @@
     }
     .pos-dialog-cancel { background: #eef0f3; color: #374151; }
     .pos-dialog-ok { background: #0e1628; color: #fff; }
-    .pos-dialog-ok.is-danger { background: #ea5455; }
+    .pos-dialog-ok.is-danger { background: #b42318; }
     .pos-dialog-actions button:focus-visible { outline: 3px solid rgba(179, 134, 58, .45); outline-offset: 2px; }
 </style>
 <script>

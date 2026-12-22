@@ -30,8 +30,8 @@
             display: inline-block;
             margin: 0 4px;
             padding: 6px 12px;
-            border: 1px solid #ff9f43;
-            background: #ff9f43;
+            border: 1px solid #8a6420;
+            background: #8a6420;
             color: #fff;
             border-radius: 4px;
             text-decoration: none;
@@ -41,7 +41,7 @@
 
         .toolbar a.light {
             background: #fff;
-            color: #ff9f43;
+            color: #8a6420;
         }
 
         .flash {

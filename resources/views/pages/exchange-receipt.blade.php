@@ -8,8 +8,8 @@
 		* { box-sizing: border-box; }
 		body { margin: 0; background: #f3f4f6; font-family: 'Courier New', monospace; color: #000; }
 		.toolbar { padding: 10px; text-align: center; background: #fff; border-bottom: 1px solid #ddd; font-family: Arial, sans-serif; }
-		.toolbar a, .toolbar button { display: inline-block; margin: 0 4px; padding: 6px 12px; border: 1px solid #ff9f43; background: #ff9f43; color: #fff; border-radius: 4px; text-decoration: none; cursor: pointer; font-size: 13px; }
-		.toolbar a.light { background: #fff; color: #ff9f43; }
+		.toolbar a, .toolbar button { display: inline-block; margin: 0 4px; padding: 6px 12px; border: 1px solid #8a6420; background: #8a6420; color: #fff; border-radius: 4px; text-decoration: none; cursor: pointer; font-size: 13px; }
+		.toolbar a.light { background: #fff; color: #8a6420; }
 		.flash { padding: 8px; text-align: center; background: #e8f7ee; color: #1b6b3a; font-family: Arial, sans-serif; font-size: 13px; }
 
 		.receipt { background: #fff; margin: 12px auto; padding: 4mm; font-size: 12px; line-height: 1.4; }

@@ -8,11 +8,11 @@
 	.sl-balance { padding: 16px 22px; border-radius: 12px; border: 1px solid #edf0f4; background: #fff; min-width: 220px; }
 	.sl-balance h3 { margin: 0; font-size: 24px; font-weight: 700; }
 	.sl-balance p { margin: 2px 0 0; color: #6b7280; font-size: 13px; }
-	.sl-owe { color: #ea5455; }
-	.sl-advance { color: #28c76f; }
+	.sl-owe { color: #b42318; }
+	.sl-advance { color: #0d7a55; }
 	.sl-sub { color: #6b7280; font-size: 13px; }
-	.amt-up { color: #ea5455; font-weight: 600; }
-	.amt-down { color: #28c76f; font-weight: 600; }
+	.amt-up { color: #b42318; font-weight: 600; }
+	.amt-down { color: #0d7a55; font-weight: 600; }
 	.field-note { display: block; margin-top: 4px; color: #6b7280; font-size: 12px; }
 	@media print { .sl-actions, .page-btn, .alert { display: none !important; } }
 </style>

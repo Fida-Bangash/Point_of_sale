@@ -1,0 +1,15 @@
+SMARTBIZ POS - END USER LICENSE AGREEMENT
+
+Please read these terms before installing SmartBiz POS.
+
+1. License. You may use this software for your own business. The license is non-exclusive and non-transferable.
+2. Restrictions. You may not copy, resell, rent, modify or reverse engineer the software.
+3. Ownership. The software remains the property of its developer.
+4. Your Data. You are responsible for your business data and for keeping regular backups.
+5. Internet and Sync. Some features send shop data to our sync server.
+6. Updates. The software may download and install updates.
+7. Warranty. The software is provided "as is", without warranty of any kind.
+8. Liability. The developer is not liable for any loss of profit or data arising from its use.
+9. Termination. This license ends if you break these terms.
+
+By selecting "I Agree", you accept this agreement.

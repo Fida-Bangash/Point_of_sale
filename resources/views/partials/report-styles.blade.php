@@ -5,10 +5,10 @@
     .rp-good { color: #067647; }
     .rp-bad { color: #b42318; }
     .rp-bar { height: 8px; background: #f1f3f6; border-radius: 4px; overflow: hidden; margin-top: 6px; }
-    .rp-bar span { display: block; height: 100%; background: #b3863a; }
+    .rp-bar span { display: block; height: 100%; background: #8a6420; }
     .rp-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
     .rp-tabs a { padding: 6px 14px; border: 1px solid #e5e7eb; border-radius: 20px; color: #374151; background: #fff; font-size: 13px; white-space: nowrap; }
-    .rp-tabs a.active { background: #b3863a; border-color: #b3863a; color: #fff; }
+    .rp-tabs a.active { background: #8a6420; border-color: #8a6420; color: #fff; }
     .rp-quick a { font-size: 12px; margin-right: 10px; }
     @media print { .d-print-none, .rp-tabs, .sidebar, .header { display: none !important; } .page-wrapper { margin: 0 !important; padding: 0 !important; } }
 </style>

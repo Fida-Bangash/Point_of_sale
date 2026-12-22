@@ -6,8 +6,8 @@
     .sr-stat { padding: 16px 20px; border: 1px solid #edf0f4; border-radius: 12px; background: #fff; height: 100%; }
     .sr-stat h3 { margin: 0; font-size: 20px; font-weight: 700; }
     .sr-stat p { margin: 2px 0 0; color: #6b7280; font-size: 13px; }
-    .sr-owe { color: #ea5455; font-weight: 600; }
-    .sr-adv { color: #28c76f; font-weight: 600; }
+    .sr-owe { color: #b42318; font-weight: 600; }
+    .sr-adv { color: #0d7a55; font-weight: 600; }
     @media print { .d-print-none { display: none !important; } }
 </style>
 @endpush

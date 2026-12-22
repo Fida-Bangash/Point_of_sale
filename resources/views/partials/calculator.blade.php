@@ -126,7 +126,7 @@
     }
 
     .calc-equal {
-        background: #b3863a;
+        background: #8a6420;
         color: #fff;
     }
 
