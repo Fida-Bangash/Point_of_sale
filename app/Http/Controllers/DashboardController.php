@@ -62,7 +62,7 @@ class DashboardController extends Controller
             $end   = $month->isSameMonth(now()) ? now() : $month->copy()->endOfMonth();
 
             $out['labels'][]    = $month->format('M y');
-            $out['sales'][]     = round((float) $profitLoss->forPeriod($month->toDateString(), $end->toDateString())['net_sales'], 2);
+            $out['sales'][]     = round((float) $profitLoss->salesFigures($month->toDateString(), $end->toDateString())['net_sales'], 2);
             $out['purchases'][] = $net;
         }
 

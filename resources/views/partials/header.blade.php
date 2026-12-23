@@ -222,13 +222,16 @@
 				<!-- /Notifications -->
 
 				<li class="nav-item nav-item-box">
+					<a href="#" role="button" title="Lock screen" aria-label="Lock screen" onclick="event.preventDefault(); document.getElementById('pin-lock-form').submit();"><i data-feather="lock"></i></a>
+				</li>
+				<li class="nav-item nav-item-box">
 					<a href="{{ url('/profile') }}"><i data-feather="settings"></i></a>
 				</li>
 				<li class="nav-item dropdown has-arrow main-drop">
 					<a href="javascript:void(0);" class="dropdown-toggle nav-link userset" data-bs-toggle="dropdown">
 						<span class="user-info">
 							<span class="user-letter">
-								<img src="{{ asset('assets/img/profiles/avator1.jpg') }}" alt="" class="img-fluid">
+								<span class="user-initials" aria-hidden="true">{{ auth()->user()->initials() }}</span>
 							</span>
 							<span class="user-detail">
 								<span class="user-name">{{ auth()->user()->name }}</span>
@@ -239,7 +242,7 @@
 					<div class="dropdown-menu menu-drop-user">
 						<div class="profilename">
 							<div class="profileset">
-								<span class="user-img"><img src="{{ asset('assets/img/profiles/avator1.jpg') }}" alt="">
+								<span class="user-img"><span class="user-initials" aria-hidden="true">{{ auth()->user()->initials() }}</span>
 									<span class="status online"></span></span>
 								<div class="profilesets">
 									<h6>{{ auth()->user()->name }}</h6>
@@ -249,6 +252,9 @@
 							<hr class="m-0">
 							<a class="dropdown-item" href="{{ url('/profile') }}"> <i class="me-2" data-feather="user"></i> My Profile</a>
 							<a class="dropdown-item" href="{{ url('/profile') }}"><i class="me-2" data-feather="settings"></i>Settings</a>
+							@if (auth()->user()->role !== 'super_admin')
+							<a class="dropdown-item" href="{{ route('pin.manage') }}"><i class="me-2" data-feather="key"></i>PIN Settings</a>
+							@endif
 							<hr class="m-0">
 							  <a class="dropdown-item logout pb-0" href="#"
      							onclick="event.preventDefault(); document.getElementById('logout-form').submit();">...Logout</a>
@@ -264,6 +270,10 @@
 				<div class="dropdown-menu dropdown-menu-right">
 					<a class="dropdown-item" href="{{ url('/profile') }}">My Profile</a>
 					<a class="dropdown-item" href="{{ url('/profile') }}">Settings</a>
+					@if (auth()->user()->role !== 'super_admin')
+					<a class="dropdown-item" href="{{ route('pin.manage') }}">PIN Settings</a>
+					@endif
+					<a class="dropdown-item" href="#" onclick="event.preventDefault(); document.getElementById('pin-lock-form').submit();">Lock screen</a>
 					<a class="dropdown-item logout pb-0" href="#"
      					onclick="event.preventDefault(); document.getElementById('logout-form').submit();">...Logout</a>
 				</div>

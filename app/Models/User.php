@@ -76,6 +76,15 @@ class User extends Authenticatable
         return self::ROLE_LABELS[$this->role] ?? ucfirst((string) $this->role);
     }
 
+    /** "Ali Khan" => "AK", "Ali" => "A": shown where there is no photo. */
+    public function initials(): string
+    {
+        $words = preg_split('/\s+/u', trim((string) $this->name), -1, PREG_SPLIT_NO_EMPTY) ?: ['?'];
+        $last  = count($words) > 1 ? mb_substr(end($words), 0, 1) : '';
+
+        return mb_strtoupper(mb_substr($words[0], 0, 1) . $last);
+    }
+
     public static function normalizeCode(string $code): string
 {
     return strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $code));

@@ -23,7 +23,7 @@ class SaleController extends Controller
             ->paginate(20)
             ->withQueryString();
 
-        $today = Sale::whereDate('sold_at', today());
+        $today = Sale::whereBetween('sold_at', [today(), today()->endOfDay()]);
 
         return view('pages.sales-list', [
             'shop'       => ShopSetting::current(),

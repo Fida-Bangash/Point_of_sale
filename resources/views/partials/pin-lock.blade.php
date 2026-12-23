@@ -1,9 +1,6 @@
 @auth
-<form id="pin-lock-form" method="POST" action="{{ route('pin.lock') }}" class="pin-dock">
-    @csrf
-    <button title="Lock screen"><i class="fas fa-lock"></i> Lock</button>
-    <a href="{{ route('pin.manage') }}" title="PIN settings"><i class="fas fa-key"></i> PIN</a>
-</form>
+{{-- Sent by the lock button in the header and by the idle timer below --}}
+<form id="pin-lock-form" method="POST" action="{{ route('pin.lock') }}" class="d-none">@csrf</form>
 
 @unless (request()->routeIs('pos'))
 <script>

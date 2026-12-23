@@ -1,6 +1,6 @@
 {
-    "name": "my-pos",
-    "version": "4.0.1",
+    "name": "smartbiz",
+    "version": "4.0.3",
     "description": "POS system",
     "main": "./out/main/index.js",
     "author": "Fida Ullah",

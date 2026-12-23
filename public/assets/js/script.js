@@ -10,7 +10,6 @@ $(document).ready(function(){
 	var $wrapper = $('.main-wrapper');
 	var $slimScrolls = $('.slimscroll');
 	var $pageWrapper = $('.page-wrapper');
-	feather.replace();
 
 	// Page Content Height Resize
 	$(window).resize(function () {
@@ -171,7 +170,11 @@ $(document).ready(function(){
 			},	
 		});
 	}
-	
+
+	// Icons: after the tables, so only the rows on screen are drawn (a list can hold thousands), then on every table page
+	feather.replace();
+	$(document).on('draw.dt', function () { feather.replace(); });
+
 
 	// image file upload image
 	function readURL(input) {
@@ -196,13 +199,6 @@ $(document).ready(function(){
 			"bFilter": false
 		});
 	}
-	// Loader
-	setTimeout(function () {
-		$('#global-loader');
-		setTimeout(function () {
-			$("#global-loader").fadeOut("slow");
-		}, 100);
-	}, 500);
 
 
 	// Datetimepicker
@@ -479,11 +475,7 @@ $(document).ready(function(){
 
 	// Table Responsive
 
-	setTimeout(function () {
-		$(document).ready(function () {
-			$('.table').parent().addClass('table-responsive');
-		});
-	}, 1000);
+	$('.table').parent().addClass('table-responsive');
 
 
 

@@ -602,7 +602,12 @@ hr { border-color: var(--pp-line); opacity: 1; }
 .login-wrapper .login-img img:not(.si-logo) { opacity: 0; }
 .login-wrapper .login-img img.si-logo { width: 84px !important; height: 94px !important; opacity: 1 !important; object-fit: contain; }
 .account-page .btn-login { background: var(--pp-ink) !important; border-color: var(--pp-ink) !important; color: #fff !important; border-radius: 12px !important; }
-.account-page .btn-login:hover { background: var(--pp-ink-3) !important; }
+.account-page .btn-login { transition: background-color .15s, border-color .15s, box-shadow .15s !important; }
+.account-page .btn-login:hover, .account-page .btn-login:focus-visible, .account-page .btn-login:active {
+	background: var(--pp-ink-3) !important; border-color: var(--pp-gold-2) !important; color: #fff !important;
+	box-shadow: 0 0 0 3px rgba(179, 134, 58, .28), 0 12px 26px rgba(14, 22, 40, .22) !important;
+}
+.account-page .btn-login:active { background: var(--pp-ink) !important; }
 .account-page .login-logo img[src*="assets/img/logo"] { filter: grayscale(1) brightness(.25); }
 .login-userheading h3 { font-weight: 750; color: var(--pp-ink); }
 
@@ -681,7 +686,7 @@ body.mini-sidebar .header .header-left #toggle_btn svg { transform: rotate(180de
     color: #e0b15e !important;
 }
 
-/* ---------------------------------------------------------------- PIN lock screen, PIN settings, lock button */
+/* ---------------------------------------------------------------- PIN lock screen, PIN settings */
 
 .pin-avatar {
 	flex: 0 0 38px; width: 38px; height: 38px; border-radius: 50%;
@@ -771,16 +776,6 @@ body.pin-screen {
 .pin-state { margin-left: auto; padding: 4px 12px; border-radius: 20px; background: var(--pp-line-2); color: var(--pp-muted); font-size: 12px; font-weight: 650; white-space: nowrap; }
 .pin-state.is-set { background: var(--pp-success-soft); color: var(--pp-success); }
 
-.pin-dock {
-	position: fixed; right: 16px; bottom: 16px; z-index: 1040; display: flex; overflow: hidden;
-	border-radius: 12px; background: var(--pp-ink); box-shadow: var(--pp-shadow-lg);
-}
-.pin-dock :is(button, a) { padding: 9px 14px; border: 0; background: none; color: #fff; font-size: 13px; font-weight: 600; line-height: 1.4; }
-.pin-dock a { border-left: 1px solid rgba(255, 255, 255, .14); }
-.pin-dock i { color: var(--pp-gold-2); margin-right: 5px; }
-.pin-dock :is(button, a):hover { background: var(--pp-ink-3); color: #fff; }
-.pin-dock :is(button, a):focus-visible { outline: 2px solid var(--pp-gold-2); outline-offset: -3px; }
-@media print { .pin-dock { display: none; } }
 
 
 /* ---------------------------------------------------------------- hover, pressed and selected states
@@ -840,8 +835,20 @@ body.pin-screen {
 .custom-pagination .paginations .page-wrap li a:not(.active) { color: var(--pp-ink-3); }
 .custom-pagination .paginations .page-wrap li a:not(.active):hover { color: #fff; }
 
-/* the Lock / PIN buttons never cover the till's pay buttons, or the last row of a page */
-body:has(.pos-app) .pin-dock { right: 386px; }
-@media (max-width: 1500px) { body:has(.pos-app) .pin-dock { right: 346px; } }
-@media (max-width: 1200px) { body:has(.pos-app) .pin-dock { right: 316px; } }
-body:has(.pin-dock) .page-wrapper .content { padding-bottom: 84px; }
+
+/* ---------------------------------------------------------------- speed */
+
+/* A long list shows its first rows until the table script has cut it into pages (no flash of thousands of rows). */
+table.datanew:not(.dataTable) > tbody > tr:nth-child(n + 11) { display: none; }
+
+/* the signed-in user's initials in the header (there are no user photos) */
+.header .user-initials {
+	display: flex; align-items: center; justify-content: center;
+	flex: none; box-sizing: border-box; padding: 0; margin: 0;
+	width: 36px; min-width: 36px; height: 36px; border-radius: 50%;
+	background: var(--pp-ink); color: var(--pp-gold-3) !important;
+	box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--pp-gold-2);
+	font-size: 14px; font-weight: 700; letter-spacing: .03em; line-height: 1;
+}
+.header .profilename .user-img { flex: none; width: 36px; height: 36px; }
+.header .profilename .user-img .status { right: -3px; bottom: -2px; }

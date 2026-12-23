@@ -36,7 +36,7 @@
 
     <script src="{{ asset('assets/js/theme-script.js') }}"></script>
     <script>jQuery.fx.off = true;</script>
-    <script src="{{ asset('assets/js/script.js') }}"></script>
+    <script src="{{ asset('assets/js/script.js') }}?v={{ @filemtime(public_path('assets/js/script.js')) }}"></script>
     @include('partials.sidebar-toggle')
             <script>
     (function ($) {
@@ -86,9 +86,28 @@
         if (!meta) return;
         var busy = false;
 
-                async function sync() {
+        // The desktop app answers one request at a time: a page opened during a sync has to wait for it.
+        // So: one sync a minute for all pages together (not one per opened page), and only while nobody is
+        // clicking or typing. After 5 minutes without a sync it runs anyway.
+        var EVERY = 60 * 1000, IDLE = 5 * 1000, LATEST = 5 * 60 * 1000, KEY = 'lastSyncAt';
+        var lastInput = Date.now();
+        ['mousemove', 'keydown', 'mousedown', 'touchstart', 'wheel'].forEach(function (e) {
+            document.addEventListener(e, function () { lastInput = Date.now(); }, { passive: true, capture: true });
+        });
+
+        function syncWhenQuiet() {
+            var last = 0;
+            try { last = parseInt(localStorage.getItem(KEY), 10) || 0; } catch (e) {}
+            var age = Math.abs(Date.now() - last);
+            if (age < EVERY) return;
+            if (Date.now() - lastInput < IDLE && age < LATEST) return;
+            sync();
+        }
+
+        async function sync() {
             if (busy || !navigator.onLine) return;
             busy = true;
+            try { localStorage.setItem(KEY, Date.now()); } catch (e) {}
             try {
                 // Keep going while there is still data to send (max 20 rounds)
                 for (var i = 0; i < 20; i++) {
@@ -160,10 +179,8 @@
 
         // Sync when the connection comes back
         window.addEventListener('online', sync);
-        // Sync every minute: uploads this PC's work and downloads what the shop's other PCs did
-        setInterval(sync, 60 * 1000);
-        // Sync 15 seconds after the app opens
-        setTimeout(sync, 15000);
+        // Sync about every minute: uploads this PC's work and downloads what the shop's other PCs did
+        setInterval(syncWhenQuiet, 5 * 1000);
     })();
     </script>
 

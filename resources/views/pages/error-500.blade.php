@@ -72,7 +72,7 @@
         
         <!-- Custom JS -->
         <script src="{{ asset('assets/js/theme-script.js') }}"></script>	
-		<script src="{{ asset('assets/js/script.js') }}"></script>
+		<script src="{{ asset('assets/js/script.js') }}?v={{ @filemtime(public_path('assets/js/script.js')) }}"></script>
 
 	
     </body>

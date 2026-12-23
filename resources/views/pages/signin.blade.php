@@ -86,8 +86,7 @@
             .field-hint { color: #6b7280; font-size: 13px; margin-top: 6px; display: block; min-height: 18px; }
             .field-hint.bad { color: #dc3545; }
 
-            .signin-wrap .btn-login { height: 50px; border-radius: 12px; font-weight: 700; background: #0e1628 !important; border: 1px solid #0e1628 !important; color: #fff !important; width: 100%; box-shadow: 0 10px 24px rgba(14, 22, 40, .18); }
-            .signin-wrap .btn-login:hover { background: #24314f !important; }
+            .signin-wrap .btn-login { height: 50px; border-radius: 12px; font-weight: 700; width: 100%; box-shadow: 0 10px 24px rgba(14, 22, 40, .18); }
             .signin-wrap .login-userheading h3 { font-size: 28px; color: #0e1628; }
             .form-status { margin: 10px 0 0; text-align: center; font-size: 13px; color: #6b7280; min-height: 18px; }
 
@@ -218,7 +217,7 @@
         <script src="{{ asset('assets/js/feather.min.js') }}"></script>
         <script src="{{ asset('assets/js/bootstrap.bundle.min.js') }}"></script>
         <script src="{{ asset('assets/js/theme-script.js') }}"></script>
-        <script src="{{ asset('assets/js/script.js') }}"></script>
+        <script src="{{ asset('assets/js/script.js') }}?v={{ @filemtime(public_path('assets/js/script.js')) }}"></script>
 
 <script>
     (function () {

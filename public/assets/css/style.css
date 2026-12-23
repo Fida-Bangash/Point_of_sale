@@ -21870,8 +21870,9 @@ body.mini-sidebar.expand-menu .sidebar .sidebar-menu > ul > li.submenu-open ul l
   color: #ffffff;
 }
 .login-wrapper .login-content .form-login .btn-login:hover {
-  box-shadow: 0 50px #ffffff inset !important;
-  color: #8a6420;
+  background: #6f5019;
+  border-color: #6f5019;
+  color: #ffffff;
 }
 .login-wrapper .login-content .form-login .alreadyuser {
   margin-bottom: 15px;
@@ -32525,3 +32526,6 @@ label span {
 }
 
 /*# sourceMappingURL=style.css.map */
+
+/* The theme covered every page with a spinner for more than a second, also when the page was ready. */
+div#global-loader { display: none !important; }

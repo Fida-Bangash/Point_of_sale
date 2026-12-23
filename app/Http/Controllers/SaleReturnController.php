@@ -29,7 +29,7 @@ class SaleReturnController extends Controller
             ->paginate(20)
             ->withQueryString();
 
-        $today = SaleReturn::whereDate('returned_at', today());
+        $today = SaleReturn::whereBetween('returned_at', [today(), today()->endOfDay()]);
 
         return view('pages.sales-returns', [
             'shop'        => ShopSetting::current(),
