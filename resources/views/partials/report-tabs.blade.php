@@ -7,7 +7,7 @@
         ['/purchase-report', 'Purchases', 'purchase-report'],
         ['/inventory-report', 'Stock', 'inventory-report'],
         ['/profit-and-loss', 'Profit & Loss', 'profit-and-loss'],
-        ['/ledger', 'Khata (Ledger)', 'ledger'],
+        ['/ledger', 'Ledger', 'ledger'],
         ['/expense-report', 'Expenses', 'expense-report'],
         ['/tax-reports', 'Tax', 'tax-reports'],
         ['/purchase-order-report', 'Purchase Orders', 'purchase-order-report'],

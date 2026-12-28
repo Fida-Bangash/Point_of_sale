@@ -170,7 +170,7 @@
 						<li><a href="{{ url('/profit-and-loss') }}" class="{{ request()->is('profit-and-loss') ? 'active' : '' }}"><i
 									data-feather="trending-up"></i><span>Profit &amp; Loss</span></a></li>
 						<li><a href="{{ url('/ledger') }}" class="{{ request()->is('ledger') ? 'active' : '' }}"><i
-									data-feather="book"></i><span>Khata (Ledger)</span></a></li>
+									data-feather="book"></i><span>Ledger</span></a></li>
 						<li><a href="{{ url('/expense-report') }}" class="{{ request()->is('expense-report') ? 'active' : '' }}"><i
 									data-feather="pie-chart"></i><span>Expense Report</span></a></li>
 						<li><a href="{{ url('/tax-reports') }}" class="{{ request()->is('tax-reports') ? 'active' : '' }}"><i

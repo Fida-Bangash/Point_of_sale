@@ -21,7 +21,7 @@
 @endphp
 <div class="page-wrapper"><div class="content">
 	<div class="page-header">
-		<div class="page-title"><h4>{{ $isToday ? "Today's collections" : 'Collections' }}</h4><h6>Payments received from customers (wasooli)</h6></div>
+		<div class="page-title"><h4>{{ $isToday ? "Today's collections" : 'Collections' }}</h4><h6>Payments received from customers</h6></div>
 		<div class="page-btn">
 			<a href="{{ route('customer-report.collections.csv', ['from' => $from->format('Y-m-d'), 'to' => $to->format('Y-m-d')]) }}" class="btn btn-added"><i data-feather="download" class="me-2"></i>Export CSV</a>
 		</div>

@@ -17,7 +17,7 @@ use Illuminate\Support\Str;
 use Tests\TestCase;
 
 /**
- * Step 3: selling on credit (udhaar) from the POS checkout.
+ * Step 3: selling on credit from the POS checkout.
  */
 class CreditSaleTest extends TestCase
 {

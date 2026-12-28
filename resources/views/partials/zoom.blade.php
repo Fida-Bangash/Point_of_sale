@@ -60,7 +60,7 @@ body.pin-screen {
     function step(direction) { outer ? outer.step(direction) : set(zoom + direction * STEP); }
     function reset() { outer ? outer.reset() : set(1); }
 
-    // Cookie se yaad rakhte hain
+    // Remembered in a cookie
     function read() {
         var m = document.cookie.match(/(?:^|;\s*)ui_zoom=([^;]+)/);
         var v = m ? parseFloat(m[1]) : 1;

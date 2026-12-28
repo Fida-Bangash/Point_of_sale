@@ -93,7 +93,7 @@ class Sale extends Model
     /** Every method that can be chosen at the checkout (the normal ones plus "credit"). */
     public static function checkoutMethods(): array
     {
-        return self::PAYMENT_METHODS + [self::CREDIT_METHOD => 'Credit (Udhaar)'];
+        return self::PAYMENT_METHODS + [self::CREDIT_METHOD => 'Credit'];
     }
 
     /** "GST 18%" */

@@ -86,12 +86,12 @@ class SaleReturn extends Model
 
         // The whole refund went to the customer's account
         if ($this->refund_method === 'ledger') {
-            return 'Customer account (Khata)';
+            return 'Customer account';
         }
 
         $label = Sale::PAYMENT_METHODS[$this->refund_method] ?? ucfirst((string) $this->refund_method);
 
-        // A cash refund of a credit sale: the unpaid part cannot be paid out, it clears the khata instead
+        // A cash refund of a credit sale: the unpaid part cannot be paid out, it clears the account instead
         return $this->hasLedgerPart() ? $label . ' + Customer account' : $label;
     }
 }

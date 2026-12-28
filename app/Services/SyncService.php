@@ -33,7 +33,7 @@ use Illuminate\Support\Facades\Storage;
 
 class SyncService
 {
-    // Order important: products ko category/brand/unit pehle chahiye
+    // The order matters: products need their category/brand/unit first
     public const MODELS = [
         'units'      => Unit::class,
         'categories' => Category::class,
@@ -586,14 +586,14 @@ class SyncService
         throw new \RuntimeException('Server URL is not configured in this app.');
     }
 
-    // Pehle se request bhej chuke hain? Ho sakta hai ab approve ho gayi ho.
+    // Was a request sent before? It may be approved by now.
     if (self::get('sync_token') && self::get('install_id') && ($client = $this->client())) {
         $approved = false;
         try {
             $client()->timeout(5)->get('ping')->throw();
             $approved = true;
         } catch (\Throwable) {
-            // abhi approve nahi hui, neeche naya request jayega
+            // not approved yet: a new request is sent below
         }
         if ($approved) {
             $this->restore();
@@ -633,9 +633,9 @@ class SyncService
     self::put('sync_url', $url);
     self::put('sync_token', Crypt::encryptString($token));
 
-    // Server ne request pending rakhi hai: administrator approve karega
+    // The server keeps the request pending until an administrator approves it
     if ($res->json('status') === 'pending') {
-        throw new \RuntimeException('Request bhej di gayi hai. Administrator ke approve karne ke baad dobara Restore dabayein.');
+        throw new \RuntimeException('The request has been sent. Press Restore again after an administrator approves it.');
     }
 
     $this->restore();
@@ -648,7 +648,7 @@ class SyncService
         $client = $this->client() ?? throw new \RuntimeException('Server URL or token is missing.');
         $images = [];
 
-        // All-or-nothing: agar beech mein toota to kuch save nahi hota, dobara try kar sakte hain
+        // All or nothing: if it breaks halfway nothing is saved, and it can be tried again
         DB::transaction(function () use ($client, &$images) {
             foreach (self::MODELS as $table => $class) {
                 $after = 0;
@@ -684,7 +684,7 @@ class SyncService
 
     private function pullImage(\Closure $client, string $image): void
     {
-        // Network se aaya hua path kabhi trust nahi karna
+        // Never trust a path that came over the network
         if (! preg_match('#^(products|shop)/[A-Za-z0-9][A-Za-z0-9._-]*$#', $image)) {
             return;
         }
@@ -700,7 +700,7 @@ class SyncService
                 $disk->put($image, $res->body());
             }
         } catch (\Throwable) {
-            // ek photo na aaye to restore na ruke
+            // one missing photo must not stop the restore
         }
     }
 }

@@ -999,7 +999,7 @@
 					<button type="button" class="pos-pbtn" id="pos-pay-wallet">Wallet</button>
 					<button type="button" class="pos-pbtn" id="pos-pay-more">More</button>
 					<button type="button" class="pos-pbtn" id="pos-pay-credit"
-						title="Sell on credit (udhaar) to a registered customer">Credit</button>
+						title="Sell on credit to a registered customer">Credit</button>
 					<div class="pos-wallet-pop" id="pos-wallet-pop">
 						<button type="button" data-m="easypaisa">Easypaisa</button>
 						<button type="button" data-m="jazzcash">JazzCash</button>
@@ -1035,7 +1035,7 @@
 		<div id="pos-m-adj"></div>
 		<div class="pos-sum"><span>Total</span><span id="pos-m-total"></span></div>
 		<div class="pos-sum"><span>Change</span><span id="pos-m-change"></span></div>
-		<div class="pos-sum" id="pos-m-credit-row" style="display:none"><span>On credit (udhaar)</span><span id="pos-m-credit"></span></div>
+		<div class="pos-sum" id="pos-m-credit-row" style="display:none"><span>On credit</span><span id="pos-m-credit"></span></div>
 		<div class="pos-sum" id="pos-m-bal-row" style="display:none"><span>Customer balance after</span><span id="pos-m-bal"></span></div>
 		<div class="pos-warn" id="pos-m-warn"></div>
 		<div class="pos-btns">

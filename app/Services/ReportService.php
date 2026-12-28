@@ -12,7 +12,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Sales report, the weekly / monthly khata and the company report.
+ * Sales report, the weekly / monthly ledger and the company report.
  *
  * Money rules used everywhere here (the same as Profit & Loss):
  *  - a sale counts on the day it was sold, a return on the day it came back;
@@ -160,14 +160,14 @@ class ReportService
             ]);
     }
 
-    // ------------------------------------------------------------------ ledger (khata)
+    // ------------------------------------------------------------------ ledger
 
     public const PERIODS = ['day' => 'Daily', 'week' => 'Weekly', 'month' => 'Monthly'];
 
     /**
-     * The khata of the whole business, one row per day, week or month.
+     * The ledger of the whole business, one row per day, week or month.
      *
-     * Money in  = money received for sales + customer payments (wasooli) + supplier refunds
+     * Money in  = money received for sales + customer payments + supplier refunds
      * Money out = cash refunds to customers + supplier payments + expenses
      *
      * @return array{rows: Collection<int, array<string, mixed>>, totals: array<string, float>}
@@ -189,7 +189,7 @@ class ReportService
             ->groupBy('d')->get()->keyBy('d');
         $add($sales->map->total, 'sales');
         $add($sales->map->received, 'sales_received');
-        $add($sales->map->credit, 'udhaar');
+        $add($sales->map->credit, 'credit_given');
 
         // Returns: the whole value, and the part really handed back as money
         $returns = DB::table('sale_returns')->whereBetween('returned_at', [$start, $end])
@@ -205,8 +205,8 @@ class ReportService
             ->join('customer_ledger as o', 'o.id', '=', 'r.reversal_of_id')->where('o.type', 'payment')
             ->whereBetween('r.created_at', [$start, $end])
             ->selectRaw($day('r.created_at') . ' AS d, SUM(ABS(r.amount)) AS v')->groupBy('d')->pluck('v', 'd');
-        $add($payments, 'wasooli');
-        $add($reversed->map(fn ($v) => -$v), 'wasooli');
+        $add($payments, 'collected');
+        $add($reversed->map(fn ($v) => -$v), 'collected');
 
         $purchases = DB::table('purchases')->whereBetween('purchased_at', [$start, $end])
             ->selectRaw($day('purchased_at') . ' AS d, SUM(total) AS v')->groupBy('d')->pluck('v', 'd');
@@ -242,13 +242,13 @@ class ReportService
         }
         ksort($buckets);
 
-        $keys = ['sales', 'returns', 'udhaar', 'sales_received', 'wasooli', 'supplier_refunds', 'refunds_paid', 'supplier_paid', 'expenses', 'purchases'];
+        $keys = ['sales', 'returns', 'credit_given', 'sales_received', 'collected', 'supplier_refunds', 'refunds_paid', 'supplier_paid', 'expenses', 'purchases'];
 
         $rows = collect($buckets)->map(function (array $b) use ($keys) {
             foreach ($keys as $k) {
                 $b[$k] = $this->m($b[$k] ?? 0);
             }
-            $b['money_in']  = $this->m($b['sales_received'] + $b['wasooli'] + $b['supplier_refunds']);
+            $b['money_in']  = $this->m($b['sales_received'] + $b['collected'] + $b['supplier_refunds']);
             $b['money_out'] = $this->m($b['refunds_paid'] + $b['supplier_paid'] + $b['expenses']);
             $b['net']       = $this->m($b['money_in'] - $b['money_out']);
 

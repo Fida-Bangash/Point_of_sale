@@ -17,7 +17,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Suppliers and their khata (what the shop owes them). Only the office PC adds or edits suppliers:
+ * Suppliers and their ledger (what the shop owes them). Only the office PC adds or edits suppliers:
  * a counter PC never uploads them, so a change made there would never reach the other PCs.
  */
 class SupplierController extends Controller
@@ -78,7 +78,7 @@ class SupplierController extends Controller
         return back()->with('status', 'Supplier updated.');
     }
 
-    /** The supplier's khata: every line with the running balance, newest first. */
+    /** The supplier's account: every line with the running balance, newest first. */
     public function ledger(Request $request, Supplier $supplier)
     {
         $running = 0.0;
@@ -102,7 +102,7 @@ class SupplierController extends Controller
             'canPay'    => ! DeviceIdentity::isCounter() && $request->user()->can('suppliers.pay'),
             'canBuy'    => ! DeviceIdentity::isCounter() && $request->user()->can('purchases.manage') && $supplier->is_active,
             'accounts'  => MoneyAccount::query()->where('is_active', true)->orderBy('id')->get(['id', 'name']),
-            // khata line -> the purchase it belongs to (a return line opens the purchase it came from)
+            // ledger line -> the purchase it belongs to (a return line opens the purchase it came from)
             'links'     => Purchase::query()->where('supplier_id', $supplier->id)->pluck('id', 'uuid')->all()
                 + PurchaseReturn::query()->where('supplier_id', $supplier->id)->pluck('purchase_id', 'uuid')->all(),
         ]);
@@ -122,7 +122,7 @@ class SupplierController extends Controller
 
         $purchases->pay($supplier, $data['amount'], (int) $data['money_account_id'], $data['note'] ?? null, $request->user()->id);
 
-        return back()->with('status', 'Payment saved. The supplier\'s khata and the account are updated.');
+        return back()->with('status', 'Payment saved. The supplier\'s balance and the money account are updated.');
     }
 
     private function assertOfficePc(): void

@@ -209,7 +209,7 @@ Route::post('/quotations/{quotation}/convert', [QuotationController::class, 'con
         Route::get('/manage-stocks.csv', [\App\Http\Controllers\OperationsReportController::class, 'stockCsv'])->name('manage-stocks.csv');
     });
 
-    // ---- Invoices: every bill with paid / khata / returned ----
+    // ---- Invoices: every bill with paid / on credit / returned ----
     Route::middleware('can:sales.view')->group(function () {
         Route::get('/invoice-report', [\App\Http\Controllers\OperationsReportController::class, 'invoices'])->name('invoice-report');
         Route::get('/invoice-report.csv', [\App\Http\Controllers\OperationsReportController::class, 'invoicesCsv'])->name('invoice-report.csv');
@@ -267,7 +267,7 @@ Route::post('/quotations/{quotation}/convert', [QuotationController::class, 'con
         Route::put('/customers/{customer}', [CustomerController::class, 'update'])->name('customers.update');
     });
 
-    // Wasooli (customer payments)
+    // Customer payments
     Route::middleware('can:customers.payment.create')->group(function () {
         Route::post('/customers/{customer}/payments', [CustomerPaymentController::class, 'store'])->name('customers.payments.store');
         Route::get('/customers/{customer}/payments/{entry}/receipt', [CustomerPaymentController::class, 'receipt'])->name('customers.payments.receipt');

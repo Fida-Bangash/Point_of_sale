@@ -65,7 +65,7 @@ class CustomerStatementController extends Controller
 
         return CsvResponse::download(
             $name,
-            ['Date', 'Time', 'Type', 'Receipt no', 'Method', 'Debit (udhaar)', 'Credit (wasooli)', 'Balance', 'Note / entered by'],
+            ['Date', 'Time', 'Type', 'Receipt no', 'Method', 'Debit', 'Credit', 'Balance', 'Note / entered by'],
             $rows,
         );
     }

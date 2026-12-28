@@ -63,7 +63,7 @@
                     <tr><td>Tax on the bills</td><td class="text-end">{{ $shop->money($totals['tax']) }}</td></tr>
                     <tr><th>Sales</th><th class="text-end">{{ $shop->money($totals['total']) }}</th></tr>
                     <tr><td>Money received</td><td class="text-end">{{ $shop->money($totals['received']) }}</td></tr>
-                    <tr><td>Given on credit (udhaar)</td><td class="text-end">{{ $shop->money($totals['credit']) }}</td></tr>
+                    <tr><td>Given on credit</td><td class="text-end">{{ $shop->money($totals['credit']) }}</td></tr>
                     @if($totals['exchange'] > 0)<tr><td>Paid by exchanged goods</td><td class="text-end">{{ $shop->money($totals['exchange']) }}</td></tr>@endif
                     <tr><td>Returns ({{ $totals['returns_count'] }})</td><td class="text-end">- {{ $shop->money($totals['returns']) }}</td></tr>
                     <tr><th>Net sales</th><th class="text-end">{{ $shop->money($totals['net']) }}</th></tr>

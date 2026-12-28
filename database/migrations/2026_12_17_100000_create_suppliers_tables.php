@@ -27,7 +27,7 @@ return new class extends Migration
             $table->index('phone');
         });
 
-        // The supplier's khata. Positive = the shop owes the supplier more, negative = the shop paid.
+        // The supplier's account. Positive = the shop owes the supplier more, negative = the shop paid.
         // Append-only: a mistake is fixed with a new entry, never by editing an old one.
         Schema::create('supplier_ledger', function (Blueprint $table) {
             $table->id();

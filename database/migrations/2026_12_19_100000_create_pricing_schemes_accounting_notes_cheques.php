@@ -126,7 +126,7 @@ return new class extends Migration
             $table->foreignId('money_account_id')->nullable()->constrained()->nullOnDelete();
             $table->string('status', 20)->default('pending');    // pending | deposited | cleared | bounced | cancelled
             $table->dateTime('status_at')->nullable();
-            $table->uuid('posted_uuid')->nullable();             // the khata / account line made when it cleared
+            $table->uuid('posted_uuid')->nullable();             // the ledger / account line made when it cleared
             $table->string('note', 500)->nullable();
             $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
             $table->timestamps();

@@ -23,7 +23,7 @@
 			<div class="add-item d-flex">
 				<div class="page-title">
 					<h4>{{ $customer->name }}</h4>
-					<h6>Customer ledger (khata)</h6>
+					<h6>Customer ledger</h6>
 				</div>
 			</div>
 			<div class="page-btn">
@@ -103,8 +103,8 @@
 							<tr>
 								<th>Date</th>
 								<th>Entry</th>
-								<th class="text-end">Udhaar (Dr)</th>
-								<th class="text-end">Wasooli (Cr)</th>
+								<th class="text-end">Credit (Dr)</th>
+								<th class="text-end">Payments received (Cr)</th>
 								<th class="text-end">Balance</th>
 								<th>By</th>
 								<th class="text-center">Action</th>

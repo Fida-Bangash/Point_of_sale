@@ -2,7 +2,7 @@
     $lines = [
         ['Opening cash',                      $summary['opening'],           '+'],
         ['Cash sales (received - change)',    $summary['cash_sales'],        '+'],
-        ['Customer payments (wasooli, cash)', $summary['customer_payments'], '+'],
+        ['Customer payments (cash)', $summary['customer_payments'], '+'],
         ['Cash in (manual)',                  $summary['cash_in'],           '+'],
         ['Cash refunds and exchange payouts', $summary['cash_refunds'],      '-'],
         ['Cancelled customer payments',       $summary['payments_reversed'], '-'],

@@ -27,7 +27,7 @@ class SaleService
      * customer handed back, which pays for part of this sale. The customer then only has to
      * pay `total - exchange_credit` in real money.
      *
-     * Credit sales (udhaar): when `paid` is less than what is due, the shortfall is put on the
+     * Credit sales: when `paid` is less than what is due, the shortfall is put on the
      * customer's account. That needs a registered customer (`customer_id`). The shortfall is written
      * to the ledger as a `sale_credit` entry in the same transaction as the sale itself.
      * If the new balance would pass the customer's credit limit the sale is refused, unless the

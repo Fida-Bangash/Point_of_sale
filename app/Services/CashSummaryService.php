@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\DB;
  *
  *   expected = opening
  *            + cash taken for sales            (paid - change, cash sales only)
- *            + customer payments in cash       (wasooli)
+ *            + customer payments in cash
  *            + manual cash in
  *            - cash refunds and exchange payouts
  *            - cancelled cash customer payments
@@ -121,7 +121,7 @@ class CashSummaryService
 
     /**
      * Everything that is NOT physical cash during the session: card, Easypaisa, JazzCash and bank
-     * sales, non-cash customer payments, and the udhaar given. Informational only: it never changes
+     * sales, non-cash customer payments, and the credit given. Informational only: it never changes
      * the expected cash.
      *
      * @return array{

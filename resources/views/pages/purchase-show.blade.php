@@ -49,7 +49,7 @@
 				<button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#purchase-return">Return goods</button>
 				@endif
 				@if($purchase->supplier)
-				<a href="{{ route('suppliers.ledger', $purchase->supplier) }}" class="btn btn-outline-primary">Supplier khata</a>
+				<a href="{{ route('suppliers.ledger', $purchase->supplier) }}" class="btn btn-outline-primary">Supplier account</a>
 				@endif
 				<a href="{{ route('purchases') }}" class="btn btn-outline-secondary">All purchases</a>
 				<button type="button" class="btn btn-outline-secondary" onclick="window.print()">Print</button>
@@ -69,7 +69,7 @@
 				<div class="line"><span>Discount</span><span>- {{ $money($purchase->discount) }}</span></div>
 				<div class="line"><strong>Total</strong><strong>{{ $money($purchase->total) }}</strong></div>
 				<div class="line"><span>Paid now @if($purchase->account)({{ $purchase->account->name }})@endif</span><span>{{ $money($purchase->paid) }}</span></div>
-				<div class="line text-danger"><span>Went on khata</span><span>{{ $money($purchase->due()) }}</span></div>
+				<div class="line text-danger"><span>Went on credit</span><span>{{ $money($purchase->due()) }}</span></div>
 				@if($returned > 0)
 				<div class="line text-success"><span>Goods returned</span><span>- {{ $money($returned) }}</span></div>
 				@endif
@@ -168,7 +168,7 @@
 						<div class="col-md-6">
 							<label class="form-label">Money received back now</label>
 							<input type="number" step="0.01" min="0" name="refund" class="form-control" value="{{ old('refund', '0') }}">
-							<span class="field-note">Leave 0 if the supplier will just take it off your khata.</span>
+							<span class="field-note">Leave 0 if the supplier will just take it off what you owe.</span>
 						</div>
 						<div class="col-md-6">
 							<label class="form-label">Received into</label>

@@ -82,7 +82,7 @@ class SchemeService
     }
 
     /**
-     * The company paid (into an account) or took it off what the shop owes it (supplier khata).
+     * The company paid (into an account) or took it off what the shop owes it (supplier account).
      *
      * @param array{amount:mixed, method:string, money_account_id?:?int, note?:?string, received_on?:?string} $data
      */
@@ -103,7 +103,7 @@ class SchemeService
             if ($data['method'] === 'supplier') {
                 $supplier = $scheme->supplier_id ? Supplier::query()->find($scheme->supplier_id) : null;
                 if (! $supplier) {
-                    throw ValidationException::withMessages(['method' => 'This scheme has no supplier, so it cannot go on a khata. Choose "Money received".']);
+                    throw ValidationException::withMessages(['method' => 'This scheme has no supplier, so it cannot be taken off an account. Choose "Money received".']);
                 }
 
                 $claim = SchemeClaim::create([

@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Http;
 use LogicException;
 use Tests\TestCase;
 
-/** Sales report, company report, the khata, the activity log and the better roles / users screens. */
+/** Sales report, company report, the ledger, the activity log and the better roles / users screens. */
 class ReportsActivityTest extends TestCase
 {
     use RefreshDatabase;
@@ -87,7 +87,7 @@ class ReportsActivityTest extends TestCase
         }
     }
 
-    public function test_the_khata_counts_money_in_and_out_per_week_and_month(): void
+    public function test_the_ledger_counts_money_in_and_out_per_week_and_month(): void
     {
         $sale = $this->sell([['product_id' => $this->cola->id, 'quantity' => 2]], 200);
         $this->sell([['product_id' => $this->rice->id, 'quantity' => 1]], 200);
@@ -110,7 +110,7 @@ class ReportsActivityTest extends TestCase
         }
 
         $this->actingAs($this->user('manager'))->get('/ledger?period=month')->assertOk()
-            ->assertSeeText('Khata (Ledger)')->assertSeeText(now()->format('F Y'));
+            ->assertSeeText('Ledger')->assertSeeText(now()->format('F Y'));
     }
 
     public function test_company_report_shows_the_whole_business(): void

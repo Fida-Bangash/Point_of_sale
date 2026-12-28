@@ -24,7 +24,7 @@
 	@include('partials.credit-report-nav')
 
 	<div class="row g-3 mb-3">
-		<div class="col-md-3 col-6"><div class="stat-card"><h4 class="bal-owes">{{ $m($receivable) }}</h4><p>Total outstanding (udhaar)</p></div></div>
+		<div class="col-md-3 col-6"><div class="stat-card"><h4 class="bal-owes">{{ $m($receivable) }}</h4><p>Total outstanding</p></div></div>
 		<div class="col-md-3 col-6"><div class="stat-card"><h4>{{ $debtors }} <small class="text-muted fs-6">of {{ $customers }}</small></h4><p>Customers who owe money</p></div></div>
 		<div class="col-md-3 col-6"><div class="stat-card"><h4>{{ $m($advances) }}</h4><p>Advances held (shop owes customers)</p></div></div>
 		<div class="col-md-3 col-6"><div class="stat-card"><h4 class="{{ $over_limit ? 'bal-owes' : '' }}">{{ $over_limit }}</h4><p>Customers over their credit limit</p></div></div>

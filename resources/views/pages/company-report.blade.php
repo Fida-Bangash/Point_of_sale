@@ -54,8 +54,8 @@
     <div class="row g-3 mb-3">
         <div class="col-md-3"><div class="rp-stat"><p class="cr-h">Money in accounts</p><div class="cr-big">{{ $shop->money($r['cash_total']) }}</div>
             <p>@foreach($r['accounts'] as $a){{ $a['account']->name }} {{ $shop->money($a['balance']) }}@if(! $loop->last) · @endif @endforeach</p></div></div>
-        <div class="col-md-3"><div class="rp-stat"><p class="cr-h">Customers owe you</p><div class="cr-big">{{ $shop->money($r['receivable']) }}</div><p>{{ $r['debtors'] }} customers on udhaar</p></div></div>
-        <div class="col-md-3"><div class="rp-stat"><p class="cr-h">You owe suppliers</p><div class="cr-big">{{ $shop->money($r['payable']) }}</div><p>supplier khata</p></div></div>
+        <div class="col-md-3"><div class="rp-stat"><p class="cr-h">Customers owe you</p><div class="cr-big">{{ $shop->money($r['receivable']) }}</div><p>{{ $r['debtors'] }} customers on credit</p></div></div>
+        <div class="col-md-3"><div class="rp-stat"><p class="cr-h">You owe suppliers</p><div class="cr-big">{{ $shop->money($r['payable']) }}</div><p>supplier accounts</p></div></div>
         <div class="col-md-3"><div class="rp-stat"><p class="cr-h">Stock value</p><div class="cr-big">{{ $shop->money($r['stock']['cost']) }}</div>
             <p>at cost · {{ $shop->money($r['stock']['retail']) }} at sale price · {{ $r['stock']['low'] }} low, {{ $r['stock']['out'] }} out</p></div></div>
     </div>
@@ -80,12 +80,12 @@
                 <h5 class="mb-2">Money in and out</h5>
                 <table class="table table-sm mb-0"><tbody>
                     <tr><td>Received for sales</td><td class="text-end rp-good">{{ $shop->money($r['ledger']['sales_received']) }}</td></tr>
-                    <tr><td>Customer payments (wasooli)</td><td class="text-end rp-good">{{ $shop->money($r['ledger']['wasooli']) }}</td></tr>
+                    <tr><td>Customer payments</td><td class="text-end rp-good">{{ $shop->money($r['ledger']['collected']) }}</td></tr>
                     <tr><td>Paid to suppliers</td><td class="text-end rp-bad">{{ $shop->money($r['ledger']['supplier_paid']) }}</td></tr>
                     <tr><td>Expenses</td><td class="text-end rp-bad">{{ $shop->money($r['ledger']['expenses']) }}</td></tr>
                     <tr><td>Refunds to customers</td><td class="text-end rp-bad">{{ $shop->money($r['ledger']['refunds_paid']) }}</td></tr>
                     <tr class="fw-bold"><td>Net money flow</td><td class="text-end {{ $r['ledger']['net'] < 0 ? 'rp-bad' : 'rp-good' }}">{{ $shop->money($r['ledger']['net']) }}</td></tr>
-                    <tr><td class="text-muted">Udhaar given on sales</td><td class="text-end text-muted">{{ $shop->money($r['ledger']['udhaar']) }}</td></tr>
+                    <tr><td class="text-muted">Credit given on sales</td><td class="text-end text-muted">{{ $shop->money($r['ledger']['credit_given']) }}</td></tr>
                 </tbody></table>
             </div></div>
 

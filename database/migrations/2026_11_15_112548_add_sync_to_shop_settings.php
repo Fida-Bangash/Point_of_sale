@@ -18,8 +18,8 @@ return new class extends Migration
             $t->string('code', 20)->default('main')->after('uuid');
         });
 
-        // Default row ko uuid do. Queue mein NAHI daalna: khali default row
-        // server ke asli data ko overwrite na kare.
+        // Give the default row a uuid. Do NOT queue it: an empty default row
+        // must not overwrite the real data on the server.
         DB::table('shop_settings')->whereNull('uuid')->update(['uuid' => (string) Str::uuid()]);
 
         Schema::table('shop_settings', function (Blueprint $t) {

@@ -14,7 +14,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-/** Credit / debit notes (khata changes without goods or money) and the cheque register. */
+/** Credit / debit notes (account changes without goods or money) and the cheque register. */
 class NoteChequeService
 {
     public function __construct(

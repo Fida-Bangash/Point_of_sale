@@ -14,8 +14,8 @@ use Illuminate\Validation\ValidationException;
  * The only place that writes to customer_ledger.
  *
  * Sign convention (one rule, used everywhere):
- *   positive amount = the customer owes the shop more (udhaar)
- *   negative amount = the customer paid or was credited (wasooli)
+ *   positive amount = the customer owes the shop more
+ *   negative amount = the customer paid or was credited
  *   balance         = SUM(amount); positive means "customer owes us"
  *
  * Callers pass plain positive amounts; this class applies the sign.
@@ -30,7 +30,7 @@ class LedgerService
         return $customer->currentBalance();
     }
 
-    /** Balance carried over from the old paper khata. Zero creates no entry. */
+    /** Balance carried over from the old paper records. Zero creates no entry. */
     public function openingBalance(Customer $customer, float|int|string $amount, ?int $userId = null): ?CustomerLedger
     {
         $amount = $this->money($amount);
@@ -44,7 +44,7 @@ class LedgerService
         return $this->record($customer, CustomerLedger::TYPE_OPENING, $amount, 'Opening balance', userId: $userId);
     }
 
-    /** Sale on credit (udhaar): increases what the customer owes. */
+    /** Sale on credit: increases what the customer owes. */
     public function charge(
         Customer $customer,
         float|int|string $amount,
@@ -68,7 +68,7 @@ class LedgerService
     }
 
     /**
-     * Payment received (wasooli): decreases what the customer owes.
+     * Payment received: decreases what the customer owes.
      *
      * A payment may be larger than the balance. The balance then goes negative, which means the
      * customer has an advance with the shop. Callers that want to stop an accidental overpayment

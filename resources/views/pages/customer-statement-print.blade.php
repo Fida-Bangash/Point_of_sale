@@ -30,7 +30,7 @@
 ]])
 
 		<table class="b-items">
-			<thead><tr><th>Date</th><th>Entry</th><th class="b-num">Debit (udhaar)</th><th class="b-num">Credit (wasooli)</th><th class="b-num">Balance</th></tr></thead>
+			<thead><tr><th>Date</th><th>Entry</th><th class="b-num">Debit</th><th class="b-num">Credit</th><th class="b-num">Balance</th></tr></thead>
 			<tbody>
 				<tr class="b-strong"><td colspan="4">Opening balance</td><td class="b-num">{{ $m($s['opening']) }}</td></tr>
 				@foreach($s['rows'] as $r)
@@ -51,8 +51,8 @@
 
 		<div class="b-side">
 			<div class="b-row"><span>Opening balance</span><span>{{ $m($s['opening']) }}</span></div>
-			<div class="b-row"><span>Total debit (udhaar)</span><span>+ {{ $m($s['debit_total']) }}</span></div>
-			<div class="b-row"><span>Total credit (wasooli)</span><span>- {{ $m($s['credit_total']) }}</span></div>
+			<div class="b-row"><span>Total debit</span><span>+ {{ $m($s['debit_total']) }}</span></div>
+			<div class="b-row"><span>Total credit</span><span>- {{ $m($s['credit_total']) }}</span></div>
 			<div class="b-row b-total"><span>{{ $s['closing'] < 0 ? 'ADVANCE' : 'BALANCE' }}</span><span>{{ $symbol }} {{ $m($s['closing']) }}</span></div>
 		</div>
 

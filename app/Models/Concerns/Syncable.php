@@ -94,8 +94,8 @@ trait Syncable
     return;
     }
 
-    // Migration ki default rows (jaise Unit "Box") ka uuid server se alag hota hai:
-    // unhe naam se dhoondo aur server ka uuid de do
+    // Default rows made by a migration (such as the Unit "Box") have another uuid on the server:
+    // find them by name and give them the server's uuid
     if (! $m && defined(static::class . '::NATURAL_KEY')) {
         $m = static::query()->where(function ($q) use ($row) {
             foreach (static::NATURAL_KEY as $c) {

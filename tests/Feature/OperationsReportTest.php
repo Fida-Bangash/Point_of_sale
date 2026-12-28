@@ -75,18 +75,18 @@ class OperationsReportTest extends TestCase
 
     // ------------------------------------------------------------------ invoices
 
-    public function test_invoices_show_paid_khata_and_returned_bills_with_totals(): void
+    public function test_invoices_show_paid_credit_and_returned_bills_with_totals(): void
     {
         $customer = Customer::create(['name' => 'Ali Traders', 'phone' => '03009999999', 'credit_limit' => 100000, 'is_active' => true]);
 
         $paid     = $this->sell($this->rice, 2);                                                         // 400 cash
-        $credit   = $this->sell($this->rice, 3, ['customer_id' => $customer->id, 'paid' => 0, 'payment_method' => 'credit']);  // 600 khata
+        $credit   = $this->sell($this->rice, 3, ['customer_id' => $customer->id, 'paid' => 0, 'payment_method' => 'credit']);  // 600 on credit
         $returned = $this->sell($this->oil, 2);                                                          // 400, 1 back
         $this->giveBack($returned, 1);
 
         $page = $this->actingAs($this->admin)->get('/invoice-report')->assertOk();
         $page->assertSee($paid->invoice_no)->assertSee($credit->invoice_no)->assertSee($returned->invoice_no)
-            ->assertSee('Ali Traders')->assertSee('On khata')->assertSee('Partly returned')
+            ->assertSee('Ali Traders')->assertSee('On credit')->assertSee('Partly returned')
             ->assertDontSee('Thomas');   // no theme demo data left
 
         $totals = $page->viewData('totals');
@@ -96,15 +96,15 @@ class OperationsReportTest extends TestCase
         $this->assertEqualsWithDelta(200, $totals['returned'], 0.001);
         $this->assertEqualsWithDelta(1200, $totals['net'], 0.001);
 
-        $khata = $this->actingAs($this->admin)->get('/invoice-report?status=credit')->assertOk();
-        $this->assertSame([$credit->id], collect($khata->viewData('invoices')->items())->pluck('id')->all());
+        $account = $this->actingAs($this->admin)->get('/invoice-report?status=credit')->assertOk();
+        $this->assertSame([$credit->id], collect($account->viewData('invoices')->items())->pluck('id')->all());
 
         $search = $this->actingAs($this->admin)->get('/invoice-report?q=' . urlencode($paid->invoice_no))->assertOk();
         $this->assertSame([$paid->id], collect($search->viewData('invoices')->items())->pluck('id')->all());
 
         $csv = $this->actingAs($this->admin)->get('/invoice-report.csv')->assertOk()->streamedContent();
         $this->assertStringContainsString($credit->invoice_no, $csv);
-        $this->assertStringContainsString('On khata', $csv);
+        $this->assertStringContainsString('On credit', $csv);
     }
 
     // ------------------------------------------------------------------ tax

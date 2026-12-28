@@ -73,7 +73,7 @@
             @endforelse
             </tbody>
         </table></div>
-        <small class="text-muted">Purchases, payments, returns and refunds are for the dates chosen. "Balance today" is the whole khata, whatever the dates.</small>
+        <small class="text-muted">Purchases, payments, returns and refunds are for the dates chosen. "Balance today" is the whole account, whatever the dates.</small>
     </div></div>
 </div></div>
 @endsection

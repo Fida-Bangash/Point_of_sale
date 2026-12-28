@@ -21,7 +21,7 @@ use Illuminate\Validation\ValidationException;
  *
  *   balance = opening balance
  *           + sales taken with the account's payment methods        (paid - change)
- *           + customer payments (wasooli) taken with those methods
+ *           + customer payments taken with those methods
  *           - cancelled customer payments
  *           - refunds paid out with those methods
  *           + cash drawer in / out                                  (the cash account only)
@@ -372,7 +372,7 @@ class AccountService
             'user_id'          => $userId,
             'type'             => $amount < 0 ? AccountEntry::SUPPLIER_PAYMENT : AccountEntry::SUPPLIER_REFUND,
             'amount'           => $amount < 0 ? -round($cents / 100, 2) : round($cents / 100, 2),
-            'transfer_uuid'    => $ledgerUuid,   // links the money to its line in the supplier's khata
+            'transfer_uuid'    => $ledgerUuid,   // links the money to its line in the supplier's account
             'note'             => $this->limit($note),
             'entry_date'       => now(),
         ]);

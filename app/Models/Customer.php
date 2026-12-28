@@ -95,7 +95,7 @@ class Customer extends Model
     public function reminderText(float $balance, ShopSetting $shop): string
     {
         return sprintf(
-            'Assalam o Alaikum %s, %s mein aap ka %s baqi hai. Meherbani karke jald ada karein. Shukriya.',
+            'Hello %s, your balance at %s is %s. Please pay it as soon as you can. Thank you.',
             $this->name,
             $shop->shop_name ?: 'our shop',
             $shop->money($balance),

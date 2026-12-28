@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 /**
- * Manual correction of a customer's balance (e.g. a mistake in the old paper khata).
+ * Manual correction of a customer's balance (e.g. a mistake in the old paper records).
  * Admin and manager only. The route is protected by role middleware and the check below repeats it,
  * so the rule still holds if the route is ever moved. The ledger entry is written by
  * LedgerService::adjust() inside a database transaction and can only be undone by a reversal.

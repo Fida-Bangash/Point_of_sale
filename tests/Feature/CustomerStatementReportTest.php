@@ -84,7 +84,7 @@ class CustomerStatementReportTest extends TestCase
         $csv = $this->actingAs($cashier)->get("/customers/{$c->id}/statement/csv?from=2026-01-01&to=2026-01-31");
         $csv->assertOk();
         $this->assertStringContainsString('500.00', $csv->streamedContent());
-        $this->assertStringContainsString('Debit (udhaar)', $csv->streamedContent());
+        $this->assertStringContainsString('Debit', $csv->streamedContent());
     }
 
     public function test_bad_date_range_is_rejected(): void
@@ -184,7 +184,7 @@ class CustomerStatementReportTest extends TestCase
     public function test_cashier_cannot_adjust_a_balance_but_manager_can(): void
     {
         $c = $this->customer();
-        $payload = ['direction' => 'increase', 'amount' => '250.50', 'reason' => 'Old khata mistake'];
+        $payload = ['direction' => 'increase', 'amount' => '250.50', 'reason' => 'Old account mistake'];
 
         $this->actingAs($this->user('cashier'))->post("/customers/{$c->id}/adjustments", $payload)->assertForbidden();
         $this->assertSame(0, CustomerLedger::count());

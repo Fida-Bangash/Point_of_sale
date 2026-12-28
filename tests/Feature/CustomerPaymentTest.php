@@ -10,7 +10,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * Step 4: wasooli (receiving, receipt, cancelling customer payments).
+ * Step 4: customer payments (receiving, receipt, cancelling customer payments).
  */
 class CustomerPaymentTest extends TestCase
 {

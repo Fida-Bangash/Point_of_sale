@@ -15,7 +15,7 @@ use Illuminate\Validation\ValidationException;
  *   2. new goods go out     -> SaleService    (stock goes down)
  *   3. the difference       -> the customer pays it, or the shop pays it back
  *
- * Customer accounts (khata): when the original sale belongs to a registered customer, the money
+ * Customer accounts: when the original sale belongs to a registered customer, the money
  * difference does not have to be settled at the counter:
  *   - the customer pays less than he owes -> the rest goes on his account (a `sale_credit` entry,
  *     written by SaleService, which also checks the credit limit);

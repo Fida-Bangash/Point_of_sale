@@ -61,7 +61,7 @@
 						<tbody>
 						@forelse($scheme->claims->sortByDesc('received_at') as $c)
 							<tr><td>{{ $c->received_at->format('d M Y') }}@if($c->note)<small class="d-block text-muted">{{ $c->note }}</small>@endif</td>
-								<td>{{ $c->method === 'account' ? 'Into ' . ($c->account?->name ?? 'account') : 'Off the supplier khata' }}</td>
+								<td>{{ $c->method === 'account' ? 'Into ' . ($c->account?->name ?? 'account') : 'Off the supplier account' }}</td>
 								<td class="text-end">{{ $money($c->amount) }}</td><td>{{ $c->user?->name ?? '-' }}</td></tr>
 						@empty
 							<tr><td colspan="4" class="text-center text-muted">Nothing received yet.</td></tr>

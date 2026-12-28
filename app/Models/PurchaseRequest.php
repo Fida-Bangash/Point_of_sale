@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** A staff member asking for goods ("Rice khatam ho raha hai, 10 bori mangwa lo"). Any PC may write one. */
+/** A staff member asking for goods ("Rice is running out, please order 10 bags"). Any PC may write one. */
 #[Fillable([
     'request_no', 'user_id', 'product_id', 'product_name', 'quantity', 'note', 'status', 'purchase_order_id',
     'handled_by', 'handled_at', 'reply', 'requested_at',

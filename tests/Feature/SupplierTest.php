@@ -12,7 +12,7 @@ use LogicException;
 use RuntimeException;
 use Tests\TestCase;
 
-/** Step 1 of purchases: suppliers, their opening khata, who may do what, and sync. */
+/** Step 1 of purchases: suppliers, their opening balance, who may do what, and sync. */
 class SupplierTest extends TestCase
 {
     use RefreshDatabase;
@@ -35,7 +35,7 @@ class SupplierTest extends TestCase
 
     // ------------------------------------------------------------------ add / edit
 
-    public function test_admin_adds_a_supplier_with_an_opening_balance_as_the_first_khata_line(): void
+    public function test_admin_adds_a_supplier_with_an_opening_balance_as_the_first_ledger_line(): void
     {
         $admin = $this->user('admin');
 
@@ -57,7 +57,7 @@ class SupplierTest extends TestCase
         }
     }
 
-    public function test_no_opening_balance_means_no_khata_line(): void
+    public function test_no_opening_balance_means_no_ledger_line(): void
     {
         $this->actingAs($this->user('admin'))->post(route('suppliers.store'), $this->form(['phone' => '', 'opening_balance' => '']))
             ->assertSessionHasNoErrors();
@@ -109,7 +109,7 @@ class SupplierTest extends TestCase
         $this->assertDatabaseCount('supplier_ledger', 1);
     }
 
-    public function test_khata_lines_can_never_be_edited_or_deleted(): void
+    public function test_ledger_lines_can_never_be_edited_or_deleted(): void
     {
         $supplier = Supplier::create(['name' => 'Ali', 'is_active' => true]);
         $line = SupplierLedger::create([
@@ -118,7 +118,7 @@ class SupplierTest extends TestCase
 
         try {
             $line->update(['amount' => 5]);
-            $this->fail('A khata line was edited.');
+            $this->fail('A ledger line was edited.');
         } catch (LogicException) {
         }
 
@@ -191,7 +191,7 @@ class SupplierTest extends TestCase
 
     // ------------------------------------------------------------------ sync
 
-    public function test_a_supplier_and_its_khata_arrive_from_another_pc(): void
+    public function test_a_supplier_and_its_ledger_arrive_from_another_pc(): void
     {
         $supplierUuid = (string) Str::uuid();
         $lineUuid = (string) Str::uuid();
@@ -206,7 +206,7 @@ class SupplierTest extends TestCase
         // The line arrived before its supplier: it waits instead of being saved without one.
         try {
             SupplierLedger::applyFromServer($line, true);
-            $this->fail('A khata line was saved without its supplier.');
+            $this->fail('A ledger line was saved without its supplier.');
         } catch (RuntimeException $e) {
             $this->assertStringContainsString('Waiting for Supplier', $e->getMessage());
         }
@@ -222,7 +222,7 @@ class SupplierTest extends TestCase
         $this->assertSame('Peshawar', $supplier->city);
         $this->assertSame(3000.0, $supplier->currentBalance());
 
-        // A line that came back changed is ignored: the khata is append-only.
+        // A line that came back changed is ignored: the ledger is append-only.
         SupplierLedger::applyFromServer(array_merge($line, ['amount' => '1.00']), true);
         $this->assertSame(3000.0, $supplier->currentBalance());
 
@@ -231,7 +231,7 @@ class SupplierTest extends TestCase
         $this->assertDatabaseMissing('sync_queue', ['table_name' => 'supplier_ledger']);
     }
 
-    public function test_the_khata_is_pulled_after_its_supplier(): void
+    public function test_the_ledger_is_pulled_after_its_supplier(): void
     {
         $tables = array_keys(SyncService::MODELS);
 

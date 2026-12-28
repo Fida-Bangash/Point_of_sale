@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Supplier khata')
+@section('title', 'Supplier account')
 
 @push('styles')
 <style>
@@ -37,7 +37,7 @@
 		<div class="page-header">
 			<div class="page-title">
 				<h4>{{ $supplier->name }}</h4>
-				<h6>Supplier khata @unless($supplier->is_active) <span class="badge badge-linedanger ms-1">Inactive</span> @endunless</h6>
+				<h6>Supplier account @unless($supplier->is_active) <span class="badge badge-linedanger ms-1">Inactive</span> @endunless</h6>
 			</div>
 			<div class="page-btn d-flex gap-2 d-print-none">
 				@if($canBuy)

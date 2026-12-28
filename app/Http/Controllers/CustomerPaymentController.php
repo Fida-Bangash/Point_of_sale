@@ -12,7 +12,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Step 4: wasooli. Receiving a payment from a customer, printing its receipt, and cancelling it.
+ * Step 4: receiving a payment from a customer, printing its receipt, and cancelling it.
  * All ledger writes go through LedgerService; nothing here edits or deletes a ledger row.
  */
 class CustomerPaymentController extends Controller

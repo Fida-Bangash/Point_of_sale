@@ -30,7 +30,7 @@
 		<div class="page-header">
 			<div class="page-title">
 				<h4>Accounting</h4>
-				<h6>Heads (capital, loans, assets, other income / expenses) and entries. Sales, purchases, khata and expenses are counted by themselves.</h6>
+				<h6>Heads (capital, loans, assets, other income / expenses) and entries. Sales, purchases, credit and expenses are counted by themselves.</h6>
 			</div>
 			<div class="page-btn d-flex gap-2">
 				<a href="{{ route('balance-sheet') }}" class="btn btn-outline-primary">Balance sheet</a>

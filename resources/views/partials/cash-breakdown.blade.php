@@ -7,7 +7,7 @@
             <tr>
                 <th>Cashier</th>
                 <th class="text-end">Sales</th>
-                <th class="text-end">Wasooli</th>
+                <th class="text-end">Payments received</th>
                 <th class="text-end">In</th>
                 <th class="text-end">Refunds</th>
                 <th class="text-end">Cancelled</th>
@@ -34,7 +34,7 @@
 @endif
 
 @if (! empty($payments['sales']) || ! empty($payments['customer_payments']) || $payments['credit_given'] > 0)
-    <h6 class="mt-4">Not in the drawer (card, mobile wallet, bank, udhaar)</h6>
+    <h6 class="mt-4">Not in the drawer (card, mobile wallet, bank, credit)</h6>
     <table class="table table-sm">
         @foreach ($payments['sales'] as $p)
             <tr>
@@ -44,13 +44,13 @@
         @endforeach
         @foreach ($payments['customer_payments'] as $p)
             <tr>
-                <td>Wasooli by {{ $p['label'] }}</td>
+                <td>Payments received by {{ $p['label'] }}</td>
                 <td class="text-end">{{ $shop->money($p['received']) }}</td>
             </tr>
         @endforeach
         @if ($payments['credit_given'] > 0)
             <tr>
-                <td>Udhaar given</td>
+                <td>Credit given</td>
                 <td class="text-end">{{ $shop->money($payments['credit_given']) }}</td>
             </tr>
         @endif

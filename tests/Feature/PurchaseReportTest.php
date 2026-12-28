@@ -151,7 +151,7 @@ class PurchaseReportTest extends TestCase
         $this->assertSame(0, $t['count']);
     }
 
-    public function test_the_supplier_report_shows_every_khata(): void
+    public function test_the_supplier_report_shows_every_supplier(): void
     {
         $this->buy();   // Ali: + 2400 - 1000 = 1400
         $admin = $this->user('admin');

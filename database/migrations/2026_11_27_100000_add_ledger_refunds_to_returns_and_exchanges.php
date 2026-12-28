@@ -10,7 +10,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('sale_returns', function (Blueprint $table) {
-            // Part of the refund that was NOT paid out but taken off the customer's account (khata).
+            // Part of the refund that was NOT paid out but taken off the customer's account.
             $table->decimal('ledger_amount', 12, 2)->default(0)->after('refund_total');
 
             // Part of the refund that paid for new goods in an exchange (the cash difference of an
@@ -24,7 +24,7 @@ return new class extends Migration
         Schema::table('exchanges', function (Blueprint $table) {
             // cash_in / cash_out are now REAL money. These two are the same difference, but settled
             // on the customer's account instead of at the counter.
-            $table->decimal('ledger_in', 12, 2)->default(0)->after('cash_out');   // customer owes more (udhaar)
+            $table->decimal('ledger_in', 12, 2)->default(0)->after('cash_out');   // customer owes more
             $table->decimal('ledger_out', 12, 2)->default(0)->after('ledger_in'); // customer owes less (credit)
         });
     }

@@ -127,7 +127,7 @@ class PurchaseReportService
     }
 
     /**
-     * Every supplier's khata in one table: the all-time balance, what moved in the period, and when
+     * Every supplier's account in one table: the all-time balance, what moved in the period, and when
      * they were last bought from and paid. Biggest debt first.
      */
     public function supplierBalances(string $from, string $to): Collection

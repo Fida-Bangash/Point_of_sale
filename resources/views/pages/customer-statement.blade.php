@@ -44,8 +44,8 @@
 
 	<div class="row g-3 mb-3">
 		<div class="col-md-3 col-6"><div class="stat-card"><h4 class="{{ $cls($s['opening']) }}">{{ $symbol }} {{ $m($s['opening']) }}</h4><p>Opening balance</p></div></div>
-		<div class="col-md-3 col-6"><div class="stat-card"><h4>{{ $symbol }} {{ $m($s['debit_total']) }}</h4><p>Total udhaar (debit)</p></div></div>
-		<div class="col-md-3 col-6"><div class="stat-card"><h4>{{ $symbol }} {{ $m($s['credit_total']) }}</h4><p>Total wasooli (credit)</p></div></div>
+		<div class="col-md-3 col-6"><div class="stat-card"><h4>{{ $symbol }} {{ $m($s['debit_total']) }}</h4><p>Total credit given (debit)</p></div></div>
+		<div class="col-md-3 col-6"><div class="stat-card"><h4>{{ $symbol }} {{ $m($s['credit_total']) }}</h4><p>Total payments received (credit)</p></div></div>
 		<div class="col-md-3 col-6"><div class="stat-card"><h4 class="{{ $cls($s['closing']) }}">{{ $symbol }} {{ $m($s['closing']) }}</h4><p>{{ $s['closing'] < 0 ? 'Closing (advance)' : 'Closing balance' }}</p></div></div>
 	</div>
 

@@ -5,7 +5,7 @@
     $lines = [
         ['Opening balance', $statement['opening']],
         ['Sales received', $statement['sales']],
-        ['Customer payments (wasooli)', $statement['customer_payments']],
+        ['Customer payments', $statement['customer_payments']],
         ['Cancelled customer payments', -$statement['payments_reversed']],
         ['Refunds paid out', -$statement['refunds']],
     ];

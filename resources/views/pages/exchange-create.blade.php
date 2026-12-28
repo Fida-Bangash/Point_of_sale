@@ -168,7 +168,7 @@
 								<input type="number" name="paid" id="paid" class="form-control" min="0" step="0.01"
 									value="{{ old('paid') }}" placeholder="Leave empty if the exact amount was paid">
 								@if($customer)
-								<div class="form-text">If he pays less, the rest is added to {{ $customer->name }}'s account (udhaar).</div>
+								<div class="form-text">If he pays less, the rest is added to {{ $customer->name }}'s account.</div>
 								@if(in_array(auth()->user()->role, ['admin', 'manager'], true))
 								<div class="form-check mt-1">
 									<input class="form-check-input" type="checkbox" name="override_credit_limit" id="override_credit_limit" value="1" @checked(old('override_credit_limit'))>
@@ -182,7 +182,7 @@
 								<label class="form-label" for="refund_to">Pay the difference back as</label>
 								<select name="refund_to" id="refund_to" class="form-select">
 									<option value="cash" @selected(old('refund_to', 'cash') === 'cash')>Cash / selected method</option>
-									<option value="ledger" @selected(old('refund_to') === 'ledger')>Credit to customer account (Khata)</option>
+									<option value="ledger" @selected(old('refund_to') === 'ledger')>Credit to customer account</option>
 								</select>
 								<div class="form-text">If this bill was bought on credit, the unpaid part always goes to his account.</div>
 							</div>

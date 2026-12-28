@@ -48,7 +48,7 @@
 					<div class="col-lg-3"><label class="form-label">Claim paid by (supplier)</label>
 						<select name="supplier_id" class="form-select"><option value="">— not a supplier —</option>
 							@foreach($suppliers as $x)<option value="{{ $x->id }}" @selected((int) old('supplier_id', $s?->supplier_id) === $x->id)>{{ $x->name }}</option>@endforeach
-						</select><small class="text-muted">Lets a claim be taken off their khata</small></div>
+						</select><small class="text-muted">Lets a claim be taken off their account</small></div>
 					<div class="col-lg-3"><label class="form-label">On</label>
 						<select name="basis" class="form-select">@foreach(\App\Models\CompanyScheme::BASES as $k => $l)<option value="{{ $k }}" @selected(old('basis', $s?->basis ?? 'sale') === $k)>{{ $l }}</option>@endforeach</select></div>
 

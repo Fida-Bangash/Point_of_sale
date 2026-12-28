@@ -48,7 +48,7 @@
 			<div class="add-item d-flex">
 				<div class="page-title">
 					<h4>Customers</h4>
-					<h6>Customer accounts and their khata</h6>
+					<h6>Customer accounts and balances</h6>
 				</div>
 			</div>
 			<ul class="table-top-head">
@@ -78,7 +78,7 @@
 			<div class="col-xl-4 col-sm-6">
 				<div class="cust-stat">
 					<div class="stat-icon stat-owed"><i data-feather="trending-up"></i></div>
-					<div><h3>{{ $symbol }} {{ number_format($totalOwed, 2) }}</h3><p>Total udhaar outstanding</p></div>
+					<div><h3>{{ $symbol }} {{ number_format($totalOwed, 2) }}</h3><p>Total credit outstanding</p></div>
 				</div>
 			</div>
 			<div class="col-xl-4 col-sm-6">
@@ -240,7 +240,7 @@
 										<label>Opening balance ({{ $symbol }})</label>
 										<input type="number" name="opening_balance" class="form-control" min="0" step="0.01"
 											placeholder="0.00" value="{{ $addOld ? old('opening_balance') : '' }}">
-										<span class="field-note">Amount the customer already owes from your old khata.</span>
+										<span class="field-note">Amount the customer already owes from your old records.</span>
 									</div>
 								</div>
 								@if($canSetLimit)

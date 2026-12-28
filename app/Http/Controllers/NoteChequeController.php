@@ -130,7 +130,7 @@ class NoteChequeController extends Controller
 
         $msg = match ($cheque->status) {
             Cheque::CLEARED => 'Cheque #' . $cheque->cheque_no . ' cleared and counted' . ($cheque->party === 'customer' ? ' as the customer\'s payment.' : ($cheque->party === 'supplier' ? ' as a payment to the supplier.' : ' on the bank account.')),
-            Cheque::BOUNCED => 'Cheque #' . $cheque->cheque_no . ' bounced. Nothing was counted; the khata is as it was.',
+            Cheque::BOUNCED => 'Cheque #' . $cheque->cheque_no . ' bounced. Nothing was counted; the balance is as it was.',
             default         => 'Cheque #' . $cheque->cheque_no . ' is now ' . strtolower($cheque->statusLabel()) . '.',
         };
 

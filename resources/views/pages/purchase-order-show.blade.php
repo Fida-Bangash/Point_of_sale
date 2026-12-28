@@ -21,7 +21,7 @@
 	$money  = fn ($v) => $symbol . ' ' . number_format((float) $v, 2);
 	$qty    = fn ($v) => \App\Models\Product::trimNumber($v);
 	// A plain-text copy for WhatsApp / SMS
-	$message = "Assalam o Alaikum " . ($order->supplier?->name ?? '') . ",\n" . ($shop->shop_name ?: 'Our shop') . " order " . $order->order_no . ":\n"
+	$message = "Hello " . ($order->supplier?->name ?? '') . ",\n" . ($shop->shop_name ?: 'Our shop') . " order " . $order->order_no . ":\n"
 		. $order->items->map(fn ($i, $n) => ($n + 1) . '. ' . $i->product_name . ' - ' . $qty($i->quantity))->implode("\n")
 		. ($order->expected_on ? "\nPlease deliver by " . $order->expected_on->format('d M Y') . '.' : '')
 		. ($order->note ? "\n" . $order->note : '') . "\nShukriya";

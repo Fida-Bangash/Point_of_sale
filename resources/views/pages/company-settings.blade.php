@@ -139,7 +139,7 @@
 				<li class="d-flex align-items-center">
 					<div class="logo-info">
 						<h6>Shop Logo</h6>
-						<p>Header aur receipt mein dikhega</p>
+						<p>Shown in the header and on receipts</p>
 					</div>
 					<div class="profile-pic-upload mb-0">
 						<div class="new-employee-field">

@@ -99,7 +99,7 @@ class PurchaseTest extends TestCase
 
     // ------------------------------------------------------------------ step 2: purchase
 
-    public function test_a_purchase_on_credit_adds_stock_updates_rates_and_the_khata(): void
+    public function test_a_purchase_on_credit_adds_stock_updates_rates_and_the_supplier_balance(): void
     {
         $admin = $this->user('admin');
 
@@ -125,7 +125,7 @@ class PurchaseTest extends TestCase
             'product_id' => $this->tea->id, 'type' => StockMovement::PURCHASE, 'quantity' => 20, 'ref_uuid' => $purchase->uuid,
         ]);
 
-        // the whole bill went on the khata, no money moved
+        // the whole bill went on credit, no money moved
         $this->assertSame(2450.0, $this->supplier->currentBalance());
         $this->assertDatabaseCount('account_entries', 0);
 
@@ -215,7 +215,7 @@ class PurchaseTest extends TestCase
 
     // ------------------------------------------------------------------ step 3: payments
 
-    public function test_paying_a_supplier_lowers_the_khata_and_the_account(): void
+    public function test_paying_a_supplier_lowers_the_supplier_balance_and_the_account(): void
     {
         $admin = $this->user('admin');
         $this->setOpening('bank', 3000);
@@ -245,7 +245,7 @@ class PurchaseTest extends TestCase
 
     // ------------------------------------------------------------------ step 3: returns
 
-    public function test_returning_goods_takes_stock_out_and_lowers_the_khata(): void
+    public function test_returning_goods_takes_stock_out_and_lowers_the_supplier_balance(): void
     {
         $admin = $this->user('admin');
         $this->setOpening('bank', 1000);
@@ -267,7 +267,7 @@ class PurchaseTest extends TestCase
         $this->assertSame(26.0, (float) $this->tea->refresh()->quantity);
         $this->assertDatabaseHas('stock_movements', ['type' => StockMovement::PURCHASE_RETURN, 'quantity' => -4, 'ref_uuid' => $return->uuid]);
 
-        // khata: 2205 - 396 returned + 200 handed back = 2009
+        // account: 2205 - 396 returned + 200 handed back = 2009
         $this->assertSame(2009.0, $this->supplier->currentBalance());
         $this->assertSame(1200.0, $this->balance('bank'));
 

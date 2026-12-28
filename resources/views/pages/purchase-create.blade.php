@@ -117,7 +117,7 @@
 						@else
 						<input type="hidden" name="paid" value="0">
 						@endif
-						<div class="row-line"><span>Goes on supplier's khata</span><span id="pc-due" class="text-danger fw-semibold">{{ $symbol }} 0.00</span></div>
+						<div class="row-line"><span>Added to the supplier's account</span><span id="pc-due" class="text-danger fw-semibold">{{ $symbol }} 0.00</span></div>
 						<span class="field-note">Paying from the Till needs an open day. Anything unpaid is added to what you owe the supplier.</span>
 						<button type="submit" class="btn btn-primary w-100 mt-3" @disabled($suppliers->isEmpty())>Save purchase</button>
 					</div>

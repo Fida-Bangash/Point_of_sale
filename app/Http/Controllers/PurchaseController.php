@@ -163,7 +163,7 @@ class PurchaseController extends Controller
             $data['reason'],
         );
 
-        return back()->with('status', 'Return ' . $return->return_no . ' saved. Stock and the supplier\'s khata are updated.');
+        return back()->with('status', 'Return ' . $return->return_no . ' saved. Stock and the supplier\'s account are updated.');
     }
 
     private function canManage(Request $request): bool

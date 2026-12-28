@@ -15,7 +15,7 @@ use Illuminate\Validation\ValidationException;
 /**
  * Basic accounting on top of what the POS already knows.
  *
- * Cash and bank are the money accounts; customers' and suppliers' khata, stock and sales come from
+ * Cash and bank are the money accounts; customers' and suppliers' balances, stock and sales come from
  * the shop's own records. Heads (capital, loans, furniture, other income / expense) and entries
  * (vouchers) cover everything else, and the balance sheet puts it all on one page.
  */
@@ -164,7 +164,7 @@ class AccountingService
 
         $assets = collect([
             ...$money->map(fn ($m) => ['name' => $m['name'] . ' (money account)', 'amount' => $m['amount']]),
-            ['name' => 'Customers owe (udhaar)', 'amount' => round($credit['receivable'] / 100, 2)],
+            ['name' => 'Customers owe', 'amount' => round($credit['receivable'] / 100, 2)],
             ['name' => 'Paid to suppliers in advance', 'amount' => round($advances, 2)],
             ['name' => 'Stock at cost', 'amount' => round($stock, 2)],
             ...$byType('asset')->map(fn ($r) => ['name' => $r->head->name, 'amount' => $r->balance]),

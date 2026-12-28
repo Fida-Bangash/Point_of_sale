@@ -16,7 +16,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * Step 5: returns and exchanges of credit (udhaar) sales.
+ * Step 5: returns and exchanges of credit sales.
  */
 class CreditReturnTest extends TestCase
 {
@@ -84,7 +84,7 @@ class CreditReturnTest extends TestCase
 
         $return = SaleReturn::firstOrFail();
         $this->assertSame(1000.0, (float) $return->refund_total);
-        $this->assertSame(600.0, (float) $return->ledger_amount);   // the unpaid part clears the khata
+        $this->assertSame(600.0, (float) $return->ledger_amount);   // the unpaid part clears the account
         $this->assertSame(400.0, $return->cashAmount());            // only this was really paid
         $this->assertSame(0.0, $this->balance($customer));
 

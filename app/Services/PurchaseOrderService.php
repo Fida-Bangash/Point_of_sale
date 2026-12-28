@@ -16,7 +16,7 @@ use Illuminate\Validation\ValidationException;
 /**
  * Purchase orders, staff purchase requests and the "what to order" list.
  *
- *   request (any PC)  ->  order to a supplier (office PC)  ->  goods arrive = a purchase (stock + khata)
+ *   request (any PC)  ->  order to a supplier (office PC)  ->  goods arrive = a purchase (stock + account)
  */
 class PurchaseOrderService
 {

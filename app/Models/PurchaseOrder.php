@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * What the shop asked a supplier to bring. It changes no stock and no khata: that happens when the
+ * What the shop asked a supplier to bring. It changes no stock and no account: that happens when the
  * goods arrive and are saved as a purchase ("Receive goods"), which also marks the order received.
  */
 #[Fillable(['order_no', 'supplier_id', 'user_id', 'status', 'expected_on', 'total', 'note', 'ordered_at', 'closed_at'])]

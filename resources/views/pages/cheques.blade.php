@@ -24,7 +24,7 @@
 		<div class="page-header">
 			<div class="page-title">
 				<h4>Cheque Register</h4>
-				<h6>Cheques received and issued. Money and khata change only when a cheque clears.</h6>
+				<h6>Cheques received and issued. Money and balances change only when a cheque clears.</h6>
 			</div>
 		</div>
 
@@ -124,7 +124,7 @@
 				</tbody>
 			</table></div>
 			<div class="mt-2">{{ $cheques->links() }}</div>
-			<small class="text-muted">A customer's cheque that clears goes to their khata as a bank payment (into the account that takes bank payments).</small>
+			<small class="text-muted">A customer's cheque that clears goes to their account as a bank payment (into the account that takes bank payments).</small>
 		</div></div>
 	</div>
 </div>

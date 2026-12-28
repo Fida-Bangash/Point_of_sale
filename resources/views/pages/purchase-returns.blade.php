@@ -73,7 +73,7 @@
 
 		<div class="row g-3 mb-3">
 			<div class="col-md-4"><div class="pr-stat"><h3>{{ $returns->count() }}</h3><p>Returns</p></div></div>
-			<div class="col-md-4"><div class="pr-stat"><h3>{{ $money($total) }}</h3><p>Value of goods sent back (off the khata)</p></div></div>
+			<div class="col-md-4"><div class="pr-stat"><h3>{{ $money($total) }}</h3><p>Value of goods sent back (off the account)</p></div></div>
 			<div class="col-md-4"><div class="pr-stat"><h3>{{ $money($refunds) }}</h3><p>Money received back</p></div></div>
 		</div>
 

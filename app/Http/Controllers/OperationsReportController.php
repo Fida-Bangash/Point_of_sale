@@ -95,7 +95,7 @@ class OperationsReportController extends Controller
         ]);
 
         return $this->csv('invoices-' . $f['from'] . '-to-' . $f['to'] . '.csv',
-            ['Invoice', 'Date', 'Customer', 'Cashier', 'Payment', 'Total', 'Received', 'On khata', 'Returned', 'Net', 'Status'], $rows);
+            ['Invoice', 'Date', 'Customer', 'Cashier', 'Payment', 'Total', 'Received', 'On credit', 'Returned', 'Net', 'Status'], $rows);
     }
 
     // ------------------------------------------------------------------ tax

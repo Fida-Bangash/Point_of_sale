@@ -47,7 +47,7 @@ class AppServiceProvider extends ServiceProvider
             try {
                 $view->with('shop', ShopSetting::current());
             } catch (QueryException) {
-                $view->with('shop', null); // migrate abhi nahi chala
+                $view->with('shop', null); // migrations have not run yet
             }
         });
 

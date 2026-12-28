@@ -18,12 +18,12 @@ use Illuminate\Validation\ValidationException;
 /**
  * Buying stock (step 2) and settling with suppliers (step 3).
  *
- *  purchase  -> stock +qty, product purchase price = the new rate (last rate), supplier khata + total,
- *               and the part paid at once: khata - paid, account - paid
- *  payment   -> supplier khata - amount, account - amount
- *  return    -> stock -qty, supplier khata - value; money handed back: khata + refund, account + refund
+ *  purchase  -> stock +qty, product purchase price = the new rate (last rate), supplier balance + total,
+ *               and the part paid at once: supplier balance - paid, money account - paid
+ *  payment   -> supplier balance - amount, money account - amount
+ *  return    -> stock -qty, supplier balance - value; money handed back: supplier balance + refund, money account + refund
  *
- * Everything happens on the office PC: purchases, khata and account entries are office-only in sync.
+ * Everything happens on the office PC: purchases, supplier ledgers and account entries are office-only in sync.
  */
 class PurchaseService
 {
@@ -148,7 +148,7 @@ class PurchaseService
 
     /**
      * Send goods of one purchase back. $quantities: purchase_item_id => quantity to return.
-     * $refund: money the supplier hands back right now (the rest stays as less to pay on the khata).
+     * $refund: money the supplier hands back right now (the rest stays as less to pay on the account).
      */
     public function returnGoods(
         Purchase $purchase,

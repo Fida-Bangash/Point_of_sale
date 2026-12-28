@@ -150,7 +150,7 @@
 								</td>
 								<td class="action-table-data text-center">
 									<div class="edit-delete-action">
-										<a href="{{ route('suppliers.ledger', $supplier) }}" class="me-2 p-2" title="Khata">
+										<a href="{{ route('suppliers.ledger', $supplier) }}" class="me-2 p-2" title="Ledger">
 											<i data-feather="file-text" class="feather-file-text"></i>
 										</a>
 										@if($canManage)
@@ -245,7 +245,7 @@
 										<label>Opening balance ({{ $symbol }})</label>
 										<input type="number" name="opening_balance" class="form-control" min="0" step="0.01"
 											placeholder="0.00" value="{{ $addOld ? old('opening_balance') : '' }}">
-										<span class="field-note">What you already owe this supplier from your old khata.</span>
+										<span class="field-note">What you already owe this supplier from your old records.</span>
 									</div>
 								</div>
 								<div class="col-lg-6">
@@ -344,7 +344,7 @@
 											<option value="1">Active</option>
 											<option value="0">Inactive</option>
 										</select>
-										<span class="field-note">The balance is not changed here; it only moves through the khata.</span>
+										<span class="field-note">The balance is not changed here; it only moves through the ledger.</span>
 									</div>
 								</div>
 								<div class="col-lg-12">

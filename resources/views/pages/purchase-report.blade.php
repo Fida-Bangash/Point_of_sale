@@ -45,7 +45,7 @@
         <div class="col-md-3"><div class="pr-stat"><h3>{{ $shop->money($totals['total']) }}</h3><p>Bought ({{ $totals['count'] }} purchases)</p></div></div>
         <div class="col-md-3"><div class="pr-stat"><h3>{{ $shop->money($totals['returned']) }}</h3><p>Goods returned</p></div></div>
         <div class="col-md-3"><div class="pr-stat"><h3>{{ $shop->money($totals['net']) }}</h3><p>Net purchases</p></div></div>
-        <div class="col-md-3"><div class="pr-stat"><h3>{{ $shop->money($totals['on_credit']) }}</h3><p>Bought on credit (khata)</p></div></div>
+        <div class="col-md-3"><div class="pr-stat"><h3>{{ $shop->money($totals['on_credit']) }}</h3><p>Bought on credit</p></div></div>
     </div>
 
     <div class="card"><div class="card-body">

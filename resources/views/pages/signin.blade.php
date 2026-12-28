@@ -203,10 +203,10 @@
                         <div class="si-panel">
                             <img src="{{ asset('assets/img/smartbiz/brand-mark.svg') }}" alt="" class="si-logo">
                             <h2>Smart<span class="si-gold">Biz</span></h2>
-                            <p>{{ $siShop?->shop_name ? $siShop->shop_name . ' — ' : '' }}billing, stock, khata and accounts in one place, on every counter.</p>
+                            <p>{{ $siShop?->shop_name ? $siShop->shop_name . ' — ' : '' }}billing, stock, credit and accounts in one place, on every counter.</p>
                             <ul>
                                 <li><span class="si-dot">1</span><span>Fast billing<small>Barcode, held bills, receipts in a second</small></span></li>
-                                <li><span class="si-dot">2</span><span>Stock &amp; khata<small>Purchases, expiry, customers and suppliers</small></span></li>
+                                <li><span class="si-dot">2</span><span>Stock &amp; credit<small>Purchases, expiry, customers and suppliers</small></span></li>
                                 <li><span class="si-dot">3</span><span>Works offline<small>Every PC syncs with the office when online</small></span></li>
                             </ul>
                         </div>

@@ -83,7 +83,7 @@
 			<div class="table-responsive"><table class="table">
 				<thead><tr>
 					<th>Date</th><th>Purchase</th><th>Supplier</th><th class="text-end">Items</th>
-					<th class="text-end">Total</th><th class="text-end">Paid</th><th class="text-end">On khata</th><th>By</th><th></th>
+					<th class="text-end">Total</th><th class="text-end">Paid</th><th class="text-end">On credit</th><th>By</th><th></th>
 				</tr></thead>
 				<tbody>
 				@forelse($purchases as $p)
@@ -107,7 +107,7 @@
 				@endforelse
 				</tbody>
 			</table></div>
-			<small class="text-muted">"On khata" is what was left unpaid at the time of the purchase. Later payments are on each supplier's khata.</small>
+			<small class="text-muted">"On credit" is what was left unpaid at the time of the purchase. Later payments are on each supplier's account.</small>
 		</div></div>
 
 	</div>

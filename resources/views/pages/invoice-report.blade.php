@@ -15,7 +15,7 @@
     <div class="page-header">
         <div class="page-title">
             <h4>Invoices</h4>
-            <h6>{{ $from }} to {{ $to }} · every bill with what was paid, put on khata and returned</h6>
+            <h6>{{ $from }} to {{ $to }} · every bill with what was paid, put on credit and returned</h6>
         </div>
         <div class="page-btn d-flex gap-2 d-print-none">
             <a href="{{ route('invoice-report.csv', request()->query()) }}" class="btn btn-outline-secondary">Download Excel (CSV)</a>
@@ -42,7 +42,7 @@
     <div class="row g-3 mb-3">
         <div class="col-md-3"><div class="rp-stat"><h3>{{ $shop->money($totals['total']) }}</h3><p>{{ $totals['bills'] }} invoices</p></div></div>
         <div class="col-md-3"><div class="rp-stat"><h3 class="rp-good">{{ $shop->money($totals['received']) }}</h3><p>Received at the counter</p></div></div>
-        <div class="col-md-3"><div class="rp-stat"><h3 class="{{ $totals['credit'] > 0 ? 'rp-bad' : '' }}">{{ $shop->money($totals['credit']) }}</h3><p>Put on khata · {{ $totals['credit_bills'] }} bills</p></div></div>
+        <div class="col-md-3"><div class="rp-stat"><h3 class="{{ $totals['credit'] > 0 ? 'rp-bad' : '' }}">{{ $shop->money($totals['credit']) }}</h3><p>Put on credit · {{ $totals['credit_bills'] }} bills</p></div></div>
         <div class="col-md-3"><div class="rp-stat"><h3>{{ $shop->money($totals['net']) }}</h3><p>Net after {{ $shop->money($totals['returned']) }} returned</p></div></div>
     </div>
 
@@ -57,7 +57,7 @@
         <table class="table table-sm align-middle mb-0">
             <thead><tr>
                 <th>Invoice</th><th>Date</th><th>Customer</th><th>Payment</th>
-                <th class="text-end">Total</th><th class="text-end">Received</th><th class="text-end">On khata</th>
+                <th class="text-end">Total</th><th class="text-end">Received</th><th class="text-end">On credit</th>
                 <th class="text-end">Returned</th><th>Status</th><th class="d-print-none"></th>
             </tr></thead>
             <tbody>

@@ -47,7 +47,7 @@ class Purchase extends Model
     public function user(): BelongsTo { return $this->belongsTo(User::class); }
     public function account(): BelongsTo { return $this->belongsTo(MoneyAccount::class, 'money_account_id'); }
 
-    /** What was left unpaid at the time of the purchase (it went on the supplier's khata). */
+    /** What was left unpaid at the time of the purchase (it went on the supplier's account). */
     public function due(): float
     {
         return round(max((float) $this->total - (float) $this->paid, 0), 2) + 0.0;

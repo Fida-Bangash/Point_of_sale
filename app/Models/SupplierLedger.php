@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use LogicException;
 
 /**
- * One line of a supplier's khata. Positive amount = the shop owes the supplier more (opening balance,
+ * One line of a supplier's account. Positive amount = the shop owes the supplier more (opening balance,
  * a purchase on credit); negative = the shop owes less (a payment, goods sent back).
  */
 #[Fillable(['supplier_id', 'user_id', 'type', 'amount', 'ref_type', 'ref_uuid', 'note', 'entry_date'])]
@@ -19,13 +19,13 @@ class SupplierLedger extends Model
 
     protected $table = 'supplier_ledger';
 
-    public const TYPE_OPENING  = 'opening';    // + what the shop already owed from the old khata
+    public const TYPE_OPENING  = 'opening';    // + what the shop already owed from the old records
     public const TYPE_PURCHASE = 'purchase';   // + goods bought
     public const TYPE_PAYMENT  = 'payment';    // - money paid to the supplier
     public const TYPE_RETURN   = 'return';     // - goods sent back
     public const TYPE_REFUND   = 'refund';     // + money the supplier handed back for returned goods
     public const TYPE_NOTE     = 'note';       // +/- a credit or debit note
-    public const TYPE_SCHEME   = 'scheme';     // - a company scheme claim taken off the khata
+    public const TYPE_SCHEME   = 'scheme';     // - a company scheme claim taken off the account
 
     public const TYPES = [
         self::TYPE_OPENING  => 'Opening balance',

@@ -17,8 +17,8 @@ return new class extends Migration
 
             $table->string('type', 30)->index();
 
-            // Signed amount: positive = customer owes more (udhaar),
-            // negative = customer paid / was credited (wasooli).
+            // Signed amount: positive = customer owes more,
+            // negative = customer paid / was credited.
             $table->decimal('amount', 12, 2);
 
             // Points at the entry this one cancels. UNIQUE = an entry can be reversed only once.

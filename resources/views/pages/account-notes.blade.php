@@ -16,7 +16,7 @@
 		<div class="page-header">
 			<div class="page-title">
 				<h4>Credit / Debit Notes</h4>
-				<h6>Change a khata without goods or money: a price difference, short supply, a goodwill allowance, a missed charge</h6>
+				<h6>Change an account balance without goods or money: a price difference, short supply, a goodwill allowance, a missed charge</h6>
 			</div>
 		</div>
 

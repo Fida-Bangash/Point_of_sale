@@ -110,7 +110,7 @@
 								<option value="{{ $key }}" @selected(old('refund_method', $defaultMethod) === $key)>{{ $label }}</option>
 								@endforeach
 								@if($customer)
-								<option value="ledger" @selected(old('refund_method', $defaultMethod) === 'ledger')>Customer account (Khata)</option>
+								<option value="ledger" @selected(old('refund_method', $defaultMethod) === 'ledger')>Customer account</option>
 								@endif
 							</select>
 							@if($customer)

@@ -16,7 +16,7 @@ use Illuminate\Validation\ValidationException;
 
 class ReturnService
 {
-    /** Refund method: take the money off the customer's account (khata) instead of paying it out. */
+    /** Refund method: take the money off the customer's account instead of paying it out. */
     public const REFUND_LEDGER = 'ledger';
 
     public function __construct(private readonly LedgerService $ledger)
@@ -34,7 +34,7 @@ class ReturnService
      *    price minus its share of the bill discount), never today's price;
      *  - stock goes up only for lines flagged "restock" and whose product still exists.
      *
-     * Credit sales (udhaar): a customer who bought on credit has not paid for everything, so not
+     * Credit sales: a customer who bought on credit has not paid for everything, so not
      * everything can be handed back as cash. The refund is split in two:
      *   - `ledger`: taken off the customer's account (a `return_credit` ledger entry), and
      *   - cash (or any normal method): only up to what the customer really paid for the sale.

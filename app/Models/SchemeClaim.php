@@ -8,13 +8,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use LogicException;
 
-/** Money (or khata credit) received from a company for a scheme. Written once. */
+/** Money (or account credit) received from a company for a scheme. Written once. */
 #[Fillable(['company_scheme_id', 'amount', 'method', 'money_account_id', 'user_id', 'note', 'received_at'])]
 class SchemeClaim extends Model
 {
     use Syncable;
 
-    public const METHODS = ['account' => 'Money received', 'supplier' => 'Less to pay on the khata'];
+    public const METHODS = ['account' => 'Money received', 'supplier' => 'Less to pay on the account'];
 
     public const APPEND_ONLY = true;
 

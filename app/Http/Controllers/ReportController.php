@@ -13,7 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
-/** Sales report, company report and the weekly / monthly khata. */
+/** Sales report, company report and the weekly / monthly ledger. */
 class ReportController extends Controller
 {
     public function __construct(private readonly ReportService $reports)
@@ -71,7 +71,7 @@ class ReportController extends Controller
         $f      = $this->filters($request);
         $period = $request->validate(['period' => ['nullable', Rule::in(array_keys(ReportService::PERIODS))]])['period'] ?? 'week';
 
-        // A weekly or monthly khata starts at the beginning of its first week / month
+        // A weekly or monthly ledger starts at the beginning of its first week / month
         if (! $request->filled('from')) {
             $f['from'] = match ($period) {
                 'month' => now()->startOfYear()->toDateString(),

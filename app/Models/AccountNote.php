@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use LogicException;
 
 /**
- * A credit or debit note. It changes a khata without goods or money moving:
+ * A credit or debit note. It changes an account without goods or money moving:
  *  customer credit note: the customer owes less (price difference, damaged item kept, goodwill)
  *  customer debit note:  the customer owes more (a charge missed on a bill)
  *  supplier debit note:  the shop owes the supplier less (short supply, rate difference)
@@ -64,7 +64,7 @@ class AccountNote extends Model
         return $this->kind === 'credit' ? 'CREDIT NOTE' : 'DEBIT NOTE';
     }
 
-    /** What it does to the khata, in plain words. */
+    /** What it does to the account, in plain words. */
     public function effectText(): string
     {
         return match ($this->party . '.' . $this->kind) {

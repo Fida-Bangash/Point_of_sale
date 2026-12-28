@@ -50,14 +50,14 @@ return [
             'customers.manage'         => 'Add and edit customers',
             'customers.set_limit'      => 'Set a customer\'s credit limit',
             'credit.override_limit'    => 'Sell past a customer\'s credit limit',
-            'customers.payment.create' => 'Receive customer payments (wasooli)',
+            'customers.payment.create' => 'Receive customer payments',
             'customers.payment.cancel' => 'Cancel a customer payment',
             'customers.adjust'         => 'Adjust a customer balance by hand',
             'customers.statement'      => 'View / print customer statements',
             'customers.reports'        => 'Credit reports (debtors, aging, collections)',
         ],
         'Suppliers & purchases' => [
-            'suppliers.view'   => 'View suppliers and their khata',
+            'suppliers.view'   => 'View suppliers and their ledger',
             'suppliers.manage' => 'Add and edit suppliers',
             'suppliers.pay'    => 'Pay suppliers and take refunds (money from the accounts)',
             'purchases.view'   => 'View purchases and purchase returns',
@@ -156,7 +156,7 @@ return [
         ],
 
         // A cashier sells, looks at sales, quotations and customers, and runs the cash drawer.
-        // Taking customer payments (wasooli) and editing customers or quotations is for the office.
+        // Taking customer payments and editing customers or quotations is for the office.
         'cashier' => [
             'pos.use',
             'sales.view',

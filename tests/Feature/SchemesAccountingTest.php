@@ -258,9 +258,9 @@ class SchemesAccountingTest extends TestCase
 
     // ------------------------------------------------------------------ notes
 
-    public function test_credit_and_debit_notes_change_the_khata(): void
+    public function test_credit_and_debit_notes_change_the_ledger(): void
     {
-        app(LedgerService::class)->adjust($this->customer, 1000, 'Old udhaar');
+        app(LedgerService::class)->adjust($this->customer, 1000, 'Old credit');
         SupplierLedger::create(['supplier_id' => $this->supplier->id, 'type' => SupplierLedger::TYPE_OPENING, 'amount' => 5000, 'entry_date' => now()]);
 
         $service = app(NoteChequeService::class);
@@ -283,7 +283,7 @@ class SchemesAccountingTest extends TestCase
 
     public function test_customer_cheque_counts_only_when_it_clears(): void
     {
-        app(LedgerService::class)->adjust($this->customer, 3000, 'Udhaar');
+        app(LedgerService::class)->adjust($this->customer, 3000, 'Credit');
         $service = app(NoteChequeService::class);
         $bankBefore = $this->balance('bank');
 

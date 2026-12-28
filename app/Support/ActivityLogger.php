@@ -64,7 +64,7 @@ class ActivityLogger
         \App\Models\Cheque::class        => ['cheque', ['created', 'updated'], 'cheque_no'],
         StockAdjustment::class => ['stock adjustment', ['created'], 'adjustment_no'],
         AccountEntry::class    => ['money entry', ['created'], null],
-        CustomerLedger::class  => ['customer khata', ['created'], null],
+        CustomerLedger::class  => ['customer ledger', ['created'], null],
         CashSession::class     => ['cash drawer', ['created', 'updated'], null],
     ];
 

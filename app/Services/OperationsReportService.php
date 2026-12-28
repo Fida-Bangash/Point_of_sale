@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Four everyday books of the shop:
- *  - invoices:        every bill with what was paid, what went on khata and what came back
+ *  - invoices:        every bill with what was paid, what went on credit and what came back
  *  - tax:             the tax charged on the bills, less the tax given back on returns
  *  - purchase orders: what was ordered from suppliers, what has arrived and what is still due
  *  - stock movements: every + / - of a product's stock with the reason and the balance after it
@@ -38,7 +38,7 @@ class OperationsReportService
 
     public const INVOICE_STATUSES = [
         'paid'     => 'Paid in full',
-        'credit'   => 'On khata (udhaar)',
+        'credit'   => 'On credit',
         'returned' => 'Returned / partly returned',
     ];
 
@@ -100,15 +100,15 @@ class OperationsReportService
         ];
     }
 
-    /** "Paid", "On khata", "Returned" ... for one invoice row. @return array{0:string, 1:string} label, badge class */
+    /** "Paid", "On credit", "Returned" ... for one invoice row. @return array{0:string, 1:string} label, badge class */
     public function invoiceState(Sale $sale): array
     {
         return match (true) {
             $sale->status === Sale::STATUS_RETURNED           => ['Returned', 'bg-danger'],
             $sale->status === Sale::STATUS_PARTIALLY_RETURNED => ['Partly returned', 'bg-warning'],
             (float) $sale->credit_amount > 0 && round((float) $sale->paid - (float) $sale->change_amount, 2) > 0
-                                                              => ['Part on khata', 'bg-info'],
-            (float) $sale->credit_amount > 0                  => ['On khata', 'bg-info'],
+                                                              => ['Part on credit', 'bg-info'],
+            (float) $sale->credit_amount > 0                  => ['On credit', 'bg-info'],
             default                                           => ['Paid', 'bg-success'],
         };
     }
