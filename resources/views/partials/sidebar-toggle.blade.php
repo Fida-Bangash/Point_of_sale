@@ -1,5 +1,6 @@
 {{--
-    The collapse arrow (#toggle_btn) decides alone whether the sidebar is open or collapsed.
+    Every page opens with the sidebar open, only the POS page (body class in pages/pos) with it collapsed.
+    On the open page the collapse arrow (#toggle_btn) decides alone; it is not remembered for the next page.
     The theme (assets/js/script.js) opened a collapsed sidebar again as soon as the mouse came over it
     ("expand-menu"), so a collapsed sidebar kept popping open. Here that hover-open is switched off:
     a collapsed sidebar stays collapsed (icons only, each with its name as a tooltip) until the arrow is pressed.

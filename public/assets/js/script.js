@@ -515,7 +515,6 @@ $(document).ready(function(){
 			$('body').removeClass('mini-sidebar');
 			$(this).addClass('active');
 			$('.subdrop + ul');
-			localStorage.setItem('screenModeNightTokenState', 'night');
 			setTimeout(function() {
 				$("body").removeClass("mini-sidebar");
 				$(".header-left").addClass("active");
@@ -524,7 +523,6 @@ $(document).ready(function(){
 			$('body').addClass('mini-sidebar');
 			$(this).removeClass('active');
 			$('.subdrop + ul');
-			localStorage.removeItem('screenModeNightTokenState', 'night');
 			setTimeout(function() {
 				$("body").addClass("mini-sidebar");
 				$(".header-left").removeClass("active");
@@ -560,12 +558,8 @@ $(document).ready(function(){
 	
 
 
-	if (localStorage.getItem('screenModeNightTokenState') == 'night') {
-		setTimeout(function() {
-			$("body").removeClass("mini-sidebar");
-			$(".header-left").addClass("active");
-		}, 100);
-	}
+	// The arrow is not remembered: every page decides itself (the POS page starts collapsed, all others open).
+	// Remembering it opened the sidebar on the POS page as well.
 
 	var myDiv = document.querySelector('.sticky-sidebar-one');
 
