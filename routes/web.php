@@ -108,6 +108,15 @@ Route::middleware('auth')->group(function () use ($pages)
     'notification',
     ]);
 
+    // The envelope and the bell in the header: open to everyone, each person sees only their own
+    Route::get('/messages', [\App\Http\Controllers\MessageController::class, 'index'])->name('messages');
+    Route::post('/messages', [\App\Http\Controllers\MessageController::class, 'store'])->middleware('throttle:60,1')->name('messages.store');
+    Route::get('/messages/new', [\App\Http\Controllers\MessageController::class, 'fresh'])->name('messages.fresh');
+    Route::get('/notifications', [\App\Http\Controllers\NotificationController::class, 'index'])->name('notifications');
+    Route::get('/notifications/header', [\App\Http\Controllers\NotificationController::class, 'header'])->name('notifications.header');
+    Route::post('/notifications/read', [\App\Http\Controllers\NotificationController::class, 'readAll'])->name('notifications.read');
+    Route::get('/notifications/open/{key}', [\App\Http\Controllers\NotificationController::class, 'open'])->name('notifications.open');
+
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');

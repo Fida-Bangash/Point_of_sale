@@ -103,6 +103,7 @@
             sync();
         }
 
+        window.syncNow = sync;   // the Messages page: a message leaves straight away
         async function sync() {
             if (busy || !navigator.onLine) return;
             busy = true;
@@ -120,6 +121,7 @@
             } catch (e) {}
             busy = false;
             checkProblems();
+            window.refreshHeaderAlerts && window.refreshHeaderAlerts();
         }
 
         // Warning bar: shows every user (cashier too) when something from the shop could not be saved here.

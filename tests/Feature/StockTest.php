@@ -54,6 +54,8 @@ class StockTest extends TestCase
 
     public function test_the_stock_report_shows_quantity_and_value(): void
     {
+        // The bell in the header names low products too; here only the report's own rows count
+        $this->mock(\App\Services\NotificationService::class)->shouldReceive('for')->andReturn([]);
         $admin = $this->user('admin');
 
         // value at cost: tea 10 x 100 + rice 3 x 200 = 1600; at selling price 10 x 150 + 3 x 260 = 2280

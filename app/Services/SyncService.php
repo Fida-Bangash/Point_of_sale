@@ -78,6 +78,7 @@ class SyncService
         'cheques'               => \App\Models\Cheque::class,
         'activity_logs'         => \App\Models\ActivityLog::class,
         'held_bill_records'     => \App\Models\HeldBillRecord::class,
+        'staff_messages'        => \App\Models\StaffMessage::class,
     ];
 
     public const IMAGE_COLUMNS = ['products' => 'image', 'shop_settings' => 'logo'];

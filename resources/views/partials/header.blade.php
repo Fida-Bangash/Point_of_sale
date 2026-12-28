@@ -113,112 +113,51 @@
 						<i data-feather="maximize"></i>
 					</a>
 				</li>
+				<!-- Messages -->
 				<li class="nav-item nav-item-box">
-					<a href="{{ url('/email') }}">
+					<a href="{{ route('messages') }}" title="Messages" aria-label="Messages">
 						<i data-feather="mail"></i>
-						<span class="badge rounded-pill">1</span>
+						<span class="badge rounded-pill" id="badge-messages" @if(! $unreadMessages) hidden @endif>{{ $unreadMessages > 99 ? '99+' : $unreadMessages }}</span>
 					</a>
 				</li>
 				<!-- Notifications -->
+				@php $unreadNotifications = count(array_filter($notifications, fn ($n) => $n['unread'])); @endphp
 				<li class="nav-item dropdown nav-item-box">
-					<a href="javascript:void(0);" class="dropdown-toggle nav-link" data-bs-toggle="dropdown">
-						<i data-feather="bell"></i><span class="badge rounded-pill">2</span>
+					<a href="#" role="button" class="dropdown-toggle nav-link" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" title="Notifications" aria-label="Notifications">
+						<i data-feather="bell"></i>
+						<span class="badge rounded-pill" id="badge-notifications" @if(! $unreadNotifications) hidden @endif>{{ $unreadNotifications > 99 ? '99+' : $unreadNotifications }}</span>
 					</a>
-					<div class="dropdown-menu notifications">
+					<div class="dropdown-menu dropdown-menu-end notifications" id="noti-menu">
 						<div class="topnav-dropdown-header">
 							<span class="notification-title">Notifications</span>
-							<a href="javascript:void(0)" class="clear-noti"> Clear All </a>
+							<button type="button" class="clear-noti" id="noti-read-all" @if(! $unreadNotifications) hidden @endif>Mark all as read</button>
 						</div>
-						<div class="noti-content">
-							<ul class="notification-list">
-								<li class="notification-message">
-									<a href="{{ url('/activities') }}">
-										<div class="media d-flex">
-											<span class="avatar flex-shrink-0">
-												<img alt="" src="{{ asset('assets/img/profiles/avatar-02.jpg') }}">
-											</span>
-											<div class="media-body flex-grow-1">
-												<p class="noti-details"><span class="noti-title">John Doe</span> added
-													new task <span class="noti-title">Patient appointment booking</span>
-												</p>
-												<p class="noti-time"><span class="notification-time">4 mins ago</span>
-												</p>
-											</div>
-										</div>
-									</a>
-								</li>
-								<li class="notification-message">
-									<a href="{{ url('/activities') }}">
-										<div class="media d-flex">
-											<span class="avatar flex-shrink-0">
-												<img alt="" src="{{ asset('assets/img/profiles/avatar-03.jpg') }}">
-											</span>
-											<div class="media-body flex-grow-1">
-												<p class="noti-details"><span class="noti-title">Tarah Shropshire</span>
-													changed the task name <span class="noti-title">Appointment booking
-													with payment gateway</span>
-												</p>
-												<p class="noti-time"><span class="notification-time">6 mins ago</span>
-												</p>
-											</div>
-										</div>
-									</a>
-								</li>
-								<li class="notification-message">
-									<a href="{{ url('/activities') }}">
-										<div class="media d-flex">
-											<span class="avatar flex-shrink-0">
-												<img alt="" src="{{ asset('assets/img/profiles/avatar-06.jpg') }}">
-											</span>
-											<div class="media-body flex-grow-1">
-												<p class="noti-details"><span class="noti-title">Misty Tison</span>
-													added <span class="noti-title">Domenic Houston</span> and <span
-													class="noti-title">Claire Mapes</span> to project <span
-													class="noti-title">Doctor available module</span>
-												</p>
-												<p class="noti-time"><span class="notification-time">8 mins ago</span>
-												</p>
-											</div>
-										</div>
-									</a>
-								</li>
-								<li class="notification-message">
-									<a href="{{ url('/activities') }}">
-										<div class="media d-flex">
-											<span class="avatar flex-shrink-0">
-												<img alt="" src="{{ asset('assets/img/profiles/avatar-17.jpg') }}">
-											</span>
-											<div class="media-body flex-grow-1">
-												<p class="noti-details"><span class="noti-title">Rolland Webber</span>
-													completed task <span class="noti-title">Patient and Doctor video conferencing</span>
-												</p>
-												<p class="noti-time"><span class="notification-time">12 mins ago</span></p>
-											</div>
-										</div>
-									</a>
-								</li>
-								<li class="notification-message">
-									<a href="{{ url('/activities') }}">
-										<div class="media d-flex">
-											<span class="avatar flex-shrink-0">
-												<img alt="" src="{{ asset('assets/img/profiles/avatar-13.jpg') }}">
-											</span>
-											<div class="media-body flex-grow-1">
-												<p class="noti-details"><span class="noti-title">Bernardo Galaviz</span>
-													added new task <span class="noti-title">Private chat module</span>
-												</p>
-												<p class="noti-time"><span class="notification-time">2 days ago</span></p>
-											</div>
-										</div>
-									</a>
-								</li>
-							</ul>
-						</div>
-						<div class="topnav-dropdown-footer">
-							<a href="{{ url('/activities') }}">View all Notifications</a>
-						</div>
+						<div class="noti-content"><ul class="notification-list" id="noti-list">@include('partials.notification-list', ['items' => array_slice($notifications, 0, 8)])</ul></div>
+						<div class="topnav-dropdown-footer"><a href="{{ route('notifications') }}">View all notifications</a></div>
 					</div>
 				</li>
+				<script>
+				// Fresh numbers and list: called after every sync (layouts/app)
+				window.refreshHeaderAlerts = async function () {
+					function badge(id, n) { var b = document.getElementById(id); b.textContent = n > 99 ? '99+' : n; b.hidden = !n; }
+					try {
+						var res = await fetch('{{ route('notifications.header') }}', { headers: { Accept: 'application/json' } });
+						if (!res.ok) return;
+						var data = await res.json();
+						badge('badge-messages', data.messages);
+						badge('badge-notifications', data.notifications);
+						document.getElementById('noti-read-all').hidden = !data.notifications;
+						document.getElementById('noti-list').innerHTML = data.html;
+						if (window.feather) feather.replace();
+					} catch (e) {}
+				};
+				document.getElementById('noti-read-all').addEventListener('click', async function () {
+					try {
+						await fetch('{{ route('notifications.read') }}', { method: 'POST', headers: { Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content } });
+					} catch (e) {}
+					window.refreshHeaderAlerts();
+				});
+				</script>
 				<!-- /Notifications -->
 
 				@include('partials.theme-panel')
@@ -269,6 +208,8 @@
 			<div class="dropdown mobile-user-menu">
 				<a href="javascript:void(0);" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa fa-ellipsis-v"></i></a>
 				<div class="dropdown-menu dropdown-menu-right">
+					<a class="dropdown-item" href="{{ route('messages') }}">Messages</a>
+					<a class="dropdown-item" href="{{ route('notifications') }}">Notifications</a>
 					<a class="dropdown-item" href="{{ url('/profile') }}">My Profile</a>
 					<a class="dropdown-item" href="{{ url('/profile') }}">Settings</a>
 					@if (auth()->user()->role !== 'super_admin')

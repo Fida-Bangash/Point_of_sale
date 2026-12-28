@@ -51,6 +51,19 @@ class AppServiceProvider extends ServiceProvider
             }
         });
 
+        // The envelope and the bell
+        \App\Services\NotificationService::watch();
+        View::composer('partials.header', function ($view) {
+            try {
+                $view->with([
+                    'unreadMessages' => array_sum(app(\App\Services\MessageService::class)->unread(auth()->user())),
+                    'notifications'  => app(\App\Services\NotificationService::class)->for(auth()->user()),
+                ]);
+            } catch (QueryException) {
+                $view->with(['unreadMessages' => 0, 'notifications' => []]);   // migrations have not run yet
+            }
+        });
+
         Event::listen(UpdateAvailable::class, function ($event) {
             Cache::forever('update.status', 'available');
             Cache::forever('update.version', $event->version ?? null);
