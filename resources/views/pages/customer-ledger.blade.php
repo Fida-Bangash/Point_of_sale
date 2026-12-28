@@ -27,12 +27,16 @@
 				</div>
 			</div>
 			<div class="page-btn">
+				@can('customers.payment.create')
 				<a href="#" class="btn btn-added me-2" data-bs-toggle="modal" data-bs-target="#receive-payment">
 					<i data-feather="plus-circle" class="me-2"></i>Receive payment
 				</a>
+				@endcan
+				@can('customers.statement')
 				<a href="{{ route('customers.statement', $customer) }}" class="btn btn-secondary me-2">
 					<i data-feather="printer" class="me-2"></i>Statement
 				</a>
+				@endcan
 				<a href="{{ route('customers') }}" class="btn btn-secondary">
 					<i data-feather="arrow-left" class="me-2"></i>Back to customers
 				</a>
@@ -130,9 +134,11 @@
 								<td>{{ $entry->user?->name ?? '-' }}</td>
 								<td class="text-center">
 									@if($isPayment)
+										@can('customers.payment.create')
 										<a href="{{ route('customers.payments.receipt', [$customer, $entry]) }}" class="me-2" title="Receipt" target="_blank">
 											<i data-feather="printer" class="feather-printer"></i>
 										</a>
+										@endcan
 										@if($canCancel && ! $cancelled)
 										<a href="#" title="Cancel payment" class="text-danger"
 											data-bs-toggle="modal" data-bs-target="#cancel-payment"
@@ -158,6 +164,7 @@
 	</div>
 </div>
 
+@can('customers.payment.create')
 {{-- ===================== Receive payment modal ===================== --}}
 <div class="modal fade" id="receive-payment" tabindex="-1" aria-hidden="true">
 	<div class="modal-dialog modal-dialog-centered">
@@ -221,6 +228,7 @@
 		</div>
 	</div>
 </div>
+@endcan
 
 {{-- ===================== Cancel payment modal (admin only) ===================== --}}
 @if($canCancel)
@@ -255,6 +263,7 @@
 @push('scripts')
 <script>
 	document.addEventListener('DOMContentLoaded', function () {
+		@can('customers.payment.create')
 		var BALANCE = @json((float) $balance);
 		var amount  = document.getElementById('pay-amount');
 		var box     = document.getElementById('pay-advance-box');
@@ -274,6 +283,7 @@
 		}
 		amount.addEventListener('input', syncAdvance);
 		syncAdvance();
+		@endcan
 
 		@if($canCancel)
 		// Cancel icons fill the cancel modal (admin only: the modal is not even rendered for others)
@@ -287,10 +297,12 @@
 		});
 		@endif
 
+		@can('customers.payment.create')
 		// Open the payment form from the customers list (?pay=1) or again after a validation error
 		@if(request()->boolean('pay') || ($errors->any() && old('_form') === 'payment'))
 		new bootstrap.Modal(document.getElementById('receive-payment')).show();
 		@endif
+		@endcan
 	});
 </script>
 @endpush

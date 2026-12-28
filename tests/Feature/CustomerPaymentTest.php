@@ -288,13 +288,14 @@ class CustomerPaymentTest extends TestCase
 
         $this->actingAs($this->user('cashier'))->get("/customers/{$customer->id}/ledger")
             ->assertOk()
-            ->assertSee('Receive payment')
+            ->assertDontSee('Receive payment')   // taking payments is not a cashier's right
             ->assertSee('PAY-')
             ->assertDontSee('data-cancel-payment', false)
             ->assertDontSee('id="cancel-payment"', false);
 
         $this->actingAs($this->user('admin'))->get("/customers/{$customer->id}/ledger")
             ->assertOk()
+            ->assertSee('Receive payment')
             ->assertSee('data-cancel-payment', false)
             ->assertSee('id="cancel-payment"', false);
     }

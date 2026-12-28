@@ -60,9 +60,11 @@
 				</li>
 			</ul>
 			<div class="page-btn">
+				@can('customers.manage')
 				<a href="#" class="btn btn-added" data-bs-toggle="modal" data-bs-target="#add-customer">
 					<i data-feather="plus-circle" class="me-2"></i>Add New Customer
 				</a>
+				@endcan
 			</div>
 		</div>
 
@@ -147,15 +149,20 @@
     											<i data-feather="message-circle" class="feather-message-circle"></i>
   											</a>
 										@endif
+										@can('customers.payment.create')
 										<a href="{{ route('customers.ledger', [$customer, 'pay' => 1]) }}" class="me-2 p-2" title="Receive payment">
 											<i data-feather="dollar-sign" class="feather-dollar-sign"></i>
 										</a>
+										@endcan
+										@can('customers.statement')
 										<a href="{{ route('customers.statement', $customer) }}" class="me-2 p-2" title="Statement">
 											<i data-feather="printer" class="feather-printer"></i>
 										</a>
+										@endcan
 										<a href="{{ route('customers.ledger', $customer) }}" class="me-2 p-2" title="Ledger">
 											<i data-feather="file-text" class="feather-file-text"></i>
 										</a>
+										@can('customers.manage')
 										<a data-bs-toggle="modal" data-bs-target="#edit-customer" title="Edit customer" class="p-2"
 											data-customer-edit data-id="{{ $customer->id }}"
 											data-name="{{ $customer->name }}" data-phone="{{ $customer->phone }}"
@@ -164,6 +171,7 @@
 											data-active="{{ $customer->is_active ? 1 : 0 }}">
 											<i data-feather="edit" class="feather-edit"></i>
 										</a>
+										@endcan
 									</div>
 								</td>
 							</tr>
@@ -177,6 +185,7 @@
 	</div>
 </div>
 
+@can('customers.manage')
 {{-- ===================== Add customer modal ===================== --}}
 <div class="modal fade" id="add-customer" tabindex="-1" aria-hidden="true">
 	<div class="modal-dialog modal-dialog-centered custom-modal-two">
@@ -374,12 +383,14 @@
 		</div>
 	</div>
 </div>
+@endcan
 @endsection
 
 @push('scripts')
 <script src="{{ asset('assets/js/jquery.dataTables.min.js') }}"></script>
 <script src="{{ asset('assets/js/dataTables.bootstrap5.min.js') }}"></script>
 <script src="{{ asset('assets/plugins/select2/js/select2.min.js') }}"></script>
+@can('customers.manage')
 <script>
 	document.addEventListener('DOMContentLoaded', function () {
 		var baseUrl = "{{ url('/customers') }}/";
@@ -433,4 +444,5 @@
 		@endif
 	});
 </script>
+@endcan
 @endpush
