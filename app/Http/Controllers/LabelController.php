@@ -34,7 +34,7 @@ class LabelController extends Controller
         return view('pages.labels', [
             'products'   => Product::query()->with('unit:id,short_name')->where('is_active', true)
                 ->inCategory($f['category_id'] ?? null)
-                ->when($q !== '', fn ($w) => $w->where(fn ($x) => $x->where('name', 'like', "%{$q}%")->orWhere('sku', 'like', "%{$q}%")->orWhere('barcode', $q)))
+                ->when($q !== '', fn ($w) => $w->where(fn ($x) => $x->where('name', 'like', "%{$q}%")->orWhere('sku', 'like', "%{$q}%")->orWhereIn('barcode', \App\Support\Barcode::variants($q))))
                 ->orderBy('name')->get(['id', 'name', 'sku', 'barcode', 'selling_price', 'quantity', 'unit_id']),
             'categories' => Category::choices(),
             'filters'    => ['category_id' => $f['category_id'] ?? null, 'q' => $q, 'type' => $f['type'] ?? 'barcode'],

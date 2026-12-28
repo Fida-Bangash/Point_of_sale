@@ -33,7 +33,8 @@
 		<div class="input-blocks">
 			<label>Barcode</label>
 			<input type="text" name="barcode" class="form-control @error('barcode') is-invalid @enderror" maxlength="100"
-				placeholder="Scan or type" value="{{ old('barcode', $product?->barcode) }}">
+				placeholder="Scan or type" value="{{ old('barcode', $product?->barcode ?? (is_string(request('barcode')) ? request('barcode') : '')) }}" id="prod-barcode">
+			<span class="field-note" id="prod-barcode-note"></span>
 		</div>
 	</div>
 
@@ -152,6 +153,27 @@
 
 @push('scripts')
 <script>
+	// A scan anywhere on this form fills the barcode, and says at once when another product has it
+	document.addEventListener('DOMContentLoaded', function () {
+		var field = document.getElementById('prod-barcode'), note = document.getElementById('prod-barcode-note'), own = @json($product?->id);
+		field.addEventListener('keydown', function (e) { if (e.key === 'Enter') e.preventDefault(); });   // a scanner's Enter must not save the form
+		function check() {
+			var code = field.value.trim();
+			note.textContent = '';
+			if (!code) return Promise.resolve(true);
+			return fetch(@json(route('products.by-code')) + '?' + new URLSearchParams({ code: code }), { headers: { 'Accept': 'application/json' } })
+				.then(function (r) { return r.json(); })
+				.then(function (p) {
+					var free = !(p && p.id) || p.id === own;
+					note.className = 'field-note' + (free ? '' : ' text-danger');
+					note.textContent = free ? '' : '"' + p.name + '" already uses this barcode.';
+					return free;
+				}).catch(function () { return true; });
+		}
+		field.addEventListener('change', check);
+		BarcodeScan.on(function (code) { field.value = code; check().then(BarcodeScan.beep); });
+	});
+
 	// The sub category list follows the chosen category
 	document.addEventListener('DOMContentLoaded', function () {
 		var SUBS = @json($subcategories), cat = document.getElementById('prod-category'), sub = document.getElementById('prod-subcategory');

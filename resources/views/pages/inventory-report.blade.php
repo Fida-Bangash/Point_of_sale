@@ -36,7 +36,7 @@
 			<form method="GET" action="{{ route('inventory-report') }}" class="row g-2 align-items-end">
 				<div class="col-sm-3">
 					<label class="form-label">Search</label>
-					<input type="text" name="q" class="form-control" value="{{ $filters['q'] }}" placeholder="Name, SKU or barcode">
+					<input type="text" name="q" class="form-control" data-scan-search value="{{ $filters['q'] }}" placeholder="Name, SKU or scan a barcode">
 				</div>
 				<div class="col-sm-3">
 					<label class="form-label">Category</label>

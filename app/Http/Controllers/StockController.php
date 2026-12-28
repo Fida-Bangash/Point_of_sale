@@ -94,7 +94,8 @@ class StockController extends Controller
             ->when($f['q'] !== '', fn (Builder $q) => $q->where(fn (Builder $w) => $w
                 ->where('name', 'like', '%' . $f['q'] . '%')
                 ->orWhere('sku', 'like', '%' . $f['q'] . '%')
-                ->orWhere('barcode', 'like', '%' . $f['q'] . '%')))
+                ->orWhere('barcode', 'like', '%' . $f['q'] . '%')
+                ->orWhereIn('barcode', \App\Support\Barcode::variants($f['q']))))
             ->when($f['status'] === 'in', fn (Builder $q) => $q->whereColumn('quantity', '>', 'alert_quantity'))
             ->when($f['status'] === 'low', fn (Builder $q) => $q->where('quantity', '>', 0)->whereColumn('quantity', '<=', 'alert_quantity'))
             ->when($f['status'] === 'out', fn (Builder $q) => $q->where('quantity', '<=', 0))

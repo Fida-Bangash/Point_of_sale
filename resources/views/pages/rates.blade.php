@@ -54,7 +54,7 @@
 				</div>
 				<div class="col-sm-5">
 					<label class="form-label">Search</label>
-					<input type="text" name="q" class="form-control" value="{{ $filters['q'] }}" placeholder="Name, SKU or barcode">
+					<input type="text" name="q" class="form-control" data-scan-search value="{{ $filters['q'] }}" placeholder="Name, SKU or scan a barcode">
 				</div>
 				<div class="col-sm-3">
 					<button type="submit" class="btn btn-primary w-100">Show</button>

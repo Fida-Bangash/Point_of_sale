@@ -12,6 +12,10 @@ use App\Models\Product;
 use App\Models\Sale;
 use App\Models\ShopSetting;
 use App\Services\SaleService;
+use App\Models\Subcategory;
+use App\Models\Unit;
+use App\Support\DeviceIdentity;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -35,6 +39,9 @@ class PosController extends Controller
                 'category_id' => $r->category_id, 'subcategory_id' => $r->subcategory_id, 'product_id' => $r->product_id, 'min_quantity' => (float) $r->min_quantity,
             ])->values(),
             'tax'          => array_combine(['name', 'rate', 'mode'], ShopSetting::current()->tax()),
+            // An unknown barcode can be turned into a product here, by whoever may add products (never on a counter PC)
+            'scanAdd'      => ! DeviceIdentity::isCounter() && $request->user()->can('products.manage')
+                ? ['categories' => Category::choices(), 'units' => Unit::query()->where('is_active', true)->orderBy('id')->get(['id', 'name', 'short_name'])] : null,
             // This PC's printer setting: print every receipt by itself, or only with "Instant print"
             'autoPrint'    => \App\Support\PrinterSettings::all()['auto_print'] !== 'off',
         ]);
@@ -53,7 +60,7 @@ class PosController extends Controller
             ->inCategory(is_string($c = $request->query('category')) ? $c : null);
 
         if ($barcode !== '') {
-            $query->where('barcode', $barcode);
+            $query->whereKey(Product::findByCode($barcode)?->id ?? 0);
         } elseif ($q !== '') {
             $query->where(function ($w) use ($q) {
                 $w->where('name', 'like', "%{$q}%")
@@ -69,38 +76,138 @@ class PosController extends Controller
             ->orderBy('name')
             ->limit(200)
             ->get()
-            ->map(function (Product $p) use ($margin, $timed) {
-                [$price, $rule] = $timed->priceFor($p);   // a timed rate, if one runs now
-                $row = [
-                    'id'       => $p->id,
-                    'name'     => $p->name,
-                    'sku'      => $p->sku,
-                    'barcode'  => $p->barcode,
-                    'category' => $p->categoryLabel(''),
-                    'category_id' => $p->category_id,
-                    'subcategory_id' => $p->subcategory_id,
-                    'price'    => $price,
-                    'base_price' => (float) $p->selling_price,
-                    'timed'    => $rule?->name,
-                    'stock'    => (float) $p->quantity,
-                    'alert'    => (float) $p->alert_quantity,
-                    'unit'     => $p->unit?->short_name,
-                    'image'    => $p->imageUrl(),
-                ];
-
-                // Cost-based numbers are only sent to admin/manager
-                if ($margin) {
-                    $profit = round((float) $p->selling_price - (float) $p->purchase_price, 2);
-                    $row['profit']     = $profit;
-                    $row['margin_pct'] = (float) $p->selling_price > 0
-                        ? (int) round($profit / (float) $p->selling_price * 100)
-                        : 0;
-                }
-
-                return $row;
-            });
+            ->map(fn (Product $p) => $this->row($p, $margin, $timed));
 
         return response()->json($products);
+    }
+
+    /**
+     * What was scanned: found, sold_out, inactive, receipt (the barcode of a bill) or unknown.
+     * Always a normal answer, so the screen can tell "not in the list" from "could not ask".
+     */
+    public function scan(Request $request): JsonResponse
+    {
+        $code    = is_string($c = $request->query('code')) ? trim($c) : '';
+        $product = Product::findByCode($code);
+
+        if (! $product) {
+            $receipt = $code !== '' && Sale::query()->where('invoice_no', $code)->exists();
+
+            return response()->json([
+                'status'  => $receipt ? 'receipt' : 'unknown',
+                'message' => $receipt ? "{$code} is a receipt, not a product. Scan it on the Sales page to open that bill."
+                    : "No product has the barcode {$code}.",
+            ]);
+        }
+
+        if (! $product->is_active) {
+            return response()->json(['status' => 'inactive', 'message' => "\"{$product->name}\" is switched off, so it cannot be sold."]);
+        }
+
+        return response()->json($this->scanned($product, $request));
+    }
+
+    /** Give a scanned, unknown barcode to a product that has none yet. */
+    public function attachBarcode(Request $request): JsonResponse
+    {
+        abort_if(DeviceIdentity::isCounter(), 403, 'Products are changed on the office PC.');
+
+        $data    = $request->validate(['code' => $this->newCodeRule(), 'product_id' => ['required', 'integer', 'exists:products,id']]);
+        $product = Product::query()->findOrFail($data['product_id']);
+
+        if ($product->barcode !== null) {
+            throw ValidationException::withMessages(['product_id' => "\"{$product->name}\" already has the barcode {$product->barcode}. Change it on the product's page."]);
+        }
+
+        $product->update(['barcode' => trim($data['code'])]);
+
+        return response()->json($this->scanned($product, $request));
+    }
+
+    /** A new product straight from a scan, with only what the shop needs to sell it. */
+    public function quickProduct(Request $request): JsonResponse
+    {
+        abort_if(DeviceIdentity::isCounter(), 403, 'Products are changed on the office PC.');
+
+        Subcategory::splitChoice($request);
+        $request->merge(['name' => trim((string) $request->name)]);
+
+        $data = $request->validate([
+            'code'           => $this->newCodeRule(),
+            'name'           => ['required', 'string', 'max:255'],
+            'category_id'    => ['required', 'integer', 'exists:categories,id'],
+            'unit_id'        => ['required', 'integer', 'exists:units,id'],
+            'selling_price'  => ['required', 'numeric', 'gt:0', 'max:9999999999'],
+            'purchase_price' => ['nullable', 'numeric', 'min:0', 'max:9999999999'],
+            'quantity'       => ['required', 'numeric', 'min:0', 'max:999999999'],
+        ], ['category_id.required' => 'Choose the category.', 'name.required' => 'Enter the product name.', 'quantity.required' => 'Enter how many are in stock.']);
+
+        $product = DB::transaction(function () use ($data, $request) {
+            $product = Product::create([
+                'name' => $data['name'], 'barcode' => trim($data['code']), 'category_id' => $data['category_id'],
+                'subcategory_id' => $request->input('subcategory_id'), 'unit_id' => $data['unit_id'],
+                'selling_price' => $data['selling_price'], 'purchase_price' => $data['purchase_price'] ?? 0,
+                'quantity' => $data['quantity'], 'alert_quantity' => 5, 'is_active' => true,
+            ]);
+            $product->update(['sku' => 'SKU-' . str_pad((string) $product->id, 6, '0', STR_PAD_LEFT)]);
+
+            return $product;
+        });
+
+        return response()->json($this->scanned($product, $request));
+    }
+
+    private function scanned(Product $product, Request $request): array
+    {
+        $product->refresh()->load(['unit:id,short_name', 'category:id,name', 'subcategory:id,name']);
+
+        return [
+            'status'  => (float) $product->quantity > 0 ? 'found' : 'sold_out',
+            'message' => (float) $product->quantity > 0 ? null : "\"{$product->name}\" is sold out.",
+            'product' => $this->row($product, $this->canSeeMargin($request), app(\App\Services\TimedPriceService::class)),
+        ];
+    }
+
+    private function newCodeRule(): array
+    {
+        return ['required', 'string', 'max:100', function ($attribute, $value, $fail) {
+            if ($taken = Product::findByCode($value)) {
+                $fail("\"{$taken->name}\" already uses this barcode.");
+            }
+        }];
+    }
+
+    /** One product as the POS screen needs it. */
+    private function row(Product $p, bool $margin, \App\Services\TimedPriceService $timed): array
+    {
+        [$price, $rule] = $timed->priceFor($p);   // a timed rate, if one runs now
+        $row = [
+            'id'       => $p->id,
+            'name'     => $p->name,
+            'sku'      => $p->sku,
+            'barcode'  => $p->barcode,
+            'category' => $p->categoryLabel(''),
+            'category_id' => $p->category_id,
+            'subcategory_id' => $p->subcategory_id,
+            'price'    => $price,
+            'base_price' => (float) $p->selling_price,
+            'timed'    => $rule?->name,
+            'stock'    => (float) $p->quantity,
+            'alert'    => (float) $p->alert_quantity,
+            'unit'     => $p->unit?->short_name,
+            'image'    => $p->imageUrl(),
+        ];
+
+        // Cost-based numbers are only sent to admin/manager
+        if ($margin) {
+            $profit = round((float) $p->selling_price - (float) $p->purchase_price, 2);
+            $row['profit']     = $profit;
+            $row['margin_pct'] = (float) $p->selling_price > 0
+                ? (int) round($profit / (float) $p->selling_price * 100)
+                : 0;
+        }
+
+        return $row;
     }
 
     public function checkout(Request $request, SaleService $sales): JsonResponse

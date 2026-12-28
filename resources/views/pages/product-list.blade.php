@@ -440,6 +440,28 @@ $low = $products->filter(fn ($p) => $p->isLowStock())->count();
 <script src="{{ asset('assets/plugins/sweetalert/sweetalert2.all.min.js') }}"></script>
 <script src="{{ asset('assets/plugins/sweetalert/sweetalerts.min.js') }}"></script>
 <script>
+	// Scan a barcode to open that product, or to add it when nobody has it yet
+	BarcodeScan.on(async function (code) {
+		let p = null;
+		try {
+			p = await (await fetch(@json(route('products.by-code')) + '?' + new URLSearchParams({ code: code }), { headers: { 'Accept': 'application/json' } })).json();
+		} catch (e) {
+			BarcodeScan.beep(false);
+			BarcodeScan.say('Could not look up the barcode. Scan it again.', false);
+			return;
+		}
+		BarcodeScan.beep(!!(p && p.id));
+		if (p && p.id) { location.href = p.url; return; }
+		@if(! \App\Support\DeviceIdentity::isCounter() && auth()->user()->can('products.manage'))
+		if (await posConfirm('No product has the barcode ' + code + '. Add it as a new product?', { danger: false, ok: 'Add product' })) {
+			location.href = @json(route('add-product')) + '?' + new URLSearchParams({ barcode: code });
+		}
+		@else
+		BarcodeScan.say('No product has the barcode ' + code + '.', false);
+		@endif
+	});
+</script>
+<script>
 	document.addEventListener('DOMContentLoaded', function () {
 		var baseUrl = "{{ url('/products') }}/";
 

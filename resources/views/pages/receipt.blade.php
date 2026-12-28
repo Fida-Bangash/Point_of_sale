@@ -95,5 +95,12 @@
 	</div>
 
 @include('partials.receipt.print')
+@can('pos.use')
+<script src="{{ asset('assets/js/barcode-scan.js') }}?v={{ @filemtime(public_path('assets/js/barcode-scan.js')) }}"></script>
+<script>
+	// The next customer's first scan opens a new bill with that product in it
+	BarcodeScan.on(function (code) { location.href = @json(route('pos')) + '?' + new URLSearchParams({ scan: code }); });
+</script>
+@endcan
 </body>
 </html>

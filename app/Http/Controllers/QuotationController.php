@@ -52,10 +52,11 @@ class QuotationController extends Controller
         $products = Product::query()
             ->where('is_active', true)
             ->with('unit:id,short_name')
+            ->when(trim((string) $request->query('barcode', '')) !== '', fn ($w) => $w->whereKey(Product::findByCode((string) $request->query('barcode'))?->id ?? 0))
             ->when($q !== '', fn ($w) => $w->where(fn ($s) => $s
                 ->where('name', 'like', "%{$q}%")
                 ->orWhere('sku', 'like', "%{$q}%")
-                ->orWhere('barcode', $q)))
+                ->orWhereIn('barcode', \App\Support\Barcode::variants($q))))
             ->orderBy('name')
             ->limit(20)
             ->get()

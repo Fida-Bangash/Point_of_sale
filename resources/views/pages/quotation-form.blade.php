@@ -235,6 +235,22 @@
 			});
 	}
 
+	// A scan anywhere on the page adds the product; quick scans wait for each other
+	var scans = Promise.resolve();
+	BarcodeScan.on(function (code) {
+		scans = scans.then(function () {
+			return fetch(PRODUCTS_URL + '?' + new URLSearchParams({ barcode: code }), { headers: { 'Accept': 'application/json' } })
+				.then(function (res) { return res.json(); })
+				.then(function (list) {
+					var ok = list.length === 1;
+					BarcodeScan.beep(ok);
+					BarcodeScan.say(ok ? list[0].name : 'No product has the barcode ' + code + '.', ok);
+					if (ok) { addToCart(list[0]); }
+				})
+				.catch(function () { BarcodeScan.beep(false); BarcodeScan.say('Could not look up the barcode. Scan it again.', false); });
+		});
+	});
+
 	searchBox.addEventListener('input', function () {
 		clearTimeout(timer);
 		timer = setTimeout(function () { search(searchBox.value.trim(), false); }, 250);

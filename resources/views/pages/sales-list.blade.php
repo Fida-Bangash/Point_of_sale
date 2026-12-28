@@ -40,8 +40,8 @@
 		<div class="card">
 			<div class="card-body">
 				<form method="GET" action="{{ route('sales-list') }}" class="mb-3">
-					<input type="text" name="q" value="{{ $q }}" class="form-control"
-						placeholder="Search by invoice number or customer name, then press Enter">
+					<input type="text" name="q" value="{{ $q }}" class="form-control" data-scan-search
+						placeholder="Scan a receipt, or type the invoice number or customer name and press Enter">
 				</form>
 
 				<div class="table-responsive">

@@ -138,7 +138,7 @@ class RateController extends Controller
             ->when($f['q'] !== '', fn (Builder $q) => $q->where(fn (Builder $w) => $w
                 ->where('name', 'like', '%' . $f['q'] . '%')
                 ->orWhere('sku', 'like', '%' . $f['q'] . '%')
-                ->orWhere('barcode', $f['q'])))
+                ->orWhereIn('barcode', \App\Support\Barcode::variants($f['q']))))
             ->orderBy('name')
             ->get();
     }

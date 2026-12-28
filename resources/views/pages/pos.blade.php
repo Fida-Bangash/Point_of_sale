@@ -222,6 +222,75 @@
 		display: block;
 	}
 
+	/* What a scan just did */
+	.pos-okmsg {
+		background: #dcfce7;
+		color: #166534;
+		border-radius: 10px;
+		padding: 10px 14px;
+		margin-top: 10px;
+		font-weight: 700;
+		display: none;
+	}
+
+	.pos-okmsg.pos-on {
+		display: block;
+	}
+
+	.pos-sound {
+		margin-left: auto;
+		margin-right: 8px;
+		border: 0;
+		background: transparent;
+		color: var(--pmuted);
+		padding: 6px;
+		border-radius: 8px;
+	}
+
+	.pos-sound:hover {
+		background: var(--pgl);
+		color: var(--pink);
+	}
+
+	.pos-line.pos-last {
+		background: var(--pgl);
+		border-radius: 10px;
+	}
+
+	.pos-scan-hits button {
+		display: flex;
+		justify-content: space-between;
+		gap: 10px;
+		width: 100%;
+		text-align: left;
+		border: 0;
+		border-radius: 8px;
+		background: transparent;
+		color: inherit;
+		padding: 8px 10px;
+	}
+
+	.pos-scan-hits button:hover:not(:disabled) {
+		background: var(--pgl);
+	}
+
+	.pos-scan-hits button:disabled {
+		opacity: .6;
+		cursor: default;
+	}
+
+	.pos-scan-hits {
+		max-height: 110px;
+		overflow: auto;
+	}
+
+	.pos-or {
+		font-weight: 700;
+		color: var(--pmuted);
+		border-top: 1px solid var(--pline);
+		padding-top: 12px;
+	}
+
 	.pos-items {
 		flex: 1;
 		overflow: auto;
@@ -926,6 +995,36 @@
 			grid-template-columns: 140px minmax(0, 1fr) 300px;
 		}
 	}
+
+	/* The product name gets a row of its own, so a scanned line can be read at a glance */
+	@media (max-width: 1500px) {
+		.pos-line {
+			grid-template-columns: auto 1fr auto;
+			gap: 4px 10px;
+			padding: 8px 6px;
+		}
+
+		.pos-line > :first-child {
+			grid-column: 1 / -1;
+		}
+	}
+
+	/* Small laptop screens: less air around the buttons, more room for the bill */
+	@media (max-height: 760px) {
+		.pos-held { padding: 5px 12px; min-height: 36px; }
+		.pos-foot { padding: 6px 12px 8px; gap: 6px; }
+		.pos-total { padding: 6px 14px; }
+		.pos-pbtn { padding: 7px 0; }
+		.pos-big { padding: 9px 0; }
+		.pos-stepper button { width: 28px; height: 28px; }
+		.pos-stepper input { padding: 1px 0; }
+		.pos-modal { gap: 8px; padding: 14px 18px; }
+		.pos-modal input, .pos-modal select { padding: 7px 10px; }
+	}
+
+	.pos-modal { max-height: 96vh; overflow-y: auto; }
+	#pos-nb-form { width: 560px; }
+	#pos-nb-form .pos-two { grid-template-columns: repeat(3, 1fr); }
 </style>
 @endpush
 
@@ -957,18 +1056,20 @@
 				<label class="pos-search">
 					<i data-icon="search"></i>
 					<input type="text" id="pos-search" autocomplete="off" autofocus
-						placeholder="Barcode or product name (F2)">
+						placeholder="Scan a barcode or type a name (F2)">
 				</label>
 				<a class="pos-round" href="{{ route('sales-list') }}" title="Sales list"><i data-icon="file"></i></a>
 				<button type="button" class="pos-round" id="pos-refresh" title="Refresh products"><i
 						data-icon="refresh"></i></button>
 			</div>
 
-			<div class="pos-err" id="pos-err"></div>
+			<div class="pos-err" id="pos-err" role="alert"></div>
+			<div class="pos-okmsg" id="pos-okmsg" role="status"></div>
 
 			<div class="pos-meta">
 				<span id="pos-count">0 items</span>
 				<span id="pos-refreshed" role="status"></span>
+				<button type="button" class="pos-sound" id="pos-sound"></button>
 				<span class="pos-seg">
 					<button type="button" id="pos-v-grid" class="pos-on" title="Grid"><i data-icon="grid"></i></button>
 					<button type="button" id="pos-v-list" title="List"><i data-icon="list"></i></button>
@@ -1058,6 +1159,36 @@
 	</div>
 </div>
 
+@if($scanAdd)
+{{-- ===== Unknown barcode: give it to a product, or add a new one ===== --}}
+<div class="pos-mask" id="pos-nb-mask">
+	<form class="pos-modal" id="pos-nb-form" autocomplete="off">
+		<h3>New barcode <span id="pos-nb-code"></span></h3>
+		<div><label for="pos-nb-search">Is the product already in your list? Give it this barcode</label>
+			<input type="text" id="pos-nb-search" maxlength="100" placeholder="Search by name">
+			<div class="pos-scan-hits" id="pos-nb-hits"></div></div>
+		<div class="pos-or">Or add a new product</div>
+		<div class="pos-two">
+			<div><label for="pos-nb-name">Name</label><input type="text" id="pos-nb-name" maxlength="255" required></div>
+			<div><label for="pos-nb-cat">Category</label><select id="pos-nb-cat" required><option value="">Choose</option>
+				@include('partials.category-options', ['categories' => $scanAdd['categories'], 'selected' => null])</select></div>
+			<div><label for="pos-nb-unit">Unit</label><select id="pos-nb-unit" required>
+				@foreach($scanAdd['units'] as $u)<option value="{{ $u->id }}">{{ $u->name }}</option>@endforeach</select></div>
+		</div>
+		<div class="pos-two">
+			<div><label for="pos-nb-sell">Selling price</label><input type="number" id="pos-nb-sell" min="0.01" step="any" required></div>
+			<div><label for="pos-nb-cost">Cost price</label><input type="number" id="pos-nb-cost" min="0" step="any"></div>
+			<div><label for="pos-nb-qty">In stock</label><input type="number" id="pos-nb-qty" min="0" step="any" required></div>
+		</div>
+		<div class="pos-warn" id="pos-nb-err"></div>
+		<div class="pos-btns">
+			<button type="button" class="pos-no" id="pos-nb-cancel">Close</button>
+			<button type="submit" class="pos-ok" id="pos-nb-ok">Save and add to bill</button>
+		</div>
+	</form>
+</div>
+@endif
+
 {{-- ===== "New customer" popup ===== --}}
 <div class="pos-mask" id="pos-nc-mask">
 	<div class="pos-modal">
@@ -1081,6 +1212,9 @@
 		const CURRENCY = @json($shop->currency_symbol);
 		const METHODS = @json($methods);
 		const PRODUCTS_URL = @json(route('pos.products'));
+		const SCAN_URL = @json(route('pos.scan'));
+		const SCAN_ATTACH_URL = @json(route('pos.scan.attach'));
+		const SCAN_PRODUCT_URL = @json(route('pos.scan.product'));
 		const SYNC_URL = @json(route('sync.run'));
 		const CHECKOUT_URL = @json(route('pos.checkout'));
 		const CUSTOMERS_URL = @json(route('pos.customers'));
@@ -1099,6 +1233,8 @@
 			pause: '<circle cx="12" cy="12" r="10"/><line x1="10" y1="15" x2="10" y2="9"/><line x1="14" y1="15" x2="14" y2="9"/>',
 			refresh: '<polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>',
 			file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+			sound: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
+			mute: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>',
 			zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
 			grid: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
 			list: '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',
@@ -1119,6 +1255,7 @@
 			return e;
 		};
 		const round2 = (n) => Math.round(n * 100) / 100;
+		const round3 = (n) => Math.round(n * 1000) / 1000;
 		const qtyText = (n) => String(Math.round(n * 1000) / 1000);
 		const money = (n) => CURRENCY + ' ' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 
@@ -1134,6 +1271,9 @@
 		let held = [];          // held bills from the server
 		let activeHeld = null;  // uuid of the held bill that is open in the cart
 		let loadToken = 0;
+		let lastAdded = null;   // product id of the last scan: its line in the bill is marked
+		let paying = false;
+		const known = new Map(); // barcode -> { p, at }: products this screen saw lately, so a scan adds at once
 
 		document.querySelectorAll('#pos [data-icon]').forEach((el) => { el.innerHTML = svg(el.dataset.icon); });
 
@@ -1225,6 +1365,7 @@
 				const data = await res.json();
 				if (token !== loadToken) return;
 				products = data;
+				data.forEach(remember);
 				// A timed price may have started or ended: lines in the cart follow the rate of now
 				let changed = false;
 				cart.forEach((l) => {
@@ -1371,13 +1512,13 @@
 		}
 
 		// ---- cart ----
-		function addToCart(p) {
+		function addToCart(p, count) {
 			showErr('');
 			const line = cart.find((l) => l.id === p.id);
-			const next = (line ? line.qty : 0) + 1;
+			const next = round3((line ? line.qty : 0) + (count || 1));
 			if (next > p.stock) {
 				showErr('Only ' + qtyText(p.stock) + ' of "' + p.name + '" in stock.');
-				return;
+				return false;
 			}
 			if (line) {
 				line.qty = next;
@@ -1386,6 +1527,7 @@
 				cart.push({ id: p.id, name: p.name, price: p.price, stock: p.stock, qty: 1, cat: p.category_id, sub: p.subcategory_id });
 			}
 			renderAll();
+			return true;
 		}
 
 		function changeQty(id, delta) {
@@ -1405,7 +1547,7 @@
 			}
 
 			cart.forEach((l, i) => {
-				const row = h('div', 'pos-line');
+				const row = h('div', 'pos-line' + (l.id === lastAdded ? ' pos-last' : ''));
 
 				const info = h('div');
 				info.appendChild(h('div', 'pos-ln-name', l.name));
@@ -1641,6 +1783,7 @@
 
 		function resetSale() {
 			cart = [];
+			lastAdded = null;
 			activeHeld = null;
 			customer = '';
 			selected = null;
@@ -1653,6 +1796,7 @@
 
 		// ---- payment ----
 		function setBusy(on) {
+			paying = on;
 			['pay-card', 'pay-wallet', 'pay-more', 'pay-credit', 'pay-cash', 'pay-print', 'm-ok'].forEach((id) => { $(id).disabled = on; });
 		}
 
@@ -1710,6 +1854,7 @@
 					load(); // stock may have changed
 					return;
 				}
+				paying = true;   // the bill is saved: nothing more can be added to it
 				window.location.href = data.receipt_url + (opts.print || AUTO_PRINT ? '?print=1' : '');
 			} catch (e) {
 				showErr('Something went wrong. Please try again.');
@@ -1785,27 +1930,171 @@
 			timer = setTimeout(() => { query = e.target.value.trim(); load(); }, 250);
 		});
 
-		// Barcode scanners type the code and press Enter
-		$('search').addEventListener('keydown', async (e) => {
+		// Enter after typing: an exact barcode or SKU goes into the bill ("5*code" adds 5), a name shows its list
+		$('search').addEventListener('keydown', (e) => {
 			if (e.key !== 'Enter') return;
 			e.preventDefault();
 			clearTimeout(timer);
 			const text = e.target.value.trim();
-			if (!text) return;
-			try {
-				const res = await fetch(PRODUCTS_URL + '?' + new URLSearchParams({ barcode: text }), { headers: { 'Accept': 'application/json' } });
-				const exact = await res.json();
-				if (exact.length === 1) {
-					addToCart(exact[0]);
-					e.target.value = '';
-					query = '';
-					load();
+			if (text) scan(text, true);
+		});
+
+		// ---- barcode scanning ----
+		// Works wherever the cursor is (public/assets/js/barcode-scan.js). Quick scans wait for each other in a queue.
+		let scans = Promise.resolve();
+
+		function remember(p) {
+			if (p.sku) {
+				const key = BarcodeScan.plain(p.sku), other = known.get(key);
+				if (!other || BarcodeScan.plain(other.p.barcode) !== key) known.set(key, { p: p, at: Date.now() });   // a barcode goes before a SKU
+			}
+			if (p.barcode) known.set(BarcodeScan.plain(p.barcode), { p: p, at: Date.now() });
+		}
+
+		function clearSearch() {
+			clearTimeout(timer);
+			$('search').value = '';
+			if (query !== '') { query = ''; load(); }
+		}
+
+		function scan(text, typed) {
+			const m = text.match(/^(\d{1,4}(?:\.\d{1,3})?)\s*[*xX]\s*(\S+)$/);
+			const count = m && parseFloat(m[1]) > 0 ? parseFloat(m[1]) : 1;
+			const code = m ? m[2] : text;
+			scans = scans.then(() => scanOne(code, count, typed ? text : null)).catch(() => { });
+			return scans;
+		}
+
+		function scanFailed(message) {
+			BarcodeScan.beep(false);
+			say('');
+			showErr(message);
+		}
+
+		async function scanOne(code, count, typed) {
+			if (paying) { scanFailed('Not added: the bill is being paid.'); return; }
+
+			let res;
+			const seen = known.get(BarcodeScan.plain(code));
+			if (seen && Date.now() - seen.at < 180000 && seen.p.stock > 0) {
+				res = { status: 'found', product: seen.p };
+			} else {
+				try {
+					res = await api('GET', SCAN_URL + '?' + new URLSearchParams({ code: code }));
+				} catch (e) {
+					scanFailed('Could not look up ' + code + '. Scan it again.');
 					return;
 				}
-			} catch (err) { }
-			query = text;
-			load();
+			}
+
+			if (res.status === 'found') { clearSearch(); addScanned(res.product, count); return; }
+			// Typed by hand and not a code: it is a name, so show what matches
+			if (res.status === 'unknown' && typed) { query = typed; load(); return; }
+			clearSearch();
+			scanFailed(res.message);
+			if (res.status === 'unknown') openNewBarcode(code);
+		}
+
+		function addScanned(p, count) {
+			remember(p);
+			lastAdded = p.id;
+			if (!addToCart(p, count)) { say(''); BarcodeScan.beep(false); return; }
+			BarcodeScan.beep(true);
+			const line = cart.find((l) => l.id === p.id);
+			say(p.name + ' · ' + qtyText(line.qty) + ' in the bill · ' + money(p.price));
+			const row = document.querySelector('#pos .pos-last');
+			if (row) row.scrollIntoView({ block: 'nearest' });
+		}
+
+		function say(text) { showErr(text, 'okmsg'); }
+
+		BarcodeScan.on((code, info) => {
+			const open = document.querySelector('.pos-mask.pos-open');
+			// The "new barcode" window gives way to the next scan, unless something was typed into it
+			if (open && open.id === 'pos-nb-mask' && !newBarcodeTouched()) closeNewBarcode();
+			else if (open) { BarcodeScan.beep(false); BarcodeScan.say('Not added: close the open window first.', false); return; }
+			// "5*" typed in the search box before the scan: 5 pieces
+			const times = info.field === $('search') && /^\d{1,4}(\.\d{1,3})?\s*[*xX]\s*$/.test(info.before) ? info.before.trim() : '';
+			if (times) $('search').value = '';
+			scan(times + code);
 		});
+
+		function showSound() {
+			const on = BarcodeScan.soundOn();
+			$('sound').innerHTML = svg(on ? 'sound' : 'mute');
+			$('sound').title = on ? 'Scan sound is on' : 'Scan sound is off';
+			$('sound').setAttribute('aria-label', $('sound').title);
+		}
+		$('sound').addEventListener('click', () => { BarcodeScan.setSound(!BarcodeScan.soundOn()); showSound(); BarcodeScan.beep(true); });
+		showSound();
+
+		// ---- unknown barcode (only for people who may add products) ----
+		let newCode = '';
+		const NEW_FIELDS = ['nb-search', 'nb-name', 'nb-sell', 'nb-cost', 'nb-qty'];
+
+		function newBarcodeTouched() { return NEW_FIELDS.some((id) => $(id).value !== ''); }
+
+		function openNewBarcode(code) {
+			if (!$('nb-mask')) return;
+			newCode = code;
+			$('nb-code').textContent = code;
+			NEW_FIELDS.forEach((id) => { $(id).value = ''; });
+			$('nb-hits').innerHTML = '';
+			showErr('', 'nb-err');
+			$('nb-mask').classList.add('pos-open');
+			$('nb-search').focus();
+		}
+
+		function closeNewBarcode() {
+			if (!$('nb-mask') || !$('nb-mask').classList.contains('pos-open')) return;
+			$('nb-mask').classList.remove('pos-open');
+			$('search').focus();
+		}
+
+		async function saveNewBarcode(url, data) {
+			$('nb-ok').disabled = true;
+			showErr('', 'nb-err');
+			try {
+				const res = await api('POST', url, Object.assign({ code: newCode }, data));
+				closeNewBarcode();
+				if (res.status === 'found') addScanned(res.product, 1); else showErr(res.message);
+				load();
+			} catch (e) {
+				showErr(e.message, 'nb-err');
+			}
+			$('nb-ok').disabled = false;
+		}
+
+		if ($('nb-mask')) {
+			let hitTimer, hitToken = 0;
+			$('nb-search').addEventListener('input', () => {
+				clearTimeout(hitTimer);
+				hitTimer = setTimeout(async () => {
+					const q = $('nb-search').value.trim(), token = ++hitToken, box = $('nb-hits');
+					const list = q ? await api('GET', PRODUCTS_URL + '?' + new URLSearchParams({ q: q })).catch(() => []) : [];
+					if (token !== hitToken) return;
+					box.innerHTML = '';
+					if (q && !list.length) box.appendChild(h('div', 'pos-empty', 'No products found.'));
+					list.slice(0, 20).forEach((p) => {
+						const b = h('button');
+						b.type = 'button';
+						b.append(h('span', null, p.name), h('span', null, p.barcode ? 'has a barcode' : money(p.price)));
+						b.disabled = !!p.barcode;
+						b.addEventListener('click', () => saveNewBarcode(SCAN_ATTACH_URL, { product_id: p.id }));
+						box.appendChild(b);
+					});
+				}, 200);
+			});
+			$('nb-search').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
+			$('nb-cancel').addEventListener('click', closeNewBarcode);
+			$('nb-form').addEventListener('submit', (e) => {
+				e.preventDefault();
+				saveNewBarcode(SCAN_PRODUCT_URL, {
+					name: $('nb-name').value, category_id: $('nb-cat').value, unit_id: $('nb-unit').value,
+					selling_price: $('nb-sell').value, purchase_price: $('nb-cost').value || null, quantity: $('nb-qty').value,
+				});
+			});
+		}
 
 		$('refresh').addEventListener('click', refreshAll);
 		$('v-grid').addEventListener('click', () => { view = 'grid'; $('v-grid').classList.add('pos-on'); $('v-list').classList.remove('pos-on'); renderProducts(); });
@@ -1864,13 +2153,17 @@
 		document.addEventListener('keydown', (e) => {
 			if (e.key === 'F2') { e.preventDefault(); $('search').focus(); $('search').select(); }
 			else if (e.key === 'F9') { e.preventDefault(); pay('cash'); }
-			else if (e.key === 'Escape') { closeMore(); $('nc-mask').classList.remove('pos-open'); }
+			else if (e.key === 'Escape') { closeMore(); $('nc-mask').classList.remove('pos-open'); closeNewBarcode(); }
 		});
 
 		loadHeld();
 		renderCustomer();
 		renderCart();
 		load();
+		// Scanned on the receipt page of the last bill: it starts this one
+		const first = new URLSearchParams(location.search).get('scan');
+		window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });   // "Back" from a receipt must not show the paid bill
+		if (first) { history.replaceState(null, '', location.pathname); scan(first); }
 		// Timed prices change with the clock: refresh the list (and the cart rates) every 2 minutes
 		setInterval(load, 120000);
 		window.addEventListener('focus', loadHeld);

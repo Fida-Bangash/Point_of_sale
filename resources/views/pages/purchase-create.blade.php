@@ -22,7 +22,7 @@
 	$symbol   = $shop->currency_symbol ?: 'Rs';
 	$oldItems = collect(old('items', $orderItems ?? []))->filter(fn ($i) => ! empty($i['product_id']))->values();
 	$catalog  = $products->map(fn ($p) => [
-		'id' => $p->id, 'name' => $p->name, 'code' => $p->sku ?: $p->barcode,
+		'id' => $p->id, 'name' => $p->name, 'code' => $p->sku ?: $p->barcode, 'barcode' => $p->barcode, 'sku' => $p->sku,
 		'cost' => (float) $p->purchase_price, 'sell' => (float) $p->selling_price, 'qty' => (float) $p->quantity,
 	])->values();
 @endphp
@@ -76,7 +76,7 @@
 			<div class="card"><div class="card-body">
 				<label class="form-label">Add product</label>
 				<select id="product-picker" class="form-select">
-					<option value="">Search product by name, SKU or barcode</option>
+					<option value="">Scan a barcode, or search by name or SKU</option>
 					@foreach($catalog as $p)
 					<option value="{{ $p['id'] }}">{{ $p['name'] }}{{ $p['code'] ? ' (' . $p['code'] . ')' : '' }}</option>
 					@endforeach
@@ -229,6 +229,7 @@
 			picker.addEventListener('change', onPick);
 		}
 		oldItems.forEach(item => addRow(item.product_id, item));
+		BarcodeScan.pick(catalog, p => addRow(p.id));   // scanning adds a row, or 1 more
 		recalc();
 	});
 })();

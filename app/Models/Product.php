@@ -130,6 +130,19 @@ class Product extends Model
         };
     }
 
+    /** The product with this scanned code: its barcode first, then its SKU. Switched off ones are found too. */
+    public static function findByCode(?string $code): ?self
+    {
+        $codes = \App\Support\Barcode::variants($code);
+
+        if ($codes === []) {
+            return null;
+        }
+
+        return static::query()->whereIn('barcode', $codes)->get()->sortBy(fn (self $p) => $p->barcode === $codes[0] ? 0 : 1)->first()
+            ?? static::query()->whereIn('sku', array_unique([$codes[0], strtoupper($codes[0])]))->first();
+    }
+
     public function isLowStock(): bool
     {
         return (float) $this->quantity <= (float) $this->alert_quantity;

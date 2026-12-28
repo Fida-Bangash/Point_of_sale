@@ -110,6 +110,23 @@ class Barcode
         return (new QRCode($options))->render($text);
     }
 
+    /**
+     * The ways one printed code can be read: a 12 digit UPC is the same as the 13 digits with a 0 in front.
+     *
+     * @return list<string> the code as read comes first; empty when it cannot be a barcode
+     */
+    public static function variants(?string $code): array
+    {
+        $code = trim((string) preg_replace('/[\x00-\x1F\x7F]/', '', (string) $code));
+
+        return match (true) {
+            $code === '' || strlen($code) > 100       => [],
+            preg_match('/^\d{12}$/', $code) === 1    => [$code, '0' . $code],
+            preg_match('/^0\d{12}$/', $code) === 1   => [$code, substr($code, 1)],
+            default                                  => [$code],
+        };
+    }
+
     /** An internal EAN-13 number for a product without a barcode: "20" + product id + check digit. */
     public static function internalEan13(int $productId): string
     {

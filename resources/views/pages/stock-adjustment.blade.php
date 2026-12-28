@@ -64,7 +64,7 @@
 						<select name="product_id" id="sa-product" class="form-select" required>
 							<option value="">Choose a product</option>
 							@foreach($products as $p)
-							<option value="{{ $p->id }}" data-qty="{{ (float) $p->quantity }}" data-unit="{{ $p->unit?->short_name }}"
+							<option value="{{ $p->id }}" data-qty="{{ (float) $p->quantity }}" data-unit="{{ $p->unit?->short_name }}" data-barcode="{{ $p->barcode }}" data-sku="{{ $p->sku }}" data-name="{{ $p->name }}"
 								@selected((int) old('product_id', $productId) === $p->id)>{{ $p->name }}{{ $p->sku ? ' (' . $p->sku . ')' : '' }} · in stock {{ $p->qty() }}</option>
 							@endforeach
 						</select>
@@ -232,6 +232,21 @@
 		jQuery(product).select2({ width: '100%' }).on('change', update);
 	}
 	update();
+
+	// Scanning chooses the product; scanning the same one again counts 1 more
+	const list = [...product.options].filter(o => o.value).map(o => ({ id: o.value, name: o.dataset.name, barcode: o.dataset.barcode, sku: o.dataset.sku }));
+	BarcodeScan.pick(list, p => {
+		if (product.value === p.id) {
+			qty.value = trim((parseFloat(qty.value) || 0) + 1);
+		} else {
+			product.value = p.id;
+			qty.value = 1;
+			product.dispatchEvent(new Event('change', { bubbles: true }));
+			if (window.jQuery && jQuery.fn.select2) jQuery(product).trigger('change.select2');
+		}
+		update();
+		qty.focus();
+	});
 })();
 </script>
 @endpush

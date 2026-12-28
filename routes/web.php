@@ -133,6 +133,9 @@ Route::middleware('auth')->group(function () use ($pages)
         Route::get('/pos', [PosController::class, 'index'])->name('pos');
         Route::get('/pos/products', [PosController::class, 'products'])->name('pos.products');
         Route::post('/pos/checkout', [PosController::class, 'checkout'])->name('pos.checkout');
+        Route::get('/pos/scan', [PosController::class, 'scan'])->name('pos.scan');
+        Route::post('/pos/scan/attach', [PosController::class, 'attachBarcode'])->middleware('can:products.manage')->name('pos.scan.attach');
+        Route::post('/pos/scan/product', [PosController::class, 'quickProduct'])->middleware('can:products.manage')->name('pos.scan.product');
         Route::get('/pos/customers', [PosController::class, 'customers'])->name('pos.customers');
         Route::post('/pos/customers', [PosController::class, 'storeCustomer'])->name('pos.customers.store');
 
@@ -386,6 +389,7 @@ Route::post('/quotations/{quotation}/convert', [QuotationController::class, 'con
     // ---- Inventory ----
     Route::middleware('can:products.view')->group(function () {
         Route::get('/product-list', [ProductController::class, 'index'])->name('product-list');
+        Route::get('/products/by-code', [ProductController::class, 'byCode'])->name('products.by-code');
         Route::get('/product-details/{product}', [ProductController::class, 'show'])->name('products.show');
     });
 

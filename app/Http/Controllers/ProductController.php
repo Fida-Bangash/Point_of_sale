@@ -41,6 +41,14 @@ class ProductController extends Controller
         return redirect()->route('product-list')->with('status', 'Product created successfully.');
     }
 
+    /** JSON for a scan on the product pages: which product has this code? */
+    public function byCode(Request $request): \Illuminate\Http\JsonResponse
+    {
+        $product = Product::findByCode(is_string($c = $request->query('code')) ? $c : null);
+
+        return response()->json($product ? ['id' => $product->id, 'name' => $product->name, 'url' => route('products.show', $product)] : null);
+    }
+
     public function show(Product $product)
     {
         $product->load(['category', 'subcategory', 'brand', 'unit']);
