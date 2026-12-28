@@ -15,16 +15,32 @@ use RuntimeException;
 
 class PinController extends Controller
 {
-    public function show(ServerAccounts $accounts)
+    public function show(Request $request, ServerAccounts $accounts)
     {
+        // Nobody is signed in on this PC: show no names, ask for the email instead.
+        if (! $this->owner($request)) {
+            return redirect()->route('signin');
+        }
+
         // Refresh accounts at most every 5 minutes; ignored when offline.
         if (Cache::add('pin:refresh', true, 300)) {
             rescue(fn () => $accounts->pull(), report: false);
         }
 
-        $users = $this->pinUsers()->orderBy('name')->get();
+        $users = $this->unlockUsers($request)->orderBy('name')->get();
 
-        return $users->isEmpty() ? redirect()->route('signin') : view('pin.lock', compact('users'));
+        if ($users->isNotEmpty()) {
+            return view('pin.lock', compact('users'));
+        }
+
+        // The PIN was removed while the screen was locked: only a full sign-in can open it now.
+        if ($request->session()->get('pin_locked')) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
+
+        return redirect()->route('signin');
     }
 
     public function unlock(Request $request)
@@ -34,7 +50,7 @@ class PinController extends Controller
             'pin'     => ['required', 'digits_between:4,6'],
         ]);
 
-        $user = $this->pinUsers()->findOrFail($data['user_id']);
+        $user = $this->unlockUsers($request)->findOrFail($data['user_id']);
         $key  = 'pin:' . $user->id;
 
         if (RateLimiter::tooManyAttempts($key, 5)) {
@@ -66,9 +82,13 @@ class PinController extends Controller
 
     public function lock(Request $request)
     {
-        if ($this->pinUsers()->exists()) {
-            $request->session()->put('pin_locked', true);
+        if (! $request->user()->canLockScreen()) {
+            return $request->user()->isSuperAdmin()
+                ? back()
+                : redirect()->route('pin.manage')->withErrors(['pin' => 'Set your PIN first, then you can lock the screen.']);
         }
+
+        $request->session()->put('pin_locked', true);
 
         return redirect()->route('pin.show');
     }
@@ -108,10 +128,19 @@ class PinController extends Controller
         return back()->with('status', "PIN updated for {$user->name}.");
     }
 
-    private function pinUsers()
+    /** The account this PC belongs to: the signed-in user, or the last one if the session has expired. */
+    private function owner(Request $request): ?User
     {
-        return User::where('is_active', true)
-            ->where('role', '!=', 'super_admin')
-            ->whereNotNull('pin_hash');
+        return $request->user()
+            ?? User::where('is_active', true)->where('uuid', (string) $request->cookie(User::PIN_COOKIE))->first();
+    }
+
+    /** Who may unlock this PC: everyone on an admin's PC, otherwise only the PC's own account. */
+    private function unlockUsers(Request $request)
+    {
+        $owner = $this->owner($request);
+
+        return User::canUsePin()
+            ->when(! $owner?->hasRole('admin'), fn ($query) => $query->whereKey($owner?->id));
     }
 }

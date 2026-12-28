@@ -20,7 +20,7 @@
                     <div class="alert alert-info">Checking for updates, please wait...</div>
 
                 @elseif ($status === 'none')
-                    <div class="alert alert-success">You are on the latest version.</div>
+                    <div class="alert alert-success" data-stay>You are on the latest version.</div>
 
                 @elseif ($status === 'available')
                     <div class="alert alert-warning">
@@ -35,14 +35,14 @@
                     <div class="alert alert-info">Downloading the update, please wait...</div>
 
                 @elseif ($status === 'downloaded')
-                    <div class="alert alert-success">The update is ready. The app will close and reopen to finish installing.</div>
+                    <div class="alert alert-success" data-stay>The update is ready. The app will close and reopen to finish installing.</div>
                     <form method="POST" action="{{ route('updates.install') }}">
                         @csrf
                         <button type="submit" class="btn btn-success">Install Now</button>
                     </form>
 
                 @elseif ($status === 'error')
-                    <div class="alert alert-danger">Could not check for updates. Please check your internet connection and try again.</div>
+                    <div class="alert alert-danger" data-stay>Could not check for updates. Please check your internet connection and try again.</div>
                 @endif
 
                 @if (! in_array($status, ['checking', 'downloading', 'downloaded', 'available']))

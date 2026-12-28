@@ -71,6 +71,7 @@
                 .login-wrapper.reset-wrap .login-content { padding: 24px 18px; }
             }
         </style>
+        @include('partials.zoom')
     </head>
     <body class="account-page">
 

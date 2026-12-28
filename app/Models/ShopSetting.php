@@ -27,7 +27,7 @@ class ShopSetting extends Model
         'title'          => '',          // e.g. "Cash Memo", printed under the shop details
         'header_text'    => '',          // e.g. "Wholesale & Retail", under the shop name
         'font_size'      => 'normal',    // small | normal | large
-        'font'           => 'mono',      // mono (typewriter, best on thermal) | sans
+        'font'           => 'sans',      // sans (clear and simple) | mono (typewriter)
         'show_logo'      => true,
         'show_address'   => true,
         'show_phone'     => true,
@@ -65,7 +65,7 @@ class ShopSetting extends Model
         $d['title']       = mb_substr(trim((string) $d['title']), 0, 40);
         $d['header_text'] = mb_substr(trim((string) $d['header_text']), 0, 100);
         $d['font_size']   = in_array($d['font_size'], ['small', 'normal', 'large'], true) ? $d['font_size'] : 'normal';
-        $d['font']        = in_array($d['font'], ['mono', 'sans'], true) ? $d['font'] : 'mono';
+        $d['font']        = in_array($d['font'], ['mono', 'sans'], true) ? $d['font'] : 'sans';
 
         return $d;
     }

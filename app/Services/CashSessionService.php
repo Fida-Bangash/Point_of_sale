@@ -48,6 +48,19 @@ class CashSessionService
         }
     }
 
+    /** The shop's day was opened on another PC: start this PC's own drawer with it, holding no cash yet. */
+    public function joinShopDay(?int $userId): CashSession
+    {
+        $opener = CashSession::openElsewhere()->first()?->opener?->name;
+
+        try {
+            return $this->open(0, $userId, 'Started by itself with the shop\'s day' . ($opener ? ' (opened by ' . $opener . ')' : '') . '.');
+        } catch (ValidationException $e) {
+            // Another request on this PC opened the drawer at the same moment: use that one.
+            return CashSession::current() ?? throw $e;
+        }
+    }
+
     /** Money put into or taken out of the drawer by hand (owner drawing, petty expense, bank deposit...). */
     public function addMovement(
         CashSession $session,

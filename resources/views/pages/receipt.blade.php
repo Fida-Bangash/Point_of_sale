@@ -1,33 +1,18 @@
-@php $design = $design ?? $shop->receiptDesign(); @endphp
+@php
+	$design = $design ?? $shop->receiptDesign();
+	$num    = fn ($v) => number_format((float) $v, 2);
+	$tax    = (float) $sale->tax_amount > 0 ? $sale->tax_mode : null;
+	$onTop  = $tax === \App\Models\ShopSetting::TAX_EXCLUSIVE;
+@endphp
 <!DOCTYPE html>
 <html lang="en">
 <head>
 	<meta charset="utf-8">
 	<title>Receipt {{ $sale->invoice_no }}</title>
 	<style>
-		tr.muted td { color: #555; font-size: 0.9em; }
-		* { box-sizing: border-box; }
-		body { margin: 0; background: #f3f4f6; color: #000; }
-		.toolbar { padding: 10px; text-align: center; background: #fff; border-bottom: 1px solid #ddd; font-family: Arial, sans-serif; }
-		.toolbar a, .toolbar button { display: inline-block; margin: 0 4px; padding: 6px 12px; border: 1px solid #8a6420; background: #8a6420; color: #fff; border-radius: 4px; text-decoration: none; cursor: pointer; font-size: 13px; }
-		.toolbar a.light { background: #fff; color: #8a6420; }
-
-@include('partials.receipt.css')
-
-		.center { text-align: center; }
-		.right { text-align: right; }
-		.logo { max-height: 60px; max-width: 100%; margin-bottom: 4px; }
-		.line { border-top: 1px dashed #000; margin: 6px 0; }
-		table { width: 100%; border-collapse: collapse; }
-		td { vertical-align: top; padding: 1px 0; }
-		.total-row td { font-weight: bold; }
-
-		@media print {
-			body { background: #fff; }
-			.toolbar { display: none; }
-			.receipt { margin: 0; }
-		}
+@include('partials.receipt.page-css')
 	</style>
+    @include('partials.zoom')
 </head>
 <body>
 @unless($preview ?? false)
@@ -41,82 +26,67 @@
 			<a href="{{ route('sales.receipt', [$sale, 'size' => 'a4']) }}" class="light">A4</a>
 		@endif
 	</div>
-	@endunless
+@endunless
 
 	<div class="receipt">
 @include('partials.receipt.header')
 
-		<div class="line"></div>
+@include('partials.receipt.details', ['rows' => [
+	'Invoice'  => $sale->invoice_no,
+	'Date'     => $sale->sold_at?->format('d M Y, h:i A'),
+	'Cashier'  => $design['show_cashier'] ? ($sale->user?->name ?? '-') : null,
+	'Customer' => $design['show_customer'] ? $sale->customer_name : null,
+]])
 
-		<table>
-			<tr><td>Invoice</td><td class="right">{{ $sale->invoice_no }}</td></tr>
-			<tr><td>Date</td><td class="right">{{ $sale->sold_at?->format('d M Y, h:i A') }}</td></tr>
-			@if($design['show_cashier'])
-			<tr><td>Cashier</td><td class="right">{{ $sale->user?->name ?? '-' }}</td></tr>
+@include('partials.receipt.items', ['items' => $sale->items->map(fn ($i) => [
+	'name' => $i->product_name, 'qty' => $i->quantity, 'rate' => $i->unit_price, 'amount' => $i->line_total, 'less' => $i->discount,
+])])
+
+		<div class="b-block b-side">
+			@if($design['show_item_count'])
+			<div class="b-row"><span>Items</span><span>{{ $sale->items->count() }} ({{ \App\Models\Product::trimNumber($sale->items->sum('quantity')) }} qty)</span></div>
 			@endif
-			@if($design['show_customer'] && $sale->customer_name)
-			<tr><td>Customer</td><td class="right">{{ $sale->customer_name }}</td></tr>
+			@if((float) $sale->discount > 0 || $onTop)
+			<div class="b-row"><span>Subtotal</span><span>{{ $num($sale->subtotal) }}</span></div>
 			@endif
-		</table>
-
-		<div class="line"></div>
-
-		<table>
-			@foreach($sale->items as $item)
-			<tr><td colspan="2">{{ $item->product_name }}</td></tr>
-			<tr>
-				<td>{{ \App\Models\Product::trimNumber($item->quantity) }} x {{ $shop->money($item->unit_price) }}</td>
-				<td class="right">{{ $shop->money($item->line_total) }}</td>
-			</tr>
-			@if((float) $item->discount > 0)
-			<tr class="muted"><td>&nbsp; Offer</td><td class="right">- {{ $shop->money($item->discount) }}</td></tr>
-			@endif
-			@endforeach
-		</table>
-
-		<div class="line"></div>
-
-		<table>
-			<tr><td>Subtotal</td><td class="right">{{ $shop->money($sale->subtotal) }}</td></tr>
 			@if((float) $sale->discount > 0)
-			<tr><td>Discount</td><td class="right">- {{ $shop->money($sale->discount) }}</td></tr>
-			@if($sale->discount_note)<tr class="muted"><td colspan="2">&nbsp; {{ $sale->discount_note }}</td></tr>@endif
+			<div class="b-row"><span>Discount</span><span>- {{ $num($sale->discount) }}</span></div>
+			@if($sale->discount_note)<div class="b-small">{{ $sale->discount_note }}</div>@endif
 			@endif
-			@if($sale->tax_mode === \App\Models\ShopSetting::TAX_EXCLUSIVE && (float) $sale->tax_amount > 0)
-			<tr><td>{{ $sale->taxLabel() }}</td><td class="right">+ {{ $shop->money($sale->tax_amount) }}</td></tr>
+			@if($onTop)
+			<div class="b-row"><span>{{ $sale->taxLabel() }}</span><span>+ {{ $num($sale->tax_amount) }}</span></div>
 			@endif
-			<tr class="total-row"><td>TOTAL</td><td class="right">{{ $shop->money($sale->total) }}</td></tr>
-			@if($sale->tax_mode === \App\Models\ShopSetting::TAX_INCLUSIVE && (float) $sale->tax_amount > 0)
-			<tr class="muted"><td>Includes {{ $sale->taxLabel() }}</td><td class="right">{{ $shop->money($sale->tax_amount) }}</td></tr>
+
+			<div class="b-row b-total"><span>TOTAL</span><span>{{ $shop->money($sale->total) }}</span></div>
+
+			@if($tax === \App\Models\ShopSetting::TAX_INCLUSIVE)
+			<div class="b-row b-small"><span>Includes {{ $sale->taxLabel() }}</span><span>{{ $num($sale->tax_amount) }}</span></div>
 			@endif
 			@if((float) $sale->exchange_credit > 0)
-			<tr><td>Exchange credit</td><td class="right">- {{ $shop->money($sale->exchange_credit) }}</td></tr>
-			<tr><td>To pay</td><td class="right">{{ $shop->money($sale->total - $sale->exchange_credit) }}</td></tr>
+			<div class="b-row"><span>Exchange credit</span><span>- {{ $num($sale->exchange_credit) }}</span></div>
+			<div class="b-row"><span>To pay</span><span>{{ $num($sale->total - $sale->exchange_credit) }}</span></div>
 			@endif
-			<tr><td>{{ $sale->payment_method === \App\Models\Sale::CREDIT_METHOD ? 'Paid now' : 'Paid (' . $sale->methodLabel() . ')' }}</td><td class="right">{{ $shop->money($sale->paid) }}</td></tr>
-			<tr><td>Change</td><td class="right">{{ $shop->money($sale->change_amount) }}</td></tr>
-			@if($design['show_item_count'])
-			<tr class="muted"><td>Items</td><td class="right">{{ $sale->items->count() }} ({{ \App\Models\Product::trimNumber($sale->items->sum('quantity')) }} qty)</td></tr>
+			<div class="b-row"><span>{{ $sale->payment_method === \App\Models\Sale::CREDIT_METHOD ? 'Paid now' : 'Paid (' . $sale->methodLabel() . ')' }}</span><span>{{ $num($sale->paid) }}</span></div>
+			@if((float) $sale->change_amount > 0)
+			<div class="b-row"><span>Change</span><span>{{ $num($sale->change_amount) }}</span></div>
 			@endif
-		</table>
-
-		@if($design['show_savings'] && (float) $sale->discount > 0)
-		<div class="saved">You saved {{ $shop->money($sale->discount) }}</div>
-		@endif
+		</div>
 
 		{{-- Customer account: only for a registered customer who has a balance or took credit on this bill --}}
 		@if($sale->showsAccountSummary())
-		<div class="line"></div>
-		<table>
-			<tr><td>Previous balance</td><td class="right">{{ $shop->money($sale->previous_balance) }}</td></tr>
-			<tr class="total-row"><td>Credit on this bill</td><td class="right">{{ $shop->money($sale->credit_amount) }}</td></tr>
-			<tr><td>New balance</td><td class="right">{{ $shop->money($sale->balanceAfter()) }}</td></tr>
-		</table>
+		<div class="b-block b-side">
+			<div class="b-row"><span>Previous balance</span><span>{{ $num($sale->previous_balance) }}</span></div>
+			<div class="b-row"><span>Credit on this bill</span><span>{{ $num($sale->credit_amount) }}</span></div>
+			<div class="b-row b-strong"><span>New balance</span><span>{{ $shop->money($sale->balanceAfter()) }}</span></div>
+		</div>
 		@endif
 
-		@if($shop->receipt_footer)
-		<div class="line"></div>
-		<div class="center">{!! nl2br(e($shop->receipt_footer)) !!}</div>
+		@php $saved = $design['show_savings'] && (float) $sale->discount > 0; @endphp
+		@if($saved || $shop->receipt_footer)
+		<div class="b-foot">
+			@if($saved)<div class="b-strong">You saved {{ $shop->money($sale->discount) }}</div>@endif
+			@if($shop->receipt_footer)<div>{!! nl2br(e($shop->receipt_footer)) !!}</div>@endif
+		</div>
 		@endif
 
 		@if($design['show_barcode'])

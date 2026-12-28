@@ -14,7 +14,7 @@
 					</ul>
 				</li>
 
-				@if($u->canAnyPath(['/pos', '/sales-list', '/sales-returns', '/exchanges', '/quotation-list', '/customers', '/customer-report', '/discounts', '/schemes']))
+				@if($u->canAnyPath(['/pos', '/sales-list', '/held-bills', '/sales-returns', '/exchanges', '/quotation-list', '/customers', '/customer-report', '/discounts', '/schemes']))
 				<li class="submenu-open">
 					<h6 class="submenu-hdr">Sales</h6>
 					<ul>
@@ -28,6 +28,10 @@
 									data-feather="shopping-cart"></i><span>Sales</span></a></li>
 						<li><a href="{{ url('/invoice-report') }}" class="{{ request()->is('invoice-report') ? 'active' : '' }}"><i
 									data-feather="file-text"></i><span>Invoices</span></a></li>
+						@endcan
+						@can('held.view_all')
+						<li><a href="{{ url('/held-bills') }}" class="{{ request()->is('held-bills') ? 'active' : '' }}"><i
+									data-feather="pause-circle"></i><span>Held Bills</span></a></li>
 						@endcan
 						@can('sales.return')
 						<li><a href="{{ url('/sales-returns') }}" class="{{ request()->is('sales-returns*') ? 'active' : '' }}"><i

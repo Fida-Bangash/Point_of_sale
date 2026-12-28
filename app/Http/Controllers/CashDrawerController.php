@@ -29,7 +29,8 @@ class CashDrawerController extends Controller
             'session'    => $session,
             'summary'    => $session ? $summaries->forSession($session) : null,
             'movements'  => $session ? $session->movements()->with('user')->latest('moved_at')->get() : collect(),
-            'lastClosed' => CashSession::query()->where('status', CashSession::STATUS_CLOSED)->latest('closed_at')->first(),
+            'lastClosed' => CashSession::query()->where('is_remote', false)->where('status', CashSession::STATUS_CLOSED)->latest('closed_at')->first(),
+            'others'     => CashSession::openElsewhere(),
             'checklist'  => $checklist,
             'warnings'   => \App\Services\DayCloseService::warnings($checklist),
         ]);

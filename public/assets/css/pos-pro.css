@@ -8,6 +8,8 @@
 	--pp-ink: #0e1628;          /* sidebar, primary buttons, headings */
 	--pp-ink-2: #18233b;
 	--pp-ink-3: #24314f;
+	--pp-side: #0e1628;         /* sidebar */
+	--pp-side-2: #0b1322;
 	--pp-text: #1d2433;
 	--pp-muted: #5c6578;
 	--pp-faint: #7b8496;
@@ -17,6 +19,8 @@
 	--pp-card: #ffffff;
 	--pp-gold: #b3863a;          /* the accent */
 	--pp-gold-deep: #8a6420;     /* gold that stays readable: gold text on light, white text on gold */
+	--pp-gold-bg: #8a6420;       /* gold surface under white text */
+	--pp-gold-bg-2: #6f5019;
 	--pp-gold-2: #d2a75a;
 	--pp-gold-3: #ecd3a0;
 	--pp-gold-soft: #f8f1e3;
@@ -180,7 +184,7 @@ body.mini-sidebar:not(.expand-menu) .header .header-left a.logo.pp-brand { displ
 /* ---------------------------------------------------------------- sidebar */
 
 .sidebar, .sidebars {
-	background: linear-gradient(180deg, var(--pp-ink) 0%, #0b1322 100%) !important;
+	background: linear-gradient(180deg, var(--pp-side) 0%, var(--pp-side-2) 100%) !important;
 	border-right: 0 !important;
 }
 .sidebar .sidebar-menu { padding: 18px 14px 24px; }
@@ -214,8 +218,8 @@ body.mini-sidebar:not(.expand-menu) .header .header-left a.logo.pp-brand { displ
 .sidebar .sidebar-menu > ul > li.submenu-open ul li a:hover svg { color: var(--pp-gold-3); }
 .sidebar .sidebar-menu > ul > li.submenu-open ul li a.active,
 .sidebar .sidebar-menu > ul > li.submenu-open ul > li.active > a {
-	background: linear-gradient(90deg, rgba(210, 167, 90, .20), rgba(210, 167, 90, .05)) !important;
-	color: #f6e3bb !important;
+	background: linear-gradient(90deg, color-mix(in srgb, var(--pp-gold-2) 20%, transparent), color-mix(in srgb, var(--pp-gold-2) 5%, transparent)) !important;
+	color: var(--pp-gold-3) !important;
 	box-shadow: inset 3px 0 0 var(--pp-gold-2);
 	font-weight: 600;
 }
@@ -557,6 +561,27 @@ textarea.form-control { min-height: 80px; }
 	padding: 12px 16px;
 	font-size: 13.5px;
 }
+/* Error card for popup forms and refused actions: white and calm, red only in the icon. */
+.form-notice {
+	display: flex; align-items: flex-start; gap: 12px;
+	padding: 14px; margin-bottom: 20px;
+	background: #fff; border: 1px solid var(--pp-line); border-radius: 12px; box-shadow: var(--pp-shadow);
+	text-align: left;
+}
+.form-notice-icon {
+	flex: none; width: 36px; height: 36px; border-radius: 10px;
+	display: inline-flex; align-items: center; justify-content: center;
+	background: var(--pp-danger-soft); color: var(--pp-danger); font-size: 15px;
+}
+.form-notice-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.form-notice-text strong { display: block; color: var(--pp-ink); font-size: 14.5px; font-weight: 600; line-height: 1.35; }
+.form-notice-text p { margin: 2px 0 0; color: var(--pp-muted); font-size: 13.5px; line-height: 1.45; }
+.form-notice-close {
+	flex: none; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 8px;
+	background: transparent; color: var(--pp-faint); font-size: 13px;
+}
+.form-notice-close:hover, .form-notice-close:focus-visible { background: var(--pp-line-2); color: var(--pp-ink); }
+
 .alert-success { background: var(--pp-success-soft); color: #075239; border-color: #c6e6d8; border-left-color: var(--pp-success); }
 .alert-danger { background: var(--pp-danger-soft); color: #7a1810; border-color: #f3c6c1; border-left-color: var(--pp-danger); }
 .alert-warning { background: var(--pp-warning-soft); color: #6d3e04; border-color: #f1d9ae; border-left-color: #d08a17; }
@@ -614,17 +639,17 @@ hr { border-color: var(--pp-line); opacity: 1; }
 /* ---------------------------------------------------------------- POS selling screen */
 
 body .pos-app, body .pos-mask {
-	--pg: #8a6420;          /* gold: active category, main pay button */
-	--pgh: #6f5019;
-	--pgd: #0e1628;         /* ink: totals, secondary actions */
-	--pgl: #f8f1e3;
-	--pgt: #8a6420;
-	--po: #8a6420;
-	--pbg: #f3f4f8;
-	--pline: #e5e8ef;
-	--pmuted: #5c6578;
-	--pred: #b42318;
-	--pink: #1d2433;
+	--pg: var(--pp-gold-bg);     /* gold: active category, main pay button */
+	--pgh: var(--pp-gold-bg-2);
+	--pgd: var(--pp-ink);        /* ink: totals, secondary actions */
+	--pgl: var(--pp-gold-soft);
+	--pgt: var(--pp-gold-deep);
+	--po: var(--pp-gold-bg);
+	--pbg: var(--pp-bg);
+	--pline: var(--pp-line);
+	--pmuted: var(--pp-muted);
+	--pred: var(--pp-danger);
+	--pink: var(--pp-text);
 }
 
 /* ---------------------------------------------------------------- receipts / print stay plain */
@@ -637,7 +662,7 @@ body .pos-app, body .pos-mask {
 }
 
 /* ---- SmartBiz logo: navy logo area, same as the sidebar ---- */
-.header .header-left { background: #0e1628 !important; border-right: 1px solid rgba(255,255,255,.06) !important; border-bottom: 1px solid rgba(255,255,255,.06) !important; }
+.header .header-left { background: var(--pp-side) !important; border-right: 1px solid rgba(255,255,255,.06) !important; border-bottom: 1px solid rgba(255,255,255,.06) !important; }
 .header .header-left a.pp-brand img.pp-lockup { height: 42px !important; width: auto !important; max-width: 170px !important; margin: 0 !important; display: block; }
 .header .header-left a.pp-brand img.pp-lockup-mark { height: 40px !important; width: auto !important; max-width: none !important; margin: 0 auto !important; display: block; }
 
@@ -648,7 +673,7 @@ body .pos-app, body .pos-mask {
 	display: flex; align-items: center; justify-content: center;
 	background: linear-gradient(135deg, #e6c27e, #b3863a) !important;
 	color: #0e1628 !important;
-	border: 3px solid #f3f4f8;
+	border: 3px solid var(--pp-bg);
 	box-shadow: 0 6px 16px rgba(14, 22, 40, .28), inset 0 0 0 1px rgba(255, 255, 255, .35);
 	opacity: 1 !important; z-index: 1002; cursor: pointer;
 	transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
@@ -852,3 +877,64 @@ table.datanew:not(.dataTable) > tbody > tr:nth-child(n + 11) { display: none; }
 }
 .header .profilename .user-img { flex: none; width: 36px; height: 36px; }
 .header .profilename .user-img .status { right: -3px; bottom: -2px; }
+
+/* Cash drawer: state of each point on the day-close checklist */
+.day-status { flex: none; min-width: 58px; padding: 4px 10px; border: 1px solid #cfe3d8; border-radius: 6px; background: #f3f9f5; color: #1b6b3a; font-size: 12px; font-weight: 600; line-height: 1.3; text-align: center; }
+.day-status.is-open { border-color: #e6d3a8; background: #fdf8ec; color: var(--pp-gold-deep); }
+
+/* ---------------------------------------------------------------- Theme button (header) */
+
+.theme-panel { width: 268px; padding: 16px !important; }
+.theme-panel h6 { margin: 0 0 8px; color: var(--pp-muted); font-size: 12px; font-weight: 600; }
+.theme-modes, .theme-accents { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.theme-panel button { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border: 1px solid var(--pp-line); border-radius: 10px; background: var(--pp-card); color: var(--pp-ink); font-size: 12.5px; font-weight: 600; text-align: left; }
+.theme-panel button svg { width: 16px; height: 16px; }
+.theme-panel button:hover { border-color: var(--pp-gold-2); }
+.theme-panel button:focus-visible { outline: 2px solid var(--pp-gold); outline-offset: 2px; }
+.theme-panel button[aria-pressed="true"] { border-color: var(--pp-gold); background: var(--pp-gold-soft); box-shadow: inset 0 0 0 1px var(--pp-gold); }
+.theme-panel .theme-reset { width: 100%; justify-content: center; border-color: transparent; background: none; color: var(--pp-muted); font-weight: 500; }
+.theme-panel .theme-reset:hover { border-color: var(--pp-line); color: var(--pp-ink); }
+.theme-dot { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .5); }
+.theme-dot.is-gold { background: linear-gradient(135deg, #0e1628 50%, #b3863a 50%); }
+.theme-dot.is-blue { background: linear-gradient(135deg, #14233b 50%, #4c7fb8 50%); }
+.theme-dot.is-green { background: linear-gradient(135deg, #10261e 50%, #3f8f6b 50%); }
+.theme-dot.is-grey { background: linear-gradient(135deg, #1f2227 50%, #7d838c 50%); }
+
+/* the other colours: only the dark tone and the accent change */
+html[data-ui-accent="blue"] {
+	--pp-ink: #14233b; --pp-ink-2: #1d3050; --pp-ink-3: #2a4166; --pp-side: #14233b; --pp-side-2: #0f1b2e;
+	--pp-gold: #4c7fb8; --pp-gold-deep: #2c5f96; --pp-gold-bg: #2c5f96; --pp-gold-bg-2: #234d7a; --pp-gold-2: #7fa9d6; --pp-gold-3: #c3d8ee; --pp-gold-soft: #eaf1f9;
+}
+html[data-ui-accent="green"] {
+	--pp-ink: #10261e; --pp-ink-2: #19362b; --pp-ink-3: #26493b; --pp-side: #10261e; --pp-side-2: #0b1c16;
+	--pp-gold: #3f8f6b; --pp-gold-deep: #23694b; --pp-gold-bg: #23694b; --pp-gold-bg-2: #1b543c; --pp-gold-2: #74b596; --pp-gold-3: #bfe0d0; --pp-gold-soft: #e8f4ee;
+}
+html[data-ui-accent="grey"] {
+	--pp-ink: #1f2227; --pp-ink-2: #2b2f36; --pp-ink-3: #3b4048; --pp-side: #1f2227; --pp-side-2: #17191d;
+	--pp-gold: #7d838c; --pp-gold-deep: #555b64; --pp-gold-bg: #555b64; --pp-gold-bg-2: #444951; --pp-gold-2: #a5abb4; --pp-gold-3: #d8dbe0; --pp-gold-soft: #f0f1f3;
+}
+
+/* dark mode: the same names, dark values (the rest of the dark look is made by App\Support\DarkTheme) */
+@media screen {
+	html[data-ui-mode="dark"] {
+		color-scheme: dark;
+		--pp-ink: #eef1f7; --pp-ink-2: #dfe4ee; --pp-ink-3: #c6cede;
+		--pp-ink-bg: #30405f; --pp-ink-2-bg: #26334d; --pp-ink-3-bg: #3d4f73;
+		--pp-side: #0b111d; --pp-side-2: #090e18;
+		--pp-text: #d8deea; --pp-muted: #9ba7bc; --pp-faint: #8592aa;
+		--pp-line: #2a3549; --pp-line-2: #232d40; --pp-bg: #0e1521; --pp-card: #161f31;
+		--pp-gold-deep: #e0b86f; --pp-gold-soft: #2b2718;
+		--pp-success: #5cc79c; --pp-success-bg: #0d7a55; --pp-success-soft: #143328;
+		--pp-danger: #f08a80; --pp-danger-bg: #b42318; --pp-danger-soft: #3a1e1f;
+		--pp-warning: #e5ae5c; --pp-warning-soft: #352a17;
+		--pp-info: #86b4ea; --pp-info-bg: #1d5fa8; --pp-info-soft: #182c47;
+		--pp-shadow: 0 1px 2px rgba(0, 0, 0, .3); --pp-shadow-lg: 0 12px 32px rgba(0, 0, 0, .5);
+		--bs-dark-rgb: 226, 231, 242; --bs-light-rgb: 32, 43, 65; --bs-black-rgb: 226, 231, 242;
+	}
+	html[data-ui-mode="dark"][data-ui-accent="blue"] { --pp-gold-deep: #9cc3ee; --pp-gold-soft: #1a2b42; }
+	html[data-ui-mode="dark"][data-ui-accent="green"] { --pp-gold-deep: #8bd0ae; --pp-gold-soft: #17322a; }
+	html[data-ui-mode="dark"][data-ui-accent="grey"] { --pp-gold-deep: #c3c8d0; --pp-gold-soft: #262b34; }
+	html[data-ui-mode="dark"] .bg-white { background-color: var(--pp-card) !important; }
+	html[data-ui-mode="dark"] .apexcharts-text, html[data-ui-mode="dark"] .apexcharts-legend-text { fill: #9ba7bc !important; color: #9ba7bc !important; }
+	html[data-ui-mode="dark"] .apexcharts-gridline { stroke: #2a3549; }
+}

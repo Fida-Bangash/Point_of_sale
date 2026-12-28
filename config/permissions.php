@@ -36,7 +36,7 @@ return [
         'Sales & POS' => [
             'pos.use'             => 'Open POS, checkout and held bills',
             'pos.see_margin'      => 'See cost price / profit on POS',
-            'held.view_all'       => 'See other users\' held bills',
+            'held.view_all'       => 'See held bills of other users and PCs',
             'sales.view'          => 'View sales list and receipts',
             'quotations.view'     => 'View and print quotations',
             'quotations.manage'   => 'Create, edit and delete quotations',
@@ -121,7 +121,7 @@ return [
         'users.manage' => 'menu', 'settings.manage' => 'menu', 'sync.manage' => 'menu',
         'backup.manage' => 'menu', 'updates.manage' => 'menu', 'roles.manage' => 'menu', 'shops.manage' => 'menu',
 
-        'pos.see_margin' => 'page', 'held.view_all' => 'page',
+        'pos.see_margin' => 'page', 'held.view_all' => 'menu',
         'quotations.manage' => 'page', 'quotations.convert' => 'page',
         'customers.manage' => 'page', 'customers.set_limit' => 'page', 'credit.override_limit' => 'page',
         'customers.payment.create' => 'page', 'customers.payment.cancel' => 'page',
@@ -206,6 +206,7 @@ return [
     'routes' => [
         '/pos'                => 'pos.use',
         '/sales-list'         => 'sales.view',
+        '/held-bills'         => 'held.view_all',
         '/quotation-list'    => 'quotations.view',
         '/sales-returns'      => 'sales.return',
         '/exchanges'          => 'sales.exchange',

@@ -4,7 +4,7 @@
 
 @push('styles')
 <style>
-	.sy { --o: #8a6420; --oh: #6f5019; --ol: #f8f1e3; --line: #eceef1; --mut: #6b7280; --ink: #212b36; }
+	.sy { --o: var(--pp-gold-bg); --oh: var(--pp-gold-deep); --ol: var(--pp-gold-soft); --line: var(--pp-line); --mut: var(--pp-muted); --ink: var(--pp-ink); }
 
 	.sy-card {
 		background: #fff;
@@ -80,7 +80,7 @@
 		transition: background .15s, transform .15s;
 	}
 
-	.sy-btn:hover:not(:disabled) { background: var(--oh); transform: translateY(-1px); }
+	.sy-btn:hover:not(:disabled) { background: var(--pp-gold-bg-2); transform: translateY(-1px); }
 	.sy-btn:disabled { opacity: .7; cursor: not-allowed; }
 	.sy-btn svg { width: 19px; height: 19px; }
 
@@ -329,7 +329,7 @@
 				if (d.received) parts.push(d.received + ' received from the shop\'s other computers');
 				return parts.length ? 'Sync complete: ' + parts.join(', ') + '.' : 'Everything is already up to date.';
 			}],
-			busy: ['info', function () { return 'A sync is already running. Please check again in a minute.'; }],
+			busy: ['warning', function () { return 'A sync is already running. Please check again in a minute.'; }],
 			offline: ['warning', function () { return 'No internet or the server is not reachable. Your data is safe and will upload later.'; }],
 			not_approved: ['warning', function () { return 'This computer is waiting for approval from the administrator.'; }],
 			not_configured: ['danger', function () { return 'Cloud sync is not set up in this app.'; }],

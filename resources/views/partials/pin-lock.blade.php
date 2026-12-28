@@ -2,7 +2,7 @@
 {{-- Sent by the lock button in the header and by the idle timer below --}}
 <form id="pin-lock-form" method="POST" action="{{ route('pin.lock') }}" class="d-none">@csrf</form>
 
-@unless (request()->routeIs('pos'))
+@if (! request()->routeIs('pos') && auth()->user()->canLockScreen())
 <script>
     (() => {
         let timer;
@@ -14,5 +14,5 @@
         reset();
     })();
 </script>
-@endunless
+@endif
 @endauth

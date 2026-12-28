@@ -54,8 +54,8 @@
 							<div class="col-sm-6">
 								<label class="form-label">Letters</label>
 								<select name="font" class="form-select">
-									<option value="mono" @selected(old('font', $d['font']) === 'mono')>Typewriter (best on thermal)</option>
-									<option value="sans" @selected(old('font', $d['font']) === 'sans')>Normal (Arial)</option>
+									<option value="sans" @selected(old('font', $d['font']) === 'sans')>Simple (recommended)</option>
+									<option value="mono" @selected(old('font', $d['font']) === 'mono')>Typewriter</option>
 								</select>
 							</div>
 							<div class="col-12">

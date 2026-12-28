@@ -31,7 +31,7 @@
 		</div>
 
 		@if($products->isEmpty())
-		<div class="alert alert-success">All products are above their alert quantity. Nothing to order right now.</div>
+		<div class="alert alert-success" data-stay>All products are above their alert quantity. Nothing to order right now.</div>
 		@else
 		<div class="alert alert-warning">
 			<strong>{{ $products->count() }}</strong> {{ $products->count() === 1 ? 'product is' : 'products are' }} low on stock{!! $out ? ', <strong>' . (int) $out . '</strong> of them out of stock' : '' !!}.

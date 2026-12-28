@@ -8,6 +8,11 @@ use Illuminate\Validation\Rule;
 
 class UnitController extends Controller
 {
+    private const MESSAGES = [
+        'name.unique' => 'A unit named ":input" already exists. Please use a different name.',
+        'short_name.unique' => 'Another unit already uses the short name ":input". Please use a different one.',
+    ];
+
     public function index()
     {
         return view('pages.units', [
@@ -23,7 +28,7 @@ class UnitController extends Controller
             'name'       => ['required', 'string', 'max:100', 'unique:units,name'],
             'short_name' => ['required', 'string', 'max:20', 'unique:units,short_name'],
             'is_active'  => ['required', 'boolean'],
-        ]);
+        ], self::MESSAGES);
 
         Unit::create($data);
 
@@ -38,7 +43,7 @@ class UnitController extends Controller
             'name'       => ['required', 'string', 'max:100', Rule::unique('units', 'name')->ignore($unit->id)],
             'short_name' => ['required', 'string', 'max:20', Rule::unique('units', 'short_name')->ignore($unit->id)],
             'is_active'  => ['required', 'boolean'],
-        ]);
+        ], self::MESSAGES);
 
         $unit->update($data);
 

@@ -111,7 +111,6 @@ Route::middleware('auth')->group(function () use ($pages)
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
-    Route::post('/profile/recovery-code', fn () => back()->withErrors(['recovery' => 'Recovery codes are no longer used.']))->name('profile.recovery');
 
 
     // =====================================================================
@@ -473,6 +472,8 @@ Route::post('/quotations/{quotation}/convert', [QuotationController::class, 'con
     // Every receipt uses this to print straight to the printer (whoever may open the receipt may print it)
     Route::post('/print/html', [\App\Http\Controllers\PrinterController::class, 'printHtml'])->name('printer.print-html');
 
+    Route::get('/held-bills', [\App\Http\Controllers\HeldBillRecordController::class, 'index'])
+        ->middleware('can:held.view_all')->name('held-bills');
     Route::get('/activity-log', [\App\Http\Controllers\ActivityLogController::class, 'index'])
         ->middleware('can:activity.view')->name('activity-log');
 

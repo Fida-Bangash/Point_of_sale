@@ -8,7 +8,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * A paused cart. It lives only in this PC's local database and is
- * deliberately NOT cloud-synced (it is temporary data).
+ * deliberately NOT cloud-synced: two PCs could otherwise sell the same bill.
+ * What the admin sees on other PCs is its HeldBillRecord.
  *
  * `items` is a snapshot, so a bill can still be matched to products by
  * uuid / barcode / sku if the catalog ever moves to a shared server.
@@ -48,6 +49,13 @@ class HeldBill extends Model
 
     public static function purgeExpired(): void
     {
-        static::where('expires_at', '<', now())->delete();
+        static::where('expires_at', '<', now())->get()->each(fn (self $bill) => $bill->finish(HeldBillRecord::EXPIRED));
+    }
+
+    /** Take the bill off the hold list and note how it ended, for the admin's Held Bills page. */
+    public function finish(string $status, ?User $by = null, ?string $invoiceNo = null): void
+    {
+        $this->delete();
+        HeldBillRecord::close($this->uuid, $status, $by, $invoiceNo);
     }
 }

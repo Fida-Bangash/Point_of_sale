@@ -170,6 +170,11 @@
 		text-decoration: none;
 	}
 
+	#pos-refresh.pos-busy svg { animation: pos-spin .8s linear infinite; }
+	#pos-refresh:disabled { cursor: default; }
+	@keyframes pos-spin { to { transform: rotate(360deg); } }
+	#pos-refreshed { flex: 1; margin-left: 12px; color: var(--pp-muted, #5c6578); font-weight: 400; }
+
 	.pos-round:hover {
 		color: var(--pgd);
 		background: #ffe1c2;
@@ -950,6 +955,7 @@
 
 			<div class="pos-meta">
 				<span id="pos-count">0 items</span>
+				<span id="pos-refreshed" role="status"></span>
 				<span class="pos-seg">
 					<button type="button" id="pos-v-grid" class="pos-on" title="Grid"><i data-icon="grid"></i></button>
 					<button type="button" id="pos-v-list" title="List"><i data-icon="list"></i></button>
@@ -1062,6 +1068,7 @@
 		const CURRENCY = @json($shop->currency_symbol);
 		const METHODS = @json($methods);
 		const PRODUCTS_URL = @json(route('pos.products'));
+		const SYNC_URL = @json(route('sync.run'));
 		const CHECKOUT_URL = @json(route('pos.checkout'));
 		const CUSTOMERS_URL = @json(route('pos.customers'));
 		const CAN_OVERRIDE_LIMIT = @json($canOverrideCreditLimit);
@@ -1118,10 +1125,13 @@
 		document.querySelectorAll('#pos [data-icon]').forEach((el) => { el.innerHTML = svg(el.dataset.icon); });
 
 		// ---- helpers ----
-		function showErr(msg) {
-			const box = $('err');
+		function showErr(msg, id) {
+			const box = $(id || 'err');
 			box.textContent = msg || '';
 			box.classList.toggle('pos-on', !!msg);
+			// Gone by itself after 3 seconds; a new message starts its own 3 seconds
+			clearTimeout(box.hideTimer);
+			if (msg) box.hideTimer = setTimeout(() => showErr('', id), 3000);
 		}
 
 		// Small JSON helper: throws an Error with a readable message when the server says no
@@ -1210,9 +1220,62 @@
 				});
 				renderProducts();
 				if (changed) renderCart();
+				return true;
 			} catch (e) {
 				showErr('Could not load products.');
+				return false;
 			}
+		}
+
+		// The refresh button: the whole list again, with what the shop's other PCs changed. The cart stays as it is.
+		async function refreshAll() {
+			const btn = $('refresh'), note = $('refreshed');
+			if (btn.disabled) return;
+			btn.disabled = true;
+			btn.classList.add('pos-busy');
+			note.textContent = 'Refreshing...';
+			showErr('');
+			clearTimeout(timer);
+			$('search').value = '';
+			query = '';
+			category = '';
+
+			let status = 'offline';
+			let ok = false;
+			try {
+				await loadCategories();
+				ok = await load();          // this PC's list at once
+				if (navigator.onLine) {
+					try {
+						try { localStorage.setItem('lastSyncAt', Date.now()); } catch (e) { }
+						const res = await fetch(SYNC_URL, {
+							method: 'POST', headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF }, signal: AbortSignal.timeout(30000),
+						});
+						const data = await res.json();
+						status = data.status || 'error';
+						if (data.received > 0) { await loadCategories(); ok = await load(); }
+					} catch (e) { status = 'error'; }
+				}
+				loadHeld();
+			} finally {
+				btn.disabled = false;
+				btn.classList.remove('pos-busy');
+			}
+			const time = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+			note.textContent = ok === false ? ''
+				: status === 'offline' || status === 'error' ? 'Updated ' + time + ' from this PC (server not reached)'
+				: 'Updated ' + time;
+			$('search').focus();
+		}
+
+		// New categories come with the page itself, so take the list from a fresh copy of it
+		async function loadCategories() {
+			try {
+				const res = await fetch(location.pathname, { headers: { 'Accept': 'text/html' } });
+				const list = new DOMParser().parseFromString(await res.text(), 'text/html').getElementById('pos-cat-list');
+				if (list) $('cat-list').innerHTML = list.innerHTML;
+			} catch (e) { }
+			document.querySelectorAll('#pos .pos-cat').forEach((c) => c.classList.toggle('pos-on', c.dataset.id === category));
 		}
 
 		function renderProducts() {
@@ -1451,21 +1514,19 @@
 		function openNewCustomer() {
 			$('nc-name').value = $('customer').value.trim();
 			$('nc-phone').value = '';
-			$('nc-err').classList.remove('pos-on');
+			showErr('', 'nc-err');
 			$('nc-mask').classList.add('pos-open');
 			$('nc-name').focus();
 		}
 
 		async function saveNewCustomer() {
-			const err = $('nc-err');
-			err.classList.remove('pos-on');
+			showErr('', 'nc-err');
 			try {
 				const c = await api('POST', CUSTOMERS_URL, { name: $('nc-name').value, phone: $('nc-phone').value });
 				$('nc-mask').classList.remove('pos-open');
 				selectCustomer(c);
 			} catch (e) {
-				err.textContent = e.message;
-				err.classList.add('pos-on');
+				showErr(e.message, 'nc-err');
 			}
 		}
 
@@ -1724,7 +1785,7 @@
 			load();
 		});
 
-		$('refresh').addEventListener('click', load);
+		$('refresh').addEventListener('click', refreshAll);
 		$('v-grid').addEventListener('click', () => { view = 'grid'; $('v-grid').classList.add('pos-on'); $('v-list').classList.remove('pos-on'); renderProducts(); });
 		$('v-list').addEventListener('click', () => { view = 'list'; $('v-list').classList.add('pos-on'); $('v-grid').classList.remove('pos-on'); renderProducts(); });
 

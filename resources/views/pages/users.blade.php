@@ -28,7 +28,7 @@
     .user-stat .stat-icon svg { width: 22px; height: 22px; }
     .user-stat h3 { margin: 0; font-size: 24px; font-weight: 700; line-height: 1.1; }
     .user-stat p { margin: 2px 0 0; color: #6b7280; font-size: 13px; }
-    .stat-total   { background: #fff4e6; color: #8a6420; }
+    .stat-total   { background: #fff4e6; color: var(--pp-gold-deep, #8a6420); }
     .stat-active  { background: #e8f7ee; color: #0d7a55; }
     .stat-inactive{ background: #fdeaea; color: #b42318; }
     .stat-admin   { background: #eceafd; color: #5b3fb0; }
@@ -40,7 +40,7 @@
         height: 40px;
         border-radius: 50%;
         background: #fff4e6;
-        color: #8a6420;
+        color: var(--pp-gold-deep, #8a6420);
         font-weight: 700;
         font-size: 16px;
         display: flex;
@@ -53,7 +53,7 @@
     .you-tag {
         font-size: 11px;
         font-weight: 600;
-        color: #8a6420;
+        color: var(--pp-gold-deep, #8a6420);
         background: #fff4e6;
         border-radius: 20px;
         padding: 1px 8px;
@@ -72,7 +72,7 @@
     .role-admin   { background: #eceafd; color: #5b3fb0; }
     .role-manager { background: #e1f3fc; color: #0b6596; }
     .role-cashier { background: #e8f7ee; color: #0d7a55; }
-    .role-stock   { background: #fff4e6; color: #8a6420; }
+    .role-stock   { background: #fff4e6; color: var(--pp-gold-deep, #8a6420); }
 
     /* Edit icon is centered under the "Action" header */
     .user-actions { display: flex; justify-content: center; width: 100%; }

@@ -91,6 +91,19 @@ class CashSession extends Model
         return static::query()->where('is_remote', false)->where('status', self::STATUS_OPEN)->first();
     }
 
+    /** Days that are open right now on the shop's other PCs (as far as this PC has synced). */
+    public static function openElsewhere(): \Illuminate\Database\Eloquent\Collection
+    {
+        return static::query()->with('opener')->where('is_remote', true)
+            ->where('status', self::STATUS_OPEN)->latest('opened_at')->get();
+    }
+
+    /** The shop's day is open as soon as one PC of the shop has opened it. */
+    public static function shopIsOpen(): bool
+    {
+        return static::query()->where('status', self::STATUS_OPEN)->exists();
+    }
+
     /** Called when the row arrives from another PC. */
     public function markRemote(): void
     {
@@ -105,15 +118,23 @@ class CashSession extends Model
 
     /**
      * Refuses money-moving actions while no day is open, so every sale lands inside a day report.
+     * When the day was opened on another PC of the shop, this PC joins it: its own drawer starts at 0,
+     * so the cash taken here is still counted here and never mixed with the other PC's drawer.
      * Switch off with POS_REQUIRE_OPEN_DAY=false in .env.
      */
     public static function assertDayOpen(): void
     {
-        if (config('pos.require_open_day', true) && static::current() === null) {
+        if (! config('pos.require_open_day', true) || static::current() !== null) {
+            return;
+        }
+
+        if (! static::shopIsOpen()) {
             throw ValidationException::withMessages([
                 'cash_session' => 'No day is open. Open the cash drawer (start the day) before selling or taking payments.',
             ]);
         }
+
+        app(\App\Services\CashSessionService::class)->joinShopDay(auth()->id());
     }
 
     public function adjustments(): HasMany

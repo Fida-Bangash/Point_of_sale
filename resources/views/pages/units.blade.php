@@ -47,7 +47,7 @@
 
 	.stat-total {
 		background: #fff4e6;
-		color: #8a6420;
+		color: var(--pp-gold-deep, #8a6420);
 	}
 
 	.stat-active {
@@ -81,7 +81,7 @@
 
 	.cat-c1 {
 		background: #fff4e6;
-		color: #8a6420;
+		color: var(--pp-gold-deep, #8a6420);
 	}
 
 	.cat-c2 {
@@ -249,10 +249,13 @@ $editOld = old('_form') === 'edit-unit';
 
 		{{-- Flash message (error), e.g. delete blocked --}}
 		@if(session('error'))
-		<div class="alert alert-danger alert-dismissible fade show page-alert" role="alert">
-			<i data-feather="alert-circle"></i>
-			<span>{{ session('error') }}</span>
-			<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+		<div class="form-notice alert-dismissible fade show" role="alert">
+			<span class="form-notice-icon" aria-hidden="true"><i class="fas fa-exclamation"></i></span>
+			<div class="form-notice-text">
+				<strong>Unit not deleted</strong>
+				<p>{{ session('error') }}</p>
+			</div>
+			<button type="button" class="form-notice-close" data-bs-dismiss="alert" aria-label="Close message"><i class="fas fa-times"></i></button>
 		</div>
 		@endif
 
@@ -403,9 +406,7 @@ $editOld = old('_form') === 'edit-unit';
 					<div class="modal-body custom-modal-body">
 
 						@if($addOld && $errors->any())
-						<div class="alert alert-danger">
-							<ul class="mb-0">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
-						</div>
+						@include('partials.form-notice', ['what' => 'Unit'])
 						@endif
 
 						<form action="{{ route('units.store') }}" method="POST">
@@ -473,9 +474,7 @@ $editOld = old('_form') === 'edit-unit';
 					<div class="modal-body custom-modal-body">
 
 						@if($editOld && $errors->any())
-						<div class="alert alert-danger">
-							<ul class="mb-0">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
-						</div>
+						@include('partials.form-notice', ['what' => 'Unit'])
 						@endif
 
 					{{-- JavaScript sets the action ID when the edit icon is clicked. --}}

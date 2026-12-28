@@ -9,6 +9,11 @@ use Illuminate\Validation\Rule;
 
 class CategoryController extends Controller
 {
+    private const MESSAGES = [
+        'name.unique' => 'A category named ":input" already exists. Please use a different name.',
+        'slug.unique' => 'Another category already uses the slug ":input". Please use a different name or slug.',
+    ];
+
     public function index()
     {
         return view('pages.category-list',[
@@ -25,11 +30,11 @@ class CategoryController extends Controller
             'name'       => ['required', 'string', 'max:255','unique:categories,name'],
             'slug'       => ['required', 'string', 'max:255','unique:categories,slug'],
             'is_active'  => ['required', 'boolean'],
-        ]);
+        ], self::MESSAGES);
 
         Category::create($data);
 
-        return back()->with('status','category created successfully.');
+        return back()->with('status','Category created successfully.');
     }
 
     public function update(Request $request, Category $Category)
@@ -40,11 +45,11 @@ class CategoryController extends Controller
             'name'      => ['required', 'string', 'max:255', Rule::unique('categories', 'name')->ignore($Category->id)],
             'slug'      => ['required', 'string', 'max:255', Rule::unique('categories', 'slug')->ignore($Category->id)],
             'is_active' => ['required', 'boolean'],
-        ]);
+        ], self::MESSAGES);
 
         $Category->update($data);
 
-        return back()->with('status','category updated successfully.');
+        return back()->with('status','Category updated successfully.');
     }
 
     public function destroy(Category $Category)
@@ -52,11 +57,11 @@ class CategoryController extends Controller
 
     $count = $Category->products()->count();
     if($count > 0) {
-        return back()->with('error', "cannot delete \"{$Category->name}\": {$count} product(s) use it.");
+        return back()->with('error', "Cannot delete \"{$Category->name}\": {$count} product(s) use it. Change or delete those products first.");
     }
         $Category->delete();
 
-        return back()->with('status','category deleted successfully.');
+        return back()->with('status','Category deleted successfully.');
     }
 
 

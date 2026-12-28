@@ -270,4 +270,59 @@ class ShopSyncTest extends TestCase
         $this->assertSame(100.0, $summary['cash_sales']);
         $this->assertSame(200.0, $summary['expected']);
     }
+
+    private function dayFromOtherPc(string $status = 'open', ?string $uuid = null, ?string $openerUuid = null): string
+    {
+        $uuid ??= (string) Str::uuid();
+        $now    = now()->toDateTimeString();
+
+        CashSession::applyFromServer([
+            'uuid' => $uuid, 'opened_by_uuid' => $openerUuid, 'closed_by_uuid' => null, 'opened_at' => $now,
+            'closed_at' => $status === 'closed' ? $now : null, 'status' => $status, 'opening_cash' => 500, 'opening_note' => null,
+            'cash_sales' => 0, 'customer_payments' => 0, 'payments_reversed' => 0, 'cash_refunds' => 0, 'cash_in' => 0,
+            'cash_out' => 0, 'expected_cash' => 0, 'counted_cash' => $status === 'closed' ? 500 : null,
+            'difference' => $status === 'closed' ? 0 : null, 'closing_note' => null, 'created_at' => $now, 'updated_at' => $now,
+        ], true);
+
+        return $uuid;
+    }
+
+    public function test_a_day_opened_on_another_pc_lets_this_pc_sell_with_its_own_drawer(): void
+    {
+        config(['pos.require_open_day' => true]);
+        $product = $this->product(20);
+        $cashier = \App\Models\User::factory()->create(['name' => 'Asad Cashier', 'role' => 'cashier']);
+        $admin   = \App\Models\User::factory()->create(['role' => 'admin']);
+        $uuid    = $this->dayFromOtherPc('open', null, $cashier->uuid);
+
+        $this->actingAs($admin)->get('/cash-drawer')->assertOk()
+            ->assertSeeText("The shop's day is open")->assertSeeText('Asad Cashier')->assertSeeText('You can sell on this PC now');
+        $this->assertNull(CashSession::current(), 'Only looking at the page opens nothing.');
+
+        $this->actingAs($admin)->postJson(route('pos.checkout'), [
+            'items' => [['product_id' => $product->id, 'quantity' => 1]], 'paid' => 100, 'payment_method' => 'cash',
+        ])->assertSuccessful();
+        $this->sell($product, 1);
+
+        $own = CashSession::current();
+        $this->assertSame(1, CashSession::where('is_remote', false)->count(), 'The drawer is started once.');
+        $this->assertSame($admin->id, $own->opened_by);
+        $this->assertStringContainsString('Asad Cashier', $own->opening_note);
+        // The other PC's 500 opening cash is not in this drawer
+        $this->assertSame(200.0, app(CashSummaryService::class)->forSession($own)['expected']);
+        $this->assertDatabaseHas('cash_sessions', ['uuid' => $uuid, 'status' => 'open', 'is_remote' => true]);
+
+        $this->actingAs($admin)->get('/cash-drawer')->assertOk()->assertSeeText("Close this PC's drawer too");
+    }
+
+    public function test_selling_stops_again_when_the_other_pc_closed_the_day(): void
+    {
+        config(['pos.require_open_day' => true]);
+        $product = $this->product(20);
+        $uuid    = $this->dayFromOtherPc();
+        $this->dayFromOtherPc('closed', $uuid);
+
+        $this->expectException(\Illuminate\Validation\ValidationException::class);
+        $this->sell($product, 1);
+    }
 }

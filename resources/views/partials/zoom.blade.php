@@ -14,7 +14,8 @@ div#global-loader,
     height: calc(100vh / var(--ui-zoom, 1));
 }
 
-.login-body {
+.login-body,
+body.pin-screen {
     min-height: calc(100vh / var(--ui-zoom, 1));
 }
 
@@ -38,12 +39,26 @@ div#global-loader,
     flex: 1 1 auto;
     min-height: 0;
 }
+
+/* The zoom is for the screen only: receipts, labels and reports always print at their real size. */
+@media print {
+    html { zoom: 1 !important; }
+}
 </style>
 <script>
 (function () {
     var MIN = 0.5, MAX = 2.0, STEP = 0.1, COOKIE = 'ui_zoom';
-    var zoom = read();
-    apply();
+
+    // Inside a frame (the receipt preview) the outer page is already zoomed: only pass the keys on to it.
+    var outer = null;
+    try { outer = window.top !== window ? (window.top.uiZoom || null) : null; } catch (e) { /* other site */ }
+
+    var zoom = outer ? 1 : read();
+    if (!outer) apply();
+    window.uiZoom = { step: step, reset: reset };
+
+    function step(direction) { outer ? outer.step(direction) : set(zoom + direction * STEP); }
+    function reset() { outer ? outer.reset() : set(1); }
 
     // Cookie se yaad rakhte hain
     function read() {
@@ -70,8 +85,10 @@ div#global-loader,
     }
 
     // Run after the theme has set its own heights (it does that on page ready and on resize)
-    window.addEventListener('load', fixLayout);
-    window.addEventListener('resize', function () { setTimeout(fixLayout, 0); });
+    if (!outer) {
+        window.addEventListener('load', fixLayout);
+        window.addEventListener('resize', function () { setTimeout(fixLayout, 0); });
+    }
 
     function save() {
         document.cookie = COOKIE + '=' + zoom + '; path=/; max-age=31536000; SameSite=Lax';
@@ -103,23 +120,24 @@ div#global-loader,
     document.addEventListener('keydown', function (e) {
         if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
 
+        // e.code is the physical key: it also works when the keyboard is set to Urdu or another language.
         var k = e.key, c = e.code;
-        if (k === '+' || k === '=' || c === 'NumpadAdd') {
+        if (k === '+' || k === '=' || c === 'Equal' || c === 'NumpadAdd') {
             e.preventDefault();
-            set(zoom + STEP);
-        } else if (k === '-' || k === '_' || c === 'NumpadSubtract') {
+            step(1);
+        } else if (k === '-' || k === '_' || c === 'Minus' || c === 'NumpadSubtract') {
             e.preventDefault();
-            set(zoom - STEP);
-        } else if (k === '0' || c === 'Numpad0') {
+            step(-1);
+        } else if (k === '0' || c === 'Digit0' || c === 'Numpad0') {
             e.preventDefault();
-            set(1);
+            reset();
         }
     }, true);
 
     window.addEventListener('wheel', function (e) {
         if (!(e.ctrlKey || e.metaKey)) return;
         e.preventDefault();
-        set(zoom + (e.deltaY < 0 ? STEP : -STEP));
+        step(e.deltaY < 0 ? 1 : -1);
     }, { passive: false, capture: true });
 })();
 </script>

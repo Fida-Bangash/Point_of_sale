@@ -117,3 +117,7 @@ document.getElementById('po-copy').addEventListener('click', function () {
 });
 </script>
 @endpush
+
+@push('scripts')
+@include('partials.receipt.print-only', ['bill' => 'partials.receipt.bills.purchase-order'])
+@endpush

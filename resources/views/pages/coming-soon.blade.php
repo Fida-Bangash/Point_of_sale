@@ -28,6 +28,7 @@
         <!-- Main CSS -->
         <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}?v={{ @filemtime(public_path('assets/css/style.css')) }}">
         
+        @include('partials.zoom')
     </head>
     <body class="error-page">
         <div id="global-loader" >

@@ -96,6 +96,11 @@
 								class="{{ request()->is('sales-list') ? 'active' : '' }}"><i
 									data-feather="shopping-cart"></i><span>Sales</span></a></li>
 						@endcan
+						@can('held.view_all')
+						<li><a href="{{ url('/held-bills') }}"
+								class="{{ request()->is('held-bills') ? 'active' : '' }}"><i
+									data-feather="pause-circle"></i><span>Held Bills</span></a></li>
+						@endcan
 						@if(auth()->user()->canAnyPath(['/invoice-report']))
 						@can('reports.view')
 						<li><a href="{{ url('/invoice-report') }}"

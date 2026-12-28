@@ -10,3 +10,4 @@
     {{-- One design over the theme for every page (colours, type, cards, tables, forms) --}}
     <link rel="stylesheet" href="{{ asset('assets/css/pos-pro.css') }}?v={{ @filemtime(public_path('assets/css/pos-pro.css')) }}">
         @include('partials.zoom')
+    @include('partials.auto-dismiss')

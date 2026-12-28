@@ -46,7 +46,7 @@
 
 	.stat-total {
 		background: #fff4e6;
-		color: #8a6420;
+		color: var(--pp-gold-deep, #8a6420);
 	}
 
 	.stat-active {
@@ -80,7 +80,7 @@
 
 	.cat-c1 {
 		background: #fff4e6;
-		color: #8a6420;
+		color: var(--pp-gold-deep, #8a6420);
 	}
 
 	.cat-c2 {

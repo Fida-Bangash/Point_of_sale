@@ -90,7 +90,25 @@ class ServerAccounts
         return $this->store($res->json('user'));
     }
 
-    private function call(string $method, string $path, User $actor, string $password, array $data): Response
+    /**
+     * The signed-in person changes their own name, phone and / or password. The server keeps the account, so
+     * it is changed there first: a change made only on this PC would be undone by the next sync.
+     */
+    public function updateOwn(User $user, string $currentPassword, array $data): User
+    {
+        if (! SyncService::get('sync_token')) {
+            $user->update($data);   // not linked to a server: this PC's copy is the only one
+
+            return $user;
+        }
+
+        return $this->store($this->call('put', '/api/account/profile', $user, $currentPassword, $data, [
+            401 => 'The server did not accept your current password. It may have been changed on another PC: sign out, sign in again and retry.',
+            404 => 'The server is not updated yet, so your profile cannot be changed. Please contact support.',
+        ])->json('user'));
+    }
+
+    private function call(string $method, string $path, User $actor, string $password, array $data, array $messages = []): Response
     {
         try {
             $res = Http::acceptJson()->timeout(20)->{$method}($this->url() . $path, $data + [
@@ -106,7 +124,7 @@ class ServerAccounts
         }
 
         if (! $res->successful()) {
-            throw new RuntimeException($res->json('message') ?: 'The server refused the request (HTTP ' . $res->status() . ').');
+            throw new RuntimeException($messages[$res->status()] ?? $res->json('message') ?: 'The server refused the request (HTTP ' . $res->status() . ').');
         }
 
         return $res;

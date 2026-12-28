@@ -10,7 +10,7 @@
 	.cust-stat .stat-icon svg { width: 22px; height: 22px; }
 	.cust-stat h3 { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.1; }
 	.cust-stat p { margin: 2px 0 0; color: #6b7280; font-size: 13px; }
-	.stat-total { background: #fff4e6; color: #8a6420; }
+	.stat-total { background: #fff4e6; color: var(--pp-gold-deep, #8a6420); }
 	.stat-owed { background: #fdeaea; color: #b42318; }
 	.stat-clear { background: #e8f7ee; color: #0d7a55; }
 	.bal-owes { color: #b42318; font-weight: 600; }

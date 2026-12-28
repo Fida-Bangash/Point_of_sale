@@ -227,3 +227,7 @@
 </script>
 @endif
 @endpush
+
+@push('scripts')
+@include('partials.receipt.print-only', ['bill' => 'partials.receipt.bills.purchase'])
+@endpush

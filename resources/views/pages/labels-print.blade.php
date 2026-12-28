@@ -34,6 +34,7 @@
 		@media print { @page { size: {{ $w }}mm {{ $h }}mm; margin: 0; } .tools { display: none; } }
 		@endif
 	</style>
+    @include('partials.zoom')
 </head>
 <body>
 	<div class="tools">

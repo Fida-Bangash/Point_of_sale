@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Customer;
 use App\Models\HeldBill;
+use App\Models\HeldBillRecord;
 use App\Models\Product;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -53,9 +54,12 @@ class HeldBillController extends Controller
         $user = $request->user();
 
         $bill = DB::transaction(function () use ($data, $user) {
-            // A bill that is open on screen is replaced, not copied
-            if (! empty($data['replace_uuid'])) {
-                HeldBill::visibleTo($user)->where('uuid', $data['replace_uuid'])->delete();
+            // A bill that is open on screen is replaced, not copied. It keeps its uuid, so its history goes on.
+            $uuid = (string) Str::uuid();
+
+            if (! empty($data['replace_uuid'])
+                && HeldBill::visibleTo($user)->where('uuid', $data['replace_uuid'])->delete()) {
+                $uuid = $data['replace_uuid'];
             }
 
             $max = (int) config('pos.held_bills.max');
@@ -98,8 +102,8 @@ class HeldBillController extends Controller
             // A registered customer is stored by id; the name is kept only for the chip label
             $customer = filled($data['customer_id'] ?? null) ? Customer::find($data['customer_id']) : null;
 
-            return HeldBill::create([
-                'uuid'          => (string) Str::uuid(),
+            $bill = HeldBill::create([
+                'uuid'          => $uuid,
                 'user_id'       => $user->id,
                 'customer_id'   => $customer?->id,
                 'customer_name' => $customer?->name ?? ($data['customer_name'] ?? null),
@@ -109,6 +113,10 @@ class HeldBillController extends Controller
                 'held_at'       => now(),
                 'expires_at'    => now()->addDays((int) config('pos.held_bills.ttl_days')),
             ]);
+
+            HeldBillRecord::held($bill);
+
+            return $bill;
         });
 
         return response()->json(['uuid' => $bill->uuid]);
@@ -182,7 +190,10 @@ class HeldBillController extends Controller
 
     public function destroy(Request $request, string $uuid): JsonResponse
     {
-        HeldBill::visibleTo($request->user())->where('uuid', $uuid)->delete();
+        $user = $request->user();
+
+        DB::transaction(fn () => HeldBill::visibleTo($user)->where('uuid', $uuid)->first()
+            ?->finish(HeldBillRecord::DELETED, $user));
 
         return response()->json(['ok' => true]);
     }

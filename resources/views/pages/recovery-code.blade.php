@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Recovery code - {{ config('pos.brand') }}</title>
     <link rel="stylesheet" href="{{ asset('assets/css/bootstrap.min.css') }}">
+    @include('partials.auto-dismiss')
 </head>
 <body class="bg-light">
 <div class="container py-5" style="max-width:520px">

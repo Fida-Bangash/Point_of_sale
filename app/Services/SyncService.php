@@ -77,6 +77,7 @@ class SyncService
         'account_notes'         => \App\Models\AccountNote::class,
         'cheques'               => \App\Models\Cheque::class,
         'activity_logs'         => \App\Models\ActivityLog::class,
+        'held_bill_records'     => \App\Models\HeldBillRecord::class,
     ];
 
     public const IMAGE_COLUMNS = ['products' => 'image', 'shop_settings' => 'logo'];
@@ -241,6 +242,12 @@ class SyncService
                         ->pluck('reason', 'uuid')
                         ->all(); // [uuid => reason]
                 } catch (\Throwable $e) {
+                    // The server has not been updated yet and does not know this table: not a problem of
+                    // these records. They wait, and go up once the server is updated.
+                    if (self::unknownTable($e)) {
+                        continue 2;
+                    }
+
                     DB::table('sync_queue')->whereIn('id', $items->pluck('id'))->update([
                         'tries'      => DB::raw('tries + 1'),
                         'last_error' => substr($e->getMessage(), 0, 250),
@@ -299,6 +306,13 @@ class SyncService
         $lock->release();
     }
 }
+
+    private static function unknownTable(\Throwable $e): bool
+    {
+        return $e instanceof \Illuminate\Http\Client\RequestException
+            && $e->response->status() === 422
+            && $e->response->json('errors.table') !== null;
+    }
 
     /** After this many quick attempts a waiting record is marked "stuck" (shown on the sync page and the warning bar). */
     public const DEFER_LIMIT = 30;
@@ -639,7 +653,14 @@ class SyncService
             foreach (self::MODELS as $table => $class) {
                 $after = 0;
                 do {
-                    $res = $client()->get('pull', ['table' => $table, 'after' => $after])->throw()->json();
+                    try {
+                        $res = $client()->get('pull', ['table' => $table, 'after' => $after])->throw()->json();
+                    } catch (\Illuminate\Http\Client\RequestException $e) {
+                        if (self::unknownTable($e)) {
+                            break;   // an older server has nothing of this kind to give back
+                        }
+                        throw $e;
+                    }
                     foreach ($res['rows'] as $row) {
                         $class::applyFromServer($row);
                         $imageColumn = self::IMAGE_COLUMNS[$table] ?? null;

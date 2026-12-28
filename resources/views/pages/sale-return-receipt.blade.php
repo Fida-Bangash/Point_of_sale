@@ -6,127 +6,10 @@
     <meta charset="utf-8">
     <title>Return {{ $return->return_no }}</title>
     <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            background: #f3f4f6;
-            font-family: 'Courier New', monospace;
-            color: #000;
-        }
-
-        .toolbar {
-            padding: 10px;
-            text-align: center;
-            background: #fff;
-            border-bottom: 1px solid #ddd;
-            font-family: Arial, sans-serif;
-        }
-
-        .toolbar a,
-        .toolbar button {
-            display: inline-block;
-            margin: 0 4px;
-            padding: 6px 12px;
-            border: 1px solid #8a6420;
-            background: #8a6420;
-            color: #fff;
-            border-radius: 4px;
-            text-decoration: none;
-            cursor: pointer;
-            font-size: 13px;
-        }
-
-        .toolbar a.light {
-            background: #fff;
-            color: #8a6420;
-        }
-
-        .flash {
-            padding: 8px;
-            text-align: center;
-            background: #e8f7ee;
-            color: #1b6b3a;
-            font-family: Arial, sans-serif;
-            font-size: 13px;
-        }
-
-        .receipt {
-            background: #fff;
-            margin: 12px auto;
-            padding: 4mm;
-            font-size: 12px;
-            line-height: 1.4;
-        }
-
-        @include('partials.receipt.css')
-         .center {
-            text-align: center;
-        }
-
-        .right {
-            text-align: right;
-        }
-
-        .logo {
-            max-height: 60px;
-            max-width: 100%;
-            margin-bottom: 4px;
-        }
-
-        .shop-name {
-            font-size: 16px;
-            font-weight: bold;
-        }
-
-        .title {
-            font-size: 14px;
-            font-weight: bold;
-            letter-spacing: 1px;
-            margin-top: 6px;
-        }
-
-        .line {
-            border-top: 1px dashed #000;
-            margin: 6px 0;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        td {
-            vertical-align: top;
-            padding: 1px 0;
-        }
-
-        .total-row td {
-            font-weight: bold;
-            font-size: 14px;
-        }
-
-        .muted {
-            font-size: 11px;
-        }
-
-        @media print {
-            body {
-                background: #fff;
-            }
-
-            .toolbar,
-            .flash {
-                display: none;
-            }
-
-            .receipt {
-                margin: 0;
-            }
-        }
-    </style>
+@include('partials.receipt.page-css')
+	</style>
+    @include('partials.zoom')
+    @include('partials.auto-dismiss')
 </head>
 
 <body>
@@ -145,84 +28,43 @@
     <div class="flash">{{ session('status') }}</div>
     @endif
 
-    <div class="receipt">
-        @include('partials.receipt.header', ['title' => 'RETURN / REFUND'])
+	<div class="receipt">
+		@php $num = fn ($v) => number_format((float) $v, 2); @endphp
 
-        <div class="line"></div>
+@include('partials.receipt.header', ['title' => 'RETURN / REFUND'])
 
-        <table>
-            <tr>
-                <td>Return no</td>
-                <td class="right">{{ $return->return_no }}</td>
-            </tr>
-            <tr>
-                <td>Date</td>
-                <td class="right">{{ $return->returned_at?->format('d M Y, h:i A') }}</td>
-            </tr>
-            <tr>
-                <td>Original invoice</td>
-                <td class="right">{{ $return->sale?->invoice_no ?? '-' }}</td>
-            </tr>
-            <tr>
-                <td>Processed by</td>
-                <td class="right">{{ $return->user?->name ?? '-' }}</td>
-            </tr>
-            @if($return->sale?->customer_name)
-            <tr>
-                <td>Customer</td>
-                <td class="right">{{ $return->sale->customer_name }}</td>
-            </tr>
-            @endif
-            @if($return->reason)
-            <tr>
-                <td>Reason</td>
-                <td class="right">{{ $return->reason }}</td>
-            </tr>
-            @endif
-        </table>
+@include('partials.receipt.details', ['rows' => [
+	'Return no' => $return->return_no,
+	'Date'      => $return->returned_at?->format('d M Y, h:i A'),
+	'Invoice'   => $return->sale?->invoice_no ?? '-',
+	'Cashier'   => $return->user?->name ?? '-',
+	'Customer'  => $return->sale?->customer_name,
+	'Reason'    => $return->reason,
+]])
 
-        <div class="line"></div>
+@include('partials.receipt.items', ['items' => $return->items->map(fn ($i) => [
+	'name' => $i->product_name, 'qty' => $i->quantity, 'rate' => $i->unit_price, 'amount' => $i->refund_amount,
+])])
 
-        <table>
-            @foreach($return->items as $item)
-            <tr>
-                <td colspan="2">{{ $item->product_name }}</td>
-            </tr>
-            <tr>
-                <td>{{ \App\Models\Product::trimNumber($item->quantity) }} x {{ $shop->money($item->unit_price) }}</td>
-                <td class="right">{{ $shop->money($item->refund_amount) }}</td>
-            </tr>
-            @endforeach
-        </table>
+		<div class="b-block b-side">
+			<div class="b-row b-total"><span>REFUND</span><span>{{ $shop->money($return->refund_total) }}</span></div>
+			<div class="b-row"><span>Method</span><span>{{ $return->refundMethodLabel() }}</span></div>
+			@if($return->hasLedgerPart())
+			@if($return->cashAmount() > 0)
+			<div class="b-row"><span>Paid out</span><span>{{ $num($return->cashAmount()) }}</span></div>
+			@endif
+			<div class="b-row"><span>Taken off account</span><span>{{ $num($return->ledger_amount) }}</span></div>
+			@endif
+		</div>
 
-        <div class="line"></div>
+		@if((float) ($return->sale?->discount ?? 0) > 0)
+		<div class="b-small">Refund is net of the discount given on the original bill.</div>
+		@endif
 
-        <table>
-            <tr class="total-row">
-                <td>TOTAL REFUND</td>
-                <td class="right">{{ $shop->money($return->refund_total) }}</td>
-            </tr>
-            <tr>
-                <td>Refunded via</td>
-                <td class="right">{{ $return->refundMethodLabel() }}</td>
-            </tr>
-            @if($return->hasLedgerPart())
-            @if($return->cashAmount() > 0)
-            <tr><td>Paid out</td><td class="right">{{ $shop->money($return->cashAmount()) }}</td></tr>
-            @endif
-            <tr><td>Taken off account</td><td class="right">{{ $shop->money($return->ledger_amount) }}</td></tr>
-            @endif
-        </table>
+		<div class="b-sign"><span>Signature</span></div>
+	</div>
 
-        @if((float) ($return->sale?->discount ?? 0) > 0)
-        <div class="muted">Refund is net of the discount given on the original bill.</div>
-        @endif
-
-        <div class="line"></div>
-        <div class="center">Signature: ____________________</div>
-    </div>
-
-    @include('partials.receipt.print')
+@include('partials.receipt.print')
 </body>
 
 </html>

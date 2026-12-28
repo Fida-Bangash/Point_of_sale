@@ -53,3 +53,7 @@
 	</div>
 </div>
 @endsection
+
+@push('scripts')
+@include('partials.receipt.print-only', ['bill' => 'partials.receipt.bills.account-note'])
+@endpush

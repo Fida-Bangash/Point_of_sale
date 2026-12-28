@@ -9,6 +9,7 @@
         <link rel="shortcut icon" type="image/png" href="{{ asset('assets/img/favicon.png') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}?v={{ @filemtime(public_path('assets/css/style.css')) }}">
+    @include('partials.auto-dismiss')
 </head>
 <body class="account-page">
 <div class="main-wrapper">
@@ -17,7 +18,7 @@
             <div class="login-content">
 
                 @if (session('status'))
-                    <div class="alert alert-info">{{ session('status') }}</div>
+                    <div class="alert alert-info" data-flash>{{ session('status') }}</div>
                 @endif
                 @if ($errors->any())
                     <div class="alert alert-danger">{{ $errors->first() }}</div>

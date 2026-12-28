@@ -5,35 +5,10 @@
 	<meta charset="utf-8">
 	<title>Exchange {{ $exchange->exchange_no }}</title>
 	<style>
-		* { box-sizing: border-box; }
-		body { margin: 0; background: #f3f4f6; font-family: 'Courier New', monospace; color: #000; }
-		.toolbar { padding: 10px; text-align: center; background: #fff; border-bottom: 1px solid #ddd; font-family: Arial, sans-serif; }
-		.toolbar a, .toolbar button { display: inline-block; margin: 0 4px; padding: 6px 12px; border: 1px solid #8a6420; background: #8a6420; color: #fff; border-radius: 4px; text-decoration: none; cursor: pointer; font-size: 13px; }
-		.toolbar a.light { background: #fff; color: #8a6420; }
-		.flash { padding: 8px; text-align: center; background: #e8f7ee; color: #1b6b3a; font-family: Arial, sans-serif; font-size: 13px; }
-
-		.receipt { background: #fff; margin: 12px auto; padding: 4mm; font-size: 12px; line-height: 1.4; }
-		@include('partials.receipt.css')
-        
-
-		.center { text-align: center; }
-		.right { text-align: right; }
-		.logo { max-height: 60px; max-width: 100%; margin-bottom: 4px; }
-		.shop-name { font-size: 16px; font-weight: bold; }
-		.title { font-size: 14px; font-weight: bold; letter-spacing: 1px; margin-top: 6px; }
-		.section { font-weight: bold; margin: 4px 0 2px; text-decoration: underline; }
-		.line { border-top: 1px dashed #000; margin: 6px 0; }
-		table { width: 100%; border-collapse: collapse; }
-		td { vertical-align: top; padding: 1px 0; }
-		.total-row td { font-weight: bold; font-size: 14px; }
-		.muted { font-size: 11px; }
-
-		@media print {
-			body { background: #fff; }
-			.toolbar, .flash { display: none; }
-			.receipt { margin: 0; }
-		}
+@include('partials.receipt.page-css')
 	</style>
+    @include('partials.zoom')
+    @include('partials.auto-dismiss')
 </head>
 <body>
 	<div class="toolbar">
@@ -52,83 +27,64 @@
 	@endif
 
 	<div class="receipt">
-		@include('partials.receipt.header', ['title' => 'EXCHANGE'])
+		@php $num = fn ($v) => number_format((float) $v, 2); @endphp
 
-		<div class="line"></div>
+@include('partials.receipt.header', ['title' => 'EXCHANGE'])
 
-		<table>
-			<tr><td>Exchange no</td><td class="right">{{ $exchange->exchange_no }}</td></tr>
-			<tr><td>Date</td><td class="right">{{ $exchange->exchanged_at?->format('d M Y, h:i A') }}</td></tr>
-			<tr><td>Original invoice</td><td class="right">{{ $exchange->originalSale?->invoice_no ?? '-' }}</td></tr>
-			<tr><td>New invoice</td><td class="right">{{ $exchange->newSale?->invoice_no ?? '-' }}</td></tr>
-			<tr><td>Processed by</td><td class="right">{{ $exchange->user?->name ?? '-' }}</td></tr>
-			@if($exchange->originalSale?->customer_name)
-			<tr><td>Customer</td><td class="right">{{ $exchange->originalSale->customer_name }}</td></tr>
-			@endif
-		</table>
+@include('partials.receipt.details', ['rows' => [
+	'Exchange'     => $exchange->exchange_no,
+	'Date'         => $exchange->exchanged_at?->format('d M Y, h:i A'),
+	'Old invoice'  => $exchange->originalSale?->invoice_no ?? '-',
+	'New invoice'  => $exchange->newSale?->invoice_no ?? '-',
+	'Cashier'      => $exchange->user?->name ?? '-',
+	'Customer'     => $exchange->originalSale?->customer_name,
+]])
 
-		<div class="line"></div>
+		<div class="b-section">GOODS RETURNED</div>
+@include('partials.receipt.items', ['items' => collect($exchange->saleReturn?->items)->map(fn ($i) => [
+	'name' => $i->product_name, 'qty' => $i->quantity, 'rate' => $i->unit_price, 'amount' => $i->refund_amount,
+])])
+		<div class="b-block b-side">
+			<div class="b-row b-strong"><span>Returned value</span><span>{{ $num($exchange->returned_value) }}</span></div>
+		</div>
 
-		<div class="section">GOODS RETURNED</div>
-		<table>
-			@foreach($exchange->saleReturn?->items ?? [] as $item)
-			<tr><td colspan="2">{{ $item->product_name }}</td></tr>
-			<tr>
-				<td>{{ \App\Models\Product::trimNumber($item->quantity) }} x {{ $shop->money($item->unit_price) }}</td>
-				<td class="right">{{ $shop->money($item->refund_amount) }}</td>
-			</tr>
-			@endforeach
-			<tr class="total-row"><td>Returned value</td><td class="right">{{ $shop->money($exchange->returned_value) }}</td></tr>
-		</table>
-
-		<div class="line"></div>
-
-		<div class="section">NEW GOODS</div>
-		<table>
-			@foreach($exchange->newSale?->items ?? [] as $item)
-			<tr><td colspan="2">{{ $item->product_name }}</td></tr>
-			<tr>
-				<td>{{ \App\Models\Product::trimNumber($item->quantity) }} x {{ $shop->money($item->unit_price) }}</td>
-				<td class="right">{{ $shop->money($item->line_total) }}</td>
-			</tr>
-			@endforeach
+		<div class="b-section">NEW GOODS</div>
+@include('partials.receipt.items', ['items' => collect($exchange->newSale?->items)->map(fn ($i) => [
+	'name' => $i->product_name, 'qty' => $i->quantity, 'rate' => $i->unit_price, 'amount' => $i->line_total,
+])])
+		<div class="b-block b-side">
 			@if((float) ($exchange->newSale?->discount ?? 0) > 0)
-			<tr><td>Discount</td><td class="right">- {{ $shop->money($exchange->newSale->discount) }}</td></tr>
+			<div class="b-row"><span>Discount</span><span>- {{ $num($exchange->newSale->discount) }}</span></div>
 			@endif
-			<tr class="total-row"><td>New goods total</td><td class="right">{{ $shop->money($exchange->new_value) }}</td></tr>
-		</table>
+			<div class="b-row b-strong"><span>New goods total</span><span>{{ $num($exchange->new_value) }}</span></div>
 
-		<div class="line"></div>
-
-		<table>
 			@if($exchange->totalDue() > 0)
-				<tr class="total-row"><td>CUSTOMER PAYS</td><td class="right">{{ $shop->money($exchange->totalDue()) }}</td></tr>
-				@if((float) $exchange->ledger_in > 0)
-				<tr><td>Paid now</td><td class="right">{{ $shop->money($exchange->cash_in) }}</td></tr>
-				<tr><td>Added to account</td><td class="right">{{ $shop->money($exchange->ledger_in) }}</td></tr>
-				@endif
-				@if($exchange->newSale && (float) $exchange->newSale->change_amount > 0)
-				<tr><td>Received</td><td class="right">{{ $shop->money($exchange->newSale->paid) }}</td></tr>
-				<tr><td>Change given</td><td class="right">{{ $shop->money($exchange->newSale->change_amount) }}</td></tr>
-				@endif
-			@elseif($exchange->totalRefund() > 0)
-				<tr class="total-row"><td>REFUND TO CUSTOMER</td><td class="right">{{ $shop->money($exchange->totalRefund()) }}</td></tr>
-				@if((float) $exchange->ledger_out > 0)
-				@if((float) $exchange->cash_out > 0)
-				<tr><td>Paid out</td><td class="right">{{ $shop->money($exchange->cash_out) }}</td></tr>
-				@endif
-				<tr><td>Credited to account</td><td class="right">{{ $shop->money($exchange->ledger_out) }}</td></tr>
-				@endif
-			@else
-				<tr class="total-row"><td>EVEN EXCHANGE</td><td class="right">{{ $shop->money(0) }}</td></tr>
+			<div class="b-row b-total"><span>CUSTOMER PAYS</span><span>{{ $shop->money($exchange->totalDue()) }}</span></div>
+			@if((float) $exchange->ledger_in > 0)
+			<div class="b-row"><span>Paid now</span><span>{{ $num($exchange->cash_in) }}</span></div>
+			<div class="b-row"><span>Added to account</span><span>{{ $num($exchange->ledger_in) }}</span></div>
 			@endif
-			<tr><td>Via</td><td class="right">{{ $exchange->paymentLabel() }}</td></tr>
-		</table>
+			@if($exchange->newSale && (float) $exchange->newSale->change_amount > 0)
+			<div class="b-row"><span>Received</span><span>{{ $num($exchange->newSale->paid) }}</span></div>
+			<div class="b-row"><span>Change</span><span>{{ $num($exchange->newSale->change_amount) }}</span></div>
+			@endif
+			@elseif($exchange->totalRefund() > 0)
+			<div class="b-row b-total"><span>REFUND</span><span>{{ $shop->money($exchange->totalRefund()) }}</span></div>
+			@if((float) $exchange->ledger_out > 0)
+			@if((float) $exchange->cash_out > 0)
+			<div class="b-row"><span>Paid out</span><span>{{ $num($exchange->cash_out) }}</span></div>
+			@endif
+			<div class="b-row"><span>Credited to account</span><span>{{ $num($exchange->ledger_out) }}</span></div>
+			@endif
+			@else
+			<div class="b-row b-total"><span>EVEN EXCHANGE</span><span>{{ $shop->money(0) }}</span></div>
+			@endif
+			<div class="b-row"><span>Method</span><span>{{ $exchange->paymentLabel() }}</span></div>
+		</div>
 
-		<div class="line"></div>
-		<div class="center">Signature: ____________________</div>
+		<div class="b-sign"><span>Signature</span></div>
 	</div>
 
-	@include('partials.receipt.print')
+@include('partials.receipt.print')
 </body>
 </html>

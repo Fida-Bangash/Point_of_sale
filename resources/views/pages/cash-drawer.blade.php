@@ -22,11 +22,29 @@
             </div>
         @endif
 
+        @if ($others->isNotEmpty())
+            <div class="card" style="max-width: 720px;">
+                <div class="card-body">
+                    <h5 class="mb-2">The shop's day is open</h5>
+                    @foreach ($others as $o)
+                    <div>Opened by <b>{{ $o->opener?->name ?? 'another PC' }}</b> on another PC, {{ $o->opened_at->format('d M Y, h:i A') }}. Opening cash {{ $shop->money($o->opening_cash) }}.</div>
+                    @endforeach
+                    <div class="text-muted small mt-2">
+                        @if ($session)
+                            The figures below are the cash taken on this PC only. Close this PC's drawer too at the end of the day.
+                        @else
+                            You can sell on this PC now. Its own drawer starts at 0 with the first sale. If there is already cash in it, enter the amount below first.
+                        @endif
+                    </div>
+                </div>
+            </div>
+        @endif
+
         @if (! $session)
             {{-- ===== No open day: start one ===== --}}
             <div class="card" style="max-width: 520px;">
                 <div class="card-body">
-                    <h5 class="mb-3">Start the day</h5>
+                    <h5 class="mb-3">{{ $others->isNotEmpty() ? "Start this PC's drawer" : 'Start the day' }}</h5>
                     @if ($lastClosed)
                         <p class="text-muted small">
                             Last day closed with {{ $shop->money($lastClosed->counted_cash) }} counted
@@ -44,7 +62,7 @@
                             <label class="form-label">Note (optional)</label>
                             <input type="text" name="opening_note" maxlength="500" class="form-control" value="{{ old('opening_note') }}">
                         </div>
-                        <button class="btn btn-primary">Open day</button>
+                        <button class="btn btn-primary">{{ $others->isNotEmpty() ? 'Open drawer' : 'Open day' }}</button>
                     </form>
                 </div>
             </div>
@@ -108,12 +126,12 @@
                     <div class="card">
                         <div class="card-header d-flex justify-content-between align-items-center">
                             <h5 class="mb-0">Before you close: checklist</h5>
-                            @if ($warnings)<span class="badge bg-warning text-dark">{{ $warnings }} to look at</span>@else<span class="badge bg-success">All clear</span>@endif
+                            @if ($warnings)<span class="day-status is-open">{{ $warnings }} to check</span>@else<span class="day-status">All done</span>@endif
                         </div>
                         <ul class="list-group list-group-flush">
                             @foreach ($checklist as $item)
-                            <li class="list-group-item d-flex align-items-start gap-2">
-                                <span class="fs-5 lh-1" aria-hidden="true">{{ $item['ok'] ? '✅' : '⚠️' }}</span>
+                            <li class="list-group-item d-flex align-items-start gap-3">
+                                <span class="day-status {{ $item['ok'] ? '' : 'is-open' }}">{{ $item['ok'] ? 'Done' : 'Check' }}</span>
                                 <div class="flex-fill">
                                     <div class="fw-semibold">{{ $item['label'] }}</div>
                                     <div class="small {{ $item['ok'] ? 'text-muted' : '' }}">{{ $item['detail'] }}</div>

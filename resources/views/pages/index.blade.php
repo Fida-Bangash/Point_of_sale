@@ -198,7 +198,7 @@
 	if (!el || typeof ApexCharts === 'undefined') return;
 	new ApexCharts(el, {
 		series: [{ name: 'Sales', data: data.sales }, { name: 'Purchases', data: data.purchases }],
-		colors: ['#0e1628', '#d2a75a'],
+		colors: [document.documentElement.dataset.uiMode === 'dark' ? '#7f93bd' : '#0e1628', '#d2a75a'],
 		chart: { type: 'bar', height: 320, toolbar: { show: false } },
 		plotOptions: { bar: { columnWidth: '45%', borderRadius: 3 } },
 		dataLabels: { enabled: false },

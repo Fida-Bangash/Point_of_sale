@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\ServerAccounts;
 use RuntimeException;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 
 class LoginController extends Controller
 {
@@ -66,6 +67,7 @@ class LoginController extends Controller
 public function destroy(Request $request){
 
 Auth::logout();
+Cookie::queue(Cookie::forget(User::PIN_COOKIE));
 $request->session()->invalidate();
 $request->session()->regenerateToken();
 

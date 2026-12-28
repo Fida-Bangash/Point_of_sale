@@ -13,7 +13,7 @@
         </div>
 
         @if (session('status')) <div class="alert alert-success">{{ session('status') }}</div> @endif
-        @if ($error) <div class="alert alert-danger">{{ $error }}</div> @endif
+        @if ($error) <div class="alert alert-danger" data-stay>{{ $error }}</div> @endif
         @if ($errors->any())
             <div class="alert alert-danger">
                 @foreach ($errors->all() as $message)<div>{{ $message }}</div>@endforeach

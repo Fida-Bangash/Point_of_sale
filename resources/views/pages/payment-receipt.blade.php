@@ -5,34 +5,9 @@
 	<meta charset="utf-8">
 	<title>Payment receipt {{ $entry->receipt_no }}</title>
 	<style>
-		* { box-sizing: border-box; }
-		body { margin: 0; background: #f3f4f6; font-family: 'Courier New', monospace; color: #000; }
-		.toolbar { padding: 10px; text-align: center; background: #fff; border-bottom: 1px solid #ddd; font-family: Arial, sans-serif; }
-		.toolbar a, .toolbar button { display: inline-block; margin: 0 4px; padding: 6px 12px; border: 1px solid #8a6420; background: #8a6420; color: #fff; border-radius: 4px; text-decoration: none; cursor: pointer; font-size: 13px; }
-		.toolbar a.light { background: #fff; color: #8a6420; }
-
-		.receipt { background: #fff; margin: 12px auto; padding: 4mm; font-size: 12px; line-height: 1.4; }
-		@include('partials.receipt.css')
-        
-
-		.center { text-align: center; }
-		.right { text-align: right; }
-		.logo { max-height: 60px; max-width: 100%; margin-bottom: 4px; }
-		.shop-name { font-size: 16px; font-weight: bold; }
-		.title { font-size: 14px; font-weight: bold; letter-spacing: 1px; margin: 4px 0; }
-		.line { border-top: 1px dashed #000; margin: 6px 0; }
-		table { width: 100%; border-collapse: collapse; }
-		td { vertical-align: top; padding: 1px 0; }
-		.total-row td { font-weight: bold; font-size: 14px; }
-		.cancelled { border: 2px solid #000; text-align: center; font-weight: bold; font-size: 16px; padding: 4px; margin: 6px 0; }
-		.muted { font-size: 11px; }
-
-		@media print {
-			body { background: #fff; }
-			.toolbar { display: none; }
-			.receipt { margin: 0; }
-		}
+@include('partials.receipt.page-css')
 	</style>
+    @include('partials.zoom')
 </head>
 <body>
 @php
@@ -53,54 +28,47 @@
 	</div>
 
 	<div class="receipt">
-		@include('partials.receipt.header', ['title' => 'PAYMENT RECEIPT'])
+@include('partials.receipt.header', ['title' => 'PAYMENT RECEIPT'])
 
 		@if($cancelledBy)
-			<div class="cancelled">CANCELLED</div>
+		<div class="cancelled">CANCELLED</div>
 		@endif
 
-		<div class="line"></div>
+@include('partials.receipt.details', ['rows' => [
+	'Receipt'  => $entry->receipt_no,
+	'Date'     => $entry->entry_date->format('d M Y, h:i A'),
+	'Customer' => $customer->name,
+	'Phone'    => $customer->phone,
+	'Cashier'  => $entry->user?->name ?? '-',
+	'Method'   => $entry->methodLabel(),
+]])
 
-		<table>
-			<tr><td>Receipt</td><td class="right">{{ $entry->receipt_no }}</td></tr>
-			<tr><td>Date</td><td class="right">{{ $entry->entry_date->format('d M Y, h:i A') }}</td></tr>
-			<tr><td>Received by</td><td class="right">{{ $entry->user?->name ?? '-' }}</td></tr>
-			<tr><td>Customer</td><td class="right">{{ $customer->name }}</td></tr>
-			<tr><td>Phone</td><td class="right">{{ $customer->phone }}</td></tr>
-			<tr><td>Method</td><td class="right">{{ $entry->methodLabel() }}</td></tr>
-		</table>
-
-		<div class="line"></div>
-
-		<table>
+		<div class="b-block b-side">
 			@if($before !== null)
-			<tr><td>Previous balance</td><td class="right">{{ $bal($before) }}</td></tr>
+			<div class="b-row"><span>Previous balance</span><span>{{ $bal($before) }}</span></div>
 			@endif
-			<tr class="total-row"><td>Payment received</td><td class="right">{{ $shop->money($received) }}</td></tr>
+			<div class="b-row b-total"><span>RECEIVED</span><span>{{ $shop->money($received) }}</span></div>
 			@if($after !== null)
-			<tr><td>New balance</td><td class="right">{{ $bal($after) }}</td></tr>
+			<div class="b-row b-strong"><span>New balance</span><span>{{ $bal($after) }}</span></div>
 			@endif
-		</table>
+		</div>
 
 		@if($entry->note)
-			<div class="line"></div>
-			<div class="muted">Note: {{ $entry->note }}</div>
+		<div class="b-block">Note: {{ $entry->note }}</div>
 		@endif
 
 		@if($cancelledBy)
-			<div class="line"></div>
-			<div class="muted">
-				Cancelled on {{ $cancelledBy->entry_date->format('d M Y, h:i A') }}
-				by {{ $cancelledBy->user?->name ?? '-' }}.<br>
-				{{ $cancelledBy->note }}
-			</div>
+		<div class="b-block">
+			Cancelled on {{ $cancelledBy->entry_date->format('d M Y, h:i A') }} by {{ $cancelledBy->user?->name ?? '-' }}.<br>
+			{{ $cancelledBy->note }}
+		</div>
 		@endif
 
 		@if($shop->receipt_footer)
-			<div class="line"></div>
-			<div class="center">{!! nl2br(e($shop->receipt_footer)) !!}</div>
+		<div class="b-foot">{!! nl2br(e($shop->receipt_footer)) !!}</div>
 		@endif
 	</div>
+
 @include('partials.receipt.print')
 </body>
 </html>

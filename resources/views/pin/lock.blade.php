@@ -16,6 +16,8 @@
     <link rel="stylesheet" href="{{ asset('assets/plugins/fontawesome/css/fontawesome.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/plugins/fontawesome/css/all.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/pos-pro.css') }}?v={{ @filemtime(public_path('assets/css/pos-pro.css')) }}">
+    @include('partials.zoom')
+    @include('partials.auto-dismiss')
 </head>
 <body class="pin-screen">
     <main class="pin-box">
@@ -50,7 +52,7 @@
                         @endfor
                     </div>
                 </div>
-                <p class="pin-message" id="pin-message" role="alert">{{ $errors->first() }}</p>
+                <p class="pin-message" id="pin-message" role="alert" data-clear-message>{{ $errors->first() }}</p>
 
                 <div class="pin-pad">
                     @foreach (range(1, 9) as $digit)

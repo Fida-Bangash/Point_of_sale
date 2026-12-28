@@ -20,6 +20,9 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
         use HasFactory, Notifiable, Syncable;
 
+    /** Cookie (encrypted) that remembers whose PC this is, for the lock screen. */
+    public const PIN_COOKIE = 'pin_user';
+
     public const SYNC_COLUMNS = ['name', 'email', 'phone', 'role', 'is_active', 'password', 'recovery_code'];
 
     public const ROLES = ['super_admin', 'admin', 'manager', 'cashier', 'stock'];
@@ -41,6 +44,17 @@ class User extends Authenticatable
     public function hasRole(string ...$role): bool
     {
         return $this->isSuperAdmin() || in_array($this->role, $role, true);
+    }
+
+    public function scopeCanUsePin($query)
+    {
+        return $query->where('is_active', true)->where('role', '!=', 'super_admin')->whereNotNull('pin_hash');
+    }
+
+    /** Can this user's screen be locked? Admins may be unlocked by any PIN user, others only by themselves. */
+    public function canLockScreen(): bool
+    {
+        return static::canUsePin()->when(! $this->hasRole('admin'), fn ($query) => $query->whereKey($this->id))->exists();
     }
 
     /** Does this user's role hold the permission? (Super Admin: always yes.) */

@@ -221,6 +221,7 @@
 				</li>
 				<!-- /Notifications -->
 
+				@include('partials.theme-panel')
 				<li class="nav-item nav-item-box">
 					<a href="#" role="button" title="Lock screen" aria-label="Lock screen" onclick="event.preventDefault(); document.getElementById('pin-lock-form').submit();"><i data-feather="lock"></i></a>
 				</li>

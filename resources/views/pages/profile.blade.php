@@ -54,7 +54,7 @@
 
 	.pf-icon-details {
 		background: #fff4e6;
-		color: #8a6420;
+		color: var(--pp-gold-deep, #8a6420);
 	}
 
 	.pf-icon-password {
@@ -73,7 +73,7 @@
 		border-radius: 50%;
 		margin: 0 auto 16px;
 		background: #fff4e6;
-		color: #8a6420;
+		color: var(--pp-gold-deep, #8a6420);
 		font-size: 44px;
 		font-weight: 700;
 		display: flex;
@@ -114,7 +114,7 @@
 
 	.pf-role-stock {
 		background: #fff4e6;
-		color: #8a6420;
+		color: var(--pp-gold-deep, #8a6420);
 	}
 
 	.pf-facts {
@@ -282,6 +282,13 @@ $hasPasswordErrors = $errors->password->any();
 								</div>
 							</div>
 
+							@error('profile')
+							<div class="alert alert-danger page-alert" role="alert">
+								<i data-feather="alert-circle"></i>
+								<span>{{ $message }}</span>
+							</div>
+							@enderror
+
 							<div class="row">
 								<div class="col-md-6">
 									<div class="input-blocks">
@@ -294,8 +301,8 @@ $hasPasswordErrors = $errors->password->any();
 								</div>
 								<div class="col-md-6">
 									<div class="input-blocks">
-										<label class="form-label" for="phone">Phone</label>
-										<input type="text" id="phone" name="phone" class="form-control"
+										<label class="form-label" for="profile-phone">Phone</label>
+										<input type="text" id="profile-phone" name="phone" class="form-control"
 											placeholder="03XXXXXXXXX" inputmode="numeric"
 											value="{{ old('phone', $user->phone) }}">
 										@error('phone')
@@ -319,6 +326,23 @@ $hasPasswordErrors = $errors->password->any();
 										<input type="text" id="role" class="form-control"
 											value="{{ ucfirst($user->role) }}" disabled>
 										<span class="pf-note">Your role decides which pages you can open.</span>
+									</div>
+								</div>
+								<div class="col-12">
+									<div class="input-blocks">
+										<label class="form-label" for="details_password">Current password <span
+												class="pf-required">*</span></label>
+										<div class="pass-group">
+											<input type="password" id="details_password" name="details_password"
+												class="pass-input form-control" autocomplete="current-password"
+												required>
+											<span class="fas toggle-password fa-eye-slash"></span>
+										</div>
+										@error('details_password')
+										<span class="pf-error">{{ $message }}</span>
+										@else
+										<span class="pf-note">Needed to save your name or phone.</span>
+										@enderror
 									</div>
 								</div>
 							</div>
@@ -397,28 +421,6 @@ $hasPasswordErrors = $errors->password->any();
 						</div>
 					</div>
 				</form>
-
-				<form method="POST" action="{{ route('profile.recovery') }}">
-    @csrf
-    <div class="card pf-card">
-        <div class="card-body">
-            <h5 class="pf-card-title">Recovery code</h5>
-            <p class="pf-card-sub">Generating a new code will invalidate the previous recovery code.</p>
-
-            @if ($errors->recovery->any())
-                <div class="alert alert-danger">{{ $errors->recovery->first() }}</div>
-            @endif
-
-            <div class="row">
-                <div class="col-md-6 mb-3">
-                    <label class="form-label" for="rc_password">Current password</label>
-                    <input type="password" id="rc_password" name="current_password" class="form-control" required>
-                </div>
-            </div>
-            <button type="submit" class="btn btn-primary">Generate New Recovery Code</button>
-        </div>
-    </div>
-</form>
 
 			</div>
 		</div>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-ui-mode="{{ \App\Support\DarkTheme::mode() }}" data-ui-accent="{{ \App\Support\DarkTheme::accent() }}">
 
 <head>
     <meta charset="utf-8">
@@ -11,6 +11,7 @@
 
     @include('partials.head')
     @stack('styles')
+    <script>window.uiSheets = [...document.head.querySelectorAll('link[rel="stylesheet"], style')];</script>
 </head>
 
 <body class="@yield('body_class')">
@@ -25,7 +26,6 @@
 
         @yield('content')
 
-        @include('partials.customizer')
     </div>
 
     @include('partials.scripts')
@@ -34,7 +34,6 @@
     {{-- After each page's own select2.min.js (pushed above), before the theme starts Select2 --}}
     @include('partials.select2-zoom-fix')
 
-    <script src="{{ asset('assets/js/theme-script.js') }}"></script>
     <script>jQuery.fx.off = true;</script>
     <script src="{{ asset('assets/js/script.js') }}?v={{ @filemtime(public_path('assets/js/script.js')) }}"></script>
     @include('partials.sidebar-toggle')

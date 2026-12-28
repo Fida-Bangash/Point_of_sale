@@ -94,6 +94,8 @@
                 .login-wrapper.signin-wrap .login-content { padding: 24px 18px; }
             }
         </style>
+        @include('partials.zoom')
+    @include('partials.auto-dismiss')
     </head>
     <body class="account-page">
 
@@ -107,7 +109,7 @@
                     <div class="login-content">
 
                     @if (session('status'))
-                    <div class="alert alert-info">
+                    <div class="alert alert-info" data-flash>
                          {{ session('status') }}
                     </div>
                     @endif
