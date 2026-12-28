@@ -55,7 +55,7 @@ body.pin-screen {
 
     var zoom = outer ? 1 : read();
     if (!outer) apply();
-    window.uiZoom = { step: step, reset: reset };
+    window.uiZoom = { step: step, reset: reset, percent: function () { return Math.round(zoom * 100); } };
 
     function step(direction) { outer ? outer.step(direction) : set(zoom + direction * STEP); }
     function reset() { outer ? outer.reset() : set(1); }
@@ -115,6 +115,7 @@ body.pin-screen {
         apply();
         save();
         badge();
+        document.dispatchEvent(new Event('ui-zoom'));   // the - 100% + buttons in the Theme menu
     }
 
     document.addEventListener('keydown', function (e) {

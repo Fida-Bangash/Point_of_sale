@@ -2,6 +2,7 @@ import NativePHP from '#plugin';
 import { app, BrowserWindow } from 'electron';
 import path from 'path';
 import { createSplash } from './splash.js';
+import './zoom-keys.js';
 // Inherit User's PATH in Process & ChildProcess
 import fixPath from 'fix-path';
 fixPath();

@@ -15,6 +15,12 @@
             <button type="button" data-accent="{{ $key }}" aria-pressed="{{ DarkTheme::accent() === $key ? 'true' : 'false' }}"><span class="theme-dot is-{{ $key }}" aria-hidden="true"></span>{{ $label }}</button>
             @endforeach
         </div>
+        <h6>Page size</h6>
+        <div class="theme-zoom" role="group" aria-label="Page size">
+            <button type="button" data-zoom="-1" title="Smaller (Ctrl -)" aria-label="Smaller"><i data-feather="minus"></i></button>
+            <button type="button" data-zoom="0" title="Back to 100% (Ctrl 0)"><span id="theme-zoom-now" aria-live="polite">100%</span></button>
+            <button type="button" data-zoom="1" title="Bigger (Ctrl +)" aria-label="Bigger"><i data-feather="plus"></i></button>
+        </div>
         <button type="button" class="theme-reset" data-reset>Back to the original look</button>
     </div>
 </li>
@@ -58,10 +64,18 @@
         mark();
     }
 
+    function showZoom() { document.getElementById('theme-zoom-now').textContent = window.uiZoom.percent() + '%'; }
+    document.addEventListener('ui-zoom', function () {
+        showZoom();
+        window.dispatchEvent(new Event('resize'));   // the open menu moves along with its button
+    });
+    showZoom();
+
     panel.addEventListener('click', function (e) {
         var b = e.target.closest('button');
         if (!b) return;
-        if (b.dataset.mode) setMode(b.dataset.mode);
+        if (b.dataset.zoom) { +b.dataset.zoom ? window.uiZoom.step(+b.dataset.zoom) : window.uiZoom.reset(); }
+        else if (b.dataset.mode) setMode(b.dataset.mode);
         else if (b.dataset.accent) setAccent(b.dataset.accent);
         else { setAccent('gold'); setMode('light'); }
     });
