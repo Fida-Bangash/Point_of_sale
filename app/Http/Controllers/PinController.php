@@ -7,8 +7,10 @@ use App\Rules\QuickPin;
 use App\Services\ServerAccounts;
 use App\Support\ActivityLogger;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use RuntimeException;
@@ -27,10 +29,8 @@ class PinController extends Controller
             rescue(fn () => $accounts->pull(), report: false);
         }
 
-        $users = $this->unlockUsers($request)->orderBy('name')->get();
-
-        if ($users->isNotEmpty()) {
-            return view('pin.lock', compact('users'));
+        if ($this->unlockUsers($request)->exists()) {
+            return view('pin.lock');   // no names on this page: the PIN alone says who it is
         }
 
         // The PIN was removed while the screen was locked: only a full sign-in can open it now.
@@ -45,26 +45,37 @@ class PinController extends Controller
 
     public function unlock(Request $request)
     {
-        $data = $request->validate([
-            'user_id' => ['required', 'integer'],
-            'pin'     => ['required', 'digits_between:4,6'],
-        ]);
+        $data  = $request->validate(['pin' => ['required', 'digits_between:4,6']]);
+        $owner = $this->owner($request);
 
-        $user = $this->unlockUsers($request)->findOrFail($data['user_id']);
-        $key  = 'pin:' . $user->id;
+        if (! $owner) {
+            return redirect()->route('signin');
+        }
+
+        // Counted per PC, not per person: a wrong PIN belongs to nobody
+        $key = 'pin:' . $owner->id;
 
         if (RateLimiter::tooManyAttempts($key, 5)) {
-            return back()->withInput($request->only('user_id'))->withErrors(['pin' => 'Too many attempts. Try again in ' . RateLimiter::availableIn($key) . ' seconds.']);
+            return back()->withErrors(['pin' => 'Too many attempts. Try again in ' . RateLimiter::availableIn($key) . ' seconds.']);
         }
 
-        if (! Hash::check($data['pin'], $user->pin_hash)) {
+        $matches = $this->matching($this->unlockUsers($request), $data['pin']);
+
+        if ($matches->count() > 1) {
+            return back()->withErrors(['pin' => 'More than one person has this PIN. Sign in with email and set a new one.']);
+        }
+
+        if (! $user = $matches->first()) {
             RateLimiter::hit($key, 300);
-            ActivityLogger::record('pin_failed', 'user', $user->uuid, $user->name, user: $user);
+            ActivityLogger::record('pin_failed', 'user', $owner->uuid, $owner->name, user: $owner);
 
-            return back()->withInput($request->only('user_id'))->withErrors(['pin' => 'Incorrect PIN.']);
+            return back()->withErrors(['pin' => 'Incorrect PIN.']);
         }
 
-        RateLimiter::clear($key);
+        // Only the PC's own account clears the count, so nobody can use their own PIN to get more guesses
+        if ($user->is($owner)) {
+            RateLimiter::clear($key);
+        }
 
         if (Auth::id() === $user->id) {
             $request->session()->forget('pin_locked');
@@ -72,6 +83,8 @@ class PinController extends Controller
             Auth::logout();
             $request->session()->invalidate();
             Auth::login($user);
+            // It stays the same person's PC: an admin can open the admin's PC again after a cashier used it
+            Cookie::queue(Cookie::forever(User::PIN_COOKIE, (string) $owner->uuid));
         }
 
         $request->session()->regenerate();
@@ -119,6 +132,11 @@ class PinController extends Controller
             'password' => ['required', 'current_password'],
         ]);
 
+        // The lock screen knows people by their PIN only, so no two may have the same one
+        if (filled($data['pin'] ?? null) && $this->matching(User::canUsePin()->whereKeyNot($user->id), $data['pin'])->isNotEmpty()) {
+            return back()->withErrors(['pin' => 'This PIN cannot be used. Please choose a different one.']);
+        }
+
         try {
             $accounts->setPin($actor, $data['password'], $user, $data['pin'] ?? null);
         } catch (RuntimeException $e) {
@@ -128,11 +146,17 @@ class PinController extends Controller
         return back()->with('status', "PIN updated for {$user->name}.");
     }
 
-    /** The account this PC belongs to: the signed-in user, or the last one if the session has expired. */
+    /** The account this PC belongs to: the last one that signed in here with email and password. */
     private function owner(Request $request): ?User
     {
-        return $request->user()
-            ?? User::where('is_active', true)->where('uuid', (string) $request->cookie(User::PIN_COOKIE))->first();
+        return User::where('is_active', true)->where('uuid', (string) $request->cookie(User::PIN_COOKIE))->first()
+            ?? $request->user();
+    }
+
+    /** The people among $users who have this PIN (two at most: that is already one too many). */
+    private function matching($users, string $pin): Collection
+    {
+        return $users->get()->lazy()->filter(fn (User $user) => Hash::check($pin, $user->pin_hash))->take(2)->collect();
     }
 
     /** Who may unlock this PC: everyone on an admin's PC, otherwise only the PC's own account. */

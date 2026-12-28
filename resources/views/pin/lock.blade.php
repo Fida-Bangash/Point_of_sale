@@ -1,9 +1,3 @@
-@php
-    $selectedId = (int) old('user_id', auth()->id());
-    if (! $users->contains('id', $selectedId)) {
-        $selectedId = $users->first()->id;
-    }
-@endphp
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -26,22 +20,8 @@
         <div class="pin-card">
             <form method="POST" action="{{ route('pin.unlock') }}" id="pin-form">
                 @csrf
+                <span class="pin-lock-icon" aria-hidden="true"><i class="fas fa-lock"></i></span>
                 <h1>Enter your PIN</h1>
-
-                <div class="pin-users {{ $users->count() === 1 ? 'is-single' : '' }}" role="radiogroup" aria-label="User">
-                    @foreach ($users as $user)
-                        <label class="pin-user">
-                            <input type="radio" name="user_id" value="{{ $user->id }}" @checked($selectedId === $user->id) required>
-                            <span class="pin-user-body">
-                                <span class="pin-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
-                                <span class="pin-user-text">
-                                    <b>{{ $user->name }}</b>
-                                    <small>{{ $user->roleLabel() }}</small>
-                                </span>
-                            </span>
-                        </label>
-                    @endforeach
-                </div>
 
                 <div class="pin-entry {{ $errors->any() ? 'is-error' : '' }}">
                     <input type="password" name="pin" id="pin" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6"
@@ -109,13 +89,6 @@
                 else if ('back' in key.dataset) set(pin.value.slice(0, -1));
                 else set('');
                 pin.focus();
-            });
-
-            form.querySelectorAll('[name=user_id]').forEach(user => {
-                user.addEventListener('change', () => set(''));
-                // Mouse or touch pick: go straight to the PIN. Arrow keys keep moving between users.
-                user.addEventListener('click', e => { if (e.detail) pin.focus(); });
-                if (user.checked) user.closest('.pin-user').scrollIntoView({ block: 'nearest' });
             });
 
             // Typing a digit works wherever the focus is.
