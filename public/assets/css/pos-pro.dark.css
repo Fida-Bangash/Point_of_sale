@@ -462,6 +462,7 @@ textarea.form-control { min-height: 80px; }
 	background: var(--pp-ink-bg) !important; color: #fff !important;
 }
 .form-check-input { border-color: #39496a; }
+label .form-check-label { color: inherit; }	
 .form-check-input:checked { background-color: var(--pp-ink-bg); border-color: var(--pp-ink-bg); }
 .form-check-input:focus { box-shadow: 0 0 0 3px rgba(179, 134, 58, .16); border-color: var(--pp-gold); }
 .form-switch .form-check-input:checked { background-color: var(--pp-gold); border-color: var(--pp-gold); }

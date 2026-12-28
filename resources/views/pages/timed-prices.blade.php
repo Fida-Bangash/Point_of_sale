@@ -83,27 +83,28 @@
 						<input type="number" step="0.01" name="value" class="form-control" required value="{{ old('value', $rule ? (float) $rule->value : '') }}">
 						<small class="text-muted">Price, or % like -20 / 10</small>
 					</div>
-					<div class="col-lg-5 tp-days">
+					<div class="col-12 tp-days">
 						<label class="form-label d-block">Days <small class="text-muted">(none ticked = every day)</small></label>
 						@foreach(\App\Models\TimedPrice::DAYS as $n => $label)
 						<label><input type="checkbox" class="form-check-input" name="days[]" value="{{ $n }}" @checked(in_array($n, $days, true))> {{ $label }}</label>
 						@endforeach
 					</div>
-					<div class="col-lg-2">
+					<div class="col-6 col-lg-3">
 						<label class="form-label">From time</label>
 						<input type="time" name="start_time" class="form-control" value="{{ old('start_time', $rule?->start_time) }}">
 					</div>
-					<div class="col-lg-2">
+					<div class="col-6 col-lg-3">
 						<label class="form-label">To time</label>
 						<input type="time" name="end_time" class="form-control" value="{{ old('end_time', $rule?->end_time) }}">
 						<small class="text-muted">May cross midnight</small>
 					</div>
-					<div class="col-lg-3">
-						<label class="form-label">Dates <small class="text-muted">(optional)</small></label>
-						<div class="d-flex gap-1">
-							<input type="date" name="starts_on" class="form-control" value="{{ old('starts_on', $rule?->starts_on?->toDateString()) }}" aria-label="First day">
-							<input type="date" name="ends_on" class="form-control" value="{{ old('ends_on', $rule?->ends_on?->toDateString()) }}" aria-label="Last day">
-						</div>
+					<div class="col-6 col-lg-3">
+						<label class="form-label" for="tp-starts-on">First day <small class="text-muted">(optional)</small></label>
+						<input type="date" name="starts_on" id="tp-starts-on" class="form-control" value="{{ old('starts_on', $rule?->starts_on?->toDateString()) }}">
+					</div>
+					<div class="col-6 col-lg-3">
+						<label class="form-label" for="tp-ends-on">Last day <small class="text-muted">(optional)</small></label>
+						<input type="date" name="ends_on" id="tp-ends-on" class="form-control" value="{{ old('ends_on', $rule?->ends_on?->toDateString()) }}">
 					</div>
 					<div class="col-12 d-flex justify-content-between align-items-center">
 						<label class="form-check"><input type="checkbox" class="form-check-input" name="is_active" value="1" @checked(old('is_active', $rule?->is_active ?? true))> <span class="form-check-label">Switched on</span></label>

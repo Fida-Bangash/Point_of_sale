@@ -466,6 +466,7 @@ textarea.form-control { min-height: 80px; }
 	background: var(--pp-ink) !important; color: #fff !important;
 }
 .form-check-input { border-color: #c4cad6; }
+label .form-check-label { color: inherit; }	/* the theme paints every span in a label red, meant for the * */
 .form-check-input:checked { background-color: var(--pp-ink); border-color: var(--pp-ink); }
 .form-check-input:focus { box-shadow: 0 0 0 3px rgba(179, 134, 58, .16); border-color: var(--pp-gold); }
 .form-switch .form-check-input:checked { background-color: var(--pp-gold); border-color: var(--pp-gold); }
