@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\Subcategory;
 use App\Models\Unit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -15,7 +16,7 @@ class ProductController extends Controller
     public function index()
     {
         return view('pages.product-list', [
-            'products' => Product::with(['category', 'brand', 'unit'])->orderBy('name')->get(),
+            'products' => Product::with(['category', 'subcategory', 'brand', 'unit'])->orderBy('name')->get(),
         ]);
     }
 
@@ -42,7 +43,7 @@ class ProductController extends Controller
 
     public function show(Product $product)
     {
-        $product->load(['category', 'brand', 'unit']);
+        $product->load(['category', 'subcategory', 'brand', 'unit']);
 
         return view('pages.product-details', compact('product'));
     }
@@ -85,6 +86,8 @@ class ProductController extends Controller
             'sku'            => ['nullable', 'string', 'max:100', Rule::unique('products', 'sku')->ignore($product?->id)],
             'barcode'        => ['nullable', 'string', 'max:100', Rule::unique('products', 'barcode')->ignore($product?->id)],
             'category_id'    => ['required', 'integer', 'exists:categories,id'],
+            // Only a sub category of the chosen category
+            'subcategory_id' => ['nullable', 'integer', Rule::exists('subcategories', 'id')->where('category_id', (int) request('category_id'))],
             'brand_id'       => ['nullable', 'integer', 'exists:brands,id'],
             'unit_id'        => ['required', 'integer', 'exists:units,id'],
             'purchase_price' => $money,
@@ -140,6 +143,8 @@ class ProductController extends Controller
 
         return [
             'categories' => $pick(Category::class, $product?->category_id),
+            'subcategories' => $pick(Subcategory::class, $product?->subcategory_id)->groupBy('category_id')
+                ->map(fn ($g) => $g->map(fn ($s) => ['id' => $s->id, 'name' => $s->name])->values()),
             'brands'     => $pick(Brand::class, $product?->brand_id),
             'units'      => $pick(Unit::class, $product?->unit_id),
         ];

@@ -424,6 +424,10 @@ Route::post('/quotations/{quotation}/convert', [QuotationController::class, 'con
         Route::post('/category-list', [CategoryController::class, 'store'])->name('categories.store');
         Route::put('/category-list/{category}', [CategoryController::class, 'update'])->name('categories.update');
         Route::delete('/category-list/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
+        Route::get('/sub-categories', [\App\Http\Controllers\SubcategoryController::class, 'index'])->name('sub-categories');
+        Route::post('/sub-categories', [\App\Http\Controllers\SubcategoryController::class, 'store'])->name('sub-categories.store');
+        Route::put('/sub-categories/{subcategory}', [\App\Http\Controllers\SubcategoryController::class, 'update'])->name('sub-categories.update');
+        Route::delete('/sub-categories/{subcategory}', [\App\Http\Controllers\SubcategoryController::class, 'destroy'])->name('sub-categories.destroy');
 
         // Brands
         Route::get('/brand-list', [BrandController::class, 'index'])->name('brand-list');

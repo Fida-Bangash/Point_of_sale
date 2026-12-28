@@ -38,7 +38,7 @@
 				<div class="col-md-4"><label class="form-label">Expiring within</label>
 					<select name="days" class="form-select">@foreach(\App\Http\Controllers\StockAgeController::EXPIRY_DAYS as $d)<option value="{{ $d }}" @selected($days === $d)>{{ $d }} days</option>@endforeach</select></div>
 				<div class="col-md-4"><label class="form-label">Category</label>
-					<select name="category" class="form-select"><option value="">All categories</option>@foreach($categories as $c)<option value="{{ $c->id }}" @selected((int) $category === $c->id)>{{ $c->name }}</option>@endforeach</select></div>
+					<select name="category" class="form-select"><option value="">All categories</option>@include('partials.category-options', ['selected' => $category])</select></div>
 				<div class="col-md-4 d-grid"><button class="btn btn-primary">Show</button></div>
 			</form>
 		</div></div>
@@ -58,7 +58,7 @@
 				<tbody>
 				@forelse($lots as $l)
 					<tr>
-						<td>{{ $l->product->name }}<span class="ex-sub">{{ $l->product->category?->name }} · total stock {{ $qty($l->product->quantity) }}</span></td>
+						<td>{{ $l->product->name }}<span class="ex-sub">{{ $l->product->categoryLabel() }} · total stock {{ $qty($l->product->quantity) }}</span></td>
 						<td class="text-nowrap {{ $l->days_left < 0 ? 'ex-gone' : ($l->days_left <= 7 ? 'ex-soon' : '') }}">{{ $l->expiry->format('d M Y') }}
 							<span class="ex-sub">{{ $l->days_left < 0 ? 'expired ' . abs($l->days_left) . ' day(s) ago' : ($l->days_left === 0 ? 'expires today' : 'in ' . $l->days_left . ' day(s)') }}</span></td>
 						<td class="text-end">{{ $qty($l->quantity) }} {{ $l->product->unit?->short_name }}</td>

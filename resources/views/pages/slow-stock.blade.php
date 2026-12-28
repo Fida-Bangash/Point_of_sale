@@ -23,7 +23,7 @@
 				<div class="col-md-4"><label class="form-label">No sale for</label>
 					<select name="days" class="form-select">@foreach(\App\Http\Controllers\StockAgeController::SLOW_DAYS as $d)<option value="{{ $d }}" @selected($filters['days'] === $d)>{{ $d }} days or more</option>@endforeach</select></div>
 				<div class="col-md-4"><label class="form-label">Category</label>
-					<select name="category" class="form-select"><option value="">All categories</option>@foreach($categories as $c)<option value="{{ $c->id }}" @selected((int) $filters['category'] === $c->id)>{{ $c->name }}</option>@endforeach</select></div>
+					<select name="category" class="form-select"><option value="">All categories</option>@include('partials.category-options', ['selected' => $filters['category']])</select></div>
 				<div class="col-md-4 d-grid"><button class="btn btn-primary">Show</button></div>
 			</form>
 		</div></div>
@@ -42,7 +42,7 @@
 				<tbody>
 				@forelse($rows as $r)
 					<tr>
-						<td>{{ $r->product->name }}<small class="d-block text-muted">{{ $r->product->category?->name }}</small></td>
+						<td>{{ $r->product->name }}<small class="d-block text-muted">{{ $r->product->categoryLabel() }}</small></td>
 						<td class="text-end">{{ $qty($r->product->quantity) }} {{ $r->product->unit?->short_name }}</td>
 						<td>{{ $r->last_sold?->format('d M Y') ?? 'Never' }}</td>
 						<td class="text-end {{ ($r->days ?? 0) >= 2 * $filters['days'] ? 'text-danger fw-semibold' : '' }}">{{ $r->days ?? '-' }}</td>

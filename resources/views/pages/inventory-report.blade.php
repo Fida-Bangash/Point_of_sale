@@ -42,9 +42,7 @@
 					<label class="form-label">Category</label>
 					<select name="category_id" class="form-select">
 						<option value="">All categories</option>
-						@foreach($categories as $c)
-						<option value="{{ $c->id }}" @selected((int) $filters['category_id'] === $c->id)>{{ $c->name }}</option>
-						@endforeach
+						@include('partials.category-options', ['selected' => $filters['category_id']])
 					</select>
 				</div>
 				<div class="col-sm-2">
@@ -92,7 +90,7 @@
 					@php $p = $r->product; @endphp
 					<tr>
 						<td>{{ $p->name }}@if($p->sku)<span class="sr-sub">{{ $p->sku }}</span>@endif @unless($p->is_active)<span class="sr-sub">Inactive</span>@endunless</td>
-						<td>{{ $p->category?->name ?: '-' }}</td>
+						<td>{{ $p->categoryLabel() }}</td>
 						<td class="text-end {{ (float) $p->quantity < 0 ? 'sr-neg' : '' }}">{{ $p->qty() }} {{ $p->unit?->short_name }}</td>
 						<td class="text-end">{{ $p->alertQty() }}</td>
 						@if($showValue)

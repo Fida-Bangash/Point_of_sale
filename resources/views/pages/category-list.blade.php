@@ -337,6 +337,7 @@ $editOld = old('_form') === 'edit-category';
 							<tr>
 								<th>Category</th>
 								<th>Slug</th>
+								<th>Sub categories</th>
 								<th>Products</th>
 								<th>Created On</th>
 								<th>Status</th>
@@ -354,6 +355,7 @@ $editOld = old('_form') === 'edit-category';
 									</div>
 								</td>
 								<td><span class="slug-chip">{{ $category->slug }}</span></td>
+								<td><a href="{{ route('sub-categories', ['category' => $category->id]) }}" title="Sub categories of {{ $category->name }}">{{ $category->subcategories_count ?: 'Add' }}</a></td>
 								<td><span class="product-count">{{ $category->products_count }}<small>items</small></span></td>
 								<td>{{ $category->created_at?->format('d M Y') }}</td>
 								<td>

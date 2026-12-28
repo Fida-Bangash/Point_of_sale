@@ -127,15 +127,25 @@ class ReportService
             ]);
     }
 
+    /** Sales of each category, with its sub categories. @return Collection<int, object> */
     public function salesByCategory(array $f): Collection
     {
         return $this->items($f)
             ->leftJoin('products', 'products.id', '=', 'sale_items.product_id')
             ->leftJoin('categories', 'categories.id', '=', 'products.category_id')
-            ->selectRaw("COALESCE(categories.name, 'No category') AS cat_name, SUM(sale_items.quantity) AS qty,
+            ->leftJoin('subcategories', 'subcategories.id', '=', 'products.subcategory_id')
+            ->selectRaw("COALESCE(categories.name, 'No category') AS cat_name, subcategories.name AS sub_name, SUM(sale_items.quantity) AS qty,
                 SUM(sale_items.line_total - sale_items.discount) AS amount")
-            ->groupBy('cat_name')->orderByDesc('amount')->get()
-            ->map(fn ($r) => (object) ['name' => $r->cat_name, 'qty' => round((float) $r->qty, 3), 'amount' => $this->m($r->amount)]);
+            ->groupBy('cat_name', 'sub_name')->orderByDesc('amount')->get()
+            ->groupBy('cat_name')
+            ->map(fn (Collection $g, $name) => (object) [
+                'name' => (string) $name, 'qty' => round((float) $g->sum('qty'), 3), 'amount' => $this->m($g->sum('amount')),
+                // Only when the category sold something from a sub category; the rest is "Other"
+                'subs' => $g->whereNotNull('sub_name')->isEmpty() ? collect() : $g->map(fn ($r) => (object) [
+                    'name' => $r->sub_name ?? 'Other', 'qty' => round((float) $r->qty, 3), 'amount' => $this->m($r->amount),
+                ])->values(),
+            ])
+            ->sortByDesc('amount')->values();
     }
 
     public function salesByCashier(array $f): Collection

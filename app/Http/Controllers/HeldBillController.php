@@ -166,6 +166,7 @@ class HeldBillController extends Controller
                 'stock' => $stock,
                 'qty'   => $qty,
                 'category_id' => $product->category_id,
+                'subcategory_id' => $product->subcategory_id,
             ];
         }
 

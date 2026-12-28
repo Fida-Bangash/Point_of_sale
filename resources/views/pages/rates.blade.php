@@ -49,9 +49,7 @@
 					<label class="form-label">Category</label>
 					<select name="category_id" class="form-select">
 						<option value="">All categories</option>
-						@foreach($categories as $c)
-						<option value="{{ $c->id }}" @selected((int) $filters['category_id'] === $c->id)>{{ $c->name }}</option>
-						@endforeach
+						@include('partials.category-options', ['selected' => $filters['category_id']])
 					</select>
 				</div>
 				<div class="col-sm-5">
@@ -108,7 +106,7 @@
 								{{ $p->name }} @if($changedToday->has($p->id))<span class="rt-today">changed today</span>@endif
 								@if($p->sku)<span class="rt-sub">{{ $p->sku }}</span>@endif
 							</td>
-							<td>{{ $p->category?->name ?: '-' }}</td>
+							<td>{{ $p->categoryLabel() }}</td>
 							<td class="text-end">{{ $p->qty() }} {{ $p->unit?->short_name }}</td>
 							@if($canEdit)
 							<td class="text-end"><input type="number" step="0.01" min="0" class="form-control rt-input rt-purchase" name="rates[{{ $p->id }}][purchase_price]" value="{{ $oldP }}" data-orig="{{ $money($p->purchase_price) }}"></td>

@@ -23,7 +23,7 @@ class StockAgeService
      * @return Collection<int, object> each: product, item_id, purchase_id, purchase_no, supplier, supplier_id,
      *   expiry (Carbon), days_left (int, negative = expired), quantity, unit_cost, value, returnable
      */
-    public function expiryLots(int $days = 30, ?int $categoryId = null): Collection
+    public function expiryLots(int $days = 30, int|string|null $category = null): Collection
     {
         $limit = today()->addDays($days)->toDateString();
 
@@ -35,9 +35,9 @@ class StockAgeService
             return collect();
         }
 
-        $products = Product::query()->with(['category:id,name', 'unit:id,short_name'])
+        $products = Product::query()->with(['category:id,name', 'subcategory:id,name', 'unit:id,short_name'])
             ->whereIn('id', $productIds)->where('quantity', '>', 0)
-            ->when($categoryId, fn ($q, $id) => $q->where('category_id', $id))
+            ->inCategory($category)
             ->get()->keyBy('id');
 
         if ($products->isEmpty()) {
@@ -117,7 +117,7 @@ class StockAgeService
      * @return Collection<int, object> each: product, last_sold (?Carbon), days (?int), sold (qty in the window),
      *   last_purchase (?Carbon), last_purchase_id, value (stock at cost)
      */
-    public function slowStock(int $days = 60, ?int $categoryId = null): Collection
+    public function slowStock(int $days = 60, int|string|null $category = null): Collection
     {
         $since = today()->subDays($days);
 
@@ -136,9 +136,9 @@ class StockAgeService
             ->selectRaw('purchase_items.product_id, MIN(purchases.purchased_at) AS first_at, MAX(purchases.purchased_at) AS last_at, MAX(purchases.id) AS last_id')
             ->groupBy('purchase_items.product_id')->get()->keyBy('product_id');
 
-        return Product::query()->with(['category:id,name', 'unit:id,short_name'])
+        return Product::query()->with(['category:id,name', 'subcategory:id,name', 'unit:id,short_name'])
             ->where('is_active', true)->where('quantity', '>', 0)
-            ->when($categoryId, fn ($q, $id) => $q->where('category_id', $id))
+            ->inCategory($category)
             ->get()
             ->map(function (Product $p) use ($lastSold, $soldInWindow, $purchases, $since) {
                 $sold      = isset($lastSold[$p->id]) ? Carbon::parse($lastSold[$p->id]) : null;

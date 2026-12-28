@@ -9,7 +9,7 @@ use Illuminate\Support\Collection;
 
 /**
  * The price of a product right now: its selling price, or the rate of a running timed price.
- * When several run at once, the most exact one wins (product, then category, then all products),
+ * When several run at once, the most exact one wins (product, then sub category, category, all products),
  * and among equals the newest.
  */
 class TimedPriceService

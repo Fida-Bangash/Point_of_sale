@@ -57,7 +57,7 @@
 					<div class="col-lg-4" data-scope="product"><label class="form-label">Product</label>
 						<select name="product_id" class="form-select"><option value="">Choose…</option>@foreach($products as $x)<option value="{{ $x->id }}" @selected((int) old('product_id', $s?->product_id) === $x->id)>{{ $x->name }}</option>@endforeach</select></div>
 					<div class="col-lg-4" data-scope="category"><label class="form-label">Category</label>
-						<select name="category_id" class="form-select"><option value="">Choose…</option>@foreach($categories as $x)<option value="{{ $x->id }}" @selected((int) old('category_id', $s?->category_id) === $x->id)>{{ $x->name }}</option>@endforeach</select></div>
+						<select name="category_id" class="form-select"><option value="">Choose…</option>@include('partials.category-options', ['selected' => old('scope') ? (old('subcategory_id') ? 's' . old('subcategory_id') : old('category_id')) : $s?->categoryChoice()])</select></div>
 					<div class="col-lg-4" data-scope="brand"><label class="form-label">Brand</label>
 						<select name="brand_id" class="form-select"><option value="">Choose…</option>@foreach($brands as $x)<option value="{{ $x->id }}" @selected((int) old('brand_id', $s?->brand_id) === $x->id)>{{ $x->name }}</option>@endforeach</select></div>
 					<div class="col-lg-2"><label class="form-label">Claim</label>

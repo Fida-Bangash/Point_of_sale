@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasSubcategory;
 use App\Models\Concerns\Syncable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -13,10 +14,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * A different rate at certain hours or days: "Tea 80 from 4 to 6 pm", "+10% after 11 pm", "Friday rate".
  * The POS and SaleService use it in place of the product's selling price while it runs.
  */
-#[Fillable(['name', 'scope', 'category_id', 'product_id', 'mode', 'value', 'days', 'start_time', 'end_time', 'starts_on', 'ends_on', 'is_active'])]
+#[Fillable(['name', 'scope', 'category_id', 'subcategory_id', 'product_id', 'mode', 'value', 'days', 'start_time', 'end_time', 'starts_on', 'ends_on', 'is_active'])]
 class TimedPrice extends Model
 {
-    use Syncable;
+    use HasSubcategory, Syncable;
 
     public const SCOPES = ['product' => 'One product', 'category' => 'A category', 'all' => 'All products'];
     public const MODES  = ['fixed' => 'Fixed price', 'percent' => '% up or down'];
@@ -28,8 +29,15 @@ class TimedPrice extends Model
     {
         return [
             'category_id' => [Category::class, 'category_uuid'],
+            'subcategory_id' => [Subcategory::class, 'subcategory_uuid'],
             'product_id'  => [Product::class, 'product_uuid'],
         ];
+    }
+
+    /** Without its sub category the price would run on the whole category, so it waits for it. */
+    protected function requiredSyncParents(): array
+    {
+        return ['subcategory_id'];
     }
 
     protected function optionalSyncParents(): array
@@ -94,7 +102,7 @@ class TimedPrice extends Model
     {
         return match ($this->scope) {
             'product'  => (int) $this->product_id === (int) $product->id,
-            'category' => (int) $this->category_id === (int) $product->category_id,
+            'category' => $this->coversCategoryOf($product),
             default    => true,
         };
     }
@@ -111,10 +119,14 @@ class TimedPrice extends Model
         return max(round($price, 2), 0.0);
     }
 
-    /** product (most exact) beats category beats all. */
+    /** product (most exact) beats sub category beats category beats all. */
     public function rank(): int
     {
-        return ['product' => 3, 'category' => 2][$this->scope] ?? 1;
+        return match ($this->scope) {
+            'product'  => 4,
+            'category' => $this->subcategory_id === null ? 2 : 3,
+            default    => 1,
+        };
     }
 
     public function whenText(): string

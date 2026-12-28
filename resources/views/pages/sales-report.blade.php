@@ -116,6 +116,9 @@
                     <tbody>
                     @forelse($byCategory as $r)
                     <tr><td>{{ $r->name }}</td><td class="text-end">{{ $qty($r->qty) }}</td><td class="text-end">{{ $shop->money($r->amount) }}</td></tr>
+                    @foreach($r->subs as $s)
+                    <tr class="text-muted"><td class="ps-4">{{ $s->name }}</td><td class="text-end">{{ $qty($s->qty) }}</td><td class="text-end">{{ $shop->money($s->amount) }}</td></tr>
+                    @endforeach
                     @empty<tr><td colspan="3" class="text-muted">No sales.</td></tr>@endforelse
                     </tbody>
                 </table>

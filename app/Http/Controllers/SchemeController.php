@@ -24,7 +24,7 @@ class SchemeController extends Controller
 
     public function index(Request $request)
     {
-        $list = CompanyScheme::query()->with(['supplier:id,name', 'product:id,name', 'category:id,name', 'brand:id,name'])
+        $list = CompanyScheme::query()->with(['supplier:id,name', 'product:id,name', 'category:id,name', 'subcategory:id,name', 'brand:id,name'])
             ->orderByDesc('is_active')->orderByDesc('ends_on')->get();
 
         return view('pages.schemes', [
@@ -33,7 +33,7 @@ class SchemeController extends Controller
             'editing'    => $request->integer('edit') ? $list->firstWhere('id', $request->integer('edit')) : null,
             'suppliers'  => Supplier::query()->orderBy('name')->get(['id', 'name']),
             'products'   => Product::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']),
-            'categories' => Category::query()->orderBy('name')->get(['id', 'name']),
+            'categories' => Category::choices(),
             'brands'     => Brand::query()->orderBy('name')->get(['id', 'name']),
             'shop'       => ShopSetting::current(),
             'counterPc'  => DeviceIdentity::isCounter(),
@@ -42,7 +42,7 @@ class SchemeController extends Controller
 
     public function show(CompanyScheme $scheme)
     {
-        $scheme->load(['supplier', 'product', 'category', 'brand', 'claims.account:id,name', 'claims.user:id,name']);
+        $scheme->load(['supplier', 'product', 'category', 'subcategory', 'brand', 'claims.account:id,name', 'claims.user:id,name']);
 
         return view('pages.scheme-show', [
             'scheme'    => $scheme,
@@ -86,6 +86,8 @@ class SchemeController extends Controller
 
     private function validated(Request $request): array
     {
+        \App\Models\Subcategory::splitChoice($request);
+
         $data = $request->validate([
             'name'        => ['required', 'string', 'max:100'],
             'company'     => ['nullable', 'string', 'max:100'],
@@ -113,6 +115,7 @@ class SchemeController extends Controller
 
         $data['product_id']  = $data['scope'] === 'product' ? $data['product_id'] : null;
         $data['category_id'] = $data['scope'] === 'category' ? $data['category_id'] : null;
+        $data['subcategory_id'] = $data['scope'] === 'category' ? $request->input('subcategory_id') : null;
         $data['brand_id']    = $data['scope'] === 'brand' ? $data['brand_id'] : null;
         $data['is_active']   = $request->boolean('is_active');
 

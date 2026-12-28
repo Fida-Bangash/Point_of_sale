@@ -17,7 +17,7 @@ class CategoryController extends Controller
     public function index()
     {
         return view('pages.category-list',[
-        'categories' => Category::withCount('products')->orderBy('name')->get(),
+        'categories' => Category::withCount(['products', 'subcategories'])->orderBy('name')->get(),
         ]);
     }
 
@@ -58,6 +58,9 @@ class CategoryController extends Controller
     $count = $Category->products()->count();
     if($count > 0) {
         return back()->with('error', "Cannot delete \"{$Category->name}\": {$count} product(s) use it. Change or delete those products first.");
+    }
+    if ($count = $Category->subcategories()->count()) {
+        return back()->with('error', "Cannot delete \"{$Category->name}\": it has {$count} sub categor" . ($count === 1 ? 'y' : 'ies') . '. Delete those first.');
     }
         $Category->delete();
 

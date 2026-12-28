@@ -355,7 +355,7 @@ $low = $products->filter(fn ($p) => $p->isLowStock())->count();
 										</div>
 									</div>
 								</td>
-								<td>{{ $product->category->name }}</td>
+								<td>{{ $product->category->name }}@if($product->subcategory)<div class="sku-text">{{ $product->subcategory->name }}</div>@endif</td>
 								<td>{{ $product->brand?->name ?? '—' }}</td>
 								<td data-order="{{ $product->purchase_price }}">Rs {{ number_format((float) $product->purchase_price, 2) }}</td>
 								<td data-order="{{ $product->selling_price }}">Rs {{ number_format((float) $product->selling_price, 2) }}</td>

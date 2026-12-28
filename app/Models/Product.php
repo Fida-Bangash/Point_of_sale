@@ -2,19 +2,21 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasSubcategory;
 use App\Models\Concerns\Syncable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
-    'name', 'sku', 'barcode', 'category_id', 'brand_id', 'unit_id',
+    'name', 'sku', 'barcode', 'category_id', 'subcategory_id', 'brand_id', 'unit_id',
     'purchase_price', 'selling_price', 'quantity', 'alert_quantity',
     'description', 'image', 'is_active',
 ])]
 class Product extends Model
 {
-    use Syncable;
+    use HasSubcategory, Syncable;
 
     /**
      * `quantity` is deliberately NOT here: stock is shared as StockMovement rows, never as a final number.
@@ -32,6 +34,14 @@ class Product extends Model
 
     protected static function booted(): void
     {
+        // A sub category belongs to one category: a product moved to another category leaves it
+        static::saving(function (self $product) {
+            if ($product->subcategory_id !== null && $product->isDirty(['category_id', 'subcategory_id'])
+                && (int) Subcategory::query()->whereKey($product->subcategory_id)->value('category_id') !== (int) $product->category_id) {
+                $product->subcategory_id = null;
+            }
+        });
+
         // Every change of `quantity` is written down as a movement, wherever in the app it was made.
         static::created(function (self $product) {
             if ((float) $product->quantity != 0.0) {
@@ -73,22 +83,23 @@ class Product extends Model
         });
     }
 
-    /** The brand column may be empty, so a brand that is gone for good does not block the product. */
+    /** These columns may be empty, so a brand or sub category that is gone for good does not block the product. */
     protected function optionalSyncParents(): array
     {
-        return ['brand_id'];
+        return ['brand_id', 'subcategory_id'];
     }
 
     /** A product waits (and is retried) until its category, brand and unit have arrived. */
     protected function requiredSyncParents(): array
     {
-        return ['category_id', 'brand_id', 'unit_id'];
+        return ['category_id', 'subcategory_id', 'brand_id', 'unit_id'];
     }
 
     public function syncRelations(): array
     {
         return [
             'category_id' => [Category::class, 'category_uuid'],
+            'subcategory_id' => [Subcategory::class, 'subcategory_uuid'],
             'brand_id'    => [Brand::class, 'brand_uuid'],
             'unit_id'     => [Unit::class, 'unit_uuid'],
         ];
@@ -106,6 +117,18 @@ class Product extends Model
     public function category(): BelongsTo { return $this->belongsTo(Category::class); }
     public function brand(): BelongsTo { return $this->belongsTo(Brand::class); }
     public function unit(): BelongsTo { return $this->belongsTo(Unit::class); }
+
+    /** $choice: "5" = category 5 with everything in it, "s7" = only sub category 7, empty = all products. */
+    public function scopeInCategory(Builder $q, int|string|null $choice): Builder
+    {
+        $choice = (string) $choice;
+
+        return match (true) {
+            preg_match('/^s\d+$/', $choice) === 1 => $q->where('products.subcategory_id', (int) substr($choice, 1)),
+            (int) $choice > 0                     => $q->where('products.category_id', (int) $choice),
+            default                               => $q,
+        };
+    }
 
     public function isLowStock(): bool
     {

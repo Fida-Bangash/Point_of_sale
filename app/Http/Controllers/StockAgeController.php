@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\ShopSetting;
+use App\Models\Subcategory;
 use App\Services\StockAgeService;
 use App\Support\DeviceIdentity;
 use Illuminate\Http\Request;
@@ -30,7 +31,7 @@ class StockAgeController extends Controller
             'filters'    => $f,
             'totalValue' => round($rows->sum('value'), 2),
             'never'      => $rows->whereNull('last_sold')->count(),
-            'categories' => Category::query()->orderBy('name')->get(['id', 'name']),
+            'categories' => Category::choices(),
             'shop'       => ShopSetting::current(),
             'showCost'   => $request->user()->can('reports.view') || $request->user()->can('purchases.view'),
         ]);
@@ -47,7 +48,7 @@ class StockAgeController extends Controller
             fputcsv($out, array_merge(['Product', 'Category', 'In stock', 'Last sold', 'Days without a sale', 'Last bought'], $showCost ? ['Stock value at cost'] : []));
             foreach ($rows as $r) {
                 fputcsv($out, array_merge([
-                    $r->product->name, $r->product->category?->name, (float) $r->product->quantity,
+                    $r->product->name, $r->product->categoryLabel(), (float) $r->product->quantity,
                     $r->last_sold?->toDateString() ?? 'Never', $r->days, $r->last_purchase?->toDateString(),
                 ], $showCost ? [$r->value] : []));
             }
@@ -59,7 +60,7 @@ class StockAgeController extends Controller
     {
         $f = $request->validate([
             'days'     => ['nullable', 'integer', Rule::in(self::EXPIRY_DAYS)],
-            'category' => ['nullable', 'integer'],
+            'category' => ['nullable', Subcategory::CHOICE_RULE],
         ]);
         $days = (int) ($f['days'] ?? 30);
         $lots = $this->stock->expiryLots($days, $f['category'] ?? null);
@@ -74,7 +75,7 @@ class StockAgeController extends Controller
             'soon'       => $soon,
             'days'       => $days,
             'category'   => $f['category'] ?? null,
-            'categories' => Category::query()->orderBy('name')->get(['id', 'name']),
+            'categories' => Category::choices(),
             'shop'       => ShopSetting::current(),
             'canReturn'  => $office && $request->user()->can('purchases.manage'),
             'canWrite'   => $office && $request->user()->can('inventory.adjust'),
@@ -86,7 +87,7 @@ class StockAgeController extends Controller
     {
         $f = $request->validate([
             'days'     => ['nullable', 'integer', Rule::in(self::SLOW_DAYS)],
-            'category' => ['nullable', 'integer'],
+            'category' => ['nullable', Subcategory::CHOICE_RULE],
         ]);
 
         return ['days' => (int) ($f['days'] ?? 60), 'category' => $f['category'] ?? null];

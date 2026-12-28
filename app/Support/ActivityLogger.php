@@ -40,6 +40,7 @@ class ActivityLogger
     public const WATCH = [
         Product::class         => ['product', ['created', 'updated', 'deleted'], 'name'],
         Category::class        => ['category', ['created', 'updated', 'deleted'], 'name'],
+        \App\Models\Subcategory::class => ['sub category', ['created', 'updated', 'deleted'], 'name'],
         Brand::class           => ['brand', ['created', 'updated', 'deleted'], 'name'],
         Unit::class            => ['unit', ['created', 'updated', 'deleted'], 'name'],
         Customer::class        => ['customer', ['created', 'updated', 'deleted'], 'name'],

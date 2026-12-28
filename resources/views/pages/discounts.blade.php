@@ -80,9 +80,7 @@
 						<label class="form-label">Category <span class="text-danger">*</span></label>
 						<select name="category_id" class="form-select">
 							<option value="">Choose a category</option>
-							@foreach($categories as $c)
-							<option value="{{ $c->id }}" @selected((int) old('category_id', $rule?->category_id) === $c->id)>{{ $c->name }}</option>
-							@endforeach
+							@include('partials.category-options', ['selected' => old('scope') ? (old('subcategory_id') ? 's' . old('subcategory_id') : old('category_id')) : $rule?->categoryChoice()])
 						</select>
 					</div>
 					<div class="col-lg-4" id="dc-prod-box">
@@ -139,7 +137,7 @@
 							<td><b>{{ $r->name }}</b></td>
 							<td>{{ $r->label() }}</td>
 							<td>
-								@if($r->scope === 'category'){{ $r->category?->name ?? 'Deleted category' }}<span class="dc-sub">category</span>
+								@if($r->scope === 'category'){{ $r->categoryLabel('Deleted category') }}<span class="dc-sub">category</span>
 								@elseif($r->scope === 'product'){{ $r->product?->name ?? 'Deleted product' }}<span class="dc-sub">product</span>
 								@else Every product @endif
 							</td>

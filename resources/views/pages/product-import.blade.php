@@ -54,10 +54,10 @@
 			<hr>
 			<h6>How the sheet should look</h6>
 			<ul class="mb-0 im-help">
-				<li>The <strong>first row</strong> has the headings: <code>Name, SKU, Barcode, Category, Brand, Unit, Purchase Price, Selling Price, Quantity, Alert Quantity, Active</code>. Only <strong>Name</strong> is a must; a new product also needs a <strong>Selling Price</strong>.</li>
+				<li>The <strong>first row</strong> has the headings: <code>Name, SKU, Barcode, Category, Sub Category, Brand, Unit, Purchase Price, Selling Price, Quantity, Alert Quantity, Active</code>. Only <strong>Name</strong> is a must; a new product also needs a <strong>Selling Price</strong>.</li>
 				<li>A product already in the shop (same SKU, barcode or name) is <strong>updated</strong>: its details and rates change, its <strong>stock does not</strong>. To change stock, use Stock Adjustment.</li>
 				<li>For a new product, <strong>Quantity</strong> is its opening stock.</li>
-				<li>Categories, brands and units that do not exist yet are added. A row without a category goes to "General".</li>
+				<li>Categories, sub categories, brands and units that do not exist yet are added. A row without a category goes to "General".</li>
 				<li>Empty cells never wipe what is already saved.</li>
 				<li>Nothing is saved until you look at the check and press <strong>Import</strong>.</li>
 			</ul>
@@ -94,7 +94,7 @@
 					<tr class="{{ $r['action'] === 'error' ? 'im-row-error' : '' }}">
 						<td>{{ $r['line'] }}</td>
 						<td>{{ $v['name'] ?: '-' }}@if(($v['sku'] ?? '') !== '' || ($v['barcode'] ?? '') !== '')<span class="im-sub">{{ trim(($v['sku'] ?? '') . ' ' . ($v['barcode'] ?? '')) }}</span>@endif</td>
-						<td>{{ ($v['category'] ?? '') ?: '-' }} / {{ ($v['unit'] ?? '') ?: '-' }}</td>
+						<td>{{ ($v['category'] ?? '') ?: '-' }}@if(($v['subcategory'] ?? '') !== '') / {{ $v['subcategory'] }}@endif / {{ ($v['unit'] ?? '') ?: '-' }}</td>
 						<td class="text-end">{{ ($v['purchase_price'] ?? '') ?: '-' }}</td>
 						<td class="text-end">{{ ($v['selling_price'] ?? '') ?: '-' }}</td>
 						<td class="text-end">{{ ($v['quantity'] ?? '') ?: '-' }}</td>

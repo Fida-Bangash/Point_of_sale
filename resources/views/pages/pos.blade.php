@@ -68,6 +68,7 @@
 
 	/* ---- Categories ---- */
 	.pos-cats {
+		padding: 0;   /* the theme pads every <aside>, which left the names no room */
 		background: #fff;
 		border-right: 1px solid var(--pline);
 		display: flex;
@@ -111,6 +112,11 @@
 		background: var(--pg);
 		color: #fff;
 	}
+
+	/* Sub categories open under their category */
+	.pos-subs { margin: 0 0 6px 6px; padding-left: 4px; border-left: 2px solid var(--pline); }
+	.pos-sub { padding: 8px; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+	.pos-cat.pos-open { background: var(--pgl); }
 
 	/* ---- Catalog ---- */
 	.pos-catalog {
@@ -934,6 +940,13 @@
 				<button type="button" class="pos-cat pos-on" data-id="">All</button>
 				@foreach($categories as $c)
 				<button type="button" class="pos-cat" data-id="{{ $c->id }}">{{ $c->name }}</button>
+				@if($c->subcategories->isNotEmpty())
+				<div class="pos-subs" data-parent="{{ $c->id }}" hidden>
+					@foreach($c->subcategories as $s)
+					<button type="button" class="pos-cat pos-sub" data-id="s{{ $s->id }}">{{ $s->name }}</button>
+					@endforeach
+				</div>
+				@endif
 				@endforeach
 			</div>
 		</aside>
@@ -1156,7 +1169,7 @@
 			let best = null;
 			OFFERS.forEach((r) => {
 				if (l.qty + 0.0005 < r.min_quantity) return;
-				if (r.scope === 'category' && r.category_id !== l.cat) return;
+				if (r.scope === 'category' && (r.category_id !== l.cat || (r.subcategory_id !== null && r.subcategory_id !== l.sub))) return;
 				if (r.scope === 'product' && r.product_id !== l.id) return;
 				let off = r.type === 'amount' ? round2(r.value * l.qty) : round2(lineTotal * r.value / 100);
 				off = Math.min(Math.max(off, 0), lineTotal);
@@ -1275,7 +1288,17 @@
 				const list = new DOMParser().parseFromString(await res.text(), 'text/html').getElementById('pos-cat-list');
 				if (list) $('cat-list').innerHTML = list.innerHTML;
 			} catch (e) { }
+			markCategory();
+		}
+
+		// The chosen button, and the sub categories of the chosen category
+		function markCategory() {
 			document.querySelectorAll('#pos .pos-cat').forEach((c) => c.classList.toggle('pos-on', c.dataset.id === category));
+			document.querySelectorAll('#pos .pos-subs').forEach((box) => {
+				const inside = !!box.querySelector('.pos-on');
+				box.hidden = !inside && box.dataset.parent !== category;
+				box.previousElementSibling.classList.toggle('pos-open', inside);
+			});
 		}
 
 		function renderProducts() {
@@ -1360,7 +1383,7 @@
 				line.qty = next;
 				line.stock = p.stock;
 			} else {
-				cart.push({ id: p.id, name: p.name, price: p.price, stock: p.stock, qty: 1, cat: p.category_id });
+				cart.push({ id: p.id, name: p.name, price: p.price, stock: p.stock, qty: 1, cat: p.category_id, sub: p.subcategory_id });
 			}
 			renderAll();
 		}
@@ -1601,7 +1624,7 @@
 			}
 			try {
 				const bill = await api('GET', HELD_BASE + '/' + uuid);
-				cart = bill.items.map((l) => ({ id: l.id, name: l.name, price: l.price, stock: l.stock, qty: l.qty, cat: l.category_id }));
+				cart = bill.items.map((l) => ({ id: l.id, name: l.name, price: l.price, stock: l.stock, qty: l.qty, cat: l.category_id, sub: l.subcategory_id }));
 				selected = bill.customer || null;
 				customer = bill.customer_name || '';
 				discount = bill.discount || 0;
@@ -1751,9 +1774,8 @@
 		$('cat-list').addEventListener('click', (e) => {
 			const btn = e.target.closest('.pos-cat');
 			if (!btn) return;
-			document.querySelectorAll('#pos .pos-cat').forEach((c) => c.classList.remove('pos-on'));
-			btn.classList.add('pos-on');
 			category = btn.dataset.id;
+			markCategory();
 			load();
 		});
 

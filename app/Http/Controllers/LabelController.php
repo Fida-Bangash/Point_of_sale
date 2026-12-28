@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ShopSetting;
+use App\Models\Subcategory;
 use App\Support\Barcode;
 use App\Support\DeviceIdentity;
 use Illuminate\Http\Request;
@@ -23,7 +24,7 @@ class LabelController extends Controller
     public function index(Request $request)
     {
         $f = $request->validate([
-            'category_id' => ['nullable', 'integer'],
+            'category_id' => ['nullable', Subcategory::CHOICE_RULE],
             'q'           => ['nullable', 'string', 'max:100'],
             'type'        => ['nullable', Rule::in(['barcode', 'qr', 'both'])],
         ]);
@@ -32,10 +33,10 @@ class LabelController extends Controller
 
         return view('pages.labels', [
             'products'   => Product::query()->with('unit:id,short_name')->where('is_active', true)
-                ->when($f['category_id'] ?? null, fn ($w, $id) => $w->where('category_id', $id))
+                ->inCategory($f['category_id'] ?? null)
                 ->when($q !== '', fn ($w) => $w->where(fn ($x) => $x->where('name', 'like', "%{$q}%")->orWhere('sku', 'like', "%{$q}%")->orWhere('barcode', $q)))
                 ->orderBy('name')->get(['id', 'name', 'sku', 'barcode', 'selling_price', 'quantity', 'unit_id']),
-            'categories' => Category::query()->orderBy('name')->get(['id', 'name']),
+            'categories' => Category::choices(),
             'filters'    => ['category_id' => $f['category_id'] ?? null, 'q' => $q, 'type' => $f['type'] ?? 'barcode'],
             'sizes'      => self::SIZES,
             'canAssign'  => ! DeviceIdentity::isCounter() && $request->user()->can('products.manage'),

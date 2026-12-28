@@ -37,9 +37,7 @@
 					<label class="form-label">Category</label>
 					<select name="category_id" class="form-select">
 						<option value="">All categories</option>
-						@foreach($categories as $c)
-						<option value="{{ $c->id }}" @selected((int) $filters['category_id'] === $c->id)>{{ $c->name }}</option>
-						@endforeach
+						@include('partials.category-options', ['selected' => $filters['category_id']])
 					</select>
 				</div>
 				<div class="col-sm-5">

@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\PurchaseItem;
 use App\Models\ShopSetting;
+use App\Models\Subcategory;
 use App\Models\StockAdjustment;
 use App\Services\StockService;
 use App\Support\DeviceIdentity;
@@ -30,7 +31,7 @@ class StockController extends Controller
             'filters'    => $f,
             'rows'       => $rows,
             'totals'     => $this->reportTotals($rows),
-            'categories' => Category::query()->orderBy('name')->get(['id', 'name']),
+            'categories' => Category::choices(),
             'shop'       => ShopSetting::current(),
             'showValue'  => $request->user()->can('reports.view'),
         ]);
@@ -53,7 +54,7 @@ class StockController extends Controller
 
             foreach ($rows as $r) {
                 fputcsv($out, array_merge(
-                    [$r->product->name, $r->product->sku, $r->product->category?->name, $r->product->unit?->short_name,
+                    [$r->product->name, $r->product->sku, $r->product->categoryLabel(), $r->product->unit?->short_name,
                      $r->product->qty(), $r->product->alertQty(), $r->statusLabel],
                     $showValue ? [
                         number_format((float) $r->product->purchase_price, 2, '.', ''), number_format($r->cost, 2, '.', ''),
@@ -70,7 +71,7 @@ class StockController extends Controller
     {
         $f = $request->validate([
             'q'           => ['nullable', 'string', 'max:100'],
-            'category_id' => ['nullable', 'integer'],
+            'category_id' => ['nullable', Subcategory::CHOICE_RULE],
             'status'      => ['nullable', Rule::in(['all', 'in', 'low', 'out'])],
             'inactive'    => ['nullable', 'boolean'],
         ]);
@@ -87,9 +88,9 @@ class StockController extends Controller
     private function reportRows(array $f): Collection
     {
         return Product::query()
-            ->with(['category:id,name', 'unit:id,short_name'])
+            ->with(['category:id,name', 'subcategory:id,name', 'unit:id,short_name'])
             ->when(! $f['inactive'], fn (Builder $q) => $q->where('is_active', true))
-            ->when($f['category_id'], fn (Builder $q, $id) => $q->where('category_id', $id))
+            ->inCategory($f['category_id'] ?? null)
             ->when($f['q'] !== '', fn (Builder $q) => $q->where(fn (Builder $w) => $w
                 ->where('name', 'like', '%' . $f['q'] . '%')
                 ->orWhere('sku', 'like', '%' . $f['q'] . '%')
@@ -133,7 +134,7 @@ class StockController extends Controller
     public function lowStock(Request $request)
     {
         $products = self::lowStockQuery()
-            ->with(['category:id,name', 'unit:id,short_name'])
+            ->with(['category:id,name', 'subcategory:id,name', 'unit:id,short_name'])
             ->get()
             ->sortBy(fn (Product $p) => [(float) $p->quantity > 0 ? 1 : 0, (float) $p->quantity - (float) $p->alert_quantity, $p->name])
             ->values();

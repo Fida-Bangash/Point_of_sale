@@ -37,6 +37,7 @@ class SyncService
     public const MODELS = [
         'units'      => Unit::class,
         'categories' => Category::class,
+        'subcategories' => \App\Models\Subcategory::class,
         'brands'     => Brand::class,
         'products'   => Product::class,
         'stock_movements' => StockMovement::class,
@@ -502,14 +503,14 @@ class SyncService
     }
 
     /**
-     * Upload the catalogue (units, categories, brands, products) again, parents first. For the office PC that
+     * Upload the catalogue (units, categories, sub categories, brands, products) again, parents first. For the office PC that
      * holds the real data when other PCs are missing some of it. A counter PC queues nothing (see queue()).
      */
     public static function requeueCatalogue(): int
     {
         $count = 0;
 
-        foreach (['units', 'categories', 'brands', 'products'] as $table) {
+        foreach (['units', 'categories', 'subcategories', 'brands', 'products'] as $table) {
             foreach (self::MODELS[$table]::query()->whereNotNull('uuid')->pluck('uuid') as $uuid) {
                 self::queue($table, $uuid, 'upsert');
                 $count++;

@@ -1,6 +1,6 @@
 {{--
 	Shared by add-product and edit-product.
-	Needs: $product (null when creating), $categories, $brands, $units
+	Needs: $product (null when creating), $categories, $subcategories, $brands, $units
 --}}
 @php
 	$isEdit = ! empty($product);
@@ -38,10 +38,10 @@
 	</div>
 
 	{{-- ---- Classification ---- --}}
-	<div class="col-lg-4">
+	<div class="col-lg-3 col-sm-6">
 		<div class="input-blocks">
 			<label>Category <span class="required-star">*</span></label>
-			<select class="select" name="category_id" required>
+			<select class="select" name="category_id" id="prod-category" required>
 				<option value="">Choose category</option>
 				@foreach($categories as $c)
 				<option value="{{ $c->id }}" @selected((string) old('category_id', $product?->category_id) === (string) $c->id)>{{ $c->name }}</option>
@@ -52,7 +52,16 @@
 			@endif
 		</div>
 	</div>
-	<div class="col-lg-4">
+	<div class="col-lg-3 col-sm-6">
+		<div class="input-blocks">
+			<label>Sub category</label>
+			<select class="select" name="subcategory_id" id="prod-subcategory" data-selected="{{ old('subcategory_id', $product?->subcategory_id) }}">
+				<option value="">No sub category</option>
+			</select>
+			<span class="field-note" id="prod-sub-note"></span>
+		</div>
+	</div>
+	<div class="col-lg-3 col-sm-6">
 		<div class="input-blocks">
 			<label>Brand</label>
 			<select class="select" name="brand_id">
@@ -63,7 +72,7 @@
 			</select>
 		</div>
 	</div>
-	<div class="col-lg-4">
+	<div class="col-lg-3 col-sm-6">
 		<div class="input-blocks">
 			<label>Unit <span class="required-star">*</span></label>
 			<select class="select" name="unit_id" required>
@@ -143,6 +152,19 @@
 
 @push('scripts')
 <script>
+	// The sub category list follows the chosen category
+	document.addEventListener('DOMContentLoaded', function () {
+		var SUBS = @json($subcategories), cat = document.getElementById('prod-category'), sub = document.getElementById('prod-subcategory');
+		function fill(selected) {
+			var list = SUBS[cat.value] || [];
+			sub.length = 1;
+			list.forEach(function (s) { sub.add(new Option(s.name, s.id, false, String(s.id) === String(selected))); });
+			document.getElementById('prod-sub-note').textContent = !cat.value ? 'Choose the category first.' : (list.length ? '' : 'This category has none.');
+			jQuery(sub).trigger('change');
+		}
+		fill(sub.dataset.selected);
+		jQuery(cat).on('change', function () { fill(''); });   // Select2 reports a choice through jQuery
+	});
 	document.addEventListener('DOMContentLoaded', function () {
 		var pp = document.getElementById('pp'), sp = document.getElementById('sp'), note = document.getElementById('margin-note');
 		function update() {

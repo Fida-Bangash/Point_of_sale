@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasSubcategory;
 use App\Models\Concerns\Syncable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -13,11 +14,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * as a % of the line or as Rs off each unit, optionally only from a quantity and between two dates.
  */
 #[Fillable([
-    'name', 'type', 'value', 'scope', 'category_id', 'product_id', 'min_quantity', 'starts_on', 'ends_on', 'is_active',
+    'name', 'type', 'value', 'scope', 'category_id', 'subcategory_id', 'product_id', 'min_quantity', 'starts_on', 'ends_on', 'is_active',
 ])]
 class DiscountRule extends Model
 {
-    use Syncable;
+    use HasSubcategory, Syncable;
 
     public const SYNC_COLUMNS = ['name', 'type', 'value', 'scope', 'min_quantity', 'starts_on', 'ends_on', 'is_active'];
 
@@ -30,14 +31,16 @@ class DiscountRule extends Model
     {
         return [
             'category_id' => [Category::class, 'category_uuid'],
+            'subcategory_id' => [Subcategory::class, 'subcategory_uuid'],
             'product_id'  => [Product::class, 'product_uuid'],
         ];
     }
 
-    /** Waits for its category or product; if that is gone for good, the rule simply never matches. */
+    /** Waits for its category or product; if that is gone for good, the rule simply never matches.
+     *  The sub category is not optional: emptied, the offer would run on the whole category. */
     protected function requiredSyncParents(): array
     {
-        return ['category_id', 'product_id'];
+        return ['category_id', 'subcategory_id', 'product_id'];
     }
 
     protected function optionalSyncParents(): array
@@ -70,7 +73,7 @@ class DiscountRule extends Model
         }
 
         return match ($this->scope) {
-            'category' => $this->category_id !== null && $this->category_id === $product->category_id,
+            'category' => $this->coversCategoryOf($product),
             'product'  => $this->product_id !== null && $this->product_id === $product->id,
             default    => true,
         };

@@ -68,7 +68,7 @@ return [
             'products.view'   => 'View products',
             'products.manage' => 'Add, edit and delete products',
             'products.rates'  => "Change today's rates (selling and purchase rates of many products)",
-            'catalog.manage'  => 'Categories, brands and units',
+            'catalog.manage'  => 'Categories, sub categories, brands and units',
             'inventory.view'  => 'Stock report, low stock list and stock adjustments (view)',
             'inventory.adjust' => 'Adjust stock by hand (damaged, expired, lost, stock count)',
         ],
@@ -176,7 +176,7 @@ return [
     // Template pages (Route::view) and the permission that opens each one.
     'pages' => [
 
-        'sub-categories' => 'inventory.view', 'varriant-attributes' => 'inventory.view',
+        'varriant-attributes' => 'inventory.view',
         'warranty' => 'inventory.view',
         'stock-transfer' => 'inventory.view',
         'warehouse' => 'inventory.view',
@@ -241,6 +241,7 @@ return [
         '/qrcode'             => 'products.view',
         '/products/import'    => 'products.manage',
         '/category-list'      => 'catalog.manage',
+        '/sub-categories'     => 'catalog.manage',
         '/brand-list'         => 'catalog.manage',
         '/units'              => 'catalog.manage',
         '/users'              => 'users.manage',

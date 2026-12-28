@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\Subcategory;
 use App\Models\Unit;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -26,6 +27,7 @@ class ProductImportService
         'sku'            => ['sku', 'code', 'itemcode', 'productcode'],
         'barcode'        => ['barcode', 'bar code', 'ean', 'upc'],
         'category'       => ['category', 'categoryname', 'group'],
+        'subcategory'    => ['subcategory', 'subcategoryname', 'subgroup'],
         'brand'          => ['brand', 'brandname', 'company'],
         'unit'           => ['unit', 'uom'],
         'purchase_price' => ['purchaseprice', 'purchaserate', 'cost', 'costprice', 'buyingprice', 'buyprice'],
@@ -91,9 +93,9 @@ class ProductImportService
                 }
             }
 
-            foreach (['sku' => 100, 'barcode' => 100, 'category' => 255, 'brand' => 255, 'unit' => 255] as $col => $max) {
+            foreach (['sku' => 100, 'barcode' => 100, 'category' => 255, 'subcategory' => 255, 'brand' => 255, 'unit' => 255] as $col => $max) {
                 if (isset($v[$col]) && mb_strlen($v[$col]) > $max) {
-                    $row['errors'][] = ucfirst($col) . ' is too long.';
+                    $row['errors'][] = ($col === 'subcategory' ? 'Sub category' : ucfirst($col)) . ' is too long.';
                 }
             }
 
@@ -185,7 +187,7 @@ class ProductImportService
                         continue;
                     }
 
-                    $product->fill($this->attributes($v, false));
+                    $product->fill($this->attributes($v, false, product: $product));
                     $product->priceSource = 'import';
 
                     if ($product->isDirty()) {
@@ -214,25 +216,27 @@ class ProductImportService
     {
         $out = [];
 
-        foreach ($this->attributes($v, false, dryRun: true) as $col => $new) {
+        foreach ($this->attributes($v, false, dryRun: true, product: $p) as $col => $new) {
             $old = $p->{$col};
 
             $differs = match ($col) {
                 'purchase_price', 'selling_price', 'alert_quantity' => round((float) $old, 3) !== round((float) $new, 3),
                 'is_active' => (bool) $old !== (bool) $new,
+                'subcategory_id' => $new === null || (int) $old !== $new,
                 default     => (string) $old !== (string) $new,
             };
 
             if ($differs) {
-                $label = ['category_id' => 'category', 'brand_id' => 'brand', 'unit_id' => 'unit'][$col] ?? $col;
-                $show  = fn ($x) => match ($col) {
+                $label = ['category_id' => 'category', 'subcategory_id' => 'sub category', 'brand_id' => 'brand', 'unit_id' => 'unit'][$col] ?? $col;
+                $show  = fn ($x, bool $isNew = false) => match ($col) {
                     'category_id' => $x ? Category::query()->whereKey($x)->value('name') : ($v['category'] ?? ''),
+                    'subcategory_id' => $x ? Subcategory::query()->whereKey($x)->value('name') : ($isNew ? ($v['subcategory'] ?? '') : ''),
                     'brand_id'    => $x ? Brand::query()->whereKey($x)->value('name') : ($v['brand'] ?? ''),
                     'unit_id'     => $x ? Unit::query()->whereKey($x)->value('name') : ($v['unit'] ?? ''),
                     'is_active'   => $x ? 'active' : 'inactive',
                     default       => (string) $x,
                 };
-                $out[] = str_replace('_', ' ', $label) . ': ' . ($show($old) ?: '-') . ' → ' . ($show($new) ?: '-');
+                $out[] = str_replace('_', ' ', $label) . ': ' . ($show($old) ?: '-') . ' → ' . ($show($new, true) ?: '-');
             }
         }
 
@@ -243,7 +247,7 @@ class ProductImportService
      * The product columns a row sets. Empty cells are left out, so they never wipe what is already there.
      * In a dry run, missing categories, brands and units are not created (their id is null).
      */
-    private function attributes(array $v, bool $new, bool $dryRun = false): array
+    private function attributes(array $v, bool $new, bool $dryRun = false, ?Product $product = null): array
     {
         $a = [];
 
@@ -258,6 +262,10 @@ class ProductImportService
         }
         if (($v['category'] ?? '') !== '' || $new) {
             $a['category_id'] = $this->category($v['category'] ?? '', $dryRun);
+        }
+        if (($v['subcategory'] ?? '') !== '') {
+            // Under the category of this row, or the one the product already has
+            $a['subcategory_id'] = $this->subcategory($v['subcategory'], $a['category_id'] ?? $product?->category_id, $dryRun);
         }
         if (($v['brand'] ?? '') !== '') {
             $a['brand_id'] = $this->brand($v['brand'], $dryRun);
@@ -293,6 +301,17 @@ class ProductImportService
         }
 
         return Category::create(['name' => $name, 'slug' => $this->slug(Category::class, $name), 'is_active' => true])->id;
+    }
+
+    private function subcategory(string $name, ?int $categoryId, bool $dryRun): ?int
+    {
+        $id = $categoryId ? Subcategory::query()->where('category_id', $categoryId)->whereRaw('LOWER(name) = ?', [mb_strtolower($name)])->value('id') : null;
+
+        if ($id || $dryRun) {
+            return $id;
+        }
+
+        return Subcategory::create(['category_id' => $categoryId, 'name' => $name, 'is_active' => true])->id;
     }
 
     private function brand(string $name, bool $dryRun): ?int

@@ -88,6 +88,8 @@
 						@can('catalog.manage')
 						<li><a href="{{ url('/category-list') }}" class="{{ request()->is('category-list') ? 'active' : '' }}"><i
 									data-feather="codepen"></i><span>Category</span></a></li>
+						<li><a href="{{ url('/sub-categories') }}" class="{{ request()->is('sub-categories') ? 'active' : '' }}"><i
+									data-feather="git-branch"></i><span>Sub Category</span></a></li>
 						<li><a href="{{ url('/brand-list') }}" class="{{ request()->is('brand-list') ? 'active' : '' }}"><i
 									data-feather="tag"></i><span>Brands</span></a></li>
 						<li><a href="{{ url('/units') }}" class="{{ request()->is('units') ? 'active' : '' }}"><i

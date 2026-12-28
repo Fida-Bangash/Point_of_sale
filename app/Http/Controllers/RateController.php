@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\PriceChange;
 use App\Models\Product;
 use App\Models\ShopSetting;
+use App\Models\Subcategory;
 use App\Support\DeviceIdentity;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -25,7 +26,7 @@ class RateController extends Controller
 
         return view('pages.rates', [
             'products'   => $this->products($f),
-            'categories' => Category::query()->orderBy('name')->get(['id', 'name']),
+            'categories' => Category::choices(),
             'filters'    => $f,
             'shop'       => ShopSetting::current(),
             'canEdit'    => ! DeviceIdentity::isCounter() && $request->user()->can('products.rates'),
@@ -91,7 +92,7 @@ class RateController extends Controller
 
         return view('pages.rates-print', [
             'products' => $this->products($f),
-            'category' => $f['category_id'] ? Category::query()->find($f['category_id']) : null,
+            'category' => Category::choiceLabel($f['category_id']),
             'shop'     => ShopSetting::current(),
         ]);
     }
@@ -121,7 +122,7 @@ class RateController extends Controller
     private function filters(Request $request): array
     {
         $f = $request->validate([
-            'category_id' => ['nullable', 'integer'],
+            'category_id' => ['nullable', Subcategory::CHOICE_RULE],
             'q'           => ['nullable', 'string', 'max:100'],
         ]);
 
@@ -131,9 +132,9 @@ class RateController extends Controller
     private function products(array $f)
     {
         return Product::query()
-            ->with(['category:id,name', 'unit:id,short_name'])
+            ->with(['category:id,name', 'subcategory:id,name', 'unit:id,short_name'])
             ->where('is_active', true)
-            ->when($f['category_id'], fn (Builder $q, $id) => $q->where('category_id', $id))
+            ->inCategory($f['category_id'] ?? null)
             ->when($f['q'] !== '', fn (Builder $q) => $q->where(fn (Builder $w) => $w
                 ->where('name', 'like', '%' . $f['q'] . '%')
                 ->orWhere('sku', 'like', '%' . $f['q'] . '%')

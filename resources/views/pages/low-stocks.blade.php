@@ -53,7 +53,7 @@
 					@endphp
 					<tr>
 						<td>{{ $p->name }}@if($p->sku)<span class="ls-sub">{{ $p->sku }}</span>@endif</td>
-						<td>{{ $p->category?->name ?: '-' }}</td>
+						<td>{{ $p->categoryLabel() }}</td>
 						<td class="text-end">{{ $p->qty() }} {{ $p->unit?->short_name }} <span class="ls-badge {{ $isOut ? 'out' : 'low' }}">{{ $isOut ? 'Out' : 'Low' }}</span></td>
 						<td class="text-end">{{ $p->alertQty() }}</td>
 						<td class="text-end">{{ \App\Models\Product::trimNumber($short) }}</td>

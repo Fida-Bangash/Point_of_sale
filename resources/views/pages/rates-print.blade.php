@@ -16,7 +16,7 @@
 	<div class="receipt">
 @include('partials.receipt.header', ['title' => 'Rate list'])
 
-@include('partials.receipt.details', ['rows' => ['Date' => now()->format('l, d M Y'), 'Category' => $category?->name]])
+@include('partials.receipt.details', ['rows' => ['Date' => now()->format('l, d M Y'), 'Category' => $category]])
 
 		<table class="b-items">
 			<thead><tr><th style="width: 32px">#</th><th>Product</th><th>Unit</th><th class="b-num">Rate ({{ $shop->currency_symbol ?: 'Rs' }})</th></tr></thead>

@@ -18,12 +18,12 @@ class TimedPriceController extends Controller
 {
     public function index(Request $request, TimedPriceService $prices)
     {
-        $rules = TimedPrice::query()->with(['category:id,name', 'product:id,name,selling_price'])
+        $rules = TimedPrice::query()->with(['category:id,name', 'subcategory:id,name', 'product:id,name,selling_price'])
             ->orderByDesc('is_active')->orderBy('name')->get();
 
         return view('pages.timed-prices', [
             'rules'      => $rules,
-            'categories' => Category::query()->orderBy('name')->get(['id', 'name']),
+            'categories' => Category::choices(),
             'products'   => Product::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'sku', 'selling_price']),
             'counterPc'  => DeviceIdentity::isCounter(),
             'editing'    => $request->integer('edit') ? $rules->firstWhere('id', $request->integer('edit')) : null,
@@ -67,6 +67,8 @@ class TimedPriceController extends Controller
 
     private function validated(Request $request): array
     {
+        \App\Models\Subcategory::splitChoice($request);
+
         $data = $request->validate([
             'name'        => ['required', 'string', 'max:100'],
             'scope'       => ['required', Rule::in(array_keys(TimedPrice::SCOPES))],
@@ -108,6 +110,7 @@ class TimedPriceController extends Controller
             'name'        => $data['name'],
             'scope'       => $data['scope'],
             'category_id' => $data['scope'] === 'category' ? $data['category_id'] : null,
+            'subcategory_id' => $data['scope'] === 'category' ? $request->input('subcategory_id') : null,
             'product_id'  => $data['scope'] === 'product' ? $data['product_id'] : null,
             'mode'        => $data['mode'],
             'value'       => round((float) $data['value'], 2),

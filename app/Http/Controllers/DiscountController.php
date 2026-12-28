@@ -20,12 +20,12 @@ class DiscountController extends Controller
 {
     public function index(Request $request)
     {
-        $rules = DiscountRule::query()->with(['category:id,name', 'product:id,name'])
+        $rules = DiscountRule::query()->with(['category:id,name', 'subcategory:id,name', 'product:id,name'])
             ->orderByDesc('is_active')->orderBy('name')->get();
 
         return view('pages.discounts', [
             'rules'      => $rules,
-            'categories' => Category::query()->orderBy('name')->get(['id', 'name']),
+            'categories' => Category::choices(),
             'products'   => Product::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'sku', 'selling_price']),
             'customers'  => Customer::query()->where('discount_percent', '>', 0)->orderBy('name')->get(),
             'allCustomers' => Customer::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'phone', 'discount_percent']),
@@ -86,6 +86,8 @@ class DiscountController extends Controller
 
     private function validated(Request $request): array
     {
+        \App\Models\Subcategory::splitChoice($request);
+
         $data = $request->validate([
             'name'         => ['required', 'string', 'max:100'],
             'type'         => ['required', Rule::in([DiscountRule::PERCENT, DiscountRule::AMOUNT])],
@@ -109,6 +111,7 @@ class DiscountController extends Controller
 
         // Only the field that belongs to the chosen scope is kept
         $data['category_id']  = $data['scope'] === 'category' ? $data['category_id'] : null;
+        $data['subcategory_id'] = $data['scope'] === 'category' ? $request->input('subcategory_id') : null;
         $data['product_id']   = $data['scope'] === 'product' ? $data['product_id'] : null;
         $data['min_quantity'] = (float) ($data['min_quantity'] ?? 0);
         $data['is_active']    = $request->boolean('is_active');

@@ -27,7 +27,7 @@ class SchemeService
     {
         return match ($scheme->scope) {
             'product'  => array_filter([(int) $scheme->product_id]),
-            'category' => Product::query()->where('category_id', $scheme->category_id)->pluck('id')->all(),
+            'category' => Product::query()->inCategory($scheme->categoryChoice() ?? 's0')->pluck('id')->all(),
             default    => Product::query()->where('brand_id', $scheme->brand_id)->pluck('id')->all(),
         };
     }

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasSubcategory;
 use App\Models\Concerns\Syncable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -14,12 +15,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * received against it.
  */
 #[Fillable([
-    'name', 'company', 'supplier_id', 'scope', 'product_id', 'category_id', 'brand_id', 'basis', 'claim_type',
+    'name', 'company', 'supplier_id', 'scope', 'product_id', 'category_id', 'subcategory_id', 'brand_id', 'basis', 'claim_type',
     'claim_value', 'starts_on', 'ends_on', 'note', 'is_active',
 ])]
 class CompanyScheme extends Model
 {
-    use Syncable;
+    use HasSubcategory, Syncable;
 
     public const SCOPES = ['product' => 'One product', 'category' => 'A category', 'brand' => 'A brand'];
     public const BASES  = ['sale' => 'On what is sold', 'purchase' => 'On what is bought'];
@@ -33,8 +34,15 @@ class CompanyScheme extends Model
             'supplier_id' => [Supplier::class, 'supplier_uuid'],
             'product_id'  => [Product::class, 'product_uuid'],
             'category_id' => [Category::class, 'category_uuid'],
+            'subcategory_id' => [Subcategory::class, 'subcategory_uuid'],
             'brand_id'    => [Brand::class, 'brand_uuid'],
         ];
+    }
+
+    /** Without its sub category the scheme would count the whole category, so it waits for it. */
+    protected function requiredSyncParents(): array
+    {
+        return ['subcategory_id'];
     }
 
     protected function optionalSyncParents(): array
@@ -57,7 +65,7 @@ class CompanyScheme extends Model
     {
         return match ($this->scope) {
             'product'  => $this->product?->name ?? 'a product',
-            'category' => 'Category: ' . ($this->category?->name ?? '-'),
+            'category' => 'Category: ' . $this->categoryLabel(),
             default    => 'Brand: ' . ($this->brand?->name ?? '-'),
         };
     }

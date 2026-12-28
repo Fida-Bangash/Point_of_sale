@@ -99,9 +99,9 @@ class ProductImportController extends Controller
         return response()->streamDownload(function () {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['Name', 'SKU', 'Barcode', 'Category', 'Brand', 'Unit', 'Purchase Price', 'Selling Price', 'Quantity', 'Alert Quantity', 'Active']);
-            fputcsv($out, ['Atta 10kg', '', '8964000000011', 'Flour', 'Sunridge', 'Bag', '1150', '1250', '20', '5', 'yes']);
-            fputcsv($out, ['Cheeni 1kg', '', '', 'Sugar', '', 'Kg', '140', '155', '50', '10', 'yes']);
+            fputcsv($out, ['Name', 'SKU', 'Barcode', 'Category', 'Sub Category', 'Brand', 'Unit', 'Purchase Price', 'Selling Price', 'Quantity', 'Alert Quantity', 'Active']);
+            fputcsv($out, ['Atta 10kg', '', '8964000000011', 'Flour', 'Wheat Flour', 'Sunridge', 'Bag', '1150', '1250', '20', '5', 'yes']);
+            fputcsv($out, ['Cheeni 1kg', '', '', 'Sugar', '', '', 'Kg', '140', '155', '50', '10', 'yes']);
             fclose($out);
         }, 'products-template.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }

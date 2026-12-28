@@ -118,6 +118,10 @@ trait Syncable
     $required = $m->requiredSyncParents();
 
     foreach ($m->syncRelations() as $fk => [$class, $key]) {
+        if ($m->exists && ! array_key_exists($key, $row)) {
+            continue;   // the sender does not know this link yet (older server or PC): keep it
+        }
+
         $parentId = ! empty($row[$key]) ? $class::where('uuid', $row[$key])->value('id') : null;
 
         if ($parentId === null && ! empty($row[$key]) && in_array($fk, $required, true)) {

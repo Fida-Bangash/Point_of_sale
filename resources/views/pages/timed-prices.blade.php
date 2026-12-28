@@ -35,7 +35,7 @@
 
 		<div class="alert alert-light border small mb-3">
 			While a timed price runs, the POS sells at that rate instead of the normal selling price (offers and discounts still come off it).
-			If two run at once, the one for the product wins over a category, and a category over all products.
+			If two run at once, the one for the product wins over a sub category, that one over its category, and a category over all products.
 			The POS checks the time again every 2 minutes and when the bill is saved.
 		</div>
 
@@ -69,7 +69,7 @@
 						<label class="form-label">Category</label>
 						<select name="category_id" class="form-select">
 							<option value="">Choose…</option>
-							@foreach($categories as $c)<option value="{{ $c->id }}" @selected((int) old('category_id', $rule?->category_id) === $c->id)>{{ $c->name }}</option>@endforeach
+							@include('partials.category-options', ['selected' => old('scope') ? (old('subcategory_id') ? 's' . old('subcategory_id') : old('category_id')) : $rule?->categoryChoice()])
 						</select>
 					</div>
 					<div class="col-lg-2">
@@ -125,7 +125,7 @@
 				@forelse($rules as $r)
 					<tr>
 						<td>{{ $r->name }}</td>
-						<td>{{ match ($r->scope) { 'product' => $r->product?->name ?? '(deleted product)', 'category' => 'Category: ' . ($r->category?->name ?? '-'), default => 'All products' } }}
+						<td>{{ match ($r->scope) { 'product' => $r->product?->name ?? '(deleted product)', 'category' => 'Category: ' . $r->categoryLabel(), default => 'All products' } }}
 							@if($r->scope === 'product' && $r->product)<span class="tp-sub">Normal {{ $symbol }} {{ number_format((float) $r->product->selling_price, 2) }}</span>@endif</td>
 						<td>{{ $r->valueText($symbol) }}</td>
 						<td>{{ $r->whenText() }}

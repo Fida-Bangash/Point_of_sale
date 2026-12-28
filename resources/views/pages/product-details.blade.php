@@ -271,6 +271,7 @@
 							</div>
 
 							<div class="col-md-4"><div class="detail-label">Category</div><div class="detail-value">{{ $product->category->name }}</div></div>
+							<div class="col-md-4"><div class="detail-label">Sub category</div><div class="detail-value">{{ $product->subcategory?->name ?? '—' }}</div></div>
 							<div class="col-md-4"><div class="detail-label">Brand</div><div class="detail-value">{{ $product->brand?->name ?? '—' }}</div></div>
 							<div class="col-md-4"><div class="detail-label">Unit</div><div class="detail-value">{{ $product->unit->name }} ({{ $product->unit->short_name }})</div></div>
 

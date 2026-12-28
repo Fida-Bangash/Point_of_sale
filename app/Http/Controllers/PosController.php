@@ -26,12 +26,13 @@ class PosController extends Controller
             'methods'      => Sale::checkoutMethods(),
             'dayOpen'      => ! config('pos.require_open_day', true) || CashSession::shopIsOpen(),
             'canOverrideCreditLimit' => $this->canOverrideCreditLimit($request),
-            'categories'   => Category::where('is_active', true)->orderBy('name')->get(['id', 'name']),
+            'categories'   => Category::where('is_active', true)->orderBy('name')
+                ->with(['subcategories' => fn ($q) => $q->where('is_active', true)])->get(['id', 'name']),
             'canSeeMargin' => $this->canSeeMargin($request),
             // The POS shows the same discounts and tax the server will charge (SaleService::price)
             'offers'       => DiscountRule::query()->running()->get()->map(fn (DiscountRule $r) => [
                 'id' => $r->id, 'name' => $r->name, 'type' => $r->type, 'value' => (float) $r->value, 'scope' => $r->scope,
-                'category_id' => $r->category_id, 'product_id' => $r->product_id, 'min_quantity' => (float) $r->min_quantity,
+                'category_id' => $r->category_id, 'subcategory_id' => $r->subcategory_id, 'product_id' => $r->product_id, 'min_quantity' => (float) $r->min_quantity,
             ])->values(),
             'tax'          => array_combine(['name', 'rate', 'mode'], ShopSetting::current()->tax()),
             // This PC's printer setting: print every receipt by itself, or only with "Instant print"
@@ -39,21 +40,17 @@ class PosController extends Controller
         ]);
     }
 
-    /** JSON for the POS screen: ?barcode= (exact), ?q= (search), ?category= (filter) */
+    /** JSON for the POS screen: ?barcode= (exact), ?q= (search), ?category= (5, or s7 for a sub category) */
     public function products(Request $request): JsonResponse
     {
         $barcode    = trim((string) $request->query('barcode', ''));
         $q          = trim((string) $request->query('q', ''));
-        $categoryId = (int) $request->query('category', 0);
         $margin     = $this->canSeeMargin($request);
 
         $query = Product::query()
             ->where('is_active', true)
-            ->with(['unit:id,short_name', 'category:id,name']);
-
-        if ($categoryId > 0) {
-            $query->where('category_id', $categoryId);
-        }
+            ->with(['unit:id,short_name', 'category:id,name', 'subcategory:id,name'])
+            ->inCategory(is_string($c = $request->query('category')) ? $c : null);
 
         if ($barcode !== '') {
             $query->where('barcode', $barcode);
@@ -79,8 +76,9 @@ class PosController extends Controller
                     'name'     => $p->name,
                     'sku'      => $p->sku,
                     'barcode'  => $p->barcode,
-                    'category' => $p->category?->name,
+                    'category' => $p->categoryLabel(''),
                     'category_id' => $p->category_id,
+                    'subcategory_id' => $p->subcategory_id,
                     'price'    => $price,
                     'base_price' => (float) $p->selling_price,
                     'timed'    => $rule?->name,
