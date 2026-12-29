@@ -460,17 +460,7 @@ async function serveApp(secret, apiPort, phpIniSettings): Promise<ProcessResult>
         serverPath = join(appPath, 'build', '__nativephp_app_bundle');
     } else {
         console.log('* * * Running from source * * *');
-        serverPath = join(
-            appPath,
-            'vendor',
-            'laravel',
-            'framework',
-            'src',
-            'Illuminate',
-            'Foundation',
-            'resources',
-            'server.php',
-        );
+        serverPath = join(appPath, 'desktop-server.php');   // the project's own router: files may be kept by the window
         cwd = join(appPath, 'public');
     }
 

@@ -290,10 +290,7 @@
 			again.disabled = true;
 			again.textContent = 'Uploading...';
 			try {
-				await fetch('{{ route('sync.requeue') }}', {
-					method: 'POST',
-					headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content, 'Accept': 'application/json' }
-				});
+				await window.runSync('{{ route('sync.requeue') }}');
 			} catch (e) {}
 			location.reload();
 		});
@@ -305,10 +302,7 @@
 				retry.disabled = true;
 				retry.textContent = 'Retrying...';
 				try {
-					await fetch('{{ route('sync.retry') }}', {
-						method: 'POST',
-						headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content, 'Accept': 'application/json' }
-					});
+					await window.runSync('{{ route('sync.retry') }}');
 				} catch (e) {}
 				location.reload();
 			});
@@ -329,6 +323,7 @@
 				if (d.received) parts.push(d.received + ' received from the shop\'s other computers');
 				return parts.length ? 'Sync complete: ' + parts.join(', ') + '.' : 'Everything is already up to date.';
 			}],
+			started: ['info', function () { return 'Still syncing in the background. You can carry on working.'; }],
 			busy: ['warning', function () { return 'A sync is already running. Please check again in a minute.'; }],
 			offline: ['warning', function () { return 'No internet or the server is not reachable. Your data is safe and will upload later.'; }],
 			not_approved: ['warning', function () { return 'This computer is waiting for approval from the administrator.'; }],
@@ -350,14 +345,7 @@
 			cloud.classList.add('sy-spin');
 			show('info', 'Syncing, please wait...');
 			try {
-				var r = await fetch('{{ route('sync.run') }}', {
-					method: 'POST',
-					headers: {
-						'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
-						'Accept': 'application/json'
-					}
-				});
-				var d = await r.json();
+				var d = await window.runSync();
 				var m = MESSAGES[d.status] || ['info', function () { return JSON.stringify(d); }];
 				show(m[0], m[1](d));
 				if (d.status === 'ok') setTimeout(function () { location.reload(); }, 1500);

@@ -1,5 +1,5 @@
 import NativePHP from '#plugin';
-import { app, BrowserWindow } from 'electron';
+import { app, BrowserWindow, session } from 'electron';
 import path from 'path';
 import { createSplash } from './splash.js';
 import './zoom-keys.js';
@@ -23,6 +23,9 @@ app.whenReady().then(() => {
     } catch (error) {
         console.error('Error creating splash screen:', error);
     }
+
+    // Styles and scripts are kept while the app is open; a new version must start with its own files
+    session.defaultSession.clearCache().catch(() => {});
 
     NativePHP.bootstrap(app, defaultIcon, phpBinary, certificate, appPath);
 });

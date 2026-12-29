@@ -88,7 +88,8 @@ Route::middleware('auth')->group(function () use ($pages)
         $disk = Storage::disk('public');
         abort_unless($disk->exists($path), 404);
 
-        return $disk->response($path);
+        // Every uploaded picture gets its own name, so the window may keep it
+        return $disk->response($path, null, ['Cache-Control' => 'private, max-age=604800']);
     })->where('path', '.+')->name('media');
 
     

@@ -32,6 +32,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // The background sync writes while a bill is being saved. A bill that takes its turn from the start waits
+        // for the other writer; one that reads first would fail with "database is locked".
+        if (\App\Services\BackgroundSync::available() && config('database.connections.' . ($db = config('database.default')) . '.driver') === 'sqlite') {
+            config(["database.connections.{$db}.transaction_mode" => 'IMMEDIATE', "database.connections.{$db}.busy_timeout" => 10000]);
+            \Illuminate\Support\Facades\DB::purge($db);
+        }
+
         // Every permission is a Gate ability: @can('pos.use'), ->middleware('can:pos.use'), $user->can('pos.use').
         foreach (array_keys(array_merge(...array_values(config('permissions.groups')))) as $permission) {
             Gate::define($permission, fn (User $user) => $user->hasPermission($permission));

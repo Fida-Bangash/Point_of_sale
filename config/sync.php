@@ -5,6 +5,9 @@ return [
     'enroll_key' => env('SYNC_ENROLL_KEY'),
     'shop_code' => env('SYNC_SHOP_CODE'),
 
+    // Sync in the queue worker instead of the request. Empty: only inside the desktop app.
+    'background' => env('SYNC_BACKGROUND'),
+
     // Master data: only an office PC uploads it. A counter (cashier) PC receives it. Keep in step with the server.
     'office_only' => [
         'units', 'categories', 'subcategories', 'brands', 'products', 'shop_settings', 'customers',

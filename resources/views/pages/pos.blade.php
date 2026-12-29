@@ -1215,7 +1215,6 @@
 		const SCAN_URL = @json(route('pos.scan'));
 		const SCAN_ATTACH_URL = @json(route('pos.scan.attach'));
 		const SCAN_PRODUCT_URL = @json(route('pos.scan.product'));
-		const SYNC_URL = @json(route('sync.run'));
 		const CHECKOUT_URL = @json(route('pos.checkout'));
 		const CUSTOMERS_URL = @json(route('pos.customers'));
 		const CAN_OVERRIDE_LIMIT = @json($canOverrideCreditLimit);
@@ -1402,10 +1401,7 @@
 				if (navigator.onLine) {
 					try {
 						try { localStorage.setItem('lastSyncAt', Date.now()); } catch (e) { }
-						const res = await fetch(SYNC_URL, {
-							method: 'POST', headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF }, signal: AbortSignal.timeout(30000),
-						});
-						const data = await res.json();
+						const data = await window.runSync(null, 30000);
 						status = data.status || 'error';
 						if (data.received > 0) { await loadCategories(); ok = await load(); }
 					} catch (e) { status = 'error'; }

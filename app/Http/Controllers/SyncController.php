@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\BackgroundSync;
 use App\Services\SyncService;
 use App\Support\DeviceIdentity;
 use Illuminate\Http\Request;
@@ -32,7 +33,7 @@ class SyncController extends Controller
 
     public function run(SyncService $s)
     {
-        return response()->json($s->run());
+        return response()->json(BackgroundSync::start($s));
     }
 
     /** "Upload the catalogue again": for the office PC that has products the other PCs are missing. */
@@ -40,12 +41,17 @@ class SyncController extends Controller
     {
         $queued = SyncService::requeueCatalogue();
 
-        return response()->json($s->run() + ['queued' => $queued]);
+        return response()->json(BackgroundSync::start($s) + ['queued' => $queued]);
     }
 
     /** What is not syncing, for the warning bar. Open to every signed-in user (a cashier needs to see it too). */
-    public function status()
+    public function status(Request $r)
     {
+        // ?run=: is that background sync done? null while it is still going
+        if (is_string($run = $r->query('run'))) {
+            return response()->json(['result' => BackgroundSync::result($run)]);
+        }
+
         return response()->json(SyncService::problems());
     }
 
@@ -54,6 +60,6 @@ class SyncController extends Controller
     {
         SyncService::resetStuck();
 
-        return response()->json($s->run() + ['problems' => SyncService::problems()]);
+        return response()->json(BackgroundSync::start($s) + ['problems' => SyncService::problems()]);
     }
 }

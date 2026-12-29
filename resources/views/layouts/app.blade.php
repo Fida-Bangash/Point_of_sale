@@ -86,9 +86,10 @@
         if (!meta) return;
         var busy = false;
 
-        // The desktop app answers one request at a time: a page opened during a sync has to wait for it.
-        // So: one sync a minute for all pages together (not one per opened page), and only while nobody is
-        // clicking or typing. After 5 minutes without a sync it runs anyway.
+        // One sync a minute for all pages together (not one per opened page). The desktop app does it in the
+        // background (App\Services\BackgroundSync). Elsewhere a page opened during a sync has to wait for it, so
+        // there it runs only while nobody is clicking or typing, or after 5 minutes without a sync.
+        var BACKGROUND = @json(\App\Services\BackgroundSync::available());
         var EVERY = 60 * 1000, IDLE = 5 * 1000, LATEST = 5 * 60 * 1000, KEY = 'lastSyncAt';
         var lastInput = Date.now();
         ['mousemove', 'keydown', 'mousedown', 'touchstart', 'wheel'].forEach(function (e) {
@@ -100,9 +101,27 @@
             try { last = parseInt(localStorage.getItem(KEY), 10) || 0; } catch (e) {}
             var age = Math.abs(Date.now() - last);
             if (age < EVERY) return;
-            if (Date.now() - lastInput < IDLE && age < LATEST) return;
+            if (!BACKGROUND && Date.now() - lastInput < IDLE && age < LATEST) return;
             sync();
         }
+
+        // Starts a sync and gives its result, also when it runs in the background. After maxWait ms: { status: 'started' }
+        window.runSync = async function (url, maxWait) {
+            var until = Date.now() + (maxWait || 10 * 60 * 1000);
+            var r = await fetch(url || '{{ route('sync.run') }}', {
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': meta.content, 'Accept': 'application/json' }
+            });
+            var j = await r.json();
+            while (j.status === 'started' && Date.now() < until) {
+                await new Promise(function (done) { setTimeout(done, 2000); });
+                var s = await fetch('{{ route('sync.status') }}?run=' + encodeURIComponent(j.run), { headers: { 'Accept': 'application/json' } });
+                if (!s.ok) break;
+                var result = (await s.json()).result;
+                if (result) return result;
+            }
+            return j;
+        };
 
         window.syncNow = sync;   // the Messages page: a message leaves straight away
         async function sync() {
@@ -112,12 +131,8 @@
             try {
                 // Keep going while there is still data to send (max 20 rounds)
                 for (var i = 0; i < 20; i++) {
-                    var r = await fetch('{{ route('sync.run') }}', {
-                        method: 'POST',
-                        headers: { 'X-CSRF-TOKEN': meta.content, 'Accept': 'application/json' }
-                    });
-                    var j = await r.json();
-                    if (j.status !== 'ok' || !j.sent) break;
+                    var j = await window.runSync();
+                    if (BACKGROUND || j.status !== 'ok' || !j.sent) break;
                 }
             } catch (e) {}
             busy = false;
@@ -158,10 +173,7 @@
             b.onclick = async function () {
                 b.disabled = true; b.textContent = 'Retrying...';
                 try {
-                    await fetch('{{ route('sync.retry') }}', {
-                        method: 'POST',
-                        headers: { 'X-CSRF-TOKEN': meta.content, 'Accept': 'application/json' }
-                    });
+                    await window.runSync('{{ route('sync.retry') }}');
                 } catch (e) {}
                 checkProblems();
                 if (bar && bar.parentNode) { b.disabled = false; b.textContent = 'Retry now'; }

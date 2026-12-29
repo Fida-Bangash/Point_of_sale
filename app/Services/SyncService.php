@@ -82,6 +82,10 @@ class SyncService
         'staff_messages'        => \App\Models\StaffMessage::class,
     ];
 
+    public const LOCK = 'sync-run';
+
+    private ?\Illuminate\Contracts\Cache\Lock $lock = null;
+
     public const IMAGE_COLUMNS = ['products' => 'image', 'shop_settings' => 'logo'];
 
     public static function queue(string $table, string $uuid, string $action): void
@@ -188,7 +192,11 @@ class SyncService
         }
     }
 
-    $lock = Cache::lock('sync-run', 120);
+    if (! app()->runningInConsole()) {
+        @set_time_limit(600);   // a stop at 30 seconds in the middle would leave the lock behind
+    }
+
+    $this->lock = $lock = Cache::lock(self::LOCK, 120);
     if (! $lock->get()) {
         return ['status' => 'busy'];
     }
@@ -230,6 +238,7 @@ class SyncService
                     }
                 }
 
+                $lock->refresh(120);
                 $rejected = [];
                 try {
                     $imageColumn = self::IMAGE_COLUMNS[$table] ?? null;
@@ -345,6 +354,8 @@ class SyncService
             // Parents before children: categories before products, sales before their items...
             usort($changes, fn (array $a, array $b) => [$order[$a['table']] ?? 99, $a['id'] ?? 0]
                 <=> [$order[$b['table']] ?? 99, $b['id'] ?? 0]);
+
+            $this->lock?->refresh(120);
 
             foreach ($changes as $change) {
                 if ($this->applyChange($change, $images)) {
@@ -509,6 +520,7 @@ class SyncService
     public static function requeueCatalogue(): int
     {
         $count = 0;
+        self::put('sent_images', null);   // the pictures too
 
         foreach (['units', 'categories', 'subcategories', 'brands', 'products'] as $table) {
             foreach (self::MODELS[$table]::query()->whereNotNull('uuid')->pluck('uuid') as $uuid) {
@@ -570,14 +582,31 @@ class SyncService
         DB::table('sync_queue')->where('tries', '>=', 10)->update(['tries' => 0, 'last_error' => null]);
     }
 
+    /** Pictures the server already has from this PC. Starts empty again when the PC is linked anew. */
+    private static function sentImages(): array
+    {
+        $saved = json_decode((string) self::get('sent_images'), true);
+
+        return ($saved['link'] ?? null) === self::linkKey() ? (array) ($saved['paths'] ?? []) : [];
+    }
+
+    private static function linkKey(): string
+    {
+        return md5(self::get('sync_url') . '|' . self::get('sync_token'));
+    }
+
     private function pushImage(\Closure $client, ?string $image): void
     {
         $disk = Storage::disk('public');
-        if (! $image || ! $disk->exists($image)) {
+        // A sold product goes up again for its new stock, but its picture only once: each new picture has a new name
+        if (! $image || in_array($image, $sent = self::sentImages(), true) || ! $disk->exists($image)) {
             return;
         }
-        $client()->attach('file', $disk->get($image), basename($image))
+        $client()->timeout(60)->attach('file', $disk->get($image), basename($image))
             ->post('image', ['path' => $image])->throw();
+
+        self::put('sent_images', json_encode(['link' => self::linkKey(), 'paths' => [...$sent, $image]]));
+        $this->lock?->refresh(120);
     }
 
         public function restoreWithLogin(string $email, string $password, ?int $deviceId = null): array
