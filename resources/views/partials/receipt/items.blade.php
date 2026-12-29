@@ -1,4 +1,4 @@
-{{-- The items. $items: list of [name, qty, rate, amount, note?, less?]; amounts are plain numbers, the currency is on the total.
+{{-- The items. $items: list of [name, qty, rate, amount, note?]; amounts are plain numbers, the currency is on the total.
      A4 has a column for each; on receipt paper "2 x 120.00" goes under the name. Optional: $rateLabel. --}}
 @php $num = fn ($v) => number_format((float) $v, 2); $wide = ($size ?? '') === 'a4'; @endphp
 		<table class="b-items">
@@ -18,7 +18,6 @@
 					<td class="b-name">
 						{{ $item['name'] }}
 						@if(! empty($item['note']))<div class="b-small">{{ $item['note'] }}</div>@endif
-						@if((float) ($item['less'] ?? 0) > 0)<div class="b-small">Offer - {{ $num($item['less']) }}</div>@endif
 					</td>
 					<td class="b-num">{{ $q }}</td>
 					<td class="b-num">{{ $num($item['rate']) }}</td>
@@ -29,7 +28,6 @@
 				<tr class="b-second">
 					<td>
 						{{ $q }} x {{ $num($item['rate']) }}
-						@if((float) ($item['less'] ?? 0) > 0)<div class="b-small">Offer - {{ $num($item['less']) }}</div>@endif
 					</td>
 					<td class="b-num">{{ $num($item['amount']) }}</td>
 				</tr>

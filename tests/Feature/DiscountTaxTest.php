@@ -96,8 +96,11 @@ class DiscountTaxTest extends TestCase
         $this->assertSame('30.00', $sale->items->firstWhere('product_id', $this->cola->id)->discount);
         $this->assertSame('0.00', $sale->items->firstWhere('product_id', $this->rice->id)->discount);
 
-        $this->actingAs($this->user('cashier'))->get(route('sales.receipt', $sale))->assertOk()
-            ->assertSeeText('Offer')->assertSeeText('Drinks offer')->assertSee('30.00');
+        // The discount is on the bill once, in the totals: not under each item, not again at the bottom
+        $html = $this->actingAs($this->user('cashier'))->get(route('sales.receipt', $sale))->assertOk()
+            ->assertSeeText('Drinks offer')->assertDontSeeText('Offer -')->assertDontSeeText('You saved')->getContent();
+        $this->assertSame(1, substr_count($html, '- 30.00'));
+        $this->assertSame(1, preg_match_all('/\b30\.00\b/', strip_tags($html)));
     }
 
     public function test_offers_respect_dates_quantity_and_switch_and_the_best_one_wins(): void

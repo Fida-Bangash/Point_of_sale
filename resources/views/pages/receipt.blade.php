@@ -39,7 +39,7 @@
 ]])
 
 @include('partials.receipt.items', ['items' => $sale->items->map(fn ($i) => [
-	'name' => $i->product_name, 'qty' => $i->quantity, 'rate' => $i->unit_price, 'amount' => $i->line_total, 'less' => $i->discount,
+	'name' => $i->product_name, 'qty' => $i->quantity, 'rate' => $i->unit_price, 'amount' => $i->line_total,
 ])])
 
 		<div class="b-block b-side">
@@ -81,11 +81,9 @@
 		</div>
 		@endif
 
-		@php $saved = $design['show_savings'] && (float) $sale->discount > 0; @endphp
-		@if($saved || $shop->receipt_footer)
+		@if($shop->receipt_footer)
 		<div class="b-foot">
-			@if($saved)<div class="b-strong">You saved {{ $shop->money($sale->discount) }}</div>@endif
-			@if($shop->receipt_footer)<div>{!! nl2br(e($shop->receipt_footer)) !!}</div>@endif
+			<div>{!! nl2br(e($shop->receipt_footer)) !!}</div>
 		</div>
 		@endif
 

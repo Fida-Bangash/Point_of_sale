@@ -36,14 +36,12 @@ class ShopSetting extends Model
         'show_customer'  => true,
         'show_barcode'   => true,        // the invoice number as a barcode, for quick returns
         'show_item_count' => true,
-        'show_savings'   => true,        // "You saved Rs ..." when there was a discount
     ];
 
     public const RECEIPT_SWITCHES = [
         'show_logo' => 'Shop logo', 'show_address' => 'Address', 'show_phone' => 'Phone number',
         'show_tax_number' => 'Tax / NTN number', 'show_cashier' => 'Cashier name', 'show_customer' => 'Customer name',
         'show_barcode' => 'Invoice barcode (scan it for returns)', 'show_item_count' => 'Number of items',
-        'show_savings' => '"You saved" line when there is a discount',
     ];
 
     /** The receipt design with every key present (missing keys take the defaults). */

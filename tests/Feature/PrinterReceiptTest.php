@@ -87,14 +87,14 @@ class PrinterReceiptTest extends TestCase
 
         $this->actingAs($admin)->get(route('receipt-design'))->assertOk()->assertSee('Receipt Design')->assertSee('Invoice barcode');
 
-        // Default design: everything shown, incl. the invoice barcode and "You saved"
+        // Default design: everything shown, incl. the invoice barcode
         $this->actingAs($admin)->get(route('sales.receipt', $sale))->assertOk()
-            ->assertSeeText('Cashier')->assertSeeText('Bilal')->assertSee('<svg', false)->assertSeeText('You saved');
+            ->assertSeeText('Cashier')->assertSeeText('Bilal')->assertSee('<svg', false);
 
         $this->actingAs($admin)->put(route('receipt-design.update'), [
             'title' => 'Cash Memo', 'header_text' => 'Wholesale & Retail', 'font_size' => 'large', 'font' => 'sans',
             'show_logo' => 1, 'show_address' => 1, 'show_phone' => 1, 'show_tax_number' => 1,
-            'show_cashier' => 0, 'show_customer' => 0, 'show_barcode' => 0, 'show_item_count' => 1, 'show_savings' => 0,
+            'show_cashier' => 0, 'show_customer' => 0, 'show_barcode' => 0, 'show_item_count' => 1,
             'receipt_footer' => "Thank you!\nNo return without this bill.",
         ])->assertRedirect()->assertSessionHas('status');
 
@@ -109,7 +109,7 @@ class PrinterReceiptTest extends TestCase
         $this->actingAs($admin)->get(route('sales.receipt', $sale))->assertOk()
             ->assertSeeText('Cash Memo')->assertSeeText('Wholesale & Retail')->assertSee('Arial', false)
             ->assertDontSeeText('Cashier')->assertDontSeeText('Bilal')->assertDontSee('<svg', false)
-            ->assertDontSeeText('You saved')->assertSeeText('Items')
+            ->assertSeeText('Items')
             ->assertSee('No return without this bill.');
     }
 
