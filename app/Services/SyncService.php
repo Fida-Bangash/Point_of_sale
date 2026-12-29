@@ -206,7 +206,12 @@ class SyncService
             $client()->timeout(5)->get('ping')->throw();
         } catch (\Illuminate\Http\Client\RequestException $e) {
             // 401 = this device is not approved yet (or was disabled)
-            return ['status' => $e->response->status() === 401 ? 'not_approved' : 'offline'];
+            if ($e->response->status() === 401) {
+                return ['status' => 'not_approved'];
+            }
+
+            // Reached, but it cannot work right now: that is not "no internet"
+            return ['status' => 'error', 'message' => 'The server has a problem (HTTP ' . $e->response->status() . '). Your data is safe and will upload later.'];
         } catch (\Throwable) {
             return ['status' => 'offline']; // no net/server: quietly go back
         }
@@ -241,12 +246,6 @@ class SyncService
                 $lock->refresh(120);
                 $rejected = [];
                 try {
-                    $imageColumn = self::IMAGE_COLUMNS[$table] ?? null;
-                    if ($imageColumn) {
-                        foreach ($upserts as $row) {
-                            $this->pushImage($client, $row[$imageColumn] ?? null);
-                            }
-                        }
                     $res = $client()->post('push', compact('table', 'upserts', 'deletes'))->throw();
                     $rejected = collect($res->json('rejected', []))
                         ->filter(fn ($x) => ! empty($x['uuid']))
@@ -275,6 +274,8 @@ class SyncService
                     // upload even when, say, units fail). The failed batch is retried on the next sync.
                     continue 2;
                 }
+
+                self::noteImages($table, $upserts);
 
                 foreach ($items as $q) {
     if (array_key_exists($q->uuid, $rejected)) {
@@ -308,9 +309,11 @@ class SyncService
             $pullError = $e->getMessage();
         }
 
+        $pictures = $this->pushImages($client);
+
         self::put('last_sync_at', now()->toDateTimeString());
 
-        return ['status' => $pushError === null ? 'ok' : 'error', 'sent' => $sent, 'received' => $received]
+        return ['status' => $pushError === null ? 'ok' : 'error', 'sent' => $sent, 'received' => $received, 'pictures' => $pictures]
             + ($pushError !== null ? ['message' => $pushError] : [])
             + ($pullError !== null ? ['pull_error' => $pullError] : []);
     } finally {
@@ -595,18 +598,70 @@ class SyncService
         return md5(self::get('sync_url') . '|' . self::get('sync_token'));
     }
 
-    private function pushImage(\Closure $client, ?string $image): void
+    /** @return array<string, array{string, string}> picture => [table, uuid of its record], not on the server yet */
+    private static function waitingImages(): array
     {
-        $disk = Storage::disk('public');
-        // A sold product goes up again for its new stock, but its picture only once: each new picture has a new name
-        if (! $image || in_array($image, $sent = self::sentImages(), true) || ! $disk->exists($image)) {
-            return;
-        }
-        $client()->timeout(60)->attach('file', $disk->get($image), basename($image))
-            ->post('image', ['path' => $image])->throw();
+        return (array) json_decode((string) self::get('waiting_images'), true);
+    }
 
-        self::put('sent_images', json_encode(['link' => self::linkKey(), 'paths' => [...$sent, $image]]));
-        $this->lock?->refresh(120);
+    /** These records went up; their pictures follow at the end of the sync (each new picture has a new name, so once). */
+    private static function noteImages(string $table, array $rows): void
+    {
+        $column = self::IMAGE_COLUMNS[$table] ?? null;
+        $new    = [];
+
+        foreach ($column ? $rows : [] as $row) {
+            if (! empty($row[$column])) {
+                $new[$row[$column]] = [$table, $row['uuid']];
+            }
+        }
+
+        if ($new = array_diff_key($new, array_flip(self::sentImages()))) {
+            self::put('waiting_images', json_encode($new + self::waitingImages()));
+        }
+    }
+
+    /**
+     * Pictures go last and only for a while: on a slow line one takes many seconds, and bills and stock must
+     * never wait for them. What is left goes with the next sync. Returns how many are still waiting.
+     */
+    private function pushImages(\Closure $client): int
+    {
+        $waiting = self::waitingImages();
+        $until   = microtime(true) + (app()->runningInConsole() ? 45 : 10);
+        $disk    = Storage::disk('public');
+
+        foreach ($waiting as $image => [$table, $uuid]) {
+            if (microtime(true) > $until) {
+                break;
+            }
+
+            $this->lock?->refresh(120);
+
+            if ($disk->exists($image)) {
+                try {
+                    $client()->timeout(60)->attach('file', $disk->get($image), basename($image))
+                        ->post('image', ['path' => $image])->throw();
+                } catch (\Throwable $e) {
+                    // The server does not want this file (too big, not a picture): asking again would not help
+                    $refused = $e instanceof \Illuminate\Http\Client\RequestException && in_array($e->response->status(), [413, 422], true);
+
+                    if (! $refused) {
+                        break;   // the line or the server: the next sync goes on from here
+                    }
+
+                    report($e);
+                }
+
+                self::put('sent_images', json_encode(['link' => self::linkKey(), 'paths' => [...self::sentImages(), $image]]));
+                self::queue($table, $uuid, 'upsert');   // the other PCs fetch a picture when its record changes
+            }
+
+            unset($waiting[$image]);
+            self::put('waiting_images', json_encode($waiting));
+        }
+
+        return count($waiting);
     }
 
         public function restoreWithLogin(string $email, string $password, ?int $deviceId = null): array

@@ -321,7 +321,8 @@
 				var parts = [];
 				if (d.sent) parts.push(d.sent + ' uploaded');
 				if (d.received) parts.push(d.received + ' received from the shop\'s other computers');
-				return parts.length ? 'Sync complete: ' + parts.join(', ') + '.' : 'Everything is already up to date.';
+				var pictures = d.pictures ? ' ' + d.pictures + ' product picture(s) are still uploading in the background.' : '';
+				return (parts.length ? 'Sync complete: ' + parts.join(', ') + '.' : 'Everything is already up to date.') + pictures;
 			}],
 			started: ['info', function () { return 'Still syncing in the background. You can carry on working.'; }],
 			busy: ['warning', function () { return 'A sync is already running. Please check again in a minute.'; }],

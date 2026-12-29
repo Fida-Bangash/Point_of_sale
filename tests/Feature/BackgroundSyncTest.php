@@ -118,4 +118,60 @@ class BackgroundSyncTest extends TestCase
         $sync->run();
         $this->assertSame(4, $pictures());
     }
+
+    public function test_a_picture_that_cannot_go_up_never_holds_back_the_data(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('products/a.jpg', 'A');
+        $cola = Product::create([
+            'name' => 'Cola', 'sku' => 'COLA', 'image' => 'products/a.jpg', 'purchase_price' => 1, 'selling_price' => 2, 'quantity' => 5,
+            'category_id' => Category::create(['name' => 'Drinks', 'slug' => 'drinks', 'is_active' => true])->id,
+            'unit_id' => (\App\Models\Unit::query()->first() ?? \App\Models\Unit::forceCreate(['name' => 'Piece', 'short_name' => 'pc', 'is_active' => true]))->id,
+            'alert_quantity' => 1, 'is_active' => true,
+        ]);
+        $line = 'down';
+        Http::swap(new \Illuminate\Http\Client\Factory());
+        Http::fake(function ($r) use (&$line) {
+            if (str_ends_with($r->url(), '/image')) {
+                return match ($line) {
+                    'down'    => Http::failedConnection(),
+                    'refused' => Http::response(['message' => 'Too big'], 422),
+                    default   => Http::response(['ok' => true]),
+                };
+            }
+
+            return Http::response(str_contains($r->url(), '/changes') ? ['changes' => [], 'last_id' => 0, 'more' => false] : ['ok' => true, 'rejected' => []]);
+        });
+        $sync = app(SyncService::class);
+
+        $result = $sync->run();
+        $this->assertSame(['ok', 1], [$result['status'], $result['pictures']]);
+        $this->assertDatabaseCount('sync_queue', 0);   // the product, and everything else, is on the server
+
+        // The line is back: the picture goes, and its product is announced again for the other PCs
+        $line = 'up';
+        $this->assertSame(0, $sync->run()['pictures']);
+        $this->assertDatabaseHas('sync_queue', ['uuid' => $cola->uuid]);
+        $sync->run();
+        $this->assertDatabaseCount('sync_queue', 0);
+
+        // A picture the server refuses is not tried for ever
+        $line = 'refused';
+        Storage::disk('public')->put('products/b.jpg', 'B');
+        $cola->update(['image' => 'products/b.jpg']);
+        $this->assertSame(0, $sync->run()['pictures']);
+    }
+
+    public function test_a_broken_server_is_not_called_no_internet(): void
+    {
+        foreach ([[500, 'error'], [401, 'not_approved']] as [$code, $status]) {
+            Http::swap(new \Illuminate\Http\Client\Factory());
+            Http::fake(['*' => Http::response(['message' => 'x'], $code)]);
+            $this->assertSame($status, app(SyncService::class)->run()['status']);
+        }
+
+        Http::swap(new \Illuminate\Http\Client\Factory());
+        Http::fake(['*' => Http::failedConnection()]);
+        $this->assertSame('offline', app(SyncService::class)->run()['status']);
+    }
 }
