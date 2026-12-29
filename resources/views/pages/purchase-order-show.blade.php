@@ -112,8 +112,9 @@
 document.getElementById('po-copy').addEventListener('click', function () {
 	const text = @json($message);
 	const done = () => { this.textContent = 'Copied ✓'; setTimeout(() => this.textContent = 'Copy as message', 2000); };
-	if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => window.prompt('Copy this message:', text));
-	else window.prompt('Copy this message:', text);
+	const byHand = () => posAlert('Press Ctrl + C to copy it.', { title: 'Copy this message', copy: text });
+	if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, byHand);
+	else byHand();
 });
 </script>
 @endpush

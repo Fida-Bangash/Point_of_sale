@@ -44,7 +44,7 @@
 		clearTimeout(lateTimer);
 		restore(b);
 
-		if (document.querySelector('.modal.show, .pos-dialog, .swal2-container')) {
+		if (document.querySelector('.modal.show, .pos-dialog')) {
 			beep(false);
 			say('Not scanned: close the open window first.', false);
 			return;
@@ -113,11 +113,12 @@
 			box.id = 'scan-message';
 			box.setAttribute('role', 'status');
 			box.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:100000;max-width:90vw;padding:12px 20px;'
-				+ 'border-radius:12px;font-size:15px;font-weight:700;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.25);pointer-events:none';
+				+ 'border-radius:12px;border:1px solid #3a4866;border-left-width:5px;background:#0e1628;font-size:15px;font-weight:600;color:#fff;'
+				+ 'box-shadow:0 10px 28px rgba(14,22,40,.28);pointer-events:none';
 			document.body.appendChild(box);
 		}
 		box.textContent = text;
-		box.style.background = ok ? '#166534' : '#991b1b';
+		box.style.borderLeftColor = ok ? '#2fae7d' : '#e0564a';
 		box.style.display = 'block';
 		clearTimeout(hide);
 		hide = setTimeout(function () { box.style.display = 'none'; }, 3000);

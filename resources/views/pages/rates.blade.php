@@ -188,7 +188,7 @@
 		const col = document.getElementById('rt-bulk-col').value;
 		const way = document.getElementById('rt-bulk-way').value;
 		const amt = num(document.getElementById('rt-bulk-amount').value);
-		if (amt <= 0) { (window.posAlert || alert)('Enter an amount above 0.'); return; }
+		if (amt <= 0) { posAlert('Enter an amount above 0.'); return; }
 		rows.forEach(r => {
 			const i = r.querySelector(col === 'selling' ? '.rt-selling' : '.rt-purchase');
 			let v = num(i.value);
@@ -217,11 +217,17 @@
 		if (!rows.some(r => !r.querySelector('.rt-input').disabled)) {
 			e.preventDefault();
 			rows.forEach(r => r.querySelectorAll('.rt-input').forEach(i => { i.disabled = false; }));
-			(window.posAlert || alert)('No rate was changed.');
+			posAlert('No rate was changed.');
 		}
 	});
 
-	window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+	// Leaving with unsaved rates: ask in our own window. (The desktop app shows no browser question: the click just did nothing.)
+	document.addEventListener('click', async (e) => {
+		const link = e.target.closest('a[href]');
+		if (!dirty || !link || e.defaultPrevented || e.ctrlKey || link.target === '_blank' || /^(#|javascript:)/.test(link.getAttribute('href'))) return;
+		e.preventDefault();
+		if (await posConfirm('Leave without saving? The rates you changed will be lost.', { ok: 'Leave' })) { dirty = false; location.href = link.href; }
+	});
 	refresh();
 })();
 </script>

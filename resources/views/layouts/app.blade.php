@@ -29,7 +29,7 @@
     </div>
 
     @include('partials.scripts')
-    @include('partials.confirm-dialog')
+    <script src="{{ asset('assets/js/popups.js') }}?v={{ @filemtime(public_path('assets/js/popups.js')) }}"></script>
     <script src="{{ asset('assets/js/barcode-scan.js') }}?v={{ @filemtime(public_path('assets/js/barcode-scan.js')) }}"></script>
     @stack('scripts')
     {{-- After each page's own select2.min.js (pushed above), before the theme starts Select2 --}}

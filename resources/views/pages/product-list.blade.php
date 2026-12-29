@@ -453,7 +453,7 @@ $low = $products->filter(fn ($p) => $p->isLowStock())->count();
 		BarcodeScan.beep(!!(p && p.id));
 		if (p && p.id) { location.href = p.url; return; }
 		@if(! \App\Support\DeviceIdentity::isCounter() && auth()->user()->can('products.manage'))
-		if (await posConfirm('No product has the barcode ' + code + '. Add it as a new product?', { danger: false, ok: 'Add product' })) {
+		if (await posConfirm('No product has the barcode ' + code + ' yet.', { title: 'Add it as a new product?', danger: false, ok: 'Add product' })) {
 			location.href = @json(route('add-product')) + '?' + new URLSearchParams({ barcode: code });
 		}
 		@else

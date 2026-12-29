@@ -215,7 +215,7 @@
 	document.getElementById('purchase-form').addEventListener('submit', e => {
 		if (!rows.querySelector('tr[data-product]')) {
 			e.preventDefault();
-			window.posAlert ? window.posAlert('Add at least one product to the purchase.') : alert('Add at least one product to the purchase.');
+			posAlert('Add at least one product to the purchase.');
 		}
 	});
 

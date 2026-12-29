@@ -714,6 +714,93 @@ body .pos-app, body .pos-mask {
 
 
 
+.pos-dialog-overlay {
+	position: fixed; inset: 0; z-index: 200000; padding: 16px;
+	display: flex; align-items: center; justify-content: center;
+	background: rgba(11, 17, 32, .55);
+}
+.pos-dialog {
+	width: 100%; max-width: 440px; max-height: 92%; overflow: auto;
+	background: var(--pp-card); color: var(--pp-text);
+	border-radius: 18px; box-shadow: 0 24px 64px rgba(14, 22, 40, .28);
+}
+.pos-dialog-top { display: flex; gap: 14px; padding: 24px 24px 20px; }
+.pos-dialog-icon, .modal .delete-icon {
+	flex: none; width: 44px; height: 44px; border-radius: 12px;
+	display: flex; align-items: center; justify-content: center;
+	background: var(--pp-gold-soft); color: var(--pp-gold-deep);
+}
+.pos-dialog-icon.is-danger, .modal .delete-icon { background: var(--pp-danger-soft); color: var(--pp-danger); }
+.pos-dialog-icon svg, .modal .delete-icon svg { width: 22px; height: 22px; }
+.pos-dialog-body { flex: 1; min-width: 0; align-self: center; overflow-wrap: anywhere; }
+.pos-dialog-title { font-size: 16.5px; font-weight: 700; line-height: 1.4; color: var(--pp-ink); }
+.pos-dialog-message { margin-top: 4px; font-size: 14px; line-height: 1.5; color: var(--pp-muted); white-space: pre-line; }
+.pos-dialog-copy { margin-top: 12px; font-size: 13px; }
+.pos-dialog-actions {
+	display: flex; justify-content: flex-end; gap: 10px;
+	padding: 14px 24px; background: #182235; border-top: 1px solid var(--pp-line-2);
+}
+
+
+.pos-dialog-actions button, .modal .modal-footer .btn, .modal .modal-footer-btn .btn, .pos-mask .pos-btns button {
+	min-width: 96px; min-height: 42px; padding: 9px 18px; border-radius: 10px;
+	font-size: 14px; font-weight: 600; line-height: 1.4; cursor: pointer;
+}
+.pos-dialog-cancel, .modal .btn-cancel, .pos-mask .pos-btns .pos-no {
+	background: #162031 !important; border: 1px solid #394b6a !important; color: var(--pp-text) !important;
+}
+.pos-dialog-cancel:hover, .modal .btn-cancel:hover, .pos-mask .pos-btns .pos-no:hover {
+	background: var(--pp-line-2) !important; color: var(--pp-ink) !important;
+}
+.pos-dialog-ok, .pos-mask .pos-btns .pos-ok { background: var(--pp-gold-bg); border: 1px solid var(--pp-gold-bg); color: #fff; }
+.pos-dialog-ok:hover, .pos-mask .pos-btns .pos-ok:hover:not(:disabled) { background: var(--pp-gold-bg-2); border-color: var(--pp-gold-bg-2); color: #fff; }
+.pos-dialog-ok.is-danger, .modal .btn-delete-confirm, .modal .modal-footer .btn-danger {
+	background: #b42318 !important; border: 1px solid #b42318 !important; color: #fff !important;
+}
+.pos-dialog-ok.is-danger:hover, .modal .btn-delete-confirm:hover, .modal .modal-footer .btn-danger:hover {
+	background: #8f1b12 !important; border-color: #8f1b12 !important; color: #fff !important;
+}
+.pos-dialog-actions button:focus-visible, .modal .btn:focus-visible, .pos-mask .pos-btns button:focus-visible {
+	outline: 3px solid rgba(179, 134, 58, .45); outline-offset: 2px;
+}
+
+
+.modal .modal-header, .modal .custom-modal-header {
+	display: flex; align-items: center; justify-content: space-between; gap: 12px;
+	padding: 18px 24px; background: transparent; border-bottom: 1px solid var(--pp-line-2) !important;
+}
+.modal .modal-title, .modal .custom-modal-header .page-title h4 { margin: 0; padding: 0; font-size: 17px; font-weight: 700; color: var(--pp-ink); }
+.modal .custom-modal-header .page-title h4::before { display: none; }
+.modal .page-wrapper-new { background: transparent; }
+.modal .modal-body, .modal .custom-modal-body { padding: 20px 24px; }
+.modal .modal-footer { justify-content: flex-end; gap: 10px; padding: 14px 24px; border-top: 1px solid var(--pp-line-2); }
+.modal .modal-footer > * { margin: 0 !important; }
+.modal .modal-footer-btn {
+	display: flex; justify-content: flex-end !important; gap: 10px;
+	margin: 20px -24px -20px; padding: 14px 24px; background: #182235; border-top: 1px solid var(--pp-line-2);
+}
+.modal .modal-footer-btn > * { margin: 0 !important; }
+.modal .close, .modal .btn-close {
+	flex: none; width: 34px; height: 34px; margin: 0; padding: 0; border-radius: 10px;
+	background: var(--pp-line-2); color: var(--pp-muted); font-size: 20px; font-weight: 500; line-height: 1; opacity: 1;
+}
+.modal .btn-close::before { content: "\00d7"; }
+.modal .close:hover, .modal .btn-close:hover { background: var(--pp-danger-soft); color: var(--pp-danger); }
+
+
+.modal .delete-body { display: grid; grid-template-columns: 44px 1fr; column-gap: 14px; padding: 4px 0 0; text-align: left; }
+.modal .delete-icon { grid-row: 1 / span 2; margin: 0; }
+.modal .delete-body h5 { margin: 0 0 4px; font-size: 16.5px; font-weight: 700; color: var(--pp-ink); }
+.modal .delete-body p { margin: 0; color: var(--pp-muted); overflow-wrap: anywhere; }
+.modal .delete-body p strong { color: var(--pp-text); }
+.modal-dialog:has(.delete-body) { max-width: 460px; }
+
+.pos-mask { background: rgba(11, 17, 32, .55) !important; }
+.pos-mask .pos-modal { border-radius: 18px; box-shadow: 0 24px 64px rgba(14, 22, 40, .28); padding: 20px 24px; }
+.pos-mask .pos-modal h3 { padding-bottom: 14px; margin: 0 -24px; padding-left: 24px; padding-right: 24px; font-size: 17px; font-weight: 700; color: var(--pp-ink); border-bottom: 1px solid var(--pp-line-2); }
+
+
+
 @media print {
 	body { background: #162031 !important; }
 	.card { box-shadow: none !important; border: 0 !important; }

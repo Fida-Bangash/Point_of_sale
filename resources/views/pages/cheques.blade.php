@@ -109,7 +109,7 @@
 								@if($q->direction === 'in' && $q->status === 'pending')
 								<button name="status" value="deposited" class="btn btn-sm btn-outline-info">Deposited</button>
 								@endif
-								<button name="status" value="cleared" class="btn btn-sm btn-success" data-confirm="Mark cheque #{{ $q->cheque_no }} cleared? {{ $q->party === 'customer' ? 'It is counted as the customer\'s payment.' : ($q->party === 'supplier' ? 'It is counted as a payment to the supplier.' : 'It is counted on the bank account.') }}">Cleared</button>
+								<button name="status" value="cleared" class="btn btn-sm btn-success" data-confirm-danger="no" data-confirm="Mark cheque #{{ $q->cheque_no }} cleared? {{ $q->party === 'customer' ? 'It is counted as the customer\'s payment.' : ($q->party === 'supplier' ? 'It is counted as a payment to the supplier.' : 'It is counted on the bank account.') }}">Cleared</button>
 								<button name="status" value="bounced" class="btn btn-sm btn-outline-danger" data-confirm="Mark cheque #{{ $q->cheque_no }} bounced?">Bounced</button>
 								<button name="status" value="cancelled" class="btn btn-sm btn-outline-secondary" data-confirm="Cancel cheque #{{ $q->cheque_no }}?">Cancel</button>
 							</form>

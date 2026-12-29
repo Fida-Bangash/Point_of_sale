@@ -34,5 +34,6 @@
         </div>
     </div>
 </div>
+<script src="{{ asset('assets/js/popups.js') }}?v={{ @filemtime(public_path('assets/js/popups.js')) }}"></script>
 </body>
 </html>

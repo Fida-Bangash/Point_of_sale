@@ -171,7 +171,7 @@
 	document.getElementById('po-form').addEventListener('submit', e => {
 		if (!rows.querySelector('tr[data-product]')) {
 			e.preventDefault();
-			window.posAlert ? window.posAlert('Add at least one product to the order.') : alert('Add at least one product to the order.');
+			posAlert('Add at least one product to the order.');
 		}
 	});
 
