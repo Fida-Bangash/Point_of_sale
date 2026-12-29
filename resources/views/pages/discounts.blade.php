@@ -149,7 +149,7 @@
 								<a href="{{ route('discounts', ['edit' => $r->id]) }}" class="btn btn-sm btn-light">Edit</a>
 								<form method="POST" action="{{ route('discounts.toggle', $r) }}" class="d-inline">@csrf
 									<button class="btn btn-sm btn-light">{{ $r->is_active ? 'Switch off' : 'Switch on' }}</button></form>
-								<form method="POST" action="{{ route('discounts.destroy', $r) }}" class="d-inline" onsubmit="return confirm('Delete this offer? Old bills keep their discount.')">@csrf @method('DELETE')
+								<form method="POST" action="{{ route('discounts.destroy', $r) }}" class="d-inline" data-confirm="Delete this offer? Old bills keep their discount.">@csrf @method('DELETE')
 									<button class="btn btn-sm btn-outline-danger">Delete</button></form>
 							</td>
 							@endunless
@@ -164,9 +164,9 @@
 
 		<div class="card"><div class="card-body">
 			<h5 class="mb-1">Customer discounts</h5>
-			<p class="text-muted small">A regular customer gets this % off every bill when the cashier selects them on the POS. Set 0 to remove it.</p>
+			<p class="text-muted small">A regular customer gets this % off every bill when the cashier selects them on the POS.</p>
 			@unless($counterPc)
-			<form method="POST" action="{{ route('discounts.customer') }}" class="row g-2 align-items-end mb-3">
+			<form method="POST" action="{{ route('discounts.customer') }}" class="row g-2 align-items-end mb-3" id="dc-customer-form">
 				@csrf
 				<div class="col-md-5">
 					<label class="form-label">Customer</label>
@@ -181,17 +181,30 @@
 					<label class="form-label">Discount %</label>
 					<input type="number" name="discount_percent" id="dc-customer-pct" min="0" max="100" step="0.01" class="form-control" required>
 				</div>
-				<div class="col-md-2"><button type="submit" class="btn btn-primary w-100">Save</button></div>
+				<div class="col-md-3 d-flex gap-2">
+					<button type="submit" class="btn btn-primary flex-fill" id="dc-customer-save">Save</button>
+					<button type="button" class="btn btn-light" id="dc-customer-cancel" hidden>Cancel</button>
+				</div>
 			</form>
 			@endunless
 			<div class="table-responsive">
 				<table class="table mb-0">
-					<thead><tr><th>Customer</th><th>Phone</th><th>Discount</th></tr></thead>
+					<thead><tr><th>Customer</th><th>Phone</th><th>Discount</th>@unless($counterPc)<th class="text-end">Actions</th>@endunless</tr></thead>
 					<tbody>
 					@forelse($customers as $c)
-						<tr><td>{{ $c->name }}</td><td>{{ $c->phone }}</td><td><span class="dc-pill dc-on">{{ $c->discountText() }} off</span></td></tr>
+						<tr>
+							<td>{{ $c->name }}</td><td>{{ $c->phone }}</td><td><span class="dc-pill dc-on">{{ $c->discountText() }} off</span></td>
+							@unless($counterPc)
+							<td class="text-end text-nowrap">
+								<button type="button" class="btn btn-sm btn-light dc-customer-edit" data-id="{{ $c->id }}">Edit</button>
+								<form method="POST" action="{{ route('discounts.customer') }}" class="d-inline" data-confirm="Remove the discount of {{ $c->name }}? The customer and old bills stay as they are.">@csrf
+									<input type="hidden" name="customer_id" value="{{ $c->id }}"><input type="hidden" name="discount_percent" value="0">
+									<button class="btn btn-sm btn-outline-danger">Delete</button></form>
+							</td>
+							@endunless
+						</tr>
 					@empty
-						<tr><td colspan="3" class="text-center text-muted py-4">No customer has a discount yet.</td></tr>
+						<tr><td colspan="4" class="text-center text-muted py-4">No customer has a discount yet.</td></tr>
 					@endforelse
 					</tbody>
 				</table>
@@ -225,6 +238,24 @@
 	} else {
 		cust.addEventListener('change', fill);
 	}
+
+	// Edit in the table: the customer comes up in the form above, ready for a new %
+	const cancel = document.getElementById('dc-customer-cancel');
+	function choose(id) {
+		cust.value = id;
+		cust.dispatchEvent(new Event('change', { bubbles: true }));
+		if (window.jQuery && jQuery.fn.select2) jQuery(cust).trigger('change');
+		fill();
+		document.getElementById('dc-customer-save').textContent = id ? 'Update' : 'Save';
+		cancel.hidden = !id;
+	}
+	document.querySelectorAll('.dc-customer-edit').forEach(b => b.addEventListener('click', () => {
+		choose(b.dataset.id);
+		document.getElementById('dc-customer-form').scrollIntoView({ block: 'center' });
+		pct.focus({ preventScroll: true });
+		pct.select();
+	}));
+	cancel.addEventListener('click', () => choose(''));
 })();
 </script>
 @endpush

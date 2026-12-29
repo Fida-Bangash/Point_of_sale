@@ -103,6 +103,24 @@ class DiscountTaxTest extends TestCase
         $this->assertSame(1, preg_match_all('/\b30\.00\b/', strip_tags($html)));
     }
 
+    public function test_a_customer_discount_can_be_edited_and_deleted_from_the_table(): void
+    {
+        $ali = \App\Models\Customer::create(['name' => 'Ali Regular', 'phone' => '03001234567', 'discount_percent' => 5, 'is_active' => false]);
+        $this->actingAs($this->user('manager'));
+
+        // Also for a customer who is switched off: the form above must know them
+        $this->get(route('discounts'))->assertOk()->assertSee('class="btn btn-sm btn-light dc-customer-edit" data-id="' . $ali->id . '"', false)
+            ->assertSee('<option value="' . $ali->id . '" data-pct="5"', false);
+
+        $this->post(route('discounts.customer'), ['customer_id' => $ali->id, 'discount_percent' => 0])->assertSessionHasNoErrors();
+        $this->assertSame(0.0, (float) $ali->refresh()->discount_percent);
+        $this->get(route('discounts'))->assertOk()->assertDontSee('data-id="' . $ali->id . '"', false);
+
+        \App\Services\SyncService::put('device_role', 'counter');
+        $ali->update(['discount_percent' => 5]);
+        $this->get(route('discounts'))->assertOk()->assertSee('Ali Regular')->assertDontSee('data-id="' . $ali->id . '"', false);
+    }
+
     public function test_offers_respect_dates_quantity_and_switch_and_the_best_one_wins(): void
     {
         $this->offer(['name' => 'Old offer', 'value' => 50, 'ends_on' => now()->subDay()->toDateString()]);

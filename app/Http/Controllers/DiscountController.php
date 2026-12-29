@@ -28,7 +28,7 @@ class DiscountController extends Controller
             'categories' => Category::choices(),
             'products'   => Product::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'sku', 'selling_price']),
             'customers'  => Customer::query()->where('discount_percent', '>', 0)->orderBy('name')->get(),
-            'allCustomers' => Customer::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'phone', 'discount_percent']),
+            'allCustomers' => Customer::query()->where(fn ($w) => $w->where('is_active', true)->orWhere('discount_percent', '>', 0))->orderBy('name')->get(['id', 'name', 'phone', 'discount_percent']),
             'counterPc'  => DeviceIdentity::isCounter(),
             'editing'    => $request->integer('edit') ? $rules->firstWhere('id', $request->integer('edit')) : null,
         ]);
