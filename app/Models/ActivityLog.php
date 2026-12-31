@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\Syncable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use LogicException;
@@ -22,13 +23,54 @@ class ActivityLog extends Model
     public const APPEND_ONLY = true;
 
     public const ACTIONS = [
-        'created'     => 'Added',
-        'updated'     => 'Changed',
-        'deleted'     => 'Deleted',
-        'login'       => 'Logged in',
-        'logout'      => 'Logged out',
+        'created' => 'Added',
+        'updated' => 'Changed',
+        'deleted' => 'Deleted',
+        'login' => 'Logged in',
+        'logout' => 'Logged out',
         'permissions' => 'Changed permissions',
+        'pin_login' => 'Unlocked with PIN',
+        'pin_failed' => 'Wrong PIN',
     ];
+
+    /**
+     * The parts of the shop the log is split into: key => [name, icon, subject types].
+     * A type that is in none of them is shown under "Other".
+     */
+    public const SECTIONS = [
+        'sales' => ['Sales', 'shopping-cart', ['sale', 'sale return', 'quotation']],
+        'purchases' => ['Purchases', 'shopping-bag', ['purchase', 'purchase correction', 'purchase return', 'purchase order', 'purchase request']],
+        'products' => ['Products & Stock', 'box', ['product', 'category', 'sub category', 'brand', 'unit', 'stock adjustment']],
+        'offers' => ['Offers & Prices', 'tag', ['discount offer', 'timed price', 'company scheme', 'scheme claim']],
+        'people' => ['Customers & Suppliers', 'users', ['customer', 'customer ledger', 'supplier']],
+        'cash' => ['Cash Drawer', 'inbox', ['cash drawer', 'cash in / out', 'day correction']],
+        'accounts' => ['Accounts & Expenses', 'dollar-sign', ['account', 'money entry', 'expense category', 'accounting head', 'accounting entry', 'credit / debit note', 'cheque']],
+        'staff' => ['Users & Logins', 'user-check', ['user', 'roles']],
+        'settings' => ['Settings', 'settings', ['shop settings']],
+    ];
+
+    public const OTHER = 'other';
+
+    public static function sectionOf(?string $type): string
+    {
+        foreach (self::SECTIONS as $key => [, , $types]) {
+            if (in_array($type, $types, true)) {
+                return $key;
+            }
+        }
+
+        return self::OTHER;
+    }
+
+    public function scopeInSection(Builder $query, string $section): void
+    {
+        if ($section === self::OTHER) {
+            $known = array_merge(...array_column(self::SECTIONS, 2));
+            $query->where(fn (Builder $q) => $q->whereNull('subject_type')->orWhereNotIn('subject_type', $known));
+        } else {
+            $query->whereIn('subject_type', self::SECTIONS[$section][2] ?? []);
+        }
+    }
 
     public function syncRelations(): array
     {

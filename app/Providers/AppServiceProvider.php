@@ -2,19 +2,28 @@
 
 namespace App\Providers;
 
+use App\Models\ShopSetting;
+use App\Models\User;
+use App\Services\BackgroundSync;
+use App\Services\MessageService;
+use App\Services\NotificationService;
+use App\Services\PermissionService;
+use App\Support\ActivityLogger;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Logout;
+use Illuminate\Database\QueryException;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Native\Desktop\Events\AutoUpdater\Error as UpdateError;
 use Native\Desktop\Events\AutoUpdater\UpdateAvailable;
 use Native\Desktop\Events\AutoUpdater\UpdateDownloaded;
 use Native\Desktop\Events\AutoUpdater\UpdateNotAvailable;
-use App\Models\ShopSetting;
-use Illuminate\Database\QueryException;
-use Illuminate\Support\Facades\View;
-use Illuminate\Support\Facades\Gate;
-use App\Models\User;
-use App\Services\PermissionService;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -34,9 +43,9 @@ class AppServiceProvider extends ServiceProvider
     {
         // The background sync writes while a bill is being saved. A bill that takes its turn from the start waits
         // for the other writer; one that reads first would fail with "database is locked".
-        if (\App\Services\BackgroundSync::available() && config('database.connections.' . ($db = config('database.default')) . '.driver') === 'sqlite') {
+        if (BackgroundSync::available() && config('database.connections.'.($db = config('database.default')).'.driver') === 'sqlite') {
             config(["database.connections.{$db}.transaction_mode" => 'IMMEDIATE', "database.connections.{$db}.busy_timeout" => 10000]);
-            \Illuminate\Support\Facades\DB::purge($db);
+            DB::purge($db);
         }
 
         // Every permission is a Gate ability: @can('pos.use'), ->middleware('can:pos.use'), $user->can('pos.use').
@@ -44,11 +53,14 @@ class AppServiceProvider extends ServiceProvider
             Gate::define($permission, fn (User $user) => $user->hasPermission($permission));
         }
 
+        // Page numbers in the app's own look (Laravel's default is made for Tailwind)
+        Paginator::defaultView('partials.pagination');
+
         // Who changed what (Activity Log)
-        \App\Support\ActivityLogger::register();
-        Event::listen(\Illuminate\Auth\Events\Login::class, fn ($e) => \App\Support\ActivityLogger::record('login', 'user', $e->user->uuid ?? null, $e->user->name, [], $e->user));
-        Event::listen(\Illuminate\Auth\Events\Login::class, fn ($e) => \Illuminate\Support\Facades\Cookie::queue(\Illuminate\Support\Facades\Cookie::forever(User::PIN_COOKIE, (string) $e->user->uuid)));
-        Event::listen(\Illuminate\Auth\Events\Logout::class, fn ($e) => $e->user ? \App\Support\ActivityLogger::record('logout', 'user', $e->user->uuid ?? null, $e->user->name, [], $e->user) : null);
+        ActivityLogger::register();
+        Event::listen(Login::class, fn ($e) => ActivityLogger::record('login', 'user', $e->user->uuid ?? null, $e->user->name, [], $e->user));
+        Event::listen(Login::class, fn ($e) => Cookie::queue(Cookie::forever(User::PIN_COOKIE, (string) $e->user->uuid)));
+        Event::listen(Logout::class, fn ($e) => $e->user ? ActivityLogger::record('logout', 'user', $e->user->uuid ?? null, $e->user->name, [], $e->user) : null);
 
         View::composer('layouts.app', function ($view) {
             try {
@@ -59,12 +71,12 @@ class AppServiceProvider extends ServiceProvider
         });
 
         // The envelope and the bell
-        \App\Services\NotificationService::watch();
+        NotificationService::watch();
         View::composer('partials.header', function ($view) {
             try {
                 $view->with([
-                    'unreadMessages' => array_sum(app(\App\Services\MessageService::class)->unread(auth()->user())),
-                    'notifications'  => app(\App\Services\NotificationService::class)->for(auth()->user()),
+                    'unreadMessages' => array_sum(app(MessageService::class)->unread(auth()->user())),
+                    'notifications' => app(NotificationService::class)->for(auth()->user()),
                 ]);
             } catch (QueryException) {
                 $view->with(['unreadMessages' => 0, 'notifications' => []]);   // migrations have not run yet

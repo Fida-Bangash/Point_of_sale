@@ -6,6 +6,8 @@ use App\Models\AccountEntry;
 use App\Models\AccountNote;
 use App\Models\ActivityLog;
 use App\Models\Brand;
+use App\Models\CashAdjustment;
+use App\Models\CashMovement;
 use App\Models\CashSession;
 use App\Models\Category;
 use App\Models\Cheque;
@@ -80,6 +82,8 @@ class ActivityLogger
         AccountEntry::class => ['money entry', ['created'], null],
         CustomerLedger::class => ['customer ledger', ['created'], null],
         CashSession::class => ['cash drawer', ['created', 'updated'], null],
+        CashMovement::class => ['cash in / out', ['created'], null],
+        CashAdjustment::class => ['day correction', ['created'], null],
     ];
 
     /** Never written to the log (secrets, bookkeeping, and stock, which has its own history). */
@@ -165,6 +169,8 @@ class ActivityLogger
             $m instanceof AccountEntry => Str::headline((string) $m->type).' '.number_format(abs((float) $m->amount), 2),
             $m instanceof CustomerLedger => Str::headline((string) $m->type).' · '.($m->customer?->name ?? 'customer'),
             $m instanceof CashSession => 'Day '.($m->opened_at?->format('d M Y') ?? '').' ('.$m->status.')',
+            $m instanceof CashMovement => ($m->type === CashMovement::IN ? 'Cash in ' : 'Cash out ').number_format((float) $m->amount, 2),
+            $m instanceof CashAdjustment => 'Day '.($m->session?->opened_at?->format('d M Y') ?? '').' corrected by '.number_format((float) $m->amount, 2),
             default => class_basename($m),
         };
     }
