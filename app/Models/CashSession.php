@@ -3,12 +3,14 @@
 namespace App\Models;
 
 use App\Models\Concerns\Syncable;
+use App\Services\CashSessionService;
+use App\Support\Cents;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use App\Support\Cents;
 use Illuminate\Validation\ValidationException;
 use LogicException;
 
@@ -22,7 +24,8 @@ class CashSession extends Model
 {
     use Syncable;
 
-    public const STATUS_OPEN   = 'open';
+    public const STATUS_OPEN = 'open';
+
     public const STATUS_CLOSED = 'closed';
 
     /** open_marker is local-only (it enforces "one open drawer"); it is derived from status, never synced. */
@@ -45,7 +48,7 @@ class CashSession extends Model
     {
         return Attribute::make(
             set: fn ($value) => [
-                'status'      => $value,
+                'status' => $value,
                 'open_marker' => $value === self::STATUS_OPEN ? 1 : null,
             ],
         );
@@ -70,18 +73,18 @@ class CashSession extends Model
     protected function casts(): array
     {
         return [
-            'opened_at'         => 'datetime',
-            'closed_at'         => 'datetime',
-            'opening_cash'      => 'decimal:2',
-            'cash_sales'        => 'decimal:2',
+            'opened_at' => 'datetime',
+            'closed_at' => 'datetime',
+            'opening_cash' => 'decimal:2',
+            'cash_sales' => 'decimal:2',
             'customer_payments' => 'decimal:2',
             'payments_reversed' => 'decimal:2',
-            'cash_refunds'      => 'decimal:2',
-            'cash_in'           => 'decimal:2',
-            'cash_out'          => 'decimal:2',
-            'expected_cash'     => 'decimal:2',
-            'counted_cash'      => 'decimal:2',
-            'difference'        => 'decimal:2',
+            'cash_refunds' => 'decimal:2',
+            'cash_in' => 'decimal:2',
+            'cash_out' => 'decimal:2',
+            'expected_cash' => 'decimal:2',
+            'counted_cash' => 'decimal:2',
+            'difference' => 'decimal:2',
         ];
     }
 
@@ -92,7 +95,7 @@ class CashSession extends Model
     }
 
     /** Days that are open right now on the shop's other PCs (as far as this PC has synced). */
-    public static function openElsewhere(): \Illuminate\Database\Eloquent\Collection
+    public static function openElsewhere(): Collection
     {
         return static::query()->with('opener')->where('is_remote', true)
             ->where('status', self::STATUS_OPEN)->latest('opened_at')->get();
@@ -107,7 +110,7 @@ class CashSession extends Model
     /** Called when the row arrives from another PC. */
     public function markRemote(): void
     {
-        $this->is_remote   = true;
+        $this->is_remote = true;
         $this->open_marker = null;   // the unique "one open drawer" marker belongs to this PC only
     }
 
@@ -134,7 +137,7 @@ class CashSession extends Model
             ]);
         }
 
-        app(\App\Services\CashSessionService::class)->joinShopDay(auth()->id());
+        app(CashSessionService::class)->joinShopDay(auth()->id());
     }
 
     public function adjustments(): HasMany
@@ -174,21 +177,31 @@ class CashSession extends Model
     public function summary(): array
     {
         return [
-            'opening'           => (float) $this->opening_cash,
-            'cash_sales'        => (float) $this->cash_sales,
+            'opening' => (float) $this->opening_cash,
+            'cash_sales' => (float) $this->cash_sales,
             'customer_payments' => (float) $this->customer_payments,
             'payments_reversed' => (float) $this->payments_reversed,
-            'cash_refunds'      => (float) $this->cash_refunds,
-            'cash_in'           => (float) $this->cash_in,
-            'cash_out'          => (float) $this->cash_out,
-            'expected'          => (float) $this->expected_cash,
+            'cash_refunds' => (float) $this->cash_refunds,
+            'cash_in' => (float) $this->cash_in,
+            'cash_out' => (float) $this->cash_out,
+            'expected' => (float) $this->expected_cash,
         ];
     }
 
+    /** Balanced / Over / Short as the day stands now, after all later corrections. */
     public function differenceLabel(): string
     {
-        $d = (float) $this->difference;
+        return self::labelFor($this->adjustedDifference());
+    }
 
+    /** Balanced / Over / Short as it was when the day was closed. */
+    public function closingDifferenceLabel(): string
+    {
+        return self::labelFor((float) $this->difference);
+    }
+
+    private static function labelFor(float $d): string
+    {
         return abs($d) < 0.005 ? 'Balanced' : ($d > 0 ? 'Over' : 'Short');
     }
 }

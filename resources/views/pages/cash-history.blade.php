@@ -48,9 +48,12 @@
                             @if ($s->isOpen())
                                 -
                             @else
-                                <span class="{{ (float) $s->difference < 0 ? 'text-danger' : ((float) $s->difference > 0 ? 'text-success' : '') }}">
-                                    {{ $shop->money($s->difference) }}
+                                <span class="{{ $s->adjustedDifference() < 0 ? 'text-danger' : ($s->adjustedDifference() > 0 ? 'text-success' : '') }}">
+                                    {{ $shop->money($s->adjustedDifference()) }}
                                 </span>
+                                @if ($s->adjustments->isNotEmpty())
+                                    <small class="d-block text-muted">At closing: {{ $shop->money($s->difference) }}</small>
+                                @endif
                             @endif
                         </td>
                         <td>
@@ -58,6 +61,9 @@
                                 <span class="badge bg-warning">Open</span>
                             @else
                                 <span class="badge {{ $s->differenceLabel() === 'Balanced' ? 'bg-success' : 'bg-danger' }}">{{ $s->differenceLabel() }}</span>
+                                @if ($s->adjustments->isNotEmpty())
+                                    <span class="badge bg-secondary">Corrected</span>
+                                @endif
                             @endif
                         </td>
                         <td><a href="{{ route('cash-sessions.show', $s) }}" class="btn btn-sm btn-outline-primary">View</a></td>

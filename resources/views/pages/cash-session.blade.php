@@ -37,12 +37,24 @@
                             <td>Counted cash</td>
                             <td class="text-end">{{ $shop->money($session->counted_cash) }}</td>
                         </tr>
-                        <tr class="fw-bold">
-                            <td>Difference ({{ $session->differenceLabel() }})</td>
+                        <tr class="{{ $session->adjustments->isEmpty() ? 'fw-bold' : '' }}">
+                            <td>{{ $session->adjustments->isEmpty() ? 'Difference' : 'Difference at closing' }} ({{ $session->closingDifferenceLabel() }})</td>
                             <td class="text-end {{ (float) $session->difference < 0 ? 'text-danger' : ((float) $session->difference > 0 ? 'text-success' : '') }}">
                                 {{ $shop->money($session->difference) }}
                             </td>
                         </tr>
+                        @if ($session->adjustments->isNotEmpty())
+                            <tr>
+                                <td>Corrections after closing</td>
+                                <td class="text-end">{{ $shop->money($session->adjustmentsTotal()) }}</td>
+                            </tr>
+                            <tr class="fw-bold">
+                                <td>Difference now ({{ $session->differenceLabel() }})</td>
+                                <td class="text-end {{ $session->adjustedDifference() < 0 ? 'text-danger' : ($session->adjustedDifference() > 0 ? 'text-success' : '') }}">
+                                    {{ $shop->money($session->adjustedDifference()) }}
+                                </td>
+                            </tr>
+                        @endif
                     </table>
                     @if ($session->closing_note)
                         <p class="mt-3 mb-0"><strong>Note:</strong> {{ $session->closing_note }}</p>
@@ -61,10 +73,6 @@
                                     <td class="text-end {{ (float) $a->amount < 0 ? 'text-danger' : 'text-success' }}">{{ $shop->money($a->amount) }}</td>
                                 </tr>
                             @endforeach
-                            <tr class="fw-bold border-top">
-                                <td colspan="3">Difference after corrections</td>
-                                <td class="text-end">{{ $shop->money($session->adjustedDifference()) }}</td>
-                            </tr>
                         </table>
                     @endif
 

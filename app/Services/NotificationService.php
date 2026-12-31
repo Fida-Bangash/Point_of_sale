@@ -38,7 +38,7 @@ class NotificationService
 
         // Reading the records on every page would slow the app down, so the list may be a minute old
         $items = Cache::remember($this->cacheKey($user), self::CACHE_SECONDS, fn () => $this->build($user));
-        $read  = DB::table('notification_reads')->where('user_id', $user->id)->pluck('tokens', 'key')
+        $read = DB::table('notification_reads')->where('user_id', $user->id)->pluck('tokens', 'key')
             ->map(fn ($json) => json_decode($json, true) ?: []);
 
         return array_map(function (array $n) use ($read) {
@@ -76,7 +76,7 @@ class NotificationService
 
     private function cacheKey(User $user): string
     {
-        return "notifications.{$user->id}.{$user->role}." . Cache::get('notifications.version', 0);
+        return "notifications.{$user->id}.{$user->role}.".Cache::get('notifications.version', 0);
     }
 
     private function build(User $user): array
@@ -101,7 +101,7 @@ class NotificationService
         $now = array_column($items, 'tokens', 'key');
 
         foreach (DB::table('notification_reads')->where('user_id', $user->id)->where('key', 'not like', '%:%')->get() as $row) {
-            $old  = json_decode($row->tokens, true) ?: [];
+            $old = json_decode($row->tokens, true) ?: [];
             $kept = array_values(array_intersect($old, $now[$row->key] ?? []));
 
             if (count($kept) !== count($old)) {
@@ -116,29 +116,29 @@ class NotificationService
             return [];
         }
 
-        $list  = [];
-        $low   = StockController::lowStockQuery()->orderBy('quantity')->orderBy('name')->get(['id', 'name', 'quantity']);
-        $out   = $low->filter(fn ($p) => (float) $p->quantity <= 0);
-        $left  = $low->reject(fn ($p) => (float) $p->quantity <= 0);
-        $names = fn ($c) => $c->take(3)->implode('name', ', ') . ($c->count() > 3 ? ' and ' . ($c->count() - 3) . ' more' : '');
-        $count = fn ($c) => $c->count() . ' ' . Str::plural('product', $c->count()) . ($c->count() === 1 ? ' is ' : ' are ');
+        $list = [];
+        $low = StockController::lowStockQuery()->orderBy('quantity')->orderBy('name')->get(['id', 'name', 'quantity']);
+        $out = $low->filter(fn ($p) => (float) $p->quantity <= 0);
+        $left = $low->reject(fn ($p) => (float) $p->quantity <= 0);
+        $names = fn ($c) => $c->take(3)->implode('name', ', ').($c->count() > 3 ? ' and '.($c->count() - 3).' more' : '');
+        $count = fn ($c) => $c->count().' '.Str::plural('product', $c->count()).($c->count() === 1 ? ' is ' : ' are ');
 
         if ($out->isNotEmpty()) {
-            $list[] = $this->item('out-of-stock', 'alert-circle', 'danger', $count($out) . 'out of stock', $names($out), route('low-stocks'),
+            $list[] = $this->item('out-of-stock', 'alert-circle', 'danger', $count($out).'out of stock', $names($out), route('low-stocks'),
                 tokens: $out->map(fn ($p) => (string) $p->id)->values()->all());
         }
         if ($left->isNotEmpty()) {
-            $list[] = $this->item('low-stock', 'package', 'warning', $count($left) . 'low on stock', $names($left), route('low-stocks'),
+            $list[] = $this->item('low-stock', 'package', 'warning', $count($left).'low on stock', $names($left), route('low-stocks'),
                 tokens: $left->map(fn ($p) => (string) $p->id)->values()->all());
         }
 
         $lots = app(StockAgeService::class)->expiryLots(7);
         if ($lots->isNotEmpty()) {
             $products = $lots->pluck('product')->unique('id');
-            $expired  = $lots->where('days_left', '<', 0)->pluck('product')->unique('id')->count();
-            $list[]   = $this->item('expiry', 'clock', $expired ? 'danger' : 'warning',
-                $products->count() . ' ' . Str::plural('product', $products->count()) . ' expired or expiring within 7 days', $names($products), route('expiry'),
-                tokens: $lots->map(fn ($l) => $l->item_id . ($l->days_left < 0 ? 'x' : ''))->values()->all());
+            $expired = $lots->where('days_left', '<', 0)->pluck('product')->unique('id')->count();
+            $list[] = $this->item('expiry', 'clock', $expired ? 'danger' : 'warning',
+                $products->count().' '.Str::plural('product', $products->count()).' expired or expiring within 7 days', $names($products), route('expiry'),
+                tokens: $lots->map(fn ($l) => $l->item_id.($l->days_left < 0 ? 'x' : ''))->values()->all());
         }
 
         return $list;
@@ -153,8 +153,8 @@ class NotificationService
         $due = Cheque::query()->where('status', Cheque::PENDING)->where('cheque_date', '<=', today()->addDay()->endOfDay())->get(['id', 'uuid', 'amount']);
 
         return $due->isEmpty() ? [] : [$this->item('cheques', 'credit-card', 'warning',
-            $due->count() . ' ' . Str::plural('cheque', $due->count()) . ' due by tomorrow',
-            ShopSetting::current()->money($due->sum('amount')) . ' in total', route('cheques'), tokens: $due->pluck('uuid')->all())];
+            $due->count().' '.Str::plural('cheque', $due->count()).' due by tomorrow',
+            ShopSetting::current()->money($due->sum('amount')).' in total', route('cheques'), tokens: $due->pluck('uuid')->all())];
     }
 
     private function update(User $user): array
@@ -165,7 +165,7 @@ class NotificationService
 
         $version = (string) Cache::get('update.version');
 
-        return [$this->item('update', 'download', 'info', 'A new version is ready', trim('Version ' . $version) . '. Open Updates to install it.', url('/updates'), tokens: [$version ?: 'new'])];
+        return [$this->item('update', 'download', 'info', 'A new version is ready', trim('Version '.$version).'. Open Updates to install it.', url('/updates'), tokens: [$version ?: 'new'])];
     }
 
     /** Opening and closing the day, with the cash difference. */
@@ -176,8 +176,8 @@ class NotificationService
         }
 
         $since = now()->subDays(self::DAYS);
-        $list  = [];
-        $days  = CashSession::query()->where(fn ($q) => $q->where('opened_at', '>=', $since)->orWhere('closed_at', '>=', $since))
+        $list = [];
+        $days = CashSession::query()->with('adjustments')->where(fn ($q) => $q->where('opened_at', '>=', $since)->orWhere('closed_at', '>=', $since))
             ->latest('opened_at')->limit(50)->get();
         $names = User::query()->whereIn('id', $days->pluck('opened_by')->merge($days->pluck('closed_by'))->filter()->unique())->pluck('name', 'id');
         $money = fn ($n) => ShopSetting::current()->money($n);
@@ -186,14 +186,14 @@ class NotificationService
             $url = route('cash-sessions.show', $d);
 
             if ($d->opened_at >= $since && $d->opened_by !== $user->id) {
-                $list[] = $this->item("day-opened:{$d->uuid}", 'sunrise', 'info', ($names[$d->opened_by] ?? 'Someone') . ' opened the day',
-                    'Opening cash ' . $money($d->opening_cash), $url, $d->opened_at);
+                $list[] = $this->item("day-opened:{$d->uuid}", 'sunrise', 'info', ($names[$d->opened_by] ?? 'Someone').' opened the day',
+                    'Opening cash '.$money($d->opening_cash), $url, $d->opened_at);
             }
             if ($d->status === CashSession::STATUS_CLOSED && $d->closed_at >= $since && $d->closed_by !== $user->id) {
-                $diff   = (float) $d->difference;
+                $diff = $d->adjustedDifference();
                 $list[] = $this->item("day-closed:{$d->uuid}", 'sunset', $diff < 0 ? 'danger' : ($diff > 0 ? 'warning' : 'success'),
-                    ($names[$d->closed_by] ?? 'Someone') . ' closed the day',
-                    $diff == 0 ? 'The cash was correct' : $money(abs($diff)) . ($diff < 0 ? ' short' : ' extra'), $url, $d->closed_at);
+                    ($names[$d->closed_by] ?? 'Someone').' closed the day',
+                    $diff == 0 ? ((float) $d->difference == 0 ? 'The cash was correct' : 'The cash difference was corrected') : $money(abs($diff)).($diff < 0 ? ' short' : ' extra'), $url, $d->closed_at);
             }
         }
 
@@ -203,13 +203,13 @@ class NotificationService
     /** Requests for goods: waiting ones for who orders, the answer for who asked. */
     private function requests(User $user): array
     {
-        $qty  = fn (PurchaseRequest $r) => rtrim(rtrim((string) $r->quantity, '0'), '.');
+        $qty = fn (PurchaseRequest $r) => rtrim(rtrim((string) $r->quantity, '0'), '.');
         $list = [];
 
         if ($user->can('purchases.manage') && $user->can('purchases.request')) {
             foreach (PurchaseRequest::query()->with('user:id,name')->where('status', PurchaseRequest::PENDING)
                 ->where(fn ($q) => $q->whereNull('user_id')->orWhere('user_id', '!=', $user->id))->latest('requested_at')->limit(20)->get() as $r) {
-                $list[] = $this->item("request:{$r->uuid}", 'shopping-cart', 'warning', ($r->user?->name ?? 'Someone') . ' asked for goods',
+                $list[] = $this->item("request:{$r->uuid}", 'shopping-cart', 'warning', ($r->user?->name ?? 'Someone').' asked for goods',
                     "{$r->product_name}, quantity {$qty($r)}", route('purchase-requests'), $r->requested_at);
             }
         }
@@ -221,7 +221,7 @@ class NotificationService
                     continue;
                 }
                 $list[] = $this->item("answer:{$r->uuid}", 'check-square', $r->status === PurchaseRequest::REJECTED ? 'danger' : 'success',
-                    "Your request: {$r->statusLabel()}", $r->product_name . ($r->reply ? ". {$r->reply}" : ''),
+                    "Your request: {$r->statusLabel()}", $r->product_name.($r->reply ? ". {$r->reply}" : ''),
                     route('purchase-requests', ['status' => $r->status]), $r->handled_at, [$r->status]);
             }
         }
@@ -237,8 +237,8 @@ class NotificationService
 
         return HeldBillRecord::query()->where('status', HeldBillRecord::DELETED)->where('closed_at', '>=', now()->subDays(self::DAYS))
             ->where(fn ($q) => $q->whereNull('closed_by')->orWhere('closed_by', '!=', $user->id))->latest('closed_at')->limit(20)->get()
-            ->map(fn (HeldBillRecord $b) => $this->item("held-deleted:{$b->uuid}", 'trash-2', 'danger', ($b->closed_by_name ?? 'Someone') . ' deleted a held bill',
-                ($b->customer_name ?: 'Walk-in customer') . ', ' . ShopSetting::current()->money($b->total), route('held-bills', ['status' => 'deleted']), $b->closed_at))
+            ->map(fn (HeldBillRecord $b) => $this->item("held-deleted:{$b->uuid}", 'trash-2', 'danger', ($b->closed_by_name ?? 'Someone').' deleted a held bill',
+                ($b->customer_name ?: 'Walk-in customer').', '.ShopSetting::current()->money($b->total), route('held-bills', ['status' => 'deleted']), $b->closed_at))
             ->all();
     }
 }

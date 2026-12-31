@@ -7,9 +7,11 @@ use App\Models\CashSession;
 use App\Models\ShopSetting;
 use App\Services\CashSessionService;
 use App\Services\CashSummaryService;
+use App\Services\DayCloseService;
 use App\Support\Cents;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Daily cash: open the drawer, record cash in / out, close the day and compare the counted cash
@@ -19,20 +21,20 @@ class CashDrawerController extends Controller
 {
     private const MONEY = ['required', 'numeric', 'min:0', 'max:9999999999.99'];
 
-    public function index(CashSummaryService $summaries, \App\Services\DayCloseService $dayClose)
+    public function index(CashSummaryService $summaries, DayCloseService $dayClose)
     {
         $session = CashSession::current();
         $checklist = $session ? $dayClose->checklist(request()->user()) : [];
 
         return view('pages.cash-drawer', [
-            'shop'       => ShopSetting::current(),
-            'session'    => $session,
-            'summary'    => $session ? $summaries->forSession($session) : null,
-            'movements'  => $session ? $session->movements()->with('user')->latest('moved_at')->get() : collect(),
+            'shop' => ShopSetting::current(),
+            'session' => $session,
+            'summary' => $session ? $summaries->forSession($session) : null,
+            'movements' => $session ? $session->movements()->with('user')->latest('moved_at')->get() : collect(),
             'lastClosed' => CashSession::query()->where('is_remote', false)->where('status', CashSession::STATUS_CLOSED)->latest('closed_at')->first(),
-            'others'     => CashSession::openElsewhere(),
-            'checklist'  => $checklist,
-            'warnings'   => \App\Services\DayCloseService::warnings($checklist),
+            'others' => CashSession::openElsewhere(),
+            'checklist' => $checklist,
+            'warnings' => DayCloseService::warnings($checklist),
         ]);
     }
 
@@ -51,7 +53,7 @@ class CashDrawerController extends Controller
     public function storeMovement(Request $request, CashSessionService $service)
     {
         $data = $request->validate([
-            'type'   => ['required', Rule::in([CashMovement::IN, CashMovement::OUT])],
+            'type' => ['required', Rule::in([CashMovement::IN, CashMovement::OUT])],
             'amount' => ['required', 'numeric', 'gt:0', 'max:9999999999.99'],
             'reason' => ['required', 'string', 'max:255'],
         ]);
@@ -64,11 +66,11 @@ class CashDrawerController extends Controller
         return redirect()->route('cash-drawer')->with('success', 'Cash movement recorded.');
     }
 
-    public function close(Request $request, CashSessionService $service, \App\Services\DayCloseService $dayClose)
+    public function close(Request $request, CashSessionService $service, DayCloseService $dayClose)
     {
         $data = $request->validate([
-            'counted_cash'      => self::MONEY,
-            'closing_note'      => ['nullable', 'string', 'max:500'],
+            'counted_cash' => self::MONEY,
+            'closing_note' => ['nullable', 'string', 'max:500'],
             'checklist_checked' => ['nullable', 'boolean'],
         ]);
 
@@ -78,7 +80,7 @@ class CashDrawerController extends Controller
         // The checklist never blocks the close, but open points must be looked at first
         $open = array_values(array_filter($dayClose->checklist($request->user()), fn ($i) => ! $i['ok']));
         if ($open !== [] && $request->has('checklist_checked') && ! $request->boolean('checklist_checked')) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
+            throw ValidationException::withMessages([
                 'checklist_checked' => 'Tick that you have gone through the day-close checklist.',
             ]);
         }
@@ -86,9 +88,9 @@ class CashDrawerController extends Controller
         $note = trim((string) ($data['closing_note'] ?? '')) ?: null;
         // An empty note on a short / over day must still be refused, so the checklist is added only to a real note
         // or to a day with no difference
-        $even = \App\Support\Cents::from($data['counted_cash']) === \App\Support\Cents::from(app(CashSummaryService::class)->forSession($session)['expected']);
+        $even = Cents::from($data['counted_cash']) === Cents::from(app(CashSummaryService::class)->forSession($session)['expected']);
         if ($open !== [] && $request->has('checklist_checked') && ($note !== null || $even)) {
-            $note = trim(($note ? $note . ' ' : '') . '[Checklist left open: ' . implode(', ', array_column($open, 'label')) . ']');
+            $note = trim(($note ? $note.' ' : '').'[Checklist left open: '.implode(', ', array_column($open, 'label')).']');
             $note = mb_substr($note, 0, 500);
         }
 
@@ -101,11 +103,11 @@ class CashDrawerController extends Controller
     {
         $request->validate([
             'from' => ['nullable', 'date'],
-            'to'   => ['nullable', 'date', 'after_or_equal:from'],
+            'to' => ['nullable', 'date', 'after_or_equal:from'],
         ]);
 
         $sessions = CashSession::query()
-            ->with(['opener', 'closer'])
+            ->with(['opener', 'closer', 'adjustments'])
             ->when($request->filled('from'), fn ($q) => $q->whereDate('opened_at', '>=', $request->input('from')))
             ->when($request->filled('to'), fn ($q) => $q->whereDate('opened_at', '<=', $request->input('to')))
             ->latest('opened_at')
@@ -113,9 +115,9 @@ class CashDrawerController extends Controller
             ->withQueryString();
 
         return view('pages.cash-history', [
-            'shop'     => ShopSetting::current(),
+            'shop' => ShopSetting::current(),
             'sessions' => $sessions,
-            'totals'   => $this->differenceTotals(),
+            'totals' => $this->differenceTotals(),
         ]);
     }
 
@@ -124,7 +126,7 @@ class CashDrawerController extends Controller
         $cashSession->load(['opener', 'closer', 'movements.user', 'adjustments.user']);
 
         return view('pages.cash-session', [
-            'shop'    => ShopSetting::current(),
+            'shop' => ShopSetting::current(),
             'session' => $cashSession,
             // An open day is calculated live; a closed day shows its frozen snapshot.
             'summary' => $cashSession->isOpen() ? $summaries->forSession($cashSession) : $cashSession->summary(),
@@ -151,7 +153,7 @@ class CashDrawerController extends Controller
     private function differenceTotals(): array
     {
         $short = 0;
-        $over  = 0;
+        $over = 0;
 
         CashSession::query()
             ->where('status', CashSession::STATUS_CLOSED)

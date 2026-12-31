@@ -7,12 +7,14 @@ use App\Models\CashSession;
 use App\Models\Category;
 use App\Models\Customer;
 use App\Models\Product;
+use App\Models\Sale;
 use App\Models\SaleItem;
 use App\Models\Unit;
 use App\Models\User;
 use App\Services\CashSessionService;
 use App\Services\CashSummaryService;
 use App\Services\LedgerService;
+use App\Services\NotificationService;
 use App\Services\ReturnService;
 use App\Services\SaleService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -38,7 +40,7 @@ class CashDayRulesTest extends TestCase
     private function product(): Product
     {
         $category = Category::firstOrCreate(['name' => 'Food'], ['slug' => 'food', 'is_active' => true]);
-        $unit     = Unit::query()->first()
+        $unit = Unit::query()->first()
             ?? Unit::forceCreate(['name' => 'Piece', 'short_name' => 'pc', 'is_active' => true]);
 
         return Product::create([
@@ -51,8 +53,8 @@ class CashDayRulesTest extends TestCase
     private function sell(Product $p, string $method = 'cash', int $qty = 1, ?int $userId = null)
     {
         return app(SaleService::class)->create([
-            'items'          => [['product_id' => $p->id, 'quantity' => $qty]],
-            'paid'           => 100 * $qty,
+            'items' => [['product_id' => $p->id, 'quantity' => $qty]],
+            'paid' => 100 * $qty,
             'payment_method' => $method,
         ], $userId);
     }
@@ -74,7 +76,7 @@ class CashDayRulesTest extends TestCase
         $p = $this->product();
 
         $this->assertNeedsOpenDay(fn () => $this->sell($p));
-        $this->assertSame(0, \App\Models\Sale::count());
+        $this->assertSame(0, Sale::count());
     }
 
     public function test_a_sale_works_once_the_day_is_open(): void
@@ -94,17 +96,17 @@ class CashDayRulesTest extends TestCase
 
     public function test_a_cash_refund_is_refused_after_the_day_was_closed(): void
     {
-        $p       = $this->product();
+        $p = $this->product();
         $service = app(CashSessionService::class);
         $session = $service->open(0, null);
-        $sale    = $this->sell($p);
+        $sale = $this->sell($p);
 
         $service->close($session, 100, null, null);   // 0 opening + 100 cash sale = 100, no difference
 
         $item = SaleItem::query()->where('sale_id', $sale->id)->firstOrFail();
 
         $this->assertNeedsOpenDay(fn () => app(ReturnService::class)->create($sale, [
-            'items'         => [['sale_item_id' => $item->id, 'quantity' => 1, 'restock' => true]],
+            'items' => [['sale_item_id' => $item->id, 'quantity' => 1, 'restock' => true]],
             'refund_method' => 'cash',
         ], null));
     }
@@ -112,7 +114,7 @@ class CashDayRulesTest extends TestCase
     public function test_a_cash_customer_payment_needs_an_open_day_but_a_bank_payment_does_not(): void
     {
         $customer = Customer::create(['name' => 'Ali', 'phone' => '03001234567', 'is_active' => true]);
-        $ledger   = app(LedgerService::class);
+        $ledger = app(LedgerService::class);
 
         $this->assertNeedsOpenDay(fn () => $ledger->receivePayment($customer, 100, null, null, null, 'cash'));
 
@@ -140,6 +142,30 @@ class CashDayRulesTest extends TestCase
         $this->assertSame('-100.00', (string) $fresh->difference);   // the closed figures never change
         $this->assertSame(40.0, $fresh->adjustmentsTotal());
         $this->assertSame(-60.0, $fresh->adjustedDifference());
+    }
+
+    public function test_the_history_day_view_and_bell_show_the_difference_after_corrections(): void
+    {
+        $manager = User::factory()->create();
+        $manager->forceFill(['role' => 'admin'])->save();
+        $session = $this->shortDay();
+        $this->actingAs($manager);
+
+        $this->get(route('cash-history'))->assertOk()->assertSee('>Short</span>', false)->assertDontSee('At closing:');
+
+        $this->post(route('cash-sessions.adjust', $session), ['amount' => 40, 'reason' => 'Found in the safe'])->assertSessionHasNoErrors();
+        $this->assertSame('Short', $session->fresh()->differenceLabel());
+
+        $this->post(route('cash-sessions.adjust', $session), ['amount' => 60, 'reason' => 'Found the rest'])->assertSessionHasNoErrors();
+
+        $this->get(route('cash-history'))->assertOk()
+            ->assertSee('>Balanced</span>', false)->assertDontSee('>Short</span>', false)
+            ->assertSee('At closing:')->assertSee('>Corrected</span>', false);
+        $this->get(route('cash-sessions.show', $session))->assertOk()
+            ->assertSee('Difference at closing (Short)')->assertSee('Difference now (Balanced)');
+
+        $bell = collect(app(NotificationService::class)->for($manager, fresh: true))->firstWhere('key', "day-closed:{$session->uuid}");
+        $this->assertSame('The cash difference was corrected', $bell['text']);
     }
 
     public function test_corrections_need_a_closed_day_a_non_zero_amount_and_a_reason(): void
@@ -198,7 +224,7 @@ class CashDayRulesTest extends TestCase
     {
         $aisha = User::factory()->create(['name' => 'Aisha']);
         $bilal = User::factory()->create(['name' => 'Bilal']);
-        $p     = $this->product();
+        $p = $this->product();
 
         $service = app(CashSessionService::class);
         $session = $service->open(500, $aisha->id);
@@ -208,7 +234,7 @@ class CashDayRulesTest extends TestCase
         $service->addMovement($session, 'out', 50, 'Tea', $bilal->id); // -50
 
         $summaries = app(CashSummaryService::class);
-        $rows      = $summaries->byUser($session);
+        $rows = $summaries->byUser($session);
 
         $this->assertSame(['Aisha', 'Bilal'], array_column($rows, 'name'));
         $this->assertSame([100.0, 150.0], array_column($rows, 'net'));
@@ -222,7 +248,7 @@ class CashDayRulesTest extends TestCase
 
     public function test_non_cash_sales_are_listed_separately_and_do_not_change_expected_cash(): void
     {
-        $p       = $this->product();
+        $p = $this->product();
         $session = app(CashSessionService::class)->open(500, null);
 
         $this->sell($p, 'card', 1);
