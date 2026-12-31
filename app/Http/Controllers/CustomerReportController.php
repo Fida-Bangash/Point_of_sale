@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\MoneyAccount;
 use App\Models\ShopSetting;
 use App\Services\CustomerReportService;
 use App\Support\Cents;
@@ -44,7 +45,7 @@ class CustomerReportController extends Controller
         })();
 
         return CsvResponse::download(
-            'outstanding-credit-' . now()->format('Ymd'),
+            'outstanding-credit-'.now()->format('Ymd'),
             ['Rank', 'Customer', 'Phone', 'Outstanding balance', 'Credit limit', 'Over limit', 'Last payment'],
             $rows,
         );
@@ -79,8 +80,8 @@ class CustomerReportController extends Controller
         })();
 
         return CsvResponse::download(
-            'debt-aging-' . $asOf->format('Ymd'),
-            array_merge(['Customer', 'Phone'], array_map(fn ($l) => $l . ' days', array_keys(CustomerReportService::BUCKETS)), ['Total outstanding', 'Oldest debt (days)']),
+            'debt-aging-'.$asOf->format('Ymd'),
+            array_merge(['Customer', 'Phone'], array_map(fn ($l) => $l.' days', array_keys(CustomerReportService::BUCKETS)), ['Total outstanding', 'Oldest debt (days)']),
             $rows,
         );
     }
@@ -110,7 +111,7 @@ class CustomerReportController extends Controller
                     $l['receipt'],
                     $e->customer?->name,
                     $e->customer?->phone,
-                    $l['method'],
+                    MoneyAccount::methodNames()[$l['method']] ?? $l['method'],
                     Cents::plain($l['cents']),
                     $e->user?->name,
                 ];
@@ -120,7 +121,7 @@ class CustomerReportController extends Controller
         })();
 
         return CsvResponse::download(
-            'collections-' . $from->format('Ymd') . '-' . $to->format('Ymd'),
+            'collections-'.$from->format('Ymd').'-'.$to->format('Ymd'),
             ['Date', 'Time', 'Type', 'Receipt no', 'Customer', 'Phone', 'Method', 'Amount', 'Entered by'],
             $rows,
         );
@@ -130,8 +131,8 @@ class CustomerReportController extends Controller
     {
         $limit = $request->validate(['top' => ['nullable', 'integer', 'in:10,25,50,0']])['top'] ?? 10;
 
-        $data         = $reports->marketCredit();
-        $data['top']  = (int) $limit;                       // 0 = everybody
+        $data = $reports->marketCredit();
+        $data['top'] = (int) $limit;                       // 0 = everybody
         $data['rows'] = $limit > 0 ? array_slice($data['rows'], 0, $limit) : $data['rows'];
 
         return $data;
@@ -142,11 +143,11 @@ class CustomerReportController extends Controller
     {
         $data = $request->validate([
             'from' => ['nullable', 'date_format:Y-m-d'],
-            'to'   => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
+            'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
         ]);
 
         $from = filled($data['from'] ?? null) ? Carbon::createFromFormat('Y-m-d', $data['from']) : now();
-        $to   = filled($data['to'] ?? null) ? Carbon::createFromFormat('Y-m-d', $data['to']) : $from->copy();
+        $to = filled($data['to'] ?? null) ? Carbon::createFromFormat('Y-m-d', $data['to']) : $from->copy();
 
         return [$from->startOfDay(), $to->endOfDay()];
     }

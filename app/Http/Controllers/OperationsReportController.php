@@ -16,21 +16,19 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 /** Invoices, tax report, purchase order report and the stock movement book (Manage Stock). */
 class OperationsReportController extends Controller
 {
-    public function __construct(private readonly OperationsReportService $reports)
-    {
-    }
+    public function __construct(private readonly OperationsReportService $reports) {}
 
     /** from / to, by default this month. */
     private function dates(Request $request, ?string $defaultFrom = null): array
     {
         $d = $request->validate([
             'from' => ['nullable', 'date_format:Y-m-d'],
-            'to'   => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
+            'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
         ]);
 
         return [
             'from' => $d['from'] ?? ($defaultFrom ?? now()->startOfMonth()->toDateString()),
-            'to'   => $d['to'] ?? now()->toDateString(),
+            'to' => $d['to'] ?? now()->toDateString(),
         ];
     }
 
@@ -57,14 +55,14 @@ class OperationsReportController extends Controller
     private function invoiceFilters(Request $request): array
     {
         $d = $request->validate([
-            'q'              => ['nullable', 'string', 'max:100'],
-            'status'         => ['nullable', Rule::in(array_keys(OperationsReportService::INVOICE_STATUSES))],
-            'payment_method' => ['nullable', Rule::in(array_keys(Sale::checkoutMethods()))],
+            'q' => ['nullable', 'string', 'max:100'],
+            'status' => ['nullable', Rule::in(array_keys(OperationsReportService::INVOICE_STATUSES))],
+            'payment_method' => ['nullable', Rule::in(array_keys(Sale::reportMethods()))],
         ]);
 
         return $this->dates($request) + [
-            'q'              => trim((string) ($d['q'] ?? '')),
-            'status'         => $d['status'] ?? null,
+            'q' => trim((string) ($d['q'] ?? '')),
+            'status' => $d['status'] ?? null,
             'payment_method' => $d['payment_method'] ?? null,
         ];
     }
@@ -74,13 +72,13 @@ class OperationsReportController extends Controller
         $f = $this->invoiceFilters($request);
 
         return view('pages.invoice-report', [
-            'filters'  => $f,
+            'filters' => $f,
             'invoices' => $this->reports->invoices($f),
-            'totals'   => $this->reports->invoiceTotals($f),
+            'totals' => $this->reports->invoiceTotals($f),
             'statuses' => OperationsReportService::INVOICE_STATUSES,
-            'methods'  => Sale::checkoutMethods(),
-            'shop'     => ShopSetting::current(),
-            'service'  => $this->reports,
+            'methods' => Sale::reportMethods(),
+            'shop' => ShopSetting::current(),
+            'service' => $this->reports,
         ]);
     }
 
@@ -94,7 +92,7 @@ class OperationsReportController extends Controller
             $this->n($s->returned_total), $this->n((float) $s->total - (float) $s->returned_total), $this->reports->invoiceState($s)[0],
         ]);
 
-        return $this->csv('invoices-' . $f['from'] . '-to-' . $f['to'] . '.csv',
+        return $this->csv('invoices-'.$f['from'].'-to-'.$f['to'].'.csv',
             ['Invoice', 'Date', 'Customer', 'Cashier', 'Payment', 'Total', 'Received', 'On credit', 'Returned', 'Net', 'Status'], $rows);
     }
 
@@ -109,15 +107,15 @@ class OperationsReportController extends Controller
 
     public function tax(Request $request)
     {
-        $f       = $this->taxFilters($request);
+        $f = $this->taxFilters($request);
         $periods = $this->reports->taxByPeriod($f);
 
         return view('pages.tax-reports', [
             'filters' => $f,
             'periods' => $periods,
-            'byRate'  => $this->reports->taxByRate($f),
-            'totals'  => $this->reports->taxTotals($periods, $f),
-            'shop'    => ShopSetting::current(),
+            'byRate' => $this->reports->taxByRate($f),
+            'totals' => $this->reports->taxTotals($periods, $f),
+            'shop' => ShopSetting::current(),
         ]);
     }
 
@@ -135,7 +133,7 @@ class OperationsReportController extends Controller
             ];
         });
 
-        return $this->csv('tax-' . $f['from'] . '-to-' . $f['to'] . '.csv',
+        return $this->csv('tax-'.$f['from'].'-to-'.$f['to'].'.csv',
             ['Invoice', 'Date', 'Customer', 'Tax', 'Mode', 'Taxable value', 'Tax', 'Bill total', 'Tax returned', 'Net tax'], $rows);
     }
 
@@ -145,29 +143,29 @@ class OperationsReportController extends Controller
     {
         $d = $request->validate([
             'supplier_id' => ['nullable', 'integer'],
-            'status'      => ['nullable', Rule::in(array_merge(array_keys(PurchaseOrder::STATUSES), ['late']))],
+            'status' => ['nullable', Rule::in(array_merge(array_keys(PurchaseOrder::STATUSES), ['late']))],
         ]);
 
         return $this->dates($request, now()->subDays(89)->toDateString()) + [
             'supplier_id' => isset($d['supplier_id']) ? (int) $d['supplier_id'] : null,
-            'status'      => $d['status'] ?? null,
+            'status' => $d['status'] ?? null,
         ];
     }
 
     public function purchaseOrders(Request $request)
     {
-        $f      = $this->orderFilters($request);
+        $f = $this->orderFilters($request);
         $orders = $this->reports->orders($f);
 
         return view('pages.purchase-order-report', [
-            'filters'    => $f,
-            'orders'     => $orders,
-            'totals'     => $this->reports->orderTotals($orders),
-            'pending'    => $this->reports->pendingItems($f),
+            'filters' => $f,
+            'orders' => $orders,
+            'totals' => $this->reports->orderTotals($orders),
+            'pending' => $this->reports->pendingItems($f),
             'bySupplier' => $this->reports->ordersBySupplier($orders),
-            'suppliers'  => Supplier::query()->orderBy('name')->get(['id', 'name']),
-            'statuses'   => PurchaseOrder::STATUSES,
-            'shop'       => ShopSetting::current(),
+            'suppliers' => Supplier::query()->orderBy('name')->get(['id', 'name']),
+            'statuses' => PurchaseOrder::STATUSES,
+            'shop' => ShopSetting::current(),
         ]);
     }
 
@@ -177,12 +175,12 @@ class OperationsReportController extends Controller
 
         $rows = $this->reports->orders($f)->sortBy(fn ($r) => $r->order->ordered_at)->map(fn ($r) => [
             $r->order->order_no, $r->order->ordered_at?->format('Y-m-d'), $r->order->supplier?->name,
-            $r->order->expected_on?->format('Y-m-d'), $r->order->statusLabel() . ($r->late ? ' (late)' : ''),
-            $r->lines, Product::trimNumber($r->ordered), Product::trimNumber($r->received), $r->percent . '%',
+            $r->order->expected_on?->format('Y-m-d'), $r->order->statusLabel().($r->late ? ' (late)' : ''),
+            $r->lines, Product::trimNumber($r->ordered), Product::trimNumber($r->received), $r->percent.'%',
             $this->n($r->value), $this->n($r->got), $this->n($r->pending),
         ]);
 
-        return $this->csv('purchase-orders-' . $f['from'] . '-to-' . $f['to'] . '.csv',
+        return $this->csv('purchase-orders-'.$f['from'].'-to-'.$f['to'].'.csv',
             ['Order', 'Date', 'Supplier', 'Expected', 'Status', 'Items', 'Ordered qty', 'Received qty', 'Received %', 'Order value', 'Received value', 'Still due'], $rows);
     }
 
@@ -192,20 +190,20 @@ class OperationsReportController extends Controller
     {
         $d = $request->validate([
             'product_id' => ['nullable', 'integer'],
-            'type'       => ['nullable', Rule::in(array_keys(StockMovement::TYPE_LABELS))],
-            'direction'  => ['nullable', Rule::in(['in', 'out'])],
+            'type' => ['nullable', Rule::in(array_keys(StockMovement::TYPE_LABELS))],
+            'direction' => ['nullable', Rule::in(['in', 'out'])],
         ]);
 
         return $this->dates($request, now()->subDays(29)->toDateString()) + [
             'product_id' => isset($d['product_id']) ? (int) $d['product_id'] : null,
-            'type'       => $d['type'] ?? null,
-            'direction'  => $d['direction'] ?? null,
+            'type' => $d['type'] ?? null,
+            'direction' => $d['direction'] ?? null,
         ];
     }
 
     public function stock(Request $request)
     {
-        $f       = $this->movementFilters($request);
+        $f = $this->movementFilters($request);
         $product = $f['product_id'] ? Product::query()->with('unit:id,short_name')->find($f['product_id']) : null;
 
         if ($f['product_id'] && ! $product) {
@@ -213,13 +211,13 @@ class OperationsReportController extends Controller
         }
 
         return view('pages.manage-stocks', [
-            'filters'   => $f,
-            'product'   => $product,
-            'balances'  => $product ? $this->reports->productBalances($product->id, $f, (float) $product->quantity) : null,
+            'filters' => $f,
+            'product' => $product,
+            'balances' => $product ? $this->reports->productBalances($product->id, $f, (float) $product->quantity) : null,
             'movements' => $this->reports->movements($f),
-            'totals'    => $this->reports->movementTotals($f),
-            'types'     => StockMovement::TYPE_LABELS,
-            'products'  => Product::query()->orderBy('name')->get(['id', 'name', 'sku']),
+            'totals' => $this->reports->movementTotals($f),
+            'types' => StockMovement::TYPE_LABELS,
+            'products' => Product::query()->orderBy('name')->get(['id', 'name', 'sku']),
             'canAdjust' => $request->user()->can('inventory.adjust'),
         ]);
     }
@@ -236,7 +234,7 @@ class OperationsReportController extends Controller
             $m->user?->name, $m->note,
         ]);
 
-        return $this->csv('stock-movements-' . $f['from'] . '-to-' . $f['to'] . '.csv',
+        return $this->csv('stock-movements-'.$f['from'].'-to-'.$f['to'].'.csv',
             ['Date', 'Product', 'SKU', 'Type', 'In', 'Out', 'By', 'Note'], $rows);
     }
 }

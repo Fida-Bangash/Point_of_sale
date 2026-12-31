@@ -26,9 +26,9 @@ class Exchange extends Model
     {
         return [
             'original_sale_id' => [Sale::class, 'original_sale_uuid'],
-            'sale_return_id'   => [SaleReturn::class, 'sale_return_uuid'],
-            'new_sale_id'      => [Sale::class, 'new_sale_uuid'],
-            'user_id'          => [User::class, 'user_uuid'],
+            'sale_return_id' => [SaleReturn::class, 'sale_return_uuid'],
+            'new_sale_id' => [Sale::class, 'new_sale_uuid'],
+            'user_id' => [User::class, 'user_uuid'],
         ];
     }
 
@@ -36,13 +36,13 @@ class Exchange extends Model
     {
         return [
             'returned_value' => 'decimal:2',
-            'new_value'      => 'decimal:2',
+            'new_value' => 'decimal:2',
             'credit_applied' => 'decimal:2',
-            'cash_in'        => 'decimal:2',
-            'cash_out'       => 'decimal:2',
-            'ledger_in'      => 'decimal:2',
-            'ledger_out'     => 'decimal:2',
-            'exchanged_at'   => 'datetime',
+            'cash_in' => 'decimal:2',
+            'cash_out' => 'decimal:2',
+            'ledger_in' => 'decimal:2',
+            'ledger_out' => 'decimal:2',
+            'exchanged_at' => 'datetime',
         ];
     }
 
@@ -97,6 +97,6 @@ class Exchange extends Model
 
     public function paymentLabel(): string
     {
-        return Sale::PAYMENT_METHODS[$this->payment_method] ?? ucfirst((string) $this->payment_method);
+        return Sale::methodName($this->payment_method);
     }
 }

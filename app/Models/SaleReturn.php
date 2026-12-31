@@ -34,9 +34,9 @@ class SaleReturn extends Model
     {
         return [
             'refund_total' => 'decimal:2',
-            'ledger_amount'   => 'decimal:2',
+            'ledger_amount' => 'decimal:2',
             'exchange_amount' => 'decimal:2',
-            'returned_at'  => 'datetime',
+            'returned_at' => 'datetime',
         ];
     }
 
@@ -89,9 +89,9 @@ class SaleReturn extends Model
             return 'Customer account';
         }
 
-        $label = Sale::PAYMENT_METHODS[$this->refund_method] ?? ucfirst((string) $this->refund_method);
+        $label = Sale::methodName($this->refund_method);
 
         // A cash refund of a credit sale: the unpaid part cannot be paid out, it clears the account instead
-        return $this->hasLedgerPart() ? $label . ' + Customer account' : $label;
+        return $this->hasLedgerPart() ? $label.' + Customer account' : $label;
     }
 }

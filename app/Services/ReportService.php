@@ -158,13 +158,11 @@ class ReportService
 
     public function salesByMethod(array $f): Collection
     {
-        $labels = Sale::checkoutMethods();
-
         return $this->sales($f)->toBase()
             ->selectRaw('payment_method, COUNT(*) AS n, SUM(total) AS total')
             ->groupBy('payment_method')->orderByDesc('total')->get()
             ->map(fn ($r) => (object) [
-                'method' => $r->payment_method, 'label' => $labels[$r->payment_method] ?? ucfirst((string) $r->payment_method),
+                'method' => $r->payment_method, 'label' => Sale::methodName($r->payment_method),
                 'count' => (int) $r->n, 'total' => $this->m($r->total),
             ]);
     }

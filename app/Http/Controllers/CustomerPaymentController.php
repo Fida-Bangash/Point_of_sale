@@ -21,16 +21,16 @@ class CustomerPaymentController extends Controller
     public function store(Request $request, Customer $customer, LedgerService $ledger)
     {
         $data = $request->validate([
-            'amount'          => ['required', 'numeric', 'gt:0', 'max:9999999999.99'],
-            'payment_method'  => ['required', Rule::in(array_keys(CustomerLedger::PAYMENT_METHODS))],
-            'payment_date'    => ['nullable', 'date', 'before_or_equal:today'],
-            'note'            => ['nullable', 'string', 'max:500'],
+            'amount' => ['required', 'numeric', 'gt:0', 'max:9999999999.99'],
+            'payment_method' => ['required', Rule::in(array_keys(CustomerLedger::paymentMethods()))],
+            'payment_date' => ['nullable', 'date', 'before_or_equal:today'],
+            'note' => ['nullable', 'string', 'max:500'],
             'confirm_advance' => ['nullable', 'boolean'],
         ], [
             'payment_date.before_or_equal' => 'The payment date cannot be in the future.',
         ]);
 
-        $amount  = round((float) $data['amount'], 2);
+        $amount = round((float) $data['amount'], 2);
         $balance = $customer->currentBalance();
 
         // Paying more than the customer owes is allowed (the extra stays as an advance),
@@ -74,11 +74,11 @@ class CustomerPaymentController extends Controller
         $entry->load('user:id,name');
 
         return view('pages.payment-receipt', [
-            'customer'    => $customer,
-            'entry'       => $entry,
+            'customer' => $customer,
+            'entry' => $entry,
             'cancelledBy' => $entry->reversedBy()->with('user:id,name')->first(),
-            'shop'        => ShopSetting::current(),
-            'size'        => $request->query('size') === 'a4' ? 'a4' : '80mm',
+            'shop' => ShopSetting::current(),
+            'size' => $request->query('size') === 'a4' ? 'a4' : '80mm',
         ]);
     }
 
@@ -94,7 +94,7 @@ class CustomerPaymentController extends Controller
         // reverse() refuses a second cancellation of the same payment
         $ledger->reverse(
             $entry,
-            'Cancelled ' . ($entry->receipt_no ?? 'payment') . ': ' . trim($data['reason']),
+            'Cancelled '.($entry->receipt_no ?? 'payment').': '.trim($data['reason']),
             $request->user()->id,
         );
 

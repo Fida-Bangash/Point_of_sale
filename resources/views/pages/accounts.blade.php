@@ -170,12 +170,16 @@
                     </details>
                 @endforeach
 
+                @if ($counterPc)
+                <p class="text-muted mb-0">A new bank or wallet is added on the office PC. This counter PC receives it through sync.</p>
+                @else
                 <details class="border rounded p-3 border-primary">
                     <summary class="fw-semibold text-primary">+ Add an account</summary>
                     <div class="mt-3">
                         @include('partials.account-form', ['account' => null, 'types' => $types, 'methods' => $methods])
                     </div>
                 </details>
+                @endif
             </div>
         </div>
         @endcan

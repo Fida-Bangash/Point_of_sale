@@ -148,7 +148,7 @@ class ActivityLogger
         foreach ($keep as $field) {
             $value = $m->getAttribute($field);
             if ($value !== null && $value !== '' && array_key_exists($field, $m->getAttributes())) {
-                $out[$field] = [null, self::short($value)];
+                $out[$field] = [null, self::short($field === 'payment_method' ? (MoneyAccount::methodNames()[$value] ?? $value) : $value)];
             }
         }
 

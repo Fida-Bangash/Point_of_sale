@@ -16,7 +16,7 @@
 @php
 	$symbol = $shop->currency_symbol ?: 'Rs';
 	$m = fn ($c) => $symbol . ' ' . \App\Support\Cents::format($c);
-	$methods = \App\Models\CustomerLedger::PAYMENT_METHODS;
+	$methodName = fn ($k) => \App\Models\CustomerLedger::methodName($k);
 	$isToday = $from->isSameDay(now()) && $to->isSameDay(now());
 @endphp
 <div class="page-wrapper"><div class="content">
@@ -50,7 +50,7 @@
 	@if($by_method)
 	<div class="row g-3 mb-3">
 		@foreach($by_method as $method => $cents)
-		<div class="col-md-3 col-6"><div class="stat-card"><h4>{{ $m($cents) }}</h4><p>{{ $methods[$method] ?? ucfirst($method) }}</p></div></div>
+		<div class="col-md-3 col-6"><div class="stat-card"><h4>{{ $m($cents) }}</h4><p>{{ $methodName($method) }}</p></div></div>
 		@endforeach
 	</div>
 	@endif
@@ -65,7 +65,7 @@
 					<td>{{ $e->entry_date->format('d M Y, h:i A') }}</td>
 					<td>{{ $l['receipt'] ?: '-' }} @if($l['kind'] === 'cancelled')<span class="badge badge-linedanger">Cancelled</span>@endif</td>
 					<td>@if($e->customer)<a href="{{ route('customers.statement', $e->customer) }}">{{ $e->customer->name }}</a>@endif</td>
-					<td>{{ $methods[$l['method']] ?? ucfirst($l['method']) }}</td>
+					<td>{{ $methodName($l['method']) }}</td>
 					<td class="text-end {{ $l['cents'] < 0 ? 'bal-owes' : '' }}">{{ $m($l['cents']) }}</td>
 					<td>{{ $e->user?->name ?? '-' }}</td>
 				</tr>

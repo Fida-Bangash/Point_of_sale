@@ -21,11 +21,11 @@ class Sale extends Model
     use Syncable, TracksOrigin;
 
     public const PAYMENT_METHODS = [
-        'cash'      => 'Cash',
-        'card'      => 'Card',
+        'cash' => 'Cash',
+        'card' => 'Card',
         'easypaisa' => 'Easypaisa',
-        'jazzcash'  => 'JazzCash',
-        'bank'      => 'Bank Transfer',
+        'jazzcash' => 'JazzCash',
+        'bank' => 'Bank Transfer',
     ];
 
     /**
@@ -34,9 +34,11 @@ class Sale extends Model
      */
     public const CREDIT_METHOD = 'credit';
 
-    public const STATUS_COMPLETED          = 'completed';
+    public const STATUS_COMPLETED = 'completed';
+
     public const STATUS_PARTIALLY_RETURNED = 'partially_returned';
-    public const STATUS_RETURNED           = 'returned';
+
+    public const STATUS_RETURNED = 'returned';
 
     public const SYNC_COLUMNS = [
         'invoice_no', 'customer_name', 'subtotal', 'discount', 'total', 'paid',
@@ -56,21 +58,21 @@ class Sale extends Model
     protected function casts(): array
     {
         return [
-            'subtotal'      => 'decimal:2',
-            'discount'      => 'decimal:2',
-            'tax_rate'      => 'decimal:2',
-            'tax_amount'    => 'decimal:2',
-            'total'         => 'decimal:2',
-            'paid'          => 'decimal:2',
+            'subtotal' => 'decimal:2',
+            'discount' => 'decimal:2',
+            'tax_rate' => 'decimal:2',
+            'tax_amount' => 'decimal:2',
+            'total' => 'decimal:2',
+            'paid' => 'decimal:2',
             'change_amount' => 'decimal:2',
-            'credit_amount'    => 'decimal:2',
+            'credit_amount' => 'decimal:2',
             'previous_balance' => 'decimal:2',
             'exchange_credit' => 'decimal:2',
-            'sold_at'       => 'datetime',
+            'sold_at' => 'datetime',
         ];
     }
 
-      /**
+    /**
      * A server row pushed by an older POS (before exchanges existed) can carry NULL here.
      * The local column is NOT NULL, so restoring such a row must store 0 instead.
      */
@@ -90,21 +92,38 @@ class Sale extends Model
         return Attribute::make(set: fn ($value) => $value ?? 0);
     }
 
+    /** The ways money can be taken or given back now: the fixed ones plus the shop's own banks and wallets. */
+    public static function paymentMethods(): array
+    {
+        return MoneyAccount::withAccounts(self::PAYMENT_METHODS);
+    }
+
     /** Every method that can be chosen at the checkout (the normal ones plus "credit"). */
     public static function checkoutMethods(): array
     {
-        return self::PAYMENT_METHODS + [self::CREDIT_METHOD => 'Credit'];
+        return self::paymentMethods() + [self::CREDIT_METHOD => 'Credit'];
+    }
+
+    /** For reports: also the banks and wallets that are switched off now. */
+    public static function reportMethods(): array
+    {
+        return MoneyAccount::withAccounts(self::PAYMENT_METHODS, alsoOff: true) + [self::CREDIT_METHOD => 'Credit'];
+    }
+
+    public static function methodName(?string $method): string
+    {
+        return MoneyAccount::nameOf($method, self::PAYMENT_METHODS + [self::CREDIT_METHOD => 'Credit']);
     }
 
     /** "GST 18%" */
     public function taxLabel(): string
     {
-        return trim(($this->tax_name ?: 'Tax') . ' ' . rtrim(rtrim(number_format((float) $this->tax_rate, 2, '.', ''), '0'), '.') . '%');
+        return trim(($this->tax_name ?: 'Tax').' '.rtrim(rtrim(number_format((float) $this->tax_rate, 2, '.', ''), '0'), '.').'%');
     }
 
     public function customer(): BelongsTo
     {
-    return $this->belongsTo(Customer::class);
+        return $this->belongsTo(Customer::class);
     }
 
     public function user(): BelongsTo
@@ -116,6 +135,7 @@ class Sale extends Model
     {
         return $this->hasMany(SaleItem::class);
     }
+
     public function returns(): HasMany
     {
         return $this->hasMany(SaleReturn::class);
@@ -136,9 +156,9 @@ class Sale extends Model
     public function statusLabel(): string
     {
         return match ($this->status) {
-            self::STATUS_RETURNED           => 'Returned',
+            self::STATUS_RETURNED => 'Returned',
             self::STATUS_PARTIALLY_RETURNED => 'Partly returned',
-            default                         => 'Completed',
+            default => 'Completed',
         };
     }
 
@@ -146,9 +166,9 @@ class Sale extends Model
     public function statusBadgeClass(): string
     {
         return match ($this->status) {
-            self::STATUS_RETURNED           => 'bg-danger',
+            self::STATUS_RETURNED => 'bg-danger',
             self::STATUS_PARTIALLY_RETURNED => 'bg-warning',
-            default                         => 'bg-success',
+            default => 'bg-success',
         };
     }
 
@@ -174,18 +194,14 @@ class Sale extends Model
     /** Name of the method used for the money that was actually received ("Cash", "Easypaisa", ...). */
     public function methodLabel(): string
     {
-        if ($this->payment_method === self::CREDIT_METHOD) {
-            return 'Credit';
-        }
-
-        return self::PAYMENT_METHODS[$this->payment_method] ?? ucfirst((string) $this->payment_method);
+        return self::methodName($this->payment_method);
     }
 
     /** Label for lists: a part-paid sale reads "Cash + Credit". */
     public function paymentLabel(): string
     {
         if ($this->hasCredit() && $this->payment_method !== self::CREDIT_METHOD) {
-            return $this->methodLabel() . ' + Credit';
+            return $this->methodLabel().' + Credit';
         }
 
         return $this->methodLabel();

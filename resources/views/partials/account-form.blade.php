@@ -34,7 +34,12 @@
     </div>
 
     <div class="mt-2">
-        <label class="form-label mb-1">Payments received here</label>
+        @if (! $isEdit || ($account->ownMethod() && $account->type !== 'cash'))
+            <div class="alert alert-info small py-2 mb-2">
+                {{ $isEdit ? $account->name : 'A new bank or wallet' }} can be chosen by its own name when a payment is taken. Nothing needs to be ticked for that.
+            </div>
+        @endif
+        <label class="form-label mb-1">Also count these payments here <span class="text-muted fw-normal">(optional)</span></label>
         <div class="d-flex flex-wrap gap-3">
             @php($selected = old('methods', $isEdit ? $account->methodList() : []))
             @foreach ($methods as $key => $label)
@@ -45,7 +50,7 @@
                 </div>
             @endforeach
         </div>
-        <div class="form-text">Sales and customer payments taken with a ticked method are counted in this account automatically.</div>
+        <div class="form-text">Sales and customer payments taken with a ticked method are counted in this account automatically. A method belongs to one account only.@if ($isEdit) Removing a tick also takes the earlier payments of that method out of this balance.@endif</div>
     </div>
 
     <button class="btn btn-primary mt-3">{{ $isEdit ? 'Save changes' : 'Add account' }}</button>

@@ -8,8 +8,8 @@ use App\Models\CashSession;
 use App\Models\CustomerLedger;
 use App\Models\MoneyAccount;
 use App\Models\Sale;
-use App\Models\User;
 use App\Models\SaleReturn;
+use App\Models\User;
 use App\Support\Cents;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
@@ -49,7 +49,7 @@ class CashSummaryService
     public function forSession(CashSession $session, ?CarbonInterface $until = null): array
     {
         $from = $session->opened_at;
-        $to   = $until ?? $session->closed_at ?? now();
+        $to = $until ?? $session->closed_at ?? now();
 
         $opening = Cents::from($session->opening_cash);
 
@@ -102,20 +102,20 @@ class CashSummaryService
 
         // Transfers, expenses and corrections made on the cash account (Accounts page) move real cash too.
         [$accountIn, $accountOut] = $this->cashAccountEntries($from, $to);
-        $in  += $accountIn;
+        $in += $accountIn;
         $out += $accountOut;
 
         $expected = $opening + $cashSales + $payments + $in - $refunds - $reversed - $out;
 
         return [
-            'opening'           => $this->toMoney($opening),
-            'cash_sales'        => $this->toMoney($cashSales),
+            'opening' => $this->toMoney($opening),
+            'cash_sales' => $this->toMoney($cashSales),
             'customer_payments' => $this->toMoney($payments),
             'payments_reversed' => $this->toMoney($reversed),
-            'cash_refunds'      => $this->toMoney($refunds),
-            'cash_in'           => $this->toMoney($in),
-            'cash_out'          => $this->toMoney($out),
-            'expected'          => $this->toMoney($expected),
+            'cash_refunds' => $this->toMoney($refunds),
+            'cash_in' => $this->toMoney($in),
+            'cash_out' => $this->toMoney($out),
+            'expected' => $this->toMoney($expected),
         ];
     }
 
@@ -133,9 +133,9 @@ class CashSummaryService
     public function paymentBreakdown(CashSession $session, ?CarbonInterface $until = null): array
     {
         $from = $session->opened_at;
-        $to   = $until ?? $session->closed_at ?? now();
+        $to = $until ?? $session->closed_at ?? now();
 
-        $sales      = [];
+        $sales = [];
         $creditCents = 0;
 
         $rows = Sale::query()->local()
@@ -152,8 +152,8 @@ class CashSummaryService
             }
 
             $sales[$row->payment_method] = [
-                'label'    => Sale::PAYMENT_METHODS[$row->payment_method] ?? ucfirst((string) $row->payment_method),
-                'bills'    => (int) $row->bills,
+                'label' => Sale::methodName($row->payment_method),
+                'bills' => (int) $row->bills,
                 'received' => $this->toMoney(Cents::from($row->received)),
             ];
         }
@@ -172,15 +172,15 @@ class CashSummaryService
             $key = $row->payment_method ?? 'other';
 
             $payments[$key] = [
-                'label'    => CustomerLedger::PAYMENT_METHODS[$key] ?? 'Other',
+                'label' => CustomerLedger::methodName($key),
                 'received' => $this->toMoney(Cents::from($row->received)),
             ];
         }
 
         return [
-            'sales'             => $sales,
+            'sales' => $sales,
             'customer_payments' => $payments,
-            'credit_given'      => $this->toMoney($creditCents),
+            'credit_given' => $this->toMoney($creditCents),
         ];
     }
 
@@ -195,7 +195,7 @@ class CashSummaryService
     public function byUser(CashSession $session, ?CarbonInterface $until = null): array
     {
         $from = $session->opened_at;
-        $to   = $until ?? $session->closed_at ?? now();
+        $to = $until ?? $session->closed_at ?? now();
 
         /** @var array<int, array<string, int>> $rows userId (0 = unknown) => cents per bucket */
         $rows = [];
@@ -275,15 +275,15 @@ class CashSummaryService
                  - $b['cash_refunds'] - $b['payments_reversed'] - $b['cash_out'];
 
             $out[] = [
-                'user_id'           => $userId,
-                'name'              => $userId === 0 ? 'Unknown' : ($names[$userId] ?? 'Deleted user'),
-                'cash_sales'        => $this->toMoney($b['cash_sales']),
+                'user_id' => $userId,
+                'name' => $userId === 0 ? 'Unknown' : ($names[$userId] ?? 'Deleted user'),
+                'cash_sales' => $this->toMoney($b['cash_sales']),
                 'customer_payments' => $this->toMoney($b['customer_payments']),
-                'cash_in'           => $this->toMoney($b['cash_in']),
-                'cash_refunds'      => $this->toMoney($b['cash_refunds']),
+                'cash_in' => $this->toMoney($b['cash_in']),
+                'cash_refunds' => $this->toMoney($b['cash_refunds']),
                 'payments_reversed' => $this->toMoney($b['payments_reversed']),
-                'cash_out'          => $this->toMoney($b['cash_out']),
-                'net'               => $this->toMoney($net),
+                'cash_out' => $this->toMoney($b['cash_out']),
+                'net' => $this->toMoney($net),
             ];
         }
 

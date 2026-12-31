@@ -22,8 +22,8 @@ class CustomerController extends Controller
             ->get();
 
         return view('pages.customers', [
-            'customers'   => $customers,
-            'shop'        => ShopSetting::current(),
+            'customers' => $customers,
+            'shop' => ShopSetting::current(),
             'canSetLimit' => $this->canSetLimit($request),
             'canSetDiscount' => $request->user()->can('discounts.manage'),
         ]);
@@ -36,7 +36,7 @@ class CustomerController extends Controller
         $data = $request->validate($this->rules(), $this->messages());
 
         $opening = (float) ($data['opening_balance'] ?? 0);
-        $data    = $this->customerData($data, $request);
+        $data = $this->customerData($data, $request);
 
         DB::transaction(function () use ($data, $opening, $ledger, $request) {
             $customer = Customer::create($data);
@@ -78,17 +78,16 @@ class CustomerController extends Controller
 
         return view('pages.customer-ledger', [
             'customer' => $customer,
-            'rows'     => $rows->reverse()->values(),
-            'balance'  => $running,
-            'shop'     => ShopSetting::current(),
+            'rows' => $rows->reverse()->values(),
+            'balance' => $running,
+            'shop' => ShopSetting::current(),
             // Step 4: payment form, and which entries were already cancelled
-            'paymentMethods' => CustomerLedger::PAYMENT_METHODS,
-            'reversedIds'    => $customer->ledger()->whereNotNull('reversal_of_id')->pluck('reversal_of_id')->all(),
-            'canCancel'      => $request->user()->can('customers.payment.cancel'),
-            'canAdjust'      => $request->user()->can('customers.adjust'),
+            'paymentMethods' => CustomerLedger::paymentMethods(),
+            'reversedIds' => $customer->ledger()->whereNotNull('reversal_of_id')->pluck('reversal_of_id')->all(),
+            'canCancel' => $request->user()->can('customers.payment.cancel'),
+            'canAdjust' => $request->user()->can('customers.adjust'),
         ]);
     }
-
 
     /**
      * Redirect to WhatsApp with the customer's pending balance reminder.
@@ -117,15 +116,14 @@ class CustomerController extends Controller
         );
 
         return redirect()->away(
-            'https://wa.me/' . $number . '?text=' . rawurlencode($text)
+            'https://wa.me/'.$number.'?text='.rawurlencode($text)
         );
     }
-
 
     private function prepare(Request $request): void
     {
         $request->merge([
-            'name'  => trim((string) $request->name),
+            'name' => trim((string) $request->name),
             'phone' => Customer::normalizePhone((string) $request->phone),
         ]);
     }
@@ -133,17 +131,17 @@ class CustomerController extends Controller
     private function rules(?Customer $customer = null): array
     {
         $rules = [
-            'name'         => ['required', 'string', 'max:255'],
-            'phone'        => [
-                'required', 'regex:' . Customer::PHONE_REGEX,
+            'name' => ['required', 'string', 'max:255'],
+            'phone' => [
+                'required', 'regex:'.Customer::PHONE_REGEX,
                 Rule::unique('customers', 'phone')->ignore($customer?->id),
             ],
-            'address'      => ['nullable', 'string', 'max:500'],
-            'city'         => ['nullable', 'string', 'max:100'],
+            'address' => ['nullable', 'string', 'max:500'],
+            'city' => ['nullable', 'string', 'max:100'],
             'credit_limit' => ['nullable', 'numeric', 'min:0', 'max:9999999999.99'],
             'discount_percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
-            'is_active'    => ['required', 'boolean'],
-            'notes'        => ['nullable', 'string', 'max:500'],
+            'is_active' => ['required', 'boolean'],
+            'notes' => ['nullable', 'string', 'max:500'],
         ];
 
         if ($customer === null) {
@@ -156,7 +154,7 @@ class CustomerController extends Controller
     private function messages(): array
     {
         return [
-            'phone.regex'  => 'Phone number must be 11 digits and start with 03 (e.g. 03001234567).',
+            'phone.regex' => 'Phone number must be 11 digits and start with 03 (e.g. 03001234567).',
             'phone.unique' => 'A customer with this phone number already exists.',
         ];
     }

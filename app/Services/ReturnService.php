@@ -2,14 +2,14 @@
 
 namespace App\Services;
 
-use App\Support\DeviceIdentity;
-use App\Models\Product;
 use App\Models\CashSession;
-use App\Models\StockMovement;
+use App\Models\Product;
 use App\Models\Sale;
 use App\Models\SaleItem;
 use App\Models\SaleReturn;
 use App\Models\SaleReturnItem;
+use App\Models\StockMovement;
+use App\Support\DeviceIdentity;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -19,9 +19,7 @@ class ReturnService
     /** Refund method: take the money off the customer's account instead of paying it out. */
     public const REFUND_LEDGER = 'ledger';
 
-    public function __construct(private readonly LedgerService $ledger)
-    {
-    }
+    public function __construct(private readonly LedgerService $ledger) {}
 
     /**
      * Return (part of) a sale: record the return, put the goods back on the
@@ -51,7 +49,7 @@ class ReturnService
 
             $this->assertReturnable($sale);
 
-            $states    = $this->lineStates($sale);
+            $states = $this->lineStates($sale);
             $requested = $this->normalise($data['items'] ?? []);
 
             if ($requested->isEmpty()) {
@@ -87,14 +85,14 @@ class ReturnService
                 }
 
                 $rows[] = [
-                    'state'  => $state,
-                    'qty'    => $req['qty'],
+                    'state' => $state,
+                    'qty' => $req['qty'],
                     'refund' => $this->refundFor($state, $req['qty']),
                     'restock' => $req['restock'],
                 ];
             }
 
-            $total  = $this->clampToSale($sale, $rows);
+            $total = $this->clampToSale($sale, $rows);
             $method = $this->resolveMethod($sale, $data['refund_method'] ?? null);
 
             // Money handed back over the counter must belong to an open day (account credits need none).
@@ -108,16 +106,16 @@ class ReturnService
                 : $this->splitRefund($sale, $total, $method);
 
             $return = SaleReturn::create([
-                'return_no'       => $this->nextReturnNo(),
-                'sale_id'         => $sale->id,
-                'user_id'         => $userId,
-                'refund_total'    => $total,
-                'ledger_amount'   => $split['ledger'],
+                'return_no' => $this->nextReturnNo(),
+                'sale_id' => $sale->id,
+                'user_id' => $userId,
+                'refund_total' => $total,
+                'ledger_amount' => $split['ledger'],
                 'exchange_amount' => 0,
-                'refund_method'   => $method,
-                'reason'        => $data['reason'] ?? null,
-                'note'          => $data['note'] ?? null,
-                'returned_at'   => now(),
+                'refund_method' => $method,
+                'reason' => $data['reason'] ?? null,
+                'note' => $data['note'] ?? null,
+                'returned_at' => now(),
             ]);
 
             $products = Product::query()
@@ -128,20 +126,20 @@ class ReturnService
 
             foreach ($rows as $row) {
                 /** @var SaleItem $item */
-                $item    = $row['state']['item'];
+                $item = $row['state']['item'];
                 $product = $item->product_id ? $products->get($item->product_id) : null;
                 $restock = $row['restock'] && $product !== null;
 
                 $return->items()->create([
-                    'sale_item_id'   => $item->id,
-                    'product_id'     => $product?->id,
-                    'product_name'   => $item->product_name,
-                    'barcode'        => $item->barcode,
-                    'quantity'       => $row['qty'],
-                    'unit_price'     => $item->unit_price,
+                    'sale_item_id' => $item->id,
+                    'product_id' => $product?->id,
+                    'product_name' => $item->product_name,
+                    'barcode' => $item->barcode,
+                    'quantity' => $row['qty'],
+                    'unit_price' => $item->unit_price,
                     'purchase_price' => $item->purchase_price,
-                    'refund_amount'  => $row['refund'],
-                    'restocked'      => $restock,
+                    'refund_amount' => $row['refund'],
+                    'restocked' => $restock,
                 ]);
 
                 if ($restock) {
@@ -182,7 +180,7 @@ class ReturnService
         // A line first loses its own offer (sale_items.discount). What is left of the bill discount
         // (customer / extra discount) and any tax added on top is then shared out by value.
         // (1.0 = no discount and no added tax)
-        $base  = round((float) $sale->subtotal - (float) $items->sum(fn (SaleItem $i) => (float) $i->discount), 2);
+        $base = round((float) $sale->subtotal - (float) $items->sum(fn (SaleItem $i) => (float) $i->discount), 2);
         $ratio = $base > 0 ? (float) $sale->total / $base : 1.0;
 
         return $items->mapWithKeys(function (SaleItem $item) use ($returned, $ratio) {
@@ -191,12 +189,12 @@ class ReturnService
             $back = round((float) ($done?->qty ?? 0), 3);
 
             return [$item->id => [
-                'item'      => $item,
-                'sold'      => $sold,
-                'returned'  => $back,
+                'item' => $item,
+                'sold' => $sold,
+                'returned' => $back,
                 'available' => max(0.0, round($sold - $back, 3)),
-                'net_line'  => round(((float) $item->line_total - (float) $item->discount) * $ratio, 2),
-                'refunded'  => round((float) ($done?->amount ?? 0), 2),
+                'net_line' => round(((float) $item->line_total - (float) $item->discount) * $ratio, 2),
+                'refunded' => round((float) ($done?->amount ?? 0), 2),
             ]];
         });
     }
@@ -227,7 +225,7 @@ class ReturnService
     public function splitRefund(Sale $sale, float $total, string $method, float $applied = 0.0, ?int $exceptReturnId = null): array
     {
         $applied = round(min(max($applied, 0.0), $total), 2);
-        $rest    = round($total - $applied, 2);
+        $rest = round($total - $applied, 2);
 
         if ($rest <= 0) {
             return ['ledger' => 0.0, 'cash' => 0.0, 'exchange' => $applied];
@@ -240,7 +238,7 @@ class ReturnService
 
             $paidInCash = max(0.0, round((float) $sale->total - (float) $sale->credit_amount, 2));
             $alreadyOut = round((float) $prior()->sum('refund_total') - (float) $prior()->sum('ledger_amount'), 2);
-            $ceiling    = max(0.0, round($paidInCash - $alreadyOut - $applied, 2));
+            $ceiling = max(0.0, round($paidInCash - $alreadyOut - $applied, 2));
 
             $ledger = round(max($rest - $ceiling, 0.0), 2);
         }
@@ -268,7 +266,7 @@ class ReturnService
             $applied, $return->id,
         );
 
-        $return->ledger_amount   = $split['ledger'];
+        $return->ledger_amount = $split['ledger'];
         $return->exchange_amount = round((float) $return->refund_total - $split['ledger'], 2);
         $return->save();
 
@@ -305,7 +303,7 @@ class ReturnService
             return $method;
         }
 
-        if (! array_key_exists($method, Sale::PAYMENT_METHODS)) {
+        if (! array_key_exists($method, Sale::paymentMethods())) {
             return $sale->customer_id !== null ? self::REFUND_LEDGER : 'cash';
         }
 
@@ -339,7 +337,7 @@ class ReturnService
         return collect($items)
             ->groupBy(fn ($row) => (int) ($row['sale_item_id'] ?? 0))
             ->map(fn ($group) => [
-                'qty'     => round((float) $group->sum(fn ($r) => (float) ($r['quantity'] ?? 0)), 3),
+                'qty' => round((float) $group->sum(fn ($r) => (float) ($r['quantity'] ?? 0)), 3),
                 'restock' => filter_var($group->last()['restock'] ?? true, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ?? true,
             ])
             ->filter(fn ($row) => $row['qty'] > 0);
@@ -370,15 +368,15 @@ class ReturnService
     private function clampToSale(Sale $sale, array &$rows): float
     {
         $refundedBefore = round((float) $sale->returns()->sum('refund_total'), 2);
-        $ceiling        = max(0.0, round((float) $sale->total - $refundedBefore, 2));
-        $total          = round(array_sum(array_column($rows, 'refund')), 2);
-        $excess         = round($total - $ceiling, 2);
+        $ceiling = max(0.0, round((float) $sale->total - $refundedBefore, 2));
+        $total = round(array_sum(array_column($rows, 'refund')), 2);
+        $excess = round($total - $ceiling, 2);
 
         if ($excess > 0 && $rows) {
-            $last                    = array_key_last($rows);
-            $cut                     = min($excess, $rows[$last]['refund']);
-            $rows[$last]['refund']   = round($rows[$last]['refund'] - $cut, 2);
-            $total                   = round(array_sum(array_column($rows, 'refund')), 2);
+            $last = array_key_last($rows);
+            $cut = min($excess, $rows[$last]['refund']);
+            $rows[$last]['refund'] = round($rows[$last]['refund'] - $cut, 2);
+            $total = round(array_sum(array_column($rows, 'refund')), 2);
         }
 
         return $total;
@@ -394,14 +392,14 @@ class ReturnService
     /** RET-20261121-0001 (the counter restarts every day) */
     private function nextReturnNo(): string
     {
-        $prefix = 'RET-' . DeviceIdentity::tag() . now()->format('Ymd') . '-';
+        $prefix = 'RET-'.DeviceIdentity::tag().now()->format('Ymd').'-';
 
-        $last = SaleReturn::where('return_no', 'like', $prefix . '%')
+        $last = SaleReturn::where('return_no', 'like', $prefix.'%')
             ->orderByDesc('return_no')
             ->value('return_no');
 
         $next = $last ? ((int) substr($last, strlen($prefix))) + 1 : 1;
 
-        return $prefix . str_pad((string) $next, 4, '0', STR_PAD_LEFT);
+        return $prefix.str_pad((string) $next, 4, '0', STR_PAD_LEFT);
     }
 }

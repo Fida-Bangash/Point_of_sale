@@ -124,7 +124,7 @@
 				</tbody>
 			</table></div>
 			<div class="mt-2">{{ $cheques->links() }}</div>
-			<small class="text-muted">A customer's cheque that clears goes to their account as a bank payment (into the account that takes bank payments).</small>
+			<small class="text-muted">A customer's cheque that clears goes to their account as a bank payment (into the bank chosen for the cheque; if that one is switched off, into the account that takes bank payments).</small>
 		</div></div>
 	</div>
 </div>

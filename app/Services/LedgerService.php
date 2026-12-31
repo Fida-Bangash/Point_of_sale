@@ -2,10 +2,10 @@
 
 namespace App\Services;
 
-use App\Support\DeviceIdentity;
 use App\Models\CashSession;
 use App\Models\Customer;
 use App\Models\CustomerLedger;
+use App\Support\DeviceIdentity;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -87,7 +87,7 @@ class LedgerService
     ): CustomerLedger {
         $amount = $this->positive($amount);
 
-        if ($method !== null && ! array_key_exists($method, CustomerLedger::PAYMENT_METHODS)) {
+        if ($method !== null && ! array_key_exists($method, CustomerLedger::paymentMethods())) {
             throw ValidationException::withMessages(['payment_method' => 'Choose a valid payment method.']);
         }
 
@@ -104,8 +104,8 @@ class LedgerService
                 $customer, CustomerLedger::TYPE_PAYMENT, -$amount, $note,
                 userId: $userId, date: $date,
                 extra: [
-                    'payment_method'   => $method,
-                    'receipt_no'       => $this->nextReceiptNo(),
+                    'payment_method' => $method,
+                    'receipt_no' => $this->nextReceiptNo(),
                     'previous_balance' => $this->currentBalance($customer),
                 ],
             );
@@ -206,15 +206,15 @@ class LedgerService
             Customer::query()->whereKey($customer->getKey())->lockForUpdate()->firstOrFail();
 
             return CustomerLedger::create([
-                'customer_id'    => $customer->getKey(),
-                'type'           => $type,
-                'amount'         => $amount,
+                'customer_id' => $customer->getKey(),
+                'type' => $type,
+                'amount' => $amount,
                 'reversal_of_id' => $reversalOfId,
-                'ref_type'       => $refType,
-                'ref_uuid'       => $refUuid,
-                'note'           => $note !== null ? mb_substr(trim($note), 0, 500) : null,
-                'user_id'        => $userId,
-                'entry_date'     => $date ?? now(),
+                'ref_type' => $refType,
+                'ref_uuid' => $refUuid,
+                'note' => $note !== null ? mb_substr(trim($note), 0, 500) : null,
+                'user_id' => $userId,
+                'entry_date' => $date ?? now(),
             ] + $extra);
         });
     }
@@ -222,16 +222,16 @@ class LedgerService
     /** PAY-20261126-0001 (the counter restarts every day) */
     private function nextReceiptNo(): string
     {
-        $prefix = 'PAY-' . DeviceIdentity::tag() . now()->format('Ymd') . '-';
+        $prefix = 'PAY-'.DeviceIdentity::tag().now()->format('Ymd').'-';
 
         $last = CustomerLedger::query()
-            ->where('receipt_no', 'like', $prefix . '%')
+            ->where('receipt_no', 'like', $prefix.'%')
             ->orderByDesc('receipt_no')
             ->value('receipt_no');
 
         $next = $last ? ((int) substr($last, strlen($prefix))) + 1 : 1;
 
-        return $prefix . str_pad((string) $next, 4, '0', STR_PAD_LEFT);
+        return $prefix.str_pad((string) $next, 4, '0', STR_PAD_LEFT);
     }
 
     private function money(float|int|string $value): float

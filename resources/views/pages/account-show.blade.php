@@ -58,7 +58,7 @@
                         </table>
                         <div class="text-muted small mt-2">
                             Pays in through:
-                            {{ collect($account->methodList())->map(fn ($m) => \App\Models\MoneyAccount::METHODS[$m] ?? $m)->join(', ') ?: 'nothing yet' }}
+                            {{ collect($account->methodList())->map(fn ($m) => \App\Models\MoneyAccount::METHODS[$m] ?? $account->name)->join(', ') ?: 'nothing yet' }}
                         </div>
                     </div>
                 </div>

@@ -21,8 +21,7 @@ class NoteChequeService
         private readonly LedgerService $ledger,
         private readonly PurchaseService $purchases,
         private readonly AccountService $accounts,
-    ) {
-    }
+    ) {}
 
     // ------------------------------------------------------------------ credit / debit notes
 
@@ -54,19 +53,19 @@ class NoteChequeService
             }
 
             $note = AccountNote::create([
-                'note_no'     => $this->nextNumber($data['kind'] === 'credit' ? 'CN' : 'DN', AccountNote::class, 'note_no'),
-                'kind'        => $data['kind'],
-                'party'       => $data['party'],
+                'note_no' => $this->nextNumber($data['kind'] === 'credit' ? 'CN' : 'DN', AccountNote::class, 'note_no'),
+                'kind' => $data['kind'],
+                'party' => $data['party'],
                 'customer_id' => $customer?->id,
                 'supplier_id' => $supplier?->id,
-                'amount'      => $amount,
-                'reason'      => mb_substr($reason, 0, 500),
-                'reference'   => ! empty($data['reference']) ? mb_substr(trim($data['reference']), 0, 60) : null,
-                'user_id'     => $userId,
-                'note_date'   => $date,
+                'amount' => $amount,
+                'reason' => mb_substr($reason, 0, 500),
+                'reference' => ! empty($data['reference']) ? mb_substr(trim($data['reference']), 0, 60) : null,
+                'user_id' => $userId,
+                'note_date' => $date,
             ]);
 
-            $text = ($data['kind'] === 'credit' ? 'Credit note ' : 'Debit note ') . $note->note_no . ': ' . $reason;
+            $text = ($data['kind'] === 'credit' ? 'Credit note ' : 'Debit note ').$note->note_no.': '.$reason;
 
             if ($customer) {
                 // Credit note: the customer owes less. Debit note: owes more.
@@ -117,20 +116,20 @@ class NoteChequeService
         }
 
         return Cheque::create([
-            'direction'        => $data['direction'],
-            'cheque_no'        => mb_substr(trim((string) $data['cheque_no']), 0, 40),
-            'bank_name'        => ! empty($data['bank_name']) ? mb_substr(trim($data['bank_name']), 0, 100) : null,
-            'amount'           => round((float) $data['amount'], 2),
-            'cheque_date'      => $data['cheque_date'],
-            'party'            => $party,
-            'customer_id'      => $customer?->id,
-            'supplier_id'      => $supplier?->id,
-            'party_name'       => $customer?->name ?? $supplier?->name ?? mb_substr(trim((string) ($data['party_name'] ?? '')), 0, 255),
+            'direction' => $data['direction'],
+            'cheque_no' => mb_substr(trim((string) $data['cheque_no']), 0, 40),
+            'bank_name' => ! empty($data['bank_name']) ? mb_substr(trim($data['bank_name']), 0, 100) : null,
+            'amount' => round((float) $data['amount'], 2),
+            'cheque_date' => $data['cheque_date'],
+            'party' => $party,
+            'customer_id' => $customer?->id,
+            'supplier_id' => $supplier?->id,
+            'party_name' => $customer?->name ?? $supplier?->name ?? mb_substr(trim((string) ($data['party_name'] ?? '')), 0, 255),
             'money_account_id' => ! empty($data['money_account_id']) ? (int) $data['money_account_id'] : null,
-            'status'           => Cheque::PENDING,
-            'status_at'        => now(),
-            'note'             => ! empty($data['note']) ? mb_substr(trim($data['note']), 0, 500) : null,
-            'user_id'          => $userId,
+            'status' => Cheque::PENDING,
+            'status_at' => now(),
+            'note' => ! empty($data['note']) ? mb_substr(trim($data['note']), 0, 500) : null,
+            'user_id' => $userId,
         ]);
     }
 
@@ -146,7 +145,7 @@ class NoteChequeService
             $cheque = Cheque::query()->lockForUpdate()->findOrFail($cheque->id);
 
             if (! $cheque->isOpen()) {
-                throw ValidationException::withMessages(['status' => 'This cheque is already ' . strtolower($cheque->statusLabel()) . '.']);
+                throw ValidationException::withMessages(['status' => 'This cheque is already '.strtolower($cheque->statusLabel()).'.']);
             }
             if (! in_array($status, [Cheque::DEPOSITED, Cheque::CLEARED, Cheque::BOUNCED, Cheque::CANCELLED], true)) {
                 throw ValidationException::withMessages(['status' => 'Choose what happened to the cheque.']);
@@ -159,11 +158,13 @@ class NoteChequeService
             $posted = null;
 
             if ($status === Cheque::CLEARED) {
-                $text = 'Cheque #' . $cheque->cheque_no . ($cheque->bank_name ? ' (' . $cheque->bank_name . ')' : '');
+                $text = 'Cheque #'.$cheque->cheque_no.($cheque->bank_name ? ' ('.$cheque->bank_name.')' : '');
 
                 if ($cheque->party === 'customer') {
-                    // A customer payment by bank: it lands in the account that takes bank transfers
-                    $posted = $this->ledger->receivePayment($cheque->customer, $cheque->amount, $text, $userId, now(), 'bank')->uuid;
+                    // A customer payment by bank: into the cheque's own bank, or else the account that takes bank transfers
+                    $own = MoneyAccount::query()->find((int) $accountId)?->ownMethod();
+                    $method = $own !== null && array_key_exists($own, MoneyAccount::payable()) ? $own : 'bank';
+                    $posted = $this->ledger->receivePayment($cheque->customer, $cheque->amount, $text, $userId, now(), $method)->uuid;
                 } else {
                     $account = MoneyAccount::query()->find((int) $accountId);
                     if (! $account) {
@@ -174,16 +175,16 @@ class NoteChequeService
                         ? $this->purchases->pay($cheque->supplier, $cheque->amount, $account->id, $text, $userId)->uuid
                         : $this->accounts->journalEntry(
                             $account, $cheque->direction === 'in' ? (float) $cheque->amount : -(float) $cheque->amount,
-                            'Cheque', $text . ' ' . ($cheque->direction === 'in' ? 'from ' : 'to ') . $cheque->party_name, $cheque->uuid, $userId,
+                            'Cheque', $text.' '.($cheque->direction === 'in' ? 'from ' : 'to ').$cheque->party_name, $cheque->uuid, $userId,
                         )->uuid;
                 }
             }
 
             $cheque->update([
-                'status'           => $status,
-                'status_at'        => now(),
+                'status' => $status,
+                'status_at' => now(),
                 'money_account_id' => $accountId,
-                'posted_uuid'      => $posted,
+                'posted_uuid' => $posted,
             ]);
 
             return $cheque;
@@ -201,9 +202,9 @@ class NoteChequeService
 
     private function nextNumber(string $prefix, string $model, string $column): string
     {
-        $base = $prefix . '-' . DeviceIdentity::tag() . now()->format('Ymd') . '-';
-        $last = $model::query()->where($column, 'like', $base . '%')->orderByDesc($column)->value($column);
+        $base = $prefix.'-'.DeviceIdentity::tag().now()->format('Ymd').'-';
+        $last = $model::query()->where($column, 'like', $base.'%')->orderByDesc($column)->value($column);
 
-        return $base . str_pad((string) ($last ? ((int) substr($last, strlen($base))) + 1 : 1), 4, '0', STR_PAD_LEFT);
+        return $base.str_pad((string) ($last ? ((int) substr($last, strlen($base))) + 1 : 1), 4, '0', STR_PAD_LEFT);
     }
 }

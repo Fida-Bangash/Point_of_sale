@@ -31,9 +31,9 @@ class ExchangeController extends Controller
             ->withQueryString();
 
         return view('pages.exchanges', [
-            'shop'      => ShopSetting::current(),
+            'shop' => ShopSetting::current(),
             'exchanges' => $exchanges,
-            'q'         => $q,
+            'q' => $q,
         ]);
     }
 
@@ -46,11 +46,11 @@ class ExchangeController extends Controller
         }
 
         return view('pages.exchange-create', [
-            'shop'    => ShopSetting::current(),
-            'sale'    => $sale,
-            'states'  => $returns->lineStates($sale),
+            'shop' => ShopSetting::current(),
+            'sale' => $sale,
+            'states' => $returns->lineStates($sale),
             'service' => $returns,
-            'methods' => Sale::PAYMENT_METHODS,
+            'methods' => Sale::paymentMethods(),
             'customer' => $sale->customer_id ? $sale->customer()->first() : null,
         ]);
     }
@@ -58,20 +58,20 @@ class ExchangeController extends Controller
     public function store(Request $request, Sale $sale, ExchangeService $exchanges): RedirectResponse
     {
         $data = $request->validate([
-            'return_items'                => ['required', 'array', 'min:1', 'max:200'],
+            'return_items' => ['required', 'array', 'min:1', 'max:200'],
             'return_items.*.sale_item_id' => ['required', 'integer'],
-            'return_items.*.quantity'     => ['nullable', 'numeric', 'min:0', 'max:99999'],
-            'return_items.*.restock'      => ['nullable', 'boolean'],
-            'new_items'                   => ['required', 'array', 'min:1', 'max:100'],
-            'new_items.*.product_id'      => ['required', 'integer', 'exists:products,id'],
-            'new_items.*.quantity'        => ['required', 'numeric', 'gt:0', 'max:99999'],
-            'discount'                    => ['nullable', 'numeric', 'min:0'],
-            'paid'                        => ['nullable', 'numeric', 'min:0'],
-            'payment_method'              => ['required', Rule::in(array_keys(Sale::PAYMENT_METHODS))],
-            'refund_to'                   => ['nullable', Rule::in(['cash', ReturnService::REFUND_LEDGER])],
-            'override_credit_limit'       => ['nullable', 'boolean'],
-            'reason'                      => ['nullable', 'string', 'max:255'],
-            'note'                        => ['nullable', 'string', 'max:500'],
+            'return_items.*.quantity' => ['nullable', 'numeric', 'min:0', 'max:99999'],
+            'return_items.*.restock' => ['nullable', 'boolean'],
+            'new_items' => ['required', 'array', 'min:1', 'max:100'],
+            'new_items.*.product_id' => ['required', 'integer', 'exists:products,id'],
+            'new_items.*.quantity' => ['required', 'numeric', 'gt:0', 'max:99999'],
+            'discount' => ['nullable', 'numeric', 'min:0'],
+            'paid' => ['nullable', 'numeric', 'min:0'],
+            'payment_method' => ['required', Rule::in(array_keys(Sale::paymentMethods()))],
+            'refund_to' => ['nullable', Rule::in(['cash', ReturnService::REFUND_LEDGER])],
+            'override_credit_limit' => ['nullable', 'boolean'],
+            'reason' => ['nullable', 'string', 'max:255'],
+            'note' => ['nullable', 'string', 'max:500'],
         ]);
 
         // Only roles with the credit-limit override permission may push a customer past the credit limit (same rule as the POS checkout)
@@ -92,8 +92,8 @@ class ExchangeController extends Controller
 
         return view('pages.exchange-receipt', [
             'exchange' => $exchange,
-            'shop'     => ShopSetting::current(),
-            'size'     => $request->query('size') === 'a4' ? 'a4' : '80mm',
+            'shop' => ShopSetting::current(),
+            'size' => $request->query('size') === 'a4' ? 'a4' : '80mm',
         ]);
     }
 }

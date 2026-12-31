@@ -20,35 +20,39 @@ class CustomerLedger extends Model
 
     protected $table = 'customer_ledger';
 
-    public const TYPE_OPENING     = 'opening';
+    public const TYPE_OPENING = 'opening';
+
     public const TYPE_SALE_CREDIT = 'sale_credit';
-    public const TYPE_PAYMENT     = 'payment';
-    public const TYPE_RETURN      = 'return_credit';
-    public const TYPE_ADJUSTMENT  = 'adjustment';
-    public const TYPE_REVERSAL    = 'reversal';
+
+    public const TYPE_PAYMENT = 'payment';
+
+    public const TYPE_RETURN = 'return_credit';
+
+    public const TYPE_ADJUSTMENT = 'adjustment';
+
+    public const TYPE_REVERSAL = 'reversal';
 
     public const TYPES = [
-        self::TYPE_OPENING     => 'Opening balance',
+        self::TYPE_OPENING => 'Opening balance',
         self::TYPE_SALE_CREDIT => 'Sale on credit',
-        self::TYPE_PAYMENT     => 'Payment received',
-        self::TYPE_RETURN      => 'Return credit',
-        self::TYPE_ADJUSTMENT  => 'Adjustment',
-        self::TYPE_REVERSAL    => 'Reversal',
+        self::TYPE_PAYMENT => 'Payment received',
+        self::TYPE_RETURN => 'Return credit',
+        self::TYPE_ADJUSTMENT => 'Adjustment',
+        self::TYPE_REVERSAL => 'Reversal',
     ];
 
     /** Ways a customer can pay off their balance. */
     public const PAYMENT_METHODS = [
-        'cash'      => 'Cash',
-        'bank'      => 'Bank Transfer',
+        'cash' => 'Cash',
+        'bank' => 'Bank Transfer',
         'easypaisa' => 'Easypaisa',
-        'jazzcash'  => 'JazzCash',
+        'jazzcash' => 'JazzCash',
     ];
 
     public const SYNC_COLUMNS = [
         'type', 'amount', 'ref_type', 'ref_uuid', 'note', 'entry_date',
         'payment_method', 'receipt_no', 'previous_balance',
     ];
-
 
     public const APPEND_ONLY = true;
 
@@ -70,8 +74,8 @@ class CustomerLedger extends Model
     public function syncRelations(): array
     {
         return [
-            'customer_id'    => [Customer::class, 'customer_uuid'],
-            'user_id'        => [User::class, 'user_uuid'],
+            'customer_id' => [Customer::class, 'customer_uuid'],
+            'user_id' => [User::class, 'user_uuid'],
             'reversal_of_id' => [self::class, 'reversal_of_uuid'],
         ];
     }
@@ -79,9 +83,9 @@ class CustomerLedger extends Model
     protected function casts(): array
     {
         return [
-            'amount'           => 'decimal:2',
+            'amount' => 'decimal:2',
             'previous_balance' => 'decimal:2',
-            'entry_date'       => 'datetime',
+            'entry_date' => 'datetime',
         ];
     }
 
@@ -119,7 +123,18 @@ class CustomerLedger extends Model
 
     public function methodLabel(): string
     {
-        return self::PAYMENT_METHODS[$this->payment_method] ?? ($this->payment_method ? ucfirst($this->payment_method) : '-');
+        return $this->payment_method ? self::methodName($this->payment_method) : '-';
+    }
+
+    /** What can be chosen for a payment now: the fixed ways plus the shop's own banks and wallets. */
+    public static function paymentMethods(): array
+    {
+        return MoneyAccount::withAccounts(self::PAYMENT_METHODS);
+    }
+
+    public static function methodName(?string $method): string
+    {
+        return MoneyAccount::nameOf($method, self::PAYMENT_METHODS);
     }
 
     /** The balance right after this entry was written (only known for entries that stored previous_balance). */

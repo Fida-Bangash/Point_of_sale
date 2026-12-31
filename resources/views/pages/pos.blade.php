@@ -864,6 +864,9 @@
 		display: none;
 		z-index: 5;
 		min-width: 150px;
+		max-width: 260px;
+		max-height: 300px;
+		overflow-y: auto;
 	}
 
 	.pos-wallet-pop.pos-open {
@@ -1110,13 +1113,15 @@
 
 				<div class="pos-paygrid">
 					<button type="button" class="pos-pbtn" id="pos-pay-card">Card</button>
-					<button type="button" class="pos-pbtn" id="pos-pay-wallet">Wallet</button>
+					<button type="button" class="pos-pbtn" id="pos-pay-wallet"
+						title="Bank transfer or mobile wallet">Online</button>
 					<button type="button" class="pos-pbtn" id="pos-pay-more">More</button>
 					<button type="button" class="pos-pbtn" id="pos-pay-credit"
 						title="Sell on credit to a registered customer">Credit</button>
 					<div class="pos-wallet-pop" id="pos-wallet-pop">
-						<button type="button" data-m="easypaisa">Easypaisa</button>
-						<button type="button" data-m="jazzcash">JazzCash</button>
+						@foreach (\Illuminate\Support\Arr::except($methods, ['cash', 'card', \App\Models\Sale::CREDIT_METHOD]) as $key => $label)
+						<button type="button" data-m="{{ $key }}">{{ $label }}</button>
+						@endforeach
 					</div>
 				</div>
 

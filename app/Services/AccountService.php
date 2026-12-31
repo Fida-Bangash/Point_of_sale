@@ -10,6 +10,7 @@ use App\Models\MoneyAccount;
 use App\Models\Sale;
 use App\Models\SaleReturn;
 use App\Support\Cents;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -33,12 +34,11 @@ use Illuminate\Validation\ValidationException;
 class AccountService
 {
     /** Methods whose money is physically handed over although the record carries another label. */
-    private const SALE_ALIASES   = ['cash' => ['credit']];     // the "credit" checkout button: the paid part is cash
+    private const SALE_ALIASES = ['cash' => ['credit']];     // the "credit" checkout button: the paid part is cash
+
     private const REFUND_ALIASES = ['cash' => ['exchange']];   // an exchange difference is paid in cash
 
-    public function __construct(private readonly CashSummaryService $summaries)
-    {
-    }
+    public function __construct(private readonly CashSummaryService $summaries) {}
 
     // ------------------------------------------------------------------ setup
 
@@ -58,13 +58,13 @@ class AccountService
             ['jazzcash', 'JazzCash', 'wallet', 'jazzcash'],
         ] as [$code, $name, $type, $methods]) {
             MoneyAccount::create([
-                'code'            => $code,
-                'name'            => $name,
-                'type'            => $type,
-                'methods'         => $methods,
+                'code' => $code,
+                'name' => $name,
+                'type' => $type,
+                'methods' => $methods,
                 'opening_balance' => 0,
-                'opening_date'    => $now,
-                'is_active'       => true,
+                'opening_date' => $now,
+                'is_active' => true,
             ]);
         }
     }
@@ -77,8 +77,8 @@ class AccountService
      */
     public function save(array $data, ?MoneyAccount $account = null): MoneyAccount
     {
-        $methods = array_values(array_unique($data['methods'] ?? []));
-        $active  = (bool) ($data['is_active'] ?? true);
+        $methods = array_values(array_intersect(array_keys(MoneyAccount::METHODS), $data['methods'] ?? []));
+        $active = (bool) ($data['is_active'] ?? true);
 
         if ($active) {
             $others = MoneyAccount::query()
@@ -91,18 +91,18 @@ class AccountService
 
                 if ($clash !== []) {
                     throw ValidationException::withMessages([
-                        'methods' => MoneyAccount::METHODS[$clash[0]] . ' is already used by ' . $other->name . '.',
+                        'methods' => MoneyAccount::METHODS[$clash[0]].' is already used by '.$other->name.'.',
                     ]);
                 }
             }
         }
 
         $attributes = [
-            'name'            => trim($data['name']),
-            'type'            => $data['type'],
-            'methods'         => $methods === [] ? null : implode(',', $methods),
+            'name' => trim($data['name']),
+            'type' => $data['type'],
+            'methods' => $methods === [] ? null : implode(',', $methods),
             'opening_balance' => round(Cents::from($data['opening_balance']) / 100, 2),
-            'is_active'       => $active,
+            'is_active' => $active,
         ];
 
         if ($account) {
@@ -146,11 +146,11 @@ class AccountService
     /** @return array<string, int> whole paisa */
     private function figures(MoneyAccount $account): array
     {
-        $from    = $account->opening_date ?? $account->created_at;
-        $to      = now();
+        $from = $account->opening_date ?? $account->created_at;
+        $to = now();
         $methods = $account->methodList();
 
-        $saleMethods   = $this->expand($methods, self::SALE_ALIASES);
+        $saleMethods = $this->expand($methods, self::SALE_ALIASES);
         $refundMethods = $this->expand($methods, self::REFUND_ALIASES);
 
         $sales = $saleMethods === [] ? 0 : Cents::from(
@@ -206,19 +206,19 @@ class AccountService
         $opening = Cents::from($account->opening_balance);
 
         return [
-            'opening'           => $opening,
-            'sales'             => $sales,
+            'opening' => $opening,
+            'sales' => $sales,
             'customer_payments' => $payments,
             'payments_reversed' => $reversed,
-            'refunds'           => $refunds,
-            'drawer'            => $drawer,
-            'transfers_in'      => $entry(AccountEntry::TRANSFER_IN),
-            'transfers_out'     => $entry(AccountEntry::TRANSFER_OUT),   // negative
-            'expenses'          => $entry(AccountEntry::EXPENSE),        // negative
-            'corrections'       => $entry(AccountEntry::ADJUSTMENT),
-            'suppliers'         => $entry(AccountEntry::SUPPLIER_PAYMENT) + $entry(AccountEntry::SUPPLIER_REFUND),
-            'journal'           => $entry(AccountEntry::JOURNAL),
-            'balance'           => $opening + $sales + $payments - $reversed - $refunds + $drawer + $entry(AccountEntry::JOURNAL)
+            'refunds' => $refunds,
+            'drawer' => $drawer,
+            'transfers_in' => $entry(AccountEntry::TRANSFER_IN),
+            'transfers_out' => $entry(AccountEntry::TRANSFER_OUT),   // negative
+            'expenses' => $entry(AccountEntry::EXPENSE),        // negative
+            'corrections' => $entry(AccountEntry::ADJUSTMENT),
+            'suppliers' => $entry(AccountEntry::SUPPLIER_PAYMENT) + $entry(AccountEntry::SUPPLIER_REFUND),
+            'journal' => $entry(AccountEntry::JOURNAL),
+            'balance' => $opening + $sales + $payments - $reversed - $refunds + $drawer + $entry(AccountEntry::JOURNAL)
                 + $entry(AccountEntry::TRANSFER_IN) + $entry(AccountEntry::TRANSFER_OUT)
                 + $entry(AccountEntry::EXPENSE) + $entry(AccountEntry::ADJUSTMENT)
                 + $entry(AccountEntry::SUPPLIER_PAYMENT) + $entry(AccountEntry::SUPPLIER_REFUND),
@@ -259,27 +259,27 @@ class AccountService
             $this->assertEnough($from, $cents);
 
             $link = (string) Str::uuid();
-            $now  = now();
+            $now = now();
             $note = trim((string) $note);
 
             AccountEntry::create([
                 'money_account_id' => $from->id,
-                'user_id'          => $userId,
-                'type'             => AccountEntry::TRANSFER_OUT,
-                'amount'           => -round($cents / 100, 2),
-                'transfer_uuid'    => $link,
-                'note'             => $this->limit('To ' . $to->name . ($note !== '' ? ': ' . $note : '')),
-                'entry_date'       => $now,
+                'user_id' => $userId,
+                'type' => AccountEntry::TRANSFER_OUT,
+                'amount' => -round($cents / 100, 2),
+                'transfer_uuid' => $link,
+                'note' => $this->limit('To '.$to->name.($note !== '' ? ': '.$note : '')),
+                'entry_date' => $now,
             ]);
 
             AccountEntry::create([
                 'money_account_id' => $to->id,
-                'user_id'          => $userId,
-                'type'             => AccountEntry::TRANSFER_IN,
-                'amount'           => round($cents / 100, 2),
-                'transfer_uuid'    => $link,
-                'note'             => $this->limit('From ' . $from->name . ($note !== '' ? ': ' . $note : '')),
-                'entry_date'       => $now,
+                'user_id' => $userId,
+                'type' => AccountEntry::TRANSFER_IN,
+                'amount' => round($cents / 100, 2),
+                'transfer_uuid' => $link,
+                'note' => $this->limit('From '.$from->name.($note !== '' ? ': '.$note : '')),
+                'entry_date' => $now,
             ]);
         });
     }
@@ -303,12 +303,12 @@ class AccountService
 
             return AccountEntry::create([
                 'money_account_id' => $account->id,
-                'user_id'          => $userId,
-                'type'             => AccountEntry::EXPENSE,
-                'amount'           => -round($cents / 100, 2),
-                'category'         => trim($category),
-                'note'             => $note !== null && trim($note) !== '' ? trim($note) : null,
-                'entry_date'       => now(),
+                'user_id' => $userId,
+                'type' => AccountEntry::EXPENSE,
+                'amount' => -round($cents / 100, 2),
+                'category' => trim($category),
+                'note' => $note !== null && trim($note) !== '' ? trim($note) : null,
+                'entry_date' => now(),
             ]);
         });
     }
@@ -335,11 +335,11 @@ class AccountService
 
             return AccountEntry::create([
                 'money_account_id' => $account->id,
-                'user_id'          => $userId,
-                'type'             => AccountEntry::ADJUSTMENT,
-                'amount'           => round($cents / 100, 2),
-                'note'             => $this->limit(trim($reason)),
-                'entry_date'       => now(),
+                'user_id' => $userId,
+                'type' => AccountEntry::ADJUSTMENT,
+                'amount' => round($cents / 100, 2),
+                'note' => $this->limit(trim($reason)),
+                'entry_date' => now(),
             ]);
         });
     }
@@ -369,12 +369,12 @@ class AccountService
 
         return AccountEntry::create([
             'money_account_id' => $account->id,
-            'user_id'          => $userId,
-            'type'             => $amount < 0 ? AccountEntry::SUPPLIER_PAYMENT : AccountEntry::SUPPLIER_REFUND,
-            'amount'           => $amount < 0 ? -round($cents / 100, 2) : round($cents / 100, 2),
-            'transfer_uuid'    => $ledgerUuid,   // links the money to its line in the supplier's account
-            'note'             => $this->limit($note),
-            'entry_date'       => now(),
+            'user_id' => $userId,
+            'type' => $amount < 0 ? AccountEntry::SUPPLIER_PAYMENT : AccountEntry::SUPPLIER_REFUND,
+            'amount' => $amount < 0 ? -round($cents / 100, 2) : round($cents / 100, 2),
+            'transfer_uuid' => $ledgerUuid,   // links the money to its line in the supplier's account
+            'note' => $this->limit($note),
+            'entry_date' => now(),
         ]);
     }
 
@@ -382,7 +382,7 @@ class AccountService
      * Money in (+) or out (-) of an account for an accounting voucher, a scheme claim or a cleared cheque.
      * $category says which ("Accounting", "Scheme claim", "Cheque"); $linkUuid points at the record.
      */
-    public function journalEntry(MoneyAccount $account, float $amount, string $category, string $note, ?string $linkUuid, ?int $userId, ?\Carbon\CarbonInterface $date = null): AccountEntry
+    public function journalEntry(MoneyAccount $account, float $amount, string $category, string $note, ?string $linkUuid, ?int $userId, ?CarbonInterface $date = null): AccountEntry
     {
         $cents = Cents::from(abs($amount));
 
@@ -398,13 +398,13 @@ class AccountService
 
         return AccountEntry::create([
             'money_account_id' => $account->id,
-            'user_id'          => $userId,
-            'type'             => AccountEntry::JOURNAL,
-            'amount'           => $amount < 0 ? -round($cents / 100, 2) : round($cents / 100, 2),
-            'transfer_uuid'    => $linkUuid,
-            'category'         => mb_substr($category, 0, 100),
-            'note'             => $this->limit($note),
-            'entry_date'       => $date ?? now(),
+            'user_id' => $userId,
+            'type' => AccountEntry::JOURNAL,
+            'amount' => $amount < 0 ? -round($cents / 100, 2) : round($cents / 100, 2),
+            'transfer_uuid' => $linkUuid,
+            'category' => mb_substr($category, 0, 100),
+            'note' => $this->limit($note),
+            'entry_date' => $date ?? now(),
         ]);
     }
 
@@ -424,7 +424,7 @@ class AccountService
     private function assertUsable(MoneyAccount $account): void
     {
         if (! $account->is_active) {
-            throw ValidationException::withMessages(['account' => $account->name . ' is switched off.']);
+            throw ValidationException::withMessages(['account' => $account->name.' is switched off.']);
         }
 
         // Cash physically moves in or out of the drawer, so the day must be open to count it.
@@ -440,8 +440,8 @@ class AccountService
 
         if ($cents > $balance) {
             throw ValidationException::withMessages([
-                'amount' => $account->name . ' only holds ' . Cents::format(max($balance, 0))
-                    . '. Set its opening balance on the Accounts page if this looks wrong.',
+                'amount' => $account->name.' only holds '.Cents::format(max($balance, 0))
+                    .'. Set its opening balance on the Accounts page if this looks wrong.',
             ]);
         }
 
@@ -450,7 +450,7 @@ class AccountService
 
             if ($cents > $drawer) {
                 throw ValidationException::withMessages([
-                    'amount' => 'The drawer should only hold ' . Cents::format(max($drawer, 0)) . ', so that much cannot be taken out.',
+                    'amount' => 'The drawer should only hold '.Cents::format(max($drawer, 0)).', so that much cannot be taken out.',
                 ]);
             }
         }

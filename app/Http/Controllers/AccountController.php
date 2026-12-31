@@ -17,25 +17,23 @@ class AccountController extends Controller
 {
     private const AMOUNT_LIMIT = 9999999999.99;
 
-    public function __construct(private readonly AccountService $accounts)
-    {
-    }
+    public function __construct(private readonly AccountService $accounts) {}
 
     public function index()
     {
         $balances = $this->accounts->balances();
 
         return view('pages.accounts', [
-            'shop'        => ShopSetting::current(),
-            'balances'    => $balances,
-            'total'       => round(collect($balances)->sum(fn (array $b) => Cents::from($b['balance'])) / 100, 2),
+            'shop' => ShopSetting::current(),
+            'balances' => $balances,
+            'total' => round(collect($balances)->sum(fn (array $b) => Cents::from($b['balance'])) / 100, 2),
             'allAccounts' => MoneyAccount::query()->orderBy('id')->get(),
-            'recent'      => AccountEntry::query()->with(['account', 'user'])
+            'recent' => AccountEntry::query()->with(['account', 'user'])
                 ->latest('entry_date')->latest('id')->limit(15)->get(),
-            'categories'  => ExpenseCategory::query()->active()->orderBy('name')->pluck('name'),
-            'counterPc'   => DeviceIdentity::isCounter(),
-            'types'       => MoneyAccount::TYPES,
-            'methods'     => MoneyAccount::METHODS,
+            'categories' => ExpenseCategory::query()->active()->orderBy('name')->pluck('name'),
+            'counterPc' => DeviceIdentity::isCounter(),
+            'types' => MoneyAccount::TYPES,
+            'methods' => MoneyAccount::METHODS,
         ]);
     }
 
@@ -43,7 +41,7 @@ class AccountController extends Controller
     {
         $request->validate([
             'from' => ['nullable', 'date'],
-            'to'   => ['nullable', 'date'],
+            'to' => ['nullable', 'date'],
         ]);
 
         $entries = $moneyAccount->entries()->with('user')
@@ -53,15 +51,18 @@ class AccountController extends Controller
             ->paginate(25)->withQueryString();
 
         return view('pages.account-show', [
-            'shop'      => ShopSetting::current(),
-            'account'   => $moneyAccount,
+            'shop' => ShopSetting::current(),
+            'account' => $moneyAccount,
             'statement' => $this->accounts->statement($moneyAccount),
-            'entries'   => $entries,
+            'entries' => $entries,
         ]);
     }
 
     public function store(Request $request)
     {
+        // Sales use the account as their payment method, so every PC must know it: a counter PC does not upload accounts
+        abort_if(DeviceIdentity::isCounter(), 403, 'Accounts are added on the office PC.');
+
         $data = $request->validate($this->accountRules());
 
         $this->accounts->save($this->accountData($request, $data));
@@ -82,9 +83,9 @@ class AccountController extends Controller
     {
         $data = $request->validate([
             'from_account_id' => ['required', 'integer', 'exists:money_accounts,id'],
-            'to_account_id'   => ['required', 'integer', 'different:from_account_id', 'exists:money_accounts,id'],
-            'amount'          => ['required', 'numeric', 'gt:0', 'max:' . self::AMOUNT_LIMIT],
-            'note'            => ['nullable', 'string', 'max:200'],
+            'to_account_id' => ['required', 'integer', 'different:from_account_id', 'exists:money_accounts,id'],
+            'amount' => ['required', 'numeric', 'gt:0', 'max:'.self::AMOUNT_LIMIT],
+            'note' => ['nullable', 'string', 'max:200'],
         ]);
 
         $this->accounts->transfer(
@@ -102,9 +103,9 @@ class AccountController extends Controller
     {
         $data = $request->validate([
             'account_id' => ['required', 'integer', 'exists:money_accounts,id'],
-            'amount'     => ['required', 'numeric', 'gt:0', 'max:' . self::AMOUNT_LIMIT],
-            'category'   => ['required', 'string', 'max:100'],
-            'note'       => ['nullable', 'string', 'max:255'],
+            'amount' => ['required', 'numeric', 'gt:0', 'max:'.self::AMOUNT_LIMIT],
+            'category' => ['required', 'string', 'max:100'],
+            'note' => ['nullable', 'string', 'max:255'],
         ]);
 
         $this->accounts->expense(
@@ -121,7 +122,7 @@ class AccountController extends Controller
     public function adjust(Request $request, MoneyAccount $moneyAccount)
     {
         $data = $request->validate([
-            'amount' => ['required', 'numeric', 'not_in:0', 'between:-' . self::AMOUNT_LIMIT . ',' . self::AMOUNT_LIMIT],
+            'amount' => ['required', 'numeric', 'not_in:0', 'between:-'.self::AMOUNT_LIMIT.','.self::AMOUNT_LIMIT],
             'reason' => ['required', 'string', 'max:200'],
         ]);
 
@@ -133,11 +134,11 @@ class AccountController extends Controller
     private function accountRules(?MoneyAccount $account = null): array
     {
         return [
-            'name'            => ['required', 'string', 'max:100', Rule::unique('money_accounts', 'name')->ignore($account?->id)],
-            'type'            => ['required', Rule::in(array_keys(MoneyAccount::TYPES))],
-            'opening_balance' => ['required', 'numeric', 'between:-' . self::AMOUNT_LIMIT . ',' . self::AMOUNT_LIMIT],
-            'methods'         => ['nullable', 'array'],
-            'methods.*'       => ['string', Rule::in(array_keys(MoneyAccount::METHODS))],
+            'name' => ['required', 'string', 'max:100', Rule::unique('money_accounts', 'name')->ignore($account?->id)],
+            'type' => ['required', Rule::in(array_keys(MoneyAccount::TYPES))],
+            'opening_balance' => ['required', 'numeric', 'between:-'.self::AMOUNT_LIMIT.','.self::AMOUNT_LIMIT],
+            'methods' => ['nullable', 'array'],
+            'methods.*' => ['string', Rule::in(array_keys(MoneyAccount::METHODS))],
         ];
     }
 
