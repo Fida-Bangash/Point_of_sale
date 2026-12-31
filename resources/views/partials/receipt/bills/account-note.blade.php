@@ -10,4 +10,4 @@
 			<div class="b-row b-total"><span>AMOUNT</span><span>{{ $shop->money($note->amount) }}</span></div>
 		</div>
 		<div>{{ $note->effectText() }} by this amount.</div>
-		<div class="b-sign"><span>Signature</span></div>
+		<div class="b-sign"><span>{{ $note->party === 'customer' ? 'Customer' : 'Supplier' }}'s signature</span><span>For {{ $shop->shop_name }}</span></div>
