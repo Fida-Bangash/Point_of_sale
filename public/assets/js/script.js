@@ -152,7 +152,7 @@ $(document).ready(function(){
 	if($('.datanew').length > 0) {
 		$('.datanew').DataTable({
 			"bFilter": true,
-			"sDom": 'fBtlpi',  
+			"sDom": 'fBt<"dt-foot"lip>',	// one line under the table: rows per page, "1 - 10 of 60 items", pages
 			"ordering": true,
 			"language": {
 				search: ' ',

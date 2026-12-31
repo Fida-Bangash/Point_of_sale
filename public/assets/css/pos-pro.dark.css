@@ -416,6 +416,14 @@ body.mini-sidebar .header-left .pp-name { display: none; }
 
 
 .dataTables_wrapper .dataTables_info { color: var(--pp-muted); font-size: 12.5px; }
+.dataTables_wrapper .dt-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 16px 0 4px; }
+.dataTables_wrapper .dt-foot > div.dataTables_length,
+.dataTables_wrapper .dt-foot > div.dataTables_info,
+.dataTables_wrapper .dt-foot > div.dataTables_paginate { float: none; margin: 0 !important; padding: 0; }
+.dataTables_wrapper .dt-foot > div.dataTables_info { white-space: nowrap; }
+.dataTables_wrapper .dt-foot > div.dataTables_paginate { margin-left: auto !important; }
+.dataTables_wrapper .dt-foot label,
+.dataTables_wrapper .dt-foot .pagination { margin: 0; }
 .dataTables_wrapper .pagination .page-item.active .page-link,
 .pagination .page-item.active .page-link {
 	background: var(--pp-ink-bg) !important;
