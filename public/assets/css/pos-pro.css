@@ -128,6 +128,22 @@ table, .rp-stat h3, .card h3, .pos-app { font-variant-numeric: tabular-nums; }
 	border-radius: 10px !important;
 	height: 38px;
 }
+/* the Back button (partials/back.blade.php) */
+.header .pp-back { display: flex; align-items: center; }
+.header .pp-back [data-back] {
+	display: inline-flex; align-items: center; gap: 6px; height: 38px; margin: 0 4px 0 22px; padding: 0 14px;
+	border: 1px solid var(--pp-line); border-radius: 10px; background: #fff; color: var(--pp-ink); font-size: 13.5px; font-weight: 650;
+}
+.header .pp-back [data-back]:hover { background: var(--pp-gold-soft); }
+.header .pp-back [data-back] svg { width: 16px; height: 16px; }
+.header .pp-back [data-back][hidden], .header .pp-back-small { display: none; }
+@media (max-width: 991.98px) {
+	.header .pp-back-small:not([hidden]) {
+		position: absolute; left: 64px; top: 0; bottom: 0; z-index: 12; display: flex; align-items: center; justify-content: center;
+		width: 44px; border: 0; background: transparent; color: var(--pp-gold-3);
+	}
+}
+
 .header .user-menu .nav-item .nav-link,
 .header .user-menu > li > a.btn-link {
 	color: var(--pp-ink-3);

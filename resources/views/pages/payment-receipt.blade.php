@@ -18,7 +18,7 @@
 	$after    = $entry->balanceAfter();
 @endphp
 	<div class="toolbar">
-		<button type="button" onclick="posPrint()">Print</button>
+		@include('partials.back', ['toolbar' => true]) <button type="button" onclick="posPrint()">Print</button>
 		<a href="{{ route('customers.ledger', $customer) }}" class="light">Ledger</a>
 		@if($size === 'a4')
 			<a href="{{ route('customers.payments.receipt', [$customer, $entry]) }}" class="light">Receipt</a>

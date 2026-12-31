@@ -23,8 +23,13 @@
 				</span>
 			</a>
 
+			{{-- On a narrow window the menu below is hidden, and Back with it --}}
+			<button type="button" class="pp-back-small" data-back hidden title="Back to the page before" aria-label="Back"><i data-feather="arrow-left"></i></button>
+
 			<!-- Header Menu -->
 			<ul class="nav user-menu">
+
+				@include('partials.back')
 
 				<!-- Search -->
 				<li class="nav-item nav-searchinputs">

@@ -12,7 +12,7 @@
 </head>
 <body>
 	<div class="toolbar">
-		<button type="button" onclick="posPrint()">Print</button>
+		@include('partials.back', ['toolbar' => true]) <button type="button" onclick="posPrint()">Print</button>
 		<a href="{{ route('printer-settings') }}">Back to printer settings</a>
 	</div>
 

@@ -38,7 +38,7 @@
 </head>
 <body>
 	<div class="tools">
-		<button onclick="window.print()">Print</button>
+		@include('partials.back', ['toolbar' => true]) <button onclick="window.print()">Print</button>
 		{{ count($labels) }} {{ count($labels) === 1 ? 'label' : 'labels' }} · {{ \App\Http\Controllers\LabelController::SIZES[$size] }}
 		@if($skipped)<div class="warn">No barcode, so skipped: {{ implode(', ', $skipped) }}. Give them barcodes on the labels page.</div>@endif
 	</div>

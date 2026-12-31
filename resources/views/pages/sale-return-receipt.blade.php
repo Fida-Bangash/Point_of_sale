@@ -14,7 +14,7 @@
 
 <body>
     <div class="toolbar">
-        <button type="button" onclick="posPrint()">Print</button>
+        @include('partials.back', ['toolbar' => true]) <button type="button" onclick="posPrint()">Print</button>
         <a href="{{ route('sales-returns') }}" class="light">Sales Returns</a>
         <a href="{{ route('sales-list') }}" class="light">Sales List</a>
         @if($size === 'a4')

@@ -28,6 +28,7 @@
 
     </div>
 
+    @include('partials.back-script')
     @include('partials.scripts')
     <script src="{{ asset('assets/js/popups.js') }}?v={{ @filemtime(public_path('assets/js/popups.js')) }}"></script>
     <script src="{{ asset('assets/js/barcode-scan.js') }}?v={{ @filemtime(public_path('assets/js/barcode-scan.js')) }}"></script>

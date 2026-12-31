@@ -16,7 +16,7 @@
 	$s = $statement;
 @endphp
 <body>
-	<div class="toolbar"><button type="button" onclick="window.print()">Print / Save as PDF</button></div>
+	<div class="toolbar">@include('partials.back', ['toolbar' => true]) <button type="button" onclick="window.print()">Print / Save as PDF</button></div>
 
 	<div class="receipt">
 @include('partials.receipt.header', ['title' => 'CUSTOMER STATEMENT'])
