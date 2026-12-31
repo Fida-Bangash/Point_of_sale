@@ -148,6 +148,7 @@ class StockController extends Controller
             ->join('purchases', 'purchases.id', '=', 'purchase_items.purchase_id')
             ->leftJoin('suppliers', 'suppliers.id', '=', 'purchases.supplier_id')
             ->whereIn('purchase_items.product_id', $products->pluck('id'))
+            ->whereNull('purchases.voided_at')
             ->orderByDesc('purchases.purchased_at')->orderByDesc('purchase_items.id')
             ->get(['purchase_items.product_id', 'purchase_items.unit_cost', 'purchases.purchased_at', 'purchases.supplier_id', 'suppliers.name as supplier_name'])
             ->unique('product_id')

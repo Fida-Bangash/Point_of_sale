@@ -9,6 +9,7 @@ use App\Models\SchemeClaim;
 use App\Models\Supplier;
 use App\Models\SupplierLedger;
 use App\Support\DeviceIdentity;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -18,30 +19,28 @@ use Illuminate\Validation\ValidationException;
  */
 class SchemeService
 {
-    public function __construct(private readonly AccountService $accounts)
-    {
-    }
+    public function __construct(private readonly AccountService $accounts) {}
 
     /** @return list<int> the products the scheme is about */
     public function productIds(CompanyScheme $scheme): array
     {
         return match ($scheme->scope) {
-            'product'  => array_filter([(int) $scheme->product_id]),
+            'product' => array_filter([(int) $scheme->product_id]),
             'category' => Product::query()->inCategory($scheme->categoryChoice() ?? 's0')->pluck('id')->all(),
-            default    => Product::query()->where('brand_id', $scheme->brand_id)->pluck('id')->all(),
+            default => Product::query()->where('brand_id', $scheme->brand_id)->pluck('id')->all(),
         };
     }
 
     /**
      * @return array{quantity: float, value: float, earned: float, claimed: float, due: float}
-     *   quantity / value: sold (or bought) in the dates, less what came back
+     *                                                                                         quantity / value: sold (or bought) in the dates, less what came back
      */
     public function figures(CompanyScheme $scheme): array
     {
-        $ids   = $this->productIds($scheme);
-        $from  = $scheme->starts_on->copy()->startOfDay();
-        $to    = $scheme->ends_on->copy()->endOfDay();
-        $qty   = 0.0;
+        $ids = $this->productIds($scheme);
+        $from = $scheme->starts_on->copy()->startOfDay();
+        $to = $scheme->ends_on->copy()->endOfDay();
+        $qty = 0.0;
         $value = 0.0;
 
         if ($ids !== []) {
@@ -54,6 +53,7 @@ class SchemeService
                     ->selectRaw('COALESCE(SUM(sale_return_items.quantity),0) AS q, COALESCE(SUM(sale_return_items.refund_amount),0) AS v')->first();
             } else {
                 $sold = DB::table('purchase_items')->join('purchases', 'purchases.id', '=', 'purchase_items.purchase_id')
+                    ->whereNull('purchases.voided_at')
                     ->whereBetween('purchases.purchased_at', [$from, $to])->whereIn('purchase_items.product_id', $ids)
                     ->when($scheme->supplier_id, fn ($q, $id) => $q->where('purchases.supplier_id', $id))
                     ->selectRaw('COALESCE(SUM(purchase_items.quantity),0) AS q, COALESCE(SUM(purchase_items.line_total),0) AS v')->first();
@@ -63,28 +63,28 @@ class SchemeService
                     ->selectRaw('COALESCE(SUM(purchase_return_items.quantity),0) AS q, COALESCE(SUM(purchase_return_items.line_total),0) AS v')->first();
             }
 
-            $qty   = max((float) $sold->q - (float) $back->q, 0);
+            $qty = max((float) $sold->q - (float) $back->q, 0);
             $value = max((float) $sold->v - (float) $back->v, 0);
         }
 
-        $earned  = $scheme->claim_type === 'percent'
+        $earned = $scheme->claim_type === 'percent'
             ? round($value * (float) $scheme->claim_value / 100, 2)
             : round($qty * (float) $scheme->claim_value, 2);
         $claimed = round((float) $scheme->claims()->sum('amount'), 2);
 
         return [
             'quantity' => round($qty, 3),
-            'value'    => round($value, 2),
-            'earned'   => $earned,
-            'claimed'  => $claimed,
-            'due'      => round($earned - $claimed, 2),
+            'value' => round($value, 2),
+            'earned' => $earned,
+            'claimed' => $claimed,
+            'due' => round($earned - $claimed, 2),
         ];
     }
 
     /**
      * The company paid (into an account) or took it off what the shop owes it (supplier account).
      *
-     * @param array{amount:mixed, method:string, money_account_id?:?int, note?:?string, received_on?:?string} $data
+     * @param  array{amount:mixed, method:string, money_account_id?:?int, note?:?string, received_on?:?string}  $data
      */
     public function receive(CompanyScheme $scheme, array $data, ?int $userId): SchemeClaim
     {
@@ -95,9 +95,9 @@ class SchemeService
             throw ValidationException::withMessages(['amount' => 'Enter the amount received.']);
         }
 
-        $date = ! empty($data['received_on']) ? \Illuminate\Support\Carbon::parse($data['received_on'])->setTimeFrom(now()) : now();
+        $date = ! empty($data['received_on']) ? Carbon::parse($data['received_on'])->setTimeFrom(now()) : now();
         $note = trim((string) ($data['note'] ?? '')) ?: null;
-        $text = 'Scheme claim: ' . $scheme->name . ($note ? ' (' . $note . ')' : '');
+        $text = 'Scheme claim: '.$scheme->name.($note ? ' ('.$note.')' : '');
 
         return DB::transaction(function () use ($scheme, $data, $amount, $date, $note, $text, $userId) {
             if ($data['method'] === 'supplier') {

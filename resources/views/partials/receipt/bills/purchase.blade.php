@@ -1,5 +1,5 @@
 @php $num = fn ($v) => number_format((float) $v, 2); $back = (float) $purchase->returns->sum('total'); @endphp
-@include('partials.receipt.header', ['title' => 'Purchase'])
+@include('partials.receipt.header', ['title' => $purchase->voided_at ? ($purchase->void?->replaced_by_id ? 'Purchase (old version)' : 'Purchase - CANCELLED') : 'Purchase'])
 @include('partials.receipt.details', ['rows' => [
 	'Purchase no' => $purchase->purchase_no, 'Supplier' => $purchase->supplier?->name . ($purchase->supplier?->company ? ' - ' . $purchase->supplier->company : ''),
 	'Date' => $purchase->purchased_at->format('d M Y, h:i A'), 'Phone' => $purchase->supplier?->phone,

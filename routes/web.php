@@ -1,57 +1,67 @@
 <?php
 
-use App\Http\Controllers\SyncController;
-use App\Http\Controllers\RestoreController;
-use Illuminate\Support\Facades\Storage;
+use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AccountingController;
+use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\Auth\LoginController;
-use App\Http\Controllers\Auth\RegisterController;
-use App\Http\Controllers\UserController;
-use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\CategoryController;
-use App\Http\Controllers\BrandController;
-use App\Http\Controllers\ProductController;
-use App\Http\Controllers\UnitController;
 use App\Http\Controllers\BackupController;
-use App\Http\Controllers\UpdateController;
-use App\Http\Controllers\RecoveryController;
-use App\Http\Controllers\ShopSettingController;
-use App\Http\Controllers\HeldBillController;
-use App\Http\Controllers\PosController;
-use App\Http\Controllers\SaleController;
-use App\Http\Controllers\SaleReturnController; 
-use App\Http\Controllers\ExchangeController; 
+use App\Http\Controllers\BrandController;
+use App\Http\Controllers\CashDrawerController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\CustomerAdjustmentController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CustomerPaymentController;
-use App\Http\Controllers\CustomerStatementController;
 use App\Http\Controllers\CustomerReportController;
-use App\Http\Controllers\CustomerAdjustmentController;
-use App\Http\Controllers\RolePermissionController;
-use App\Http\Controllers\ShopController;
-use App\Http\Controllers\QuotationController;
-use App\Http\Controllers\AccountController;
-use App\Http\Controllers\CashDrawerController;
+use App\Http\Controllers\CustomerStatementController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\ExpenseController;
-use App\Http\Controllers\ProfitLossController;
+use App\Http\Controllers\DiscountController;
+use App\Http\Controllers\ExchangeController;
 use App\Http\Controllers\ExpenseCategoryController;
-use App\Http\Controllers\PurchaseReturnController;
-use App\Http\Controllers\StockController;
-use App\Http\Controllers\RateController;
+use App\Http\Controllers\ExpenseController;
+use App\Http\Controllers\HeldBillController;
+use App\Http\Controllers\HeldBillRecordController;
 use App\Http\Controllers\LabelController;
-use App\Http\Controllers\ProductImportController;
-use App\Http\Controllers\SupplierController;
-use App\Http\Controllers\PurchaseController;
-use App\Http\Controllers\PurchaseReportController;
+use App\Http\Controllers\MessageController;
+use App\Http\Controllers\NoteChequeController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\OperationsReportController;
 use App\Http\Controllers\PinController;
+use App\Http\Controllers\PosController;
+use App\Http\Controllers\PrinterController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProductImportController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProfitLossController;
+use App\Http\Controllers\PurchaseController;
+use App\Http\Controllers\PurchaseOrderController;
+use App\Http\Controllers\PurchaseReportController;
+use App\Http\Controllers\PurchaseReturnController;
+use App\Http\Controllers\QuotationController;
+use App\Http\Controllers\RateController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\RolePermissionController;
+use App\Http\Controllers\SaleController;
+use App\Http\Controllers\SaleReturnController;
+use App\Http\Controllers\SchemeController;
+use App\Http\Controllers\ShopController;
+use App\Http\Controllers\ShopSettingController;
+use App\Http\Controllers\StockAgeController;
+use App\Http\Controllers\StockController;
+use App\Http\Controllers\SubcategoryController;
+use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\SyncController;
+use App\Http\Controllers\TimedPriceController;
+use App\Http\Controllers\UnitController;
+use App\Http\Controllers\UpdateController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
-
+use Illuminate\Support\Facades\Storage;
 
 $pages = function (array $names): void {
     foreach ($names as $name) {
         Route::view("/{$name}", "pages.{$name}")->name($name);
     }
 };
-
 
 $disabled = fn () => redirect()->route('signin')->with('status', 'Accounts are created by your administrator.');
 
@@ -69,7 +79,6 @@ Route::middleware('guest')->group(function () use ($disabled) {
 Route::get('/recovery-code', $disabled)->name('recovery.show');
 Route::post('/recovery-code', $disabled)->name('recovery.done');
 
-
 Route::get('/pin', [PinController::class, 'show'])->name('pin.show');
 Route::post('/pin', [PinController::class, 'unlock'])->name('pin.unlock');
 
@@ -78,10 +87,8 @@ $pages([
     'error-500', 'reset-password',
 ]);
 
+Route::middleware('auth')->group(function () use ($pages) {
 
-Route::middleware('auth')->group(function () use ($pages) 
-{
-    
     Route::get('/media/{path}', function (string $path) {
         abort_if(str_contains($path, '..'), 404);
 
@@ -92,7 +99,6 @@ Route::middleware('auth')->group(function () use ($pages)
         return $disk->response($path, null, ['Cache-Control' => 'private, max-age=604800']);
     })->where('path', '.+')->name('media');
 
-    
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
     // PIN management routes (authenticated users only)
@@ -106,22 +112,21 @@ Route::middleware('auth')->group(function () use ($pages)
 
     Route::get('/', DashboardController::class)->name('index');
     $pages([
-    'notification',
+        'notification',
     ]);
 
     // The envelope and the bell in the header: open to everyone, each person sees only their own
-    Route::get('/messages', [\App\Http\Controllers\MessageController::class, 'index'])->name('messages');
-    Route::post('/messages', [\App\Http\Controllers\MessageController::class, 'store'])->middleware('throttle:60,1')->name('messages.store');
-    Route::get('/messages/new', [\App\Http\Controllers\MessageController::class, 'fresh'])->name('messages.fresh');
-    Route::get('/notifications', [\App\Http\Controllers\NotificationController::class, 'index'])->name('notifications');
-    Route::get('/notifications/header', [\App\Http\Controllers\NotificationController::class, 'header'])->name('notifications.header');
-    Route::post('/notifications/read', [\App\Http\Controllers\NotificationController::class, 'readAll'])->name('notifications.read');
-    Route::get('/notifications/open/{key}', [\App\Http\Controllers\NotificationController::class, 'open'])->name('notifications.open');
+    Route::get('/messages', [MessageController::class, 'index'])->name('messages');
+    Route::post('/messages', [MessageController::class, 'store'])->middleware('throttle:60,1')->name('messages.store');
+    Route::get('/messages/new', [MessageController::class, 'fresh'])->name('messages.fresh');
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications');
+    Route::get('/notifications/header', [NotificationController::class, 'header'])->name('notifications.header');
+    Route::post('/notifications/read', [NotificationController::class, 'readAll'])->name('notifications.read');
+    Route::get('/notifications/open/{key}', [NotificationController::class, 'open'])->name('notifications.open');
 
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
-
 
     // =====================================================================
     // Every route below is guarded by a permission (see config/permissions.php).
@@ -153,27 +158,27 @@ Route::middleware('auth')->group(function () use ($pages)
     });
 
     Route::middleware('can:quotations.view')->group(function () {
-    Route::get('/quotation-list', [QuotationController::class, 'index'])->name('quotation-list');
-    Route::get('/quotations/{quotation}/print', [QuotationController::class, 'print'])
-        ->whereNumber('quotation')->name('quotations.print');
-});
+        Route::get('/quotation-list', [QuotationController::class, 'index'])->name('quotation-list');
+        Route::get('/quotations/{quotation}/print', [QuotationController::class, 'print'])
+            ->whereNumber('quotation')->name('quotations.print');
+    });
 
-Route::middleware('can:quotations.manage')->group(function () {
-    Route::get('/quotations/products', [QuotationController::class, 'products'])->name('quotations.products');
-    Route::get('/quotations/create', [QuotationController::class, 'create'])->name('quotations.create');
-    Route::post('/quotations', [QuotationController::class, 'store'])->name('quotations.store');
-    Route::get('/quotations/{quotation}/edit', [QuotationController::class, 'edit'])
-        ->whereNumber('quotation')->name('quotations.edit');
-    Route::put('/quotations/{quotation}', [QuotationController::class, 'update'])
-        ->whereNumber('quotation')->name('quotations.update');
-    Route::post('/quotations/{quotation}/status', [QuotationController::class, 'status'])
-        ->whereNumber('quotation')->name('quotations.status');
-    Route::delete('/quotations/{quotation}', [QuotationController::class, 'destroy'])
-        ->whereNumber('quotation')->name('quotations.destroy');
-});
+    Route::middleware('can:quotations.manage')->group(function () {
+        Route::get('/quotations/products', [QuotationController::class, 'products'])->name('quotations.products');
+        Route::get('/quotations/create', [QuotationController::class, 'create'])->name('quotations.create');
+        Route::post('/quotations', [QuotationController::class, 'store'])->name('quotations.store');
+        Route::get('/quotations/{quotation}/edit', [QuotationController::class, 'edit'])
+            ->whereNumber('quotation')->name('quotations.edit');
+        Route::put('/quotations/{quotation}', [QuotationController::class, 'update'])
+            ->whereNumber('quotation')->name('quotations.update');
+        Route::post('/quotations/{quotation}/status', [QuotationController::class, 'status'])
+            ->whereNumber('quotation')->name('quotations.status');
+        Route::delete('/quotations/{quotation}', [QuotationController::class, 'destroy'])
+            ->whereNumber('quotation')->name('quotations.destroy');
+    });
 
-Route::post('/quotations/{quotation}/convert', [QuotationController::class, 'convert'])
-    ->whereNumber('quotation')->middleware('can:quotations.convert')->name('quotations.convert');
+    Route::post('/quotations/{quotation}/convert', [QuotationController::class, 'convert'])
+        ->whereNumber('quotation')->middleware('can:quotations.convert')->name('quotations.convert');
 
     Route::middleware('can:sales.return')->group(function () {
         Route::get('/sales-returns', [SaleReturnController::class, 'index'])->name('sales-returns');
@@ -213,19 +218,19 @@ Route::post('/quotations/{quotation}/convert', [QuotationController::class, 'con
         Route::redirect('/stock-report', '/inventory-report');
         Route::get('/low-stocks', [StockController::class, 'lowStock'])->name('low-stocks');
         Route::get('/stock-adjustment', [StockController::class, 'adjustments'])->name('stock-adjustment');
-        Route::get('/slow-stock', [\App\Http\Controllers\StockAgeController::class, 'slow'])->name('slow-stock');
-        Route::get('/slow-stock.csv', [\App\Http\Controllers\StockAgeController::class, 'slowCsv'])->name('slow-stock.csv');
-        Route::get('/expiry', [\App\Http\Controllers\StockAgeController::class, 'expiry'])->name('expiry');
+        Route::get('/slow-stock', [StockAgeController::class, 'slow'])->name('slow-stock');
+        Route::get('/slow-stock.csv', [StockAgeController::class, 'slowCsv'])->name('slow-stock.csv');
+        Route::get('/expiry', [StockAgeController::class, 'expiry'])->name('expiry');
         Route::redirect('/expired-products', '/expiry');   // the old theme link
         // Manage Stock: every stock in / out with its reason and the balance after it
-        Route::get('/manage-stocks', [\App\Http\Controllers\OperationsReportController::class, 'stock'])->name('manage-stocks');
-        Route::get('/manage-stocks.csv', [\App\Http\Controllers\OperationsReportController::class, 'stockCsv'])->name('manage-stocks.csv');
+        Route::get('/manage-stocks', [OperationsReportController::class, 'stock'])->name('manage-stocks');
+        Route::get('/manage-stocks.csv', [OperationsReportController::class, 'stockCsv'])->name('manage-stocks.csv');
     });
 
     // ---- Invoices: every bill with paid / on credit / returned ----
     Route::middleware('can:sales.view')->group(function () {
-        Route::get('/invoice-report', [\App\Http\Controllers\OperationsReportController::class, 'invoices'])->name('invoice-report');
-        Route::get('/invoice-report.csv', [\App\Http\Controllers\OperationsReportController::class, 'invoicesCsv'])->name('invoice-report.csv');
+        Route::get('/invoice-report', [OperationsReportController::class, 'invoices'])->name('invoice-report');
+        Route::get('/invoice-report.csv', [OperationsReportController::class, 'invoicesCsv'])->name('invoice-report.csv');
     });
     Route::post('/stock-adjustment', [StockController::class, 'storeAdjustment'])
         ->middleware('can:inventory.adjust')->name('stock-adjustment.store');
@@ -241,29 +246,32 @@ Route::post('/quotations/{quotation}/convert', [QuotationController::class, 'con
 
     // ---- Purchase orders, requests for goods, what to order ----
     Route::middleware('can:purchases.view')->group(function () {
-        Route::get('/purchase-orders', [\App\Http\Controllers\PurchaseOrderController::class, 'index'])->name('purchase-orders');
-        Route::get('/purchase-orders/{order}', [\App\Http\Controllers\PurchaseOrderController::class, 'show'])
+        Route::get('/purchase-orders', [PurchaseOrderController::class, 'index'])->name('purchase-orders');
+        Route::get('/purchase-orders/{order}', [PurchaseOrderController::class, 'show'])
             ->whereNumber('order')->name('purchase-orders.show');
-        Route::get('/reorder', [\App\Http\Controllers\PurchaseOrderController::class, 'reorder'])->name('reorder');
+        Route::get('/reorder', [PurchaseOrderController::class, 'reorder'])->name('reorder');
     });
     Route::middleware('can:purchases.manage')->group(function () {
-        Route::get('/purchase-orders/create', [\App\Http\Controllers\PurchaseOrderController::class, 'create'])->name('purchase-orders.create');
-        Route::post('/purchase-orders', [\App\Http\Controllers\PurchaseOrderController::class, 'store'])->name('purchase-orders.store');
-        Route::post('/purchase-orders/from-reorder', [\App\Http\Controllers\PurchaseOrderController::class, 'fromReorder'])->name('purchase-orders.from-reorder');
-        Route::get('/purchase-orders/{order}/edit', [\App\Http\Controllers\PurchaseOrderController::class, 'edit'])->whereNumber('order')->name('purchase-orders.edit');
-        Route::put('/purchase-orders/{order}', [\App\Http\Controllers\PurchaseOrderController::class, 'update'])->whereNumber('order')->name('purchase-orders.update');
-        Route::post('/purchase-orders/{order}/cancel', [\App\Http\Controllers\PurchaseOrderController::class, 'cancel'])->whereNumber('order')->name('purchase-orders.cancel');
-        Route::post('/purchase-requests/{purchaseRequest}/reject', [\App\Http\Controllers\PurchaseOrderController::class, 'rejectRequest'])->name('purchase-requests.reject');
+        Route::get('/purchase-orders/create', [PurchaseOrderController::class, 'create'])->name('purchase-orders.create');
+        Route::post('/purchase-orders', [PurchaseOrderController::class, 'store'])->name('purchase-orders.store');
+        Route::post('/purchase-orders/from-reorder', [PurchaseOrderController::class, 'fromReorder'])->name('purchase-orders.from-reorder');
+        Route::get('/purchase-orders/{order}/edit', [PurchaseOrderController::class, 'edit'])->whereNumber('order')->name('purchase-orders.edit');
+        Route::put('/purchase-orders/{order}', [PurchaseOrderController::class, 'update'])->whereNumber('order')->name('purchase-orders.update');
+        Route::post('/purchase-orders/{order}/cancel', [PurchaseOrderController::class, 'cancel'])->whereNumber('order')->name('purchase-orders.cancel');
+        Route::post('/purchase-requests/{purchaseRequest}/reject', [PurchaseOrderController::class, 'rejectRequest'])->name('purchase-requests.reject');
     });
     Route::middleware('can:purchases.request')->group(function () {
-        Route::get('/purchase-requests', [\App\Http\Controllers\PurchaseOrderController::class, 'requests'])->name('purchase-requests');
-        Route::post('/purchase-requests', [\App\Http\Controllers\PurchaseOrderController::class, 'storeRequest'])->name('purchase-requests.store');
-        Route::delete('/purchase-requests/{purchaseRequest}', [\App\Http\Controllers\PurchaseOrderController::class, 'withdrawRequest'])->name('purchase-requests.withdraw');
+        Route::get('/purchase-requests', [PurchaseOrderController::class, 'requests'])->name('purchase-requests');
+        Route::post('/purchase-requests', [PurchaseOrderController::class, 'storeRequest'])->name('purchase-requests.store');
+        Route::delete('/purchase-requests/{purchaseRequest}', [PurchaseOrderController::class, 'withdrawRequest'])->name('purchase-requests.withdraw');
     });
 
     Route::middleware('can:purchases.manage')->group(function () {
         Route::get('/purchases/create', [PurchaseController::class, 'create'])->name('purchases.create');
         Route::post('/purchases', [PurchaseController::class, 'store'])->name('purchases.store');
+        Route::get('/purchases/{purchase}/edit', [PurchaseController::class, 'edit'])->whereNumber('purchase')->name('purchases.edit');
+        Route::put('/purchases/{purchase}', [PurchaseController::class, 'update'])->whereNumber('purchase')->name('purchases.update');
+        Route::post('/purchases/{purchase}/cancel', [PurchaseController::class, 'cancel'])->whereNumber('purchase')->name('purchases.cancel');
         Route::post('/purchases/{purchase}/returns', [PurchaseController::class, 'storeReturn'])
             ->whereNumber('purchase')->name('purchases.returns.store');
     });
@@ -308,7 +316,6 @@ Route::post('/quotations/{quotation}/convert', [QuotationController::class, 'con
         Route::get('/customer-report/collections', [CustomerReportController::class, 'collections'])->name('customer-report.collections');
         Route::get('/customer-report/collections.csv', [CustomerReportController::class, 'collectionsCsv'])->name('customer-report.collections.csv');
     });
-
 
     // ---- Cash drawer / day close ----
     Route::middleware('can:cash.operate')->group(function () {
@@ -361,14 +368,14 @@ Route::post('/quotations/{quotation}/convert', [QuotationController::class, 'con
         Route::get('/purchase-report', [PurchaseReportController::class, 'purchases'])->name('purchase-report');
         Route::get('/supplier-report', [PurchaseReportController::class, 'suppliers'])->name('supplier-report');
         Route::get('/supplier-report.csv', [PurchaseReportController::class, 'suppliersCsv'])->name('supplier-report.csv');
-        Route::get('/sales-report', [\App\Http\Controllers\ReportController::class, 'sales'])->name('sales-report');
-        Route::get('/sales-report.csv', [\App\Http\Controllers\ReportController::class, 'salesCsv'])->name('sales-report.csv');
-        Route::get('/company-report', [\App\Http\Controllers\ReportController::class, 'company'])->name('company-report');
-        Route::get('/ledger', [\App\Http\Controllers\ReportController::class, 'ledger'])->name('ledger');
-        Route::get('/tax-reports', [\App\Http\Controllers\OperationsReportController::class, 'tax'])->name('tax-reports');
-        Route::get('/tax-reports.csv', [\App\Http\Controllers\OperationsReportController::class, 'taxCsv'])->name('tax-reports.csv');
-        Route::get('/purchase-order-report', [\App\Http\Controllers\OperationsReportController::class, 'purchaseOrders'])->name('purchase-order-report');
-        Route::get('/purchase-order-report.csv', [\App\Http\Controllers\OperationsReportController::class, 'purchaseOrdersCsv'])->name('purchase-order-report.csv');
+        Route::get('/sales-report', [ReportController::class, 'sales'])->name('sales-report');
+        Route::get('/sales-report.csv', [ReportController::class, 'salesCsv'])->name('sales-report.csv');
+        Route::get('/company-report', [ReportController::class, 'company'])->name('company-report');
+        Route::get('/ledger', [ReportController::class, 'ledger'])->name('ledger');
+        Route::get('/tax-reports', [OperationsReportController::class, 'tax'])->name('tax-reports');
+        Route::get('/tax-reports.csv', [OperationsReportController::class, 'taxCsv'])->name('tax-reports.csv');
+        Route::get('/purchase-order-report', [OperationsReportController::class, 'purchaseOrders'])->name('purchase-order-report');
+        Route::get('/purchase-order-report.csv', [OperationsReportController::class, 'purchaseOrdersCsv'])->name('purchase-order-report.csv');
     });
 
     Route::post('/expenses', [ExpenseController::class, 'store'])
@@ -429,10 +436,10 @@ Route::post('/quotations/{quotation}/convert', [QuotationController::class, 'con
         Route::post('/category-list', [CategoryController::class, 'store'])->name('categories.store');
         Route::put('/category-list/{category}', [CategoryController::class, 'update'])->name('categories.update');
         Route::delete('/category-list/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
-        Route::get('/sub-categories', [\App\Http\Controllers\SubcategoryController::class, 'index'])->name('sub-categories');
-        Route::post('/sub-categories', [\App\Http\Controllers\SubcategoryController::class, 'store'])->name('sub-categories.store');
-        Route::put('/sub-categories/{subcategory}', [\App\Http\Controllers\SubcategoryController::class, 'update'])->name('sub-categories.update');
-        Route::delete('/sub-categories/{subcategory}', [\App\Http\Controllers\SubcategoryController::class, 'destroy'])->name('sub-categories.destroy');
+        Route::get('/sub-categories', [SubcategoryController::class, 'index'])->name('sub-categories');
+        Route::post('/sub-categories', [SubcategoryController::class, 'store'])->name('sub-categories.store');
+        Route::put('/sub-categories/{subcategory}', [SubcategoryController::class, 'update'])->name('sub-categories.update');
+        Route::delete('/sub-categories/{subcategory}', [SubcategoryController::class, 'destroy'])->name('sub-categories.destroy');
 
         // Brands
         Route::get('/brand-list', [BrandController::class, 'index'])->name('brand-list');
@@ -477,27 +484,27 @@ Route::post('/quotations/{quotation}/convert', [QuotationController::class, 'con
         Route::put('/tax-rates', [ShopSettingController::class, 'updateTax'])->name('tax-rates.update');
 
         // The receipt printer of this PC, and how the receipt looks
-        Route::get('/printer-settings', [\App\Http\Controllers\PrinterController::class, 'index'])->name('printer-settings');
-        Route::put('/printer-settings', [\App\Http\Controllers\PrinterController::class, 'update'])->name('printer-settings.update');
-        Route::post('/printer-settings/test', [\App\Http\Controllers\PrinterController::class, 'test'])->name('printer.test');
-        Route::get('/printer-settings/test-page', [\App\Http\Controllers\PrinterController::class, 'testPage'])->name('printer.test-page');
-        Route::get('/receipt-design', [\App\Http\Controllers\PrinterController::class, 'design'])->name('receipt-design');
-        Route::put('/receipt-design', [\App\Http\Controllers\PrinterController::class, 'updateDesign'])->name('receipt-design.update');
-        Route::get('/receipt-design/preview', [\App\Http\Controllers\PrinterController::class, 'preview'])->name('receipt-design.preview');
+        Route::get('/printer-settings', [PrinterController::class, 'index'])->name('printer-settings');
+        Route::put('/printer-settings', [PrinterController::class, 'update'])->name('printer-settings.update');
+        Route::post('/printer-settings/test', [PrinterController::class, 'test'])->name('printer.test');
+        Route::get('/printer-settings/test-page', [PrinterController::class, 'testPage'])->name('printer.test-page');
+        Route::get('/receipt-design', [PrinterController::class, 'design'])->name('receipt-design');
+        Route::put('/receipt-design', [PrinterController::class, 'updateDesign'])->name('receipt-design.update');
+        Route::get('/receipt-design/preview', [PrinterController::class, 'preview'])->name('receipt-design.preview');
         Route::redirect('/invoice-settings', '/receipt-design');   // the old theme page
     });
 
     // Every receipt uses this to print straight to the printer (whoever may open the receipt may print it)
-    Route::post('/print/html', [\App\Http\Controllers\PrinterController::class, 'printHtml'])->name('printer.print-html');
+    Route::post('/print/html', [PrinterController::class, 'printHtml'])->name('printer.print-html');
 
-    Route::get('/held-bills', [\App\Http\Controllers\HeldBillRecordController::class, 'index'])
+    Route::get('/held-bills', [HeldBillRecordController::class, 'index'])
         ->middleware('can:held.view_all')->name('held-bills');
-    Route::get('/activity-log', [\App\Http\Controllers\ActivityLogController::class, 'index'])
+    Route::get('/activity-log', [ActivityLogController::class, 'index'])
         ->middleware('can:activity.view')->name('activity-log');
 
     // Timed prices (rates by hour / day)
     Route::middleware('can:discounts.manage')->group(function () {
-        $c = \App\Http\Controllers\TimedPriceController::class;
+        $c = TimedPriceController::class;
         Route::get('/timed-prices', [$c, 'index'])->name('timed-prices');
         Route::post('/timed-prices', [$c, 'store'])->name('timed-prices.store');
         Route::put('/timed-prices/{timedPrice}', [$c, 'update'])->name('timed-prices.update');
@@ -507,7 +514,7 @@ Route::post('/quotations/{quotation}/convert', [QuotationController::class, 'con
 
     // Company schemes and their claims
     Route::middleware('can:schemes.manage')->group(function () {
-        $c = \App\Http\Controllers\SchemeController::class;
+        $c = SchemeController::class;
         Route::get('/schemes', [$c, 'index'])->name('schemes');
         Route::post('/schemes', [$c, 'store'])->name('schemes.store');
         Route::get('/schemes/{scheme}', [$c, 'show'])->whereNumber('scheme')->name('schemes.show');
@@ -517,7 +524,7 @@ Route::post('/quotations/{quotation}/convert', [QuotationController::class, 'con
 
     // Accounting: heads, entries, balance sheet
     Route::middleware('can:accounting.manage')->group(function () {
-        $c = \App\Http\Controllers\AccountingController::class;
+        $c = AccountingController::class;
         Route::get('/accounting', [$c, 'index'])->name('accounting');
         Route::post('/accounting/heads', [$c, 'storeHead'])->name('accounting.heads.store');
         Route::put('/accounting/heads/{head}', [$c, 'updateHead'])->name('accounting.heads.update');
@@ -528,7 +535,7 @@ Route::post('/quotations/{quotation}/convert', [QuotationController::class, 'con
 
     // Credit / debit notes
     Route::middleware('can:notes.manage')->group(function () {
-        $c = \App\Http\Controllers\NoteChequeController::class;
+        $c = NoteChequeController::class;
         Route::get('/account-notes', [$c, 'notes'])->name('account-notes');
         Route::post('/account-notes', [$c, 'storeNote'])->name('account-notes.store');
         Route::get('/account-notes/{note}', [$c, 'showNote'])->whereNumber('note')->name('account-notes.show');
@@ -536,7 +543,7 @@ Route::post('/quotations/{quotation}/convert', [QuotationController::class, 'con
 
     // Cheque register
     Route::middleware('can:cheques.manage')->group(function () {
-        $c = \App\Http\Controllers\NoteChequeController::class;
+        $c = NoteChequeController::class;
         Route::get('/cheques', [$c, 'cheques'])->name('cheques');
         Route::post('/cheques', [$c, 'storeCheque'])->name('cheques.store');
         Route::post('/cheques/{cheque}/status', [$c, 'chequeStatus'])->name('cheques.status');
@@ -544,12 +551,12 @@ Route::post('/quotations/{quotation}/convert', [QuotationController::class, 'con
 
     // Discount offers and customer discounts
     Route::middleware('can:discounts.manage')->group(function () {
-        Route::get('/discounts', [\App\Http\Controllers\DiscountController::class, 'index'])->name('discounts');
-        Route::post('/discounts', [\App\Http\Controllers\DiscountController::class, 'store'])->name('discounts.store');
-        Route::put('/discounts/{rule}', [\App\Http\Controllers\DiscountController::class, 'update'])->name('discounts.update');
-        Route::post('/discounts/{rule}/toggle', [\App\Http\Controllers\DiscountController::class, 'toggle'])->name('discounts.toggle');
-        Route::delete('/discounts/{rule}', [\App\Http\Controllers\DiscountController::class, 'destroy'])->name('discounts.destroy');
-        Route::post('/discounts/customer', [\App\Http\Controllers\DiscountController::class, 'customer'])->name('discounts.customer');
+        Route::get('/discounts', [DiscountController::class, 'index'])->name('discounts');
+        Route::post('/discounts', [DiscountController::class, 'store'])->name('discounts.store');
+        Route::put('/discounts/{rule}', [DiscountController::class, 'update'])->name('discounts.update');
+        Route::post('/discounts/{rule}/toggle', [DiscountController::class, 'toggle'])->name('discounts.toggle');
+        Route::delete('/discounts/{rule}', [DiscountController::class, 'destroy'])->name('discounts.destroy');
+        Route::post('/discounts/customer', [DiscountController::class, 'customer'])->name('discounts.customer');
     });
 
     // Roles & permissions: Super Admin only
@@ -560,11 +567,11 @@ Route::post('/quotations/{quotation}/convert', [QuotationController::class, 'con
     });
 
     Route::middleware('can:shops.manage')->group(function () {
-    Route::get('/shops', [ShopController::class, 'index'])->name('shops');
-    Route::post('/shops', [ShopController::class, 'store'])->name('shops.store');
-    Route::post('/shops/{shop}/toggle', [ShopController::class, 'toggle'])->whereNumber('shop')->name('shops.toggle');
-    Route::put('/shops/{shop}/password', [ShopController::class, 'resetPassword'])->whereNumber('shop')->name('shops.password');
-});
+        Route::get('/shops', [ShopController::class, 'index'])->name('shops');
+        Route::post('/shops', [ShopController::class, 'store'])->name('shops.store');
+        Route::post('/shops/{shop}/toggle', [ShopController::class, 'toggle'])->whereNumber('shop')->name('shops.toggle');
+        Route::put('/shops/{shop}/password', [ShopController::class, 'resetPassword'])->whereNumber('shop')->name('shops.password');
+    });
 
     // ---- Template pages: each one opens with the permission set in config/permissions.php ----
     foreach (config('permissions.pages') as $page => $permission) {

@@ -3,25 +3,37 @@
 namespace App\Support;
 
 use App\Models\AccountEntry;
+use App\Models\AccountNote;
 use App\Models\ActivityLog;
 use App\Models\Brand;
 use App\Models\CashSession;
 use App\Models\Category;
+use App\Models\Cheque;
+use App\Models\CompanyScheme;
 use App\Models\Customer;
 use App\Models\CustomerLedger;
 use App\Models\DiscountRule;
 use App\Models\ExpenseCategory;
+use App\Models\JournalEntry;
+use App\Models\LedgerHead;
 use App\Models\MoneyAccount;
 use App\Models\Product;
 use App\Models\Purchase;
+use App\Models\PurchaseOrder;
+use App\Models\PurchaseRequest;
 use App\Models\PurchaseReturn;
+use App\Models\PurchaseVoid;
 use App\Models\Quotation;
 use App\Models\Sale;
 use App\Models\SaleReturn;
+use App\Models\SchemeClaim;
 use App\Models\ShopSetting;
 use App\Models\StockAdjustment;
+use App\Models\Subcategory;
 use App\Models\Supplier;
+use App\Models\TimedPrice;
 use App\Models\Unit;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -38,35 +50,36 @@ class ActivityLogger
      * events: which of created / updated / deleted are logged ("money" records are only ever created).
      */
     public const WATCH = [
-        Product::class         => ['product', ['created', 'updated', 'deleted'], 'name'],
-        Category::class        => ['category', ['created', 'updated', 'deleted'], 'name'],
-        \App\Models\Subcategory::class => ['sub category', ['created', 'updated', 'deleted'], 'name'],
-        Brand::class           => ['brand', ['created', 'updated', 'deleted'], 'name'],
-        Unit::class            => ['unit', ['created', 'updated', 'deleted'], 'name'],
-        Customer::class        => ['customer', ['created', 'updated', 'deleted'], 'name'],
-        Supplier::class        => ['supplier', ['created', 'updated', 'deleted'], 'name'],
-        DiscountRule::class    => ['discount offer', ['created', 'updated', 'deleted'], 'name'],
-        MoneyAccount::class    => ['account', ['created', 'updated', 'deleted'], 'name'],
+        Product::class => ['product', ['created', 'updated', 'deleted'], 'name'],
+        Category::class => ['category', ['created', 'updated', 'deleted'], 'name'],
+        Subcategory::class => ['sub category', ['created', 'updated', 'deleted'], 'name'],
+        Brand::class => ['brand', ['created', 'updated', 'deleted'], 'name'],
+        Unit::class => ['unit', ['created', 'updated', 'deleted'], 'name'],
+        Customer::class => ['customer', ['created', 'updated', 'deleted'], 'name'],
+        Supplier::class => ['supplier', ['created', 'updated', 'deleted'], 'name'],
+        DiscountRule::class => ['discount offer', ['created', 'updated', 'deleted'], 'name'],
+        MoneyAccount::class => ['account', ['created', 'updated', 'deleted'], 'name'],
         ExpenseCategory::class => ['expense category', ['created', 'updated', 'deleted'], 'name'],
-        ShopSetting::class     => ['shop settings', ['updated'], 'shop_name'],
-        Quotation::class       => ['quotation', ['created', 'updated', 'deleted'], 'quotation_no'],
-        Sale::class            => ['sale', ['created'], 'invoice_no'],
-        SaleReturn::class      => ['sale return', ['created'], 'return_no'],
-        Purchase::class        => ['purchase', ['created'], 'purchase_no'],
-        \App\Models\PurchaseOrder::class   => ['purchase order', ['created', 'updated'], 'order_no'],
-        \App\Models\PurchaseRequest::class => ['purchase request', ['created', 'updated', 'deleted'], 'request_no'],
-        PurchaseReturn::class  => ['purchase return', ['created'], 'return_no'],
-        \App\Models\TimedPrice::class    => ['timed price', ['created', 'updated', 'deleted'], 'name'],
-        \App\Models\CompanyScheme::class => ['company scheme', ['created', 'updated'], 'name'],
-        \App\Models\SchemeClaim::class   => ['scheme claim', ['created'], null],
-        \App\Models\LedgerHead::class    => ['accounting head', ['created', 'updated'], 'name'],
-        \App\Models\JournalEntry::class  => ['accounting entry', ['created'], 'entry_no'],
-        \App\Models\AccountNote::class   => ['credit / debit note', ['created'], 'note_no'],
-        \App\Models\Cheque::class        => ['cheque', ['created', 'updated'], 'cheque_no'],
+        ShopSetting::class => ['shop settings', ['updated'], 'shop_name'],
+        Quotation::class => ['quotation', ['created', 'updated', 'deleted'], 'quotation_no'],
+        Sale::class => ['sale', ['created'], 'invoice_no'],
+        SaleReturn::class => ['sale return', ['created'], 'return_no'],
+        Purchase::class => ['purchase', ['created'], 'purchase_no'],
+        PurchaseOrder::class => ['purchase order', ['created', 'updated'], 'order_no'],
+        PurchaseRequest::class => ['purchase request', ['created', 'updated', 'deleted'], 'request_no'],
+        PurchaseReturn::class => ['purchase return', ['created'], 'return_no'],
+        PurchaseVoid::class => ['purchase correction', ['created'], 'reason'],
+        TimedPrice::class => ['timed price', ['created', 'updated', 'deleted'], 'name'],
+        CompanyScheme::class => ['company scheme', ['created', 'updated'], 'name'],
+        SchemeClaim::class => ['scheme claim', ['created'], null],
+        LedgerHead::class => ['accounting head', ['created', 'updated'], 'name'],
+        JournalEntry::class => ['accounting entry', ['created'], 'entry_no'],
+        AccountNote::class => ['credit / debit note', ['created'], 'note_no'],
+        Cheque::class => ['cheque', ['created', 'updated'], 'cheque_no'],
         StockAdjustment::class => ['stock adjustment', ['created'], 'adjustment_no'],
-        AccountEntry::class    => ['money entry', ['created'], null],
-        CustomerLedger::class  => ['customer ledger', ['created'], null],
-        CashSession::class     => ['cash drawer', ['created', 'updated'], null],
+        AccountEntry::class => ['money entry', ['created'], null],
+        CustomerLedger::class => ['customer ledger', ['created'], null],
+        CashSession::class => ['cash drawer', ['created', 'updated'], null],
     ];
 
     /** Never written to the log (secrets, bookkeeping, and stock, which has its own history). */
@@ -130,7 +143,7 @@ class ActivityLogger
     {
         $keep = ['total', 'amount', 'type', 'payment_method', 'refund_total', 'reason', 'category', 'note',
             'selling_price', 'purchase_price', 'quantity', 'value', 'opening_cash', 'customer_name'];
-        $out  = [];
+        $out = [];
 
         foreach ($keep as $field) {
             $value = $m->getAttribute($field);
@@ -149,10 +162,10 @@ class ActivityLogger
         }
 
         return match (true) {
-            $m instanceof AccountEntry   => Str::headline((string) $m->type) . ' ' . number_format(abs((float) $m->amount), 2),
-            $m instanceof CustomerLedger => Str::headline((string) $m->type) . ' · ' . ($m->customer?->name ?? 'customer'),
-            $m instanceof CashSession    => 'Day ' . ($m->opened_at?->format('d M Y') ?? '') . ' (' . $m->status . ')',
-            default                      => class_basename($m),
+            $m instanceof AccountEntry => Str::headline((string) $m->type).' '.number_format(abs((float) $m->amount), 2),
+            $m instanceof CustomerLedger => Str::headline((string) $m->type).' · '.($m->customer?->name ?? 'customer'),
+            $m instanceof CashSession => 'Day '.($m->opened_at?->format('d M Y') ?? '').' ('.$m->status.')',
+            default => class_basename($m),
         };
     }
 
@@ -172,7 +185,7 @@ class ActivityLogger
     }
 
     /** Write one entry. $changes: field => [old, new]. */
-    public static function record(string $action, ?string $type = null, ?string $subjectUuid = null, ?string $label = null, array $changes = [], ?\App\Models\User $user = null): void
+    public static function record(string $action, ?string $type = null, ?string $subjectUuid = null, ?string $label = null, array $changes = [], ?User $user = null): void
     {
         if (self::$paused) {
             return;
@@ -182,15 +195,15 @@ class ActivityLogger
 
         try {
             ActivityLog::create([
-                'user_id'       => $user?->id,
-                'user_name'     => $user?->name ?? 'System',
-                'action'        => $action,
-                'subject_type'  => $type,
-                'subject_uuid'  => $subjectUuid,
+                'user_id' => $user?->id,
+                'user_name' => $user?->name ?? 'System',
+                'action' => $action,
+                'subject_type' => $type,
+                'subject_uuid' => $subjectUuid,
                 'subject_label' => $label !== null ? Str::limit($label, 250) : null,
-                'details'       => $changes ? json_encode($changes, JSON_UNESCAPED_UNICODE) : null,
-                'device'        => DeviceIdentity::code(),
-                'logged_at'     => now(),
+                'details' => $changes ? json_encode($changes, JSON_UNESCAPED_UNICODE) : null,
+                'device' => DeviceIdentity::code(),
+                'logged_at' => now(),
             ]);
         } catch (\Throwable $e) {
             report($e);   // the log must never stop the real work

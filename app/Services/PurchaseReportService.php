@@ -34,7 +34,7 @@ class PurchaseReportService
     {
         [$start, $end] = $this->range($from, $to);
 
-        $p = Purchase::query()->whereBetween('purchased_at', [$start, $end])
+        $p = Purchase::query()->valid()->whereBetween('purchased_at', [$start, $end])
             ->when($supplierId, fn ($q) => $q->where('supplier_id', $supplierId))
             ->selectRaw('COUNT(*) as n, COALESCE(SUM(subtotal),0) as subtotal, COALESCE(SUM(discount),0) as discount, COALESCE(SUM(total),0) as total, COALESCE(SUM(paid),0) as paid')
             ->first();
@@ -47,15 +47,15 @@ class PurchaseReportService
         $m = fn ($v) => round((float) $v, 2) + 0.0;
 
         return [
-            'count'     => (int) $p->n,
-            'subtotal'  => $m($p->subtotal),
-            'discount'  => $m($p->discount),
-            'total'     => $m($p->total),
-            'paid'      => $m($p->paid),
+            'count' => (int) $p->n,
+            'subtotal' => $m($p->subtotal),
+            'discount' => $m($p->discount),
+            'total' => $m($p->total),
+            'paid' => $m($p->paid),
             'on_credit' => $m($p->total - $p->paid),
-            'returned'  => $m($r->total),
-            'refunds'   => $m($r->refund),
-            'net'       => $m($p->total - $r->total),
+            'returned' => $m($r->total),
+            'refunds' => $m($r->refund),
+            'net' => $m($p->total - $r->total),
         ];
     }
 
@@ -64,7 +64,7 @@ class PurchaseReportService
     {
         [$start, $end] = $this->range($from, $to);
 
-        $bought = Purchase::query()->whereBetween('purchased_at', [$start, $end])
+        $bought = Purchase::query()->valid()->whereBetween('purchased_at', [$start, $end])
             ->selectRaw('supplier_id, COUNT(*) as n, SUM(total) as total, SUM(paid) as paid')
             ->groupBy('supplier_id')->get()->keyBy('supplier_id');
 
@@ -78,16 +78,16 @@ class PurchaseReportService
         return $ids->map(function ($id) use ($bought, $returned, $names) {
             $b = $bought[$id] ?? null;
             $total = round((float) ($b->total ?? 0), 2);
-            $back  = round((float) ($returned[$id] ?? 0), 2);
+            $back = round((float) ($returned[$id] ?? 0), 2);
 
             return (object) [
                 'supplier_id' => $id,
-                'name'        => $names[$id] ?? 'Deleted supplier',
-                'count'       => (int) ($b->n ?? 0),
-                'total'       => $total,
-                'paid'        => round((float) ($b->paid ?? 0), 2),
-                'returned'    => $back,
-                'net'         => round($total - $back, 2),
+                'name' => $names[$id] ?? 'Deleted supplier',
+                'count' => (int) ($b->n ?? 0),
+                'total' => $total,
+                'paid' => round((float) ($b->paid ?? 0), 2),
+                'returned' => $back,
+                'net' => round($total - $back, 2),
             ];
         })->sortByDesc('net')->values();
     }
@@ -99,6 +99,7 @@ class PurchaseReportService
 
         $bought = PurchaseItem::query()
             ->join('purchases', 'purchases.id', '=', 'purchase_items.purchase_id')
+            ->whereNull('purchases.voided_at')
             ->whereBetween('purchases.purchased_at', [$start, $end])
             ->when($supplierId, fn ($q) => $q->where('purchases.supplier_id', $supplierId))
             ->selectRaw('purchase_items.product_id, MAX(purchase_items.product_name) as name, SUM(purchase_items.quantity) as qty, SUM(purchase_items.line_total) as total')
@@ -113,15 +114,15 @@ class PurchaseReportService
 
         return $bought->map(function ($row) use ($returned) {
             $back = $returned[$row->product_id] ?? null;
-            $qty  = round((float) $row->qty, 3);
+            $qty = round((float) $row->qty, 3);
 
             return (object) [
-                'name'          => $row->name,
-                'qty'           => $qty,
-                'total'         => round((float) $row->total, 2),
-                'avg_rate'      => $qty > 0 ? round((float) $row->total / $qty, 2) : 0.0,
-                'returned_qty'  => round((float) ($back->qty ?? 0), 3),
-                'returned'      => round((float) ($back->total ?? 0), 2),
+                'name' => $row->name,
+                'qty' => $qty,
+                'total' => round((float) $row->total, 2),
+                'avg_rate' => $qty > 0 ? round((float) $row->total / $qty, 2) : 0.0,
+                'returned_qty' => round((float) ($back->qty ?? 0), 3),
+                'returned' => round((float) ($back->total ?? 0), 2),
             ];
         })->sortByDesc('total')->values();
     }
@@ -141,23 +142,24 @@ class PurchaseReportService
             ->selectRaw('supplier_id, type, SUM(amount) as total')->groupBy('supplier_id', 'type')->get()
             ->groupBy('supplier_id');
 
-        $lastBought = Purchase::query()->selectRaw('supplier_id, MAX(purchased_at) as d')->groupBy('supplier_id')->pluck('d', 'supplier_id');
-        $lastPaid   = SupplierLedger::query()->where('type', SupplierLedger::TYPE_PAYMENT)
+        $lastBought = Purchase::query()->valid()->selectRaw('supplier_id, MAX(purchased_at) as d')->groupBy('supplier_id')->pluck('d', 'supplier_id');
+        $lastPaid = SupplierLedger::query()->where('type', SupplierLedger::TYPE_PAYMENT)
             ->selectRaw('supplier_id, MAX(entry_date) as d')->groupBy('supplier_id')->pluck('d', 'supplier_id');
 
         return Supplier::query()->orderBy('name')->get()->map(function (Supplier $s) use ($balances, $period, $lastBought, $lastPaid) {
             $types = collect($period[$s->id] ?? [])->pluck('total', 'type');
-            $sum   = fn (string $type) => round(abs((float) ($types[$type] ?? 0)), 2);
+            $sum = fn (string $type) => round(abs((float) ($types[$type] ?? 0)), 2);
 
             return (object) [
-                'supplier'    => $s,
-                'purchases'   => $sum(SupplierLedger::TYPE_PURCHASE),
-                'payments'    => $sum(SupplierLedger::TYPE_PAYMENT),
-                'returns'     => $sum(SupplierLedger::TYPE_RETURN),
-                'refunds'     => $sum(SupplierLedger::TYPE_REFUND),
-                'balance'     => round((float) ($balances[$s->id] ?? 0), 2) + 0.0,
+                'supplier' => $s,
+                // A purchase that was entered wrongly is taken off again
+                'purchases' => round((float) ($types[SupplierLedger::TYPE_PURCHASE] ?? 0) + (float) ($types[SupplierLedger::TYPE_CORRECTION] ?? 0), 2) + 0.0,
+                'payments' => $sum(SupplierLedger::TYPE_PAYMENT),
+                'returns' => $sum(SupplierLedger::TYPE_RETURN),
+                'refunds' => $sum(SupplierLedger::TYPE_REFUND),
+                'balance' => round((float) ($balances[$s->id] ?? 0), 2) + 0.0,
                 'last_bought' => isset($lastBought[$s->id]) ? Carbon::parse($lastBought[$s->id]) : null,
-                'last_paid'   => isset($lastPaid[$s->id]) ? Carbon::parse($lastPaid[$s->id]) : null,
+                'last_paid' => isset($lastPaid[$s->id]) ? Carbon::parse($lastPaid[$s->id]) : null,
             ];
         })->sortByDesc('balance')->values();
     }
@@ -178,9 +180,9 @@ class PurchaseReportService
             ->get()
             ->map(fn ($r) => (object) [
                 'reason' => $r->reason,
-                'label'  => PurchaseReturn::REASONS[$r->reason] ?? PurchaseReturn::REASONS['other'],
-                'count'  => (int) $r->n,
-                'total'  => round((float) $r->total, 2),
+                'label' => PurchaseReturn::REASONS[$r->reason] ?? PurchaseReturn::REASONS['other'],
+                'count' => (int) $r->n,
+                'total' => round((float) $r->total, 2),
                 'refund' => round((float) $r->refund, 2),
             ])
             ->sortByDesc('total')->values();

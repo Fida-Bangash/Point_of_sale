@@ -21,7 +21,7 @@ class StockAgeService
      * Lots still on the shelf that are expired or expire within $days.
      *
      * @return Collection<int, object> each: product, item_id, purchase_id, purchase_no, supplier, supplier_id,
-     *   expiry (Carbon), days_left (int, negative = expired), quantity, unit_cost, value, returnable
+     *                                 expiry (Carbon), days_left (int, negative = expired), quantity, unit_cost, value, returnable
      */
     public function expiryLots(int $days = 30, int|string|null $category = null): Collection
     {
@@ -50,6 +50,7 @@ class StockAgeService
         $lines = DB::table('purchase_items')
             ->join('purchases', 'purchases.id', '=', 'purchase_items.purchase_id')
             ->leftJoin('suppliers', 'suppliers.id', '=', 'purchases.supplier_id')
+            ->whereNull('purchases.voided_at')
             ->whereIn('purchase_items.product_id', $products->keys())
             ->orderByDesc('purchases.purchased_at')->orderByDesc('purchase_items.id')
             ->get([
@@ -75,7 +76,7 @@ class StockAgeService
                 }
 
                 $inLot = min($bought, $left);
-                $left  = round($left - $inLot, 3);
+                $left = round($left - $inLot, 3);
 
                 if ($line->expiry_date === null || $line->expiry_date > $limit) {
                     continue;
@@ -84,19 +85,19 @@ class StockAgeService
                 $expiry = Carbon::parse($line->expiry_date)->startOfDay();
 
                 $lots->push((object) [
-                    'product'     => $product,
-                    'item_id'     => $line->id,
+                    'product' => $product,
+                    'item_id' => $line->id,
                     'purchase_id' => $line->purchase_id,
                     'purchase_no' => $line->purchase_no,
                     'supplier_id' => $line->supplier_id,
-                    'supplier'    => $line->supplier,
-                    'expiry'      => $expiry,
-                    'days_left'   => (int) today()->diffInDays($expiry, false),
-                    'quantity'    => round($inLot, 3),
-                    'unit_cost'   => (float) $line->unit_cost,
-                    'value'       => round($inLot * (float) $line->unit_cost, 2),
+                    'supplier' => $line->supplier,
+                    'expiry' => $expiry,
+                    'days_left' => (int) today()->diffInDays($expiry, false),
+                    'quantity' => round($inLot, 3),
+                    'unit_cost' => (float) $line->unit_cost,
+                    'value' => round($inLot * (float) $line->unit_cost, 2),
                     // What can still go back on that bill (never more than the lot on the shelf)
-                    'returnable'  => round(min($inLot, $bought), 3),
+                    'returnable' => round(min($inLot, $bought), 3),
                 ]);
             }
         }
@@ -115,7 +116,7 @@ class StockAgeService
      * A product bought for the first time inside the window is not "stuck" yet, so it is left out.
      *
      * @return Collection<int, object> each: product, last_sold (?Carbon), days (?int), sold (qty in the window),
-     *   last_purchase (?Carbon), last_purchase_id, value (stock at cost)
+     *                                 last_purchase (?Carbon), last_purchase_id, value (stock at cost)
      */
     public function slowStock(int $days = 60, int|string|null $category = null): Collection
     {
@@ -132,6 +133,7 @@ class StockAgeService
             ->groupBy('sale_items.product_id')->pluck('q', 'product_id');
 
         $purchases = DB::table('purchase_items')->join('purchases', 'purchases.id', '=', 'purchase_items.purchase_id')
+            ->whereNull('purchases.voided_at')
             ->whereNotNull('purchase_items.product_id')
             ->selectRaw('purchase_items.product_id, MIN(purchases.purchased_at) AS first_at, MAX(purchases.purchased_at) AS last_at, MAX(purchases.id) AS last_id')
             ->groupBy('purchase_items.product_id')->get()->keyBy('product_id');
@@ -141,8 +143,8 @@ class StockAgeService
             ->inCategory($category)
             ->get()
             ->map(function (Product $p) use ($lastSold, $soldInWindow, $purchases, $since) {
-                $sold      = isset($lastSold[$p->id]) ? Carbon::parse($lastSold[$p->id]) : null;
-                $bought    = $purchases[$p->id] ?? null;
+                $sold = isset($lastSold[$p->id]) ? Carbon::parse($lastSold[$p->id]) : null;
+                $bought = $purchases[$p->id] ?? null;
                 $firstSeen = $bought ? Carbon::parse($bought->first_at) : $p->created_at;
 
                 if (($sold && $sold->gte($since)) || ($firstSeen && $firstSeen->gte($since))) {
@@ -152,13 +154,13 @@ class StockAgeService
                 $from = $sold ?? $firstSeen;
 
                 return (object) [
-                    'product'          => $p,
-                    'last_sold'        => $sold,
-                    'days'             => $from ? (int) $from->copy()->startOfDay()->diffInDays(today()) : null,
-                    'sold'             => (float) ($soldInWindow[$p->id] ?? 0),
-                    'last_purchase'    => $bought ? Carbon::parse($bought->last_at) : null,
+                    'product' => $p,
+                    'last_sold' => $sold,
+                    'days' => $from ? (int) $from->copy()->startOfDay()->diffInDays(today()) : null,
+                    'sold' => (float) ($soldInWindow[$p->id] ?? 0),
+                    'last_purchase' => $bought ? Carbon::parse($bought->last_at) : null,
                     'last_purchase_id' => $bought?->last_id,
-                    'value'            => round((float) $p->quantity * (float) $p->purchase_price, 2),
+                    'value' => round((float) $p->quantity * (float) $p->purchase_price, 2),
                 ];
             })
             ->filter()

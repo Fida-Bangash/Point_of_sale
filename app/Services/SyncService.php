@@ -30,6 +30,7 @@ use App\Models\PurchaseOrderItem;
 use App\Models\PurchaseRequest;
 use App\Models\PurchaseReturn;
 use App\Models\PurchaseReturnItem;
+use App\Models\PurchaseVoid;
 use App\Models\Quotation;
 use App\Models\QuotationItem;
 use App\Models\Sale;
@@ -92,6 +93,7 @@ class SyncService
         'purchase_items' => PurchaseItem::class,
         'purchase_returns' => PurchaseReturn::class,
         'purchase_return_items' => PurchaseReturnItem::class,
+        'purchase_voids' => PurchaseVoid::class,   // after purchases: it names one or two of them
         'purchase_orders' => PurchaseOrder::class,
         'purchase_order_items' => PurchaseOrderItem::class,
         'purchase_requests' => PurchaseRequest::class,

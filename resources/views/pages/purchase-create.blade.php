@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'New purchase')
+@section('title', isset($purchase) ? 'Edit purchase ' . $purchase->purchase_no : 'New purchase')
 
 @push('styles')
 <style>
@@ -19,6 +19,7 @@
 
 @section('content')
 @php
+	$editing  = $purchase ?? null;
 	$symbol   = $shop->currency_symbol ?: 'Rs';
 	$oldItems = collect(old('items', $orderItems ?? []))->filter(fn ($i) => ! empty($i['product_id']))->values();
 	$catalog  = $products->map(fn ($p) => [
@@ -31,10 +32,10 @@
 
 		<div class="page-header">
 			<div class="page-title">
-				<h4>New purchase</h4>
-				<h6>Stock goes up, and each product's purchase rate becomes the rate on this bill</h6>
+				<h4>{{ $editing ? 'Edit purchase ' . $editing->purchase_no : 'New purchase' }}</h4>
+				<h6>{{ $editing ? 'Correct what was entered wrongly' : "Stock goes up, and each product's purchase rate becomes the rate on this bill" }}</h6>
 			</div>
-			<div class="page-btn"><a href="{{ route('purchases') }}" class="btn btn-outline-secondary">All purchases</a></div>
+			<div class="page-btn"><a href="{{ $editing ? route('purchases.show', $editing) : route('purchases') }}" class="btn btn-outline-secondary">{{ $editing ? 'Back without saving' : 'All purchases' }}</a></div>
 		</div>
 
 		@if($errors->any())
@@ -46,12 +47,18 @@
 			The lines below are what is still to come. Change the quantities to what really arrived, and remove what did not come.</div>
 		@endif
 
+		@if($editing)
+		<div class="alert alert-info">Put the figures as they should have been. Only the difference is added to or taken from the stock,
+			the supplier's account and the money. The old version stays in the history of this purchase.</div>
+		@endif
+
 		@if($suppliers->isEmpty())
 		<div class="alert alert-warning">Add a supplier first on the <a href="{{ route('suppliers') }}">Suppliers</a> page.</div>
 		@endif
 
-		<form method="POST" action="{{ route('purchases.store') }}" id="purchase-form">
+		<form method="POST" action="{{ $editing ? route('purchases.update', $editing) : route('purchases.store') }}" id="purchase-form">
 			@csrf
+			@if($editing) @method('PUT') @endif
 			@if(! empty($order))<input type="hidden" name="purchase_order_id" value="{{ $order->id }}">@endif
 			<div class="card"><div class="card-body"><div class="row g-3">
 				<div class="col-md-4">
@@ -65,11 +72,11 @@
 				</div>
 				<div class="col-md-4">
 					<label class="form-label">Supplier's bill no</label>
-					<input type="text" name="bill_no" maxlength="60" class="form-control" value="{{ old('bill_no') }}">
+					<input type="text" name="bill_no" maxlength="60" class="form-control" value="{{ old('bill_no', $editing?->bill_no) }}">
 				</div>
 				<div class="col-md-4">
 					<label class="form-label">Bill date</label>
-					<input type="date" name="purchased_at" class="form-control" max="{{ now()->toDateString() }}" value="{{ old('purchased_at', now()->toDateString()) }}">
+					<input type="date" name="purchased_at" class="form-control" max="{{ now()->toDateString() }}" value="{{ old('purchased_at', ($editing?->purchased_at ?? now())->toDateString()) }}">
 				</div>
 			</div></div></div>
 
@@ -97,29 +104,34 @@
 			<div class="card"><div class="card-body"><div class="row g-4">
 				<div class="col-md-6">
 					<label class="form-label">Note</label>
-					<textarea name="note" rows="3" maxlength="500" class="form-control">{{ old('note') }}</textarea>
+					<textarea name="note" rows="3" maxlength="500" class="form-control">{{ old('note', $editing?->note) }}</textarea>
 				</div>
 				<div class="col-md-6">
 					<div class="pc-totals">
 						<div class="row-line"><span>Subtotal</span><span id="pc-subtotal">{{ $symbol }} 0.00</span></div>
 						<div class="row-line align-items-center"><span>Discount on bill</span>
-							<input type="number" step="0.01" min="0" name="discount" id="pc-discount" class="form-control form-control-sm text-end" style="max-width:140px" value="{{ old('discount', '0') }}"></div>
+							<input type="number" step="0.01" min="0" name="discount" id="pc-discount" class="form-control form-control-sm text-end" style="max-width:140px" value="{{ old('discount', (float) ($editing?->discount ?? 0)) }}"></div>
 						<div class="row-line"><span>Total</span><strong id="pc-total">{{ $symbol }} 0.00</strong></div>
 						@if($canPay)
 						<div class="row-line align-items-center"><span>Paid now</span>
-							<input type="number" step="0.01" min="0" name="paid" id="pc-paid" class="form-control form-control-sm text-end" style="max-width:140px" value="{{ old('paid', '0') }}"></div>
+							<input type="number" step="0.01" min="0" name="paid" id="pc-paid" class="form-control form-control-sm text-end" style="max-width:140px" value="{{ old('paid', (float) ($editing?->paid ?? 0)) }}"></div>
 						<div class="row-line align-items-center" id="pc-account-line"><span>Paid from</span>
 							<select name="money_account_id" class="form-select form-select-sm" style="max-width:160px">
 								@foreach($accounts as $acc)
-								<option value="{{ $acc->id }}" @selected((int) old('money_account_id') === $acc->id)>{{ $acc->name }}</option>
+								<option value="{{ $acc->id }}" @selected((int) old('money_account_id', $editing?->money_account_id) === $acc->id)>{{ $acc->name }}</option>
 								@endforeach
 							</select></div>
 						@else
-						<input type="hidden" name="paid" value="0">
+						<input type="hidden" name="paid" id="pc-paid" value="{{ (float) ($editing?->paid ?? 0) }}">
+						@if((float) ($editing?->paid ?? 0) > 0)<div class="row-line"><span>Paid with this purchase</span><span>{{ $symbol }} {{ number_format((float) $editing->paid, 2) }}</span></div>@endif
 						@endif
 						<div class="row-line"><span>Added to the supplier's account</span><span id="pc-due" class="text-danger fw-semibold">{{ $symbol }} 0.00</span></div>
 						<span class="field-note">Paying from the Till needs an open day. Anything unpaid is added to what you owe the supplier.</span>
-						<button type="submit" class="btn btn-primary w-100 mt-3" @disabled($suppliers->isEmpty())>Save purchase</button>
+						@if($editing)
+						<label class="form-label mt-3" for="pc-reason">What was wrong? <span class="text-danger">*</span></label>
+						<input type="text" name="reason" id="pc-reason" maxlength="200" required class="form-control" value="{{ old('reason') }}" placeholder="e.g. quantity was 10, not 100">
+						@endif
+						<button type="submit" class="btn btn-primary w-100 mt-3" @disabled($suppliers->isEmpty())>{{ $editing ? 'Save correction' : 'Save purchase' }}</button>
 					</div>
 				</div>
 			</div></div></div>
@@ -168,7 +180,7 @@
 		tr.innerHTML =
 			'<td class="pc-name">' + esc(p.name) + '<small>In stock: ' + p.qty + ' &middot; last rate ' + money(p.cost) + '</small>' +
 				'<input type="hidden" name="items[' + i + '][product_id]" value="' + p.id + '"></td>' +
-			'<td><input type="date" class="form-control" min="' + today + '" name="items[' + i + '][expiry_date]" value="' + esc(v.expiry_date ?? '') + '" aria-label="Expiry date"></td>' +
+			'<td><input type="date" class="form-control" min="' + (v.expiry_date && v.expiry_date < today ? v.expiry_date : today) + '" name="items[' + i + '][expiry_date]" value="' + esc(v.expiry_date ?? '') + '" aria-label="Expiry date"></td>' +
 			'<td><input type="number" step="0.001" min="0.001" required class="form-control pc-qty" name="items[' + i + '][quantity]" value="' + esc(v.quantity ?? 1) + '"></td>' +
 			'<td><input type="number" step="0.01" min="0" required class="form-control pc-cost" name="items[' + i + '][unit_cost]" value="' + esc(v.unit_cost ?? p.cost) + '"><span class="pc-hint"></span></td>' +
 			'<td><input type="number" step="0.01" min="0" class="form-control" name="items[' + i + '][selling_price]" value="' + esc(v.selling_price ?? p.sell) + '"></td>' +

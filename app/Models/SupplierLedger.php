@@ -19,22 +19,31 @@ class SupplierLedger extends Model
 
     protected $table = 'supplier_ledger';
 
-    public const TYPE_OPENING  = 'opening';    // + what the shop already owed from the old records
+    public const TYPE_OPENING = 'opening';    // + what the shop already owed from the old records
+
     public const TYPE_PURCHASE = 'purchase';   // + goods bought
-    public const TYPE_PAYMENT  = 'payment';    // - money paid to the supplier
-    public const TYPE_RETURN   = 'return';     // - goods sent back
-    public const TYPE_REFUND   = 'refund';     // + money the supplier handed back for returned goods
-    public const TYPE_NOTE     = 'note';       // +/- a credit or debit note
-    public const TYPE_SCHEME   = 'scheme';     // - a company scheme claim taken off the account
+
+    public const TYPE_PAYMENT = 'payment';    // - money paid to the supplier
+
+    public const TYPE_RETURN = 'return';     // - goods sent back
+
+    public const TYPE_REFUND = 'refund';     // + money the supplier handed back for returned goods
+
+    public const TYPE_NOTE = 'note';       // +/- a credit or debit note
+
+    public const TYPE_SCHEME = 'scheme';     // - a company scheme claim taken off the account
+
+    public const TYPE_CORRECTION = 'correction'; // - a purchase that was entered wrongly, taken off again
 
     public const TYPES = [
-        self::TYPE_OPENING  => 'Opening balance',
+        self::TYPE_OPENING => 'Opening balance',
         self::TYPE_PURCHASE => 'Purchase',
-        self::TYPE_PAYMENT  => 'Payment',
-        self::TYPE_RETURN   => 'Goods returned',
-        self::TYPE_REFUND   => 'Refund received',
-        self::TYPE_NOTE     => 'Credit / debit note',
-        self::TYPE_SCHEME   => 'Scheme claim',
+        self::TYPE_PAYMENT => 'Payment',
+        self::TYPE_RETURN => 'Goods returned',
+        self::TYPE_REFUND => 'Refund received',
+        self::TYPE_NOTE => 'Credit / debit note',
+        self::TYPE_SCHEME => 'Scheme claim',
+        self::TYPE_CORRECTION => 'Purchase corrected',
     ];
 
     public const SYNC_COLUMNS = ['type', 'amount', 'ref_type', 'ref_uuid', 'note', 'entry_date'];
@@ -56,7 +65,7 @@ class SupplierLedger extends Model
     {
         return [
             'supplier_id' => [Supplier::class, 'supplier_uuid'],
-            'user_id'     => [User::class, 'user_uuid'],
+            'user_id' => [User::class, 'user_uuid'],
         ];
     }
 
@@ -69,7 +78,7 @@ class SupplierLedger extends Model
     protected function casts(): array
     {
         return [
-            'amount'     => 'decimal:2',
+            'amount' => 'decimal:2',
             'entry_date' => 'datetime',
         ];
     }

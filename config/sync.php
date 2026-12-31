@@ -12,7 +12,7 @@ return [
     'office_only' => [
         'units', 'categories', 'subcategories', 'brands', 'products', 'shop_settings', 'customers',
         'quotations', 'quotation_items', 'expense_categories', 'money_accounts', 'account_entries', 'cash_adjustments', 'users',
-        'suppliers', 'supplier_ledger', 'purchases', 'purchase_items', 'purchase_returns', 'purchase_return_items',
+        'suppliers', 'supplier_ledger', 'purchases', 'purchase_items', 'purchase_returns', 'purchase_return_items', 'purchase_voids',
         'stock_adjustments', 'price_changes', 'discount_rules', 'purchase_orders', 'purchase_order_items',
         'timed_prices', 'company_schemes', 'scheme_claims', 'ledger_heads', 'journal_entries', 'account_notes', 'cheques',
     ],

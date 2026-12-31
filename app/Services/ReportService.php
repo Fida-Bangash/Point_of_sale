@@ -24,8 +24,7 @@ class ReportService
     public function __construct(
         private readonly ProfitLossService $profitLoss,
         private readonly ExpenseService $expenses,
-    ) {
-    }
+    ) {}
 
     /** @return array{0: Carbon, 1: Carbon} */
     private function range(string $from, string $to): array
@@ -70,28 +69,28 @@ class ReportService
             ->selectRaw('COUNT(*) AS n, COALESCE(SUM(refund_total),0) AS total')->first();
 
         $cost = (float) $this->items($f)->sum(DB::raw('quantity * purchase_price'));
-        $qty  = (float) $this->items($f)->sum('quantity');
+        $qty = (float) $this->items($f)->sum('quantity');
 
         // Profit on these bills: what the goods were sold for (without tax) minus what they cost
         $profit = (float) $s->total - (float) $s->tax - $cost;
 
         return [
-            'count'    => (int) $s->n,
+            'count' => (int) $s->n,
             'subtotal' => $this->m($s->subtotal),
             'discount' => $this->m($s->discount),
-            'tax'      => $this->m($s->tax),
-            'total'    => $this->m($s->total),
+            'tax' => $this->m($s->tax),
+            'total' => $this->m($s->total),
             'received' => $this->m($s->received),
-            'credit'   => $this->m($s->credit),
+            'credit' => $this->m($s->credit),
             'exchange' => $this->m($s->exchange),
-            'returns'  => $this->m($returns->total),
+            'returns' => $this->m($returns->total),
             'returns_count' => (int) $returns->n,
-            'net'      => $this->m((float) $s->total - (float) $returns->total),
-            'qty'      => round($qty, 3),
-            'cost'     => $this->m($cost),
-            'profit'   => $this->m($profit),
-            'margin'   => (float) $s->total - (float) $s->tax > 0 ? round($profit / ((float) $s->total - (float) $s->tax) * 100, 1) : null,
-            'average'  => (int) $s->n > 0 ? $this->m((float) $s->total / (int) $s->n) : 0.0,
+            'net' => $this->m((float) $s->total - (float) $returns->total),
+            'qty' => round($qty, 3),
+            'cost' => $this->m($cost),
+            'profit' => $this->m($profit),
+            'margin' => (float) $s->total - (float) $s->tax > 0 ? round($profit / ((float) $s->total - (float) $s->tax) * 100, 1) : null,
+            'average' => (int) $s->n > 0 ? $this->m((float) $s->total / (int) $s->n) : 0.0,
         ];
     }
 
@@ -107,9 +106,9 @@ class ReportService
             ->groupBy('day')->pluck('cost', 'day');
 
         return $sales->map(fn ($r) => (object) [
-            'day'    => $r->day,
-            'count'  => (int) $r->n,
-            'total'  => $this->m($r->total),
+            'day' => $r->day,
+            'count' => (int) $r->n,
+            'total' => $this->m($r->total),
             'profit' => $this->m((float) $r->total - (float) $r->tax - (float) ($cost[$r->day] ?? 0)),
         ])->values();
     }
@@ -195,7 +194,7 @@ class ReportService
         };
 
         $sales = DB::table('sales')->whereBetween('sold_at', [$start, $end])
-            ->selectRaw($day('sold_at') . ' AS d, SUM(total) AS total, SUM(paid - change_amount) AS received, SUM(credit_amount) AS credit, SUM(tax_amount) AS tax')
+            ->selectRaw($day('sold_at').' AS d, SUM(total) AS total, SUM(paid - change_amount) AS received, SUM(credit_amount) AS credit, SUM(tax_amount) AS tax')
             ->groupBy('d')->get()->keyBy('d');
         $add($sales->map->total, 'sales');
         $add($sales->map->received, 'sales_received');
@@ -203,33 +202,33 @@ class ReportService
 
         // Returns: the whole value, and the part really handed back as money
         $returns = DB::table('sale_returns')->whereBetween('returned_at', [$start, $end])
-            ->selectRaw($day('returned_at') . ' AS d, SUM(refund_total) AS total,
+            ->selectRaw($day('returned_at').' AS d, SUM(refund_total) AS total,
                 SUM(refund_total - ledger_amount - exchange_amount) AS cash')
             ->groupBy('d')->get()->keyBy('d');
         $add($returns->map->total, 'returns');
         $add($returns->map->cash, 'refunds_paid');
 
         $payments = DB::table('customer_ledger')->where('type', 'payment')->whereBetween('created_at', [$start, $end])
-            ->selectRaw($day('created_at') . ' AS d, SUM(ABS(amount)) AS v')->groupBy('d')->pluck('v', 'd');
+            ->selectRaw($day('created_at').' AS d, SUM(ABS(amount)) AS v')->groupBy('d')->pluck('v', 'd');
         $reversed = DB::table('customer_ledger as r')->where('r.type', 'reversal')
             ->join('customer_ledger as o', 'o.id', '=', 'r.reversal_of_id')->where('o.type', 'payment')
             ->whereBetween('r.created_at', [$start, $end])
-            ->selectRaw($day('r.created_at') . ' AS d, SUM(ABS(r.amount)) AS v')->groupBy('d')->pluck('v', 'd');
+            ->selectRaw($day('r.created_at').' AS d, SUM(ABS(r.amount)) AS v')->groupBy('d')->pluck('v', 'd');
         $add($payments, 'collected');
         $add($reversed->map(fn ($v) => -$v), 'collected');
 
-        $purchases = DB::table('purchases')->whereBetween('purchased_at', [$start, $end])
-            ->selectRaw($day('purchased_at') . ' AS d, SUM(total) AS v')->groupBy('d')->pluck('v', 'd');
+        $purchases = DB::table('purchases')->whereNull('voided_at')->whereBetween('purchased_at', [$start, $end])
+            ->selectRaw($day('purchased_at').' AS d, SUM(total) AS v')->groupBy('d')->pluck('v', 'd');
         $add($purchases, 'purchases');
 
         $supplier = DB::table('supplier_ledger')->whereBetween('entry_date', [$start, $end])
             ->whereIn('type', [SupplierLedger::TYPE_PAYMENT, SupplierLedger::TYPE_REFUND])
-            ->selectRaw($day('entry_date') . ' AS d, type, SUM(ABS(amount)) AS v')->groupBy('d', 'type')->get();
+            ->selectRaw($day('entry_date').' AS d, type, SUM(ABS(amount)) AS v')->groupBy('d', 'type')->get();
         $add($supplier->where('type', SupplierLedger::TYPE_PAYMENT)->pluck('v', 'd'), 'supplier_paid');
         $add($supplier->where('type', SupplierLedger::TYPE_REFUND)->pluck('v', 'd'), 'supplier_refunds');
 
         $expenses = $this->expenses->counted(['from' => $from, 'to' => $to])->toBase()
-            ->selectRaw($day('entry_date') . ' AS d, -SUM(amount) AS v')->groupBy('d')->pluck('v', 'd');
+            ->selectRaw($day('entry_date').' AS d, -SUM(amount) AS v')->groupBy('d')->pluck('v', 'd');
         $add($expenses, 'expenses');
 
         // Put each day into its week / month
@@ -237,15 +236,15 @@ class ReportService
         foreach ($daily as $d => $v) {
             $date = Carbon::parse($d);
             [$key, $first, $last, $label] = match ($period) {
-                'week'  => [$date->copy()->startOfWeek()->toDateString(), $date->copy()->startOfWeek(), $date->copy()->endOfWeek(),
-                    $date->copy()->startOfWeek()->format('d M') . ' – ' . $date->copy()->endOfWeek()->format('d M Y')],
+                'week' => [$date->copy()->startOfWeek()->toDateString(), $date->copy()->startOfWeek(), $date->copy()->endOfWeek(),
+                    $date->copy()->startOfWeek()->format('d M').' – '.$date->copy()->endOfWeek()->format('d M Y')],
                 'month' => [$date->format('Y-m'), $date->copy()->startOfMonth(), $date->copy()->endOfMonth(), $date->format('F Y')],
                 default => [$d, $date, $date, $date->format('D d M Y')],
             };
 
             $buckets[$key]['label'] = $label;
-            $buckets[$key]['from']  = max($first->toDateString(), $from);
-            $buckets[$key]['to']    = min($last->toDateString(), $to);
+            $buckets[$key]['from'] = max($first->toDateString(), $from);
+            $buckets[$key]['to'] = min($last->toDateString(), $to);
             foreach ($v as $k => $amount) {
                 $buckets[$key][$k] = ($buckets[$key][$k] ?? 0) + $amount;
             }
@@ -258,9 +257,9 @@ class ReportService
             foreach ($keys as $k) {
                 $b[$k] = $this->m($b[$k] ?? 0);
             }
-            $b['money_in']  = $this->m($b['sales_received'] + $b['collected'] + $b['supplier_refunds']);
+            $b['money_in'] = $this->m($b['sales_received'] + $b['collected'] + $b['supplier_refunds']);
             $b['money_out'] = $this->m($b['refunds_paid'] + $b['supplier_paid'] + $b['expenses']);
-            $b['net']       = $this->m($b['money_in'] - $b['money_out']);
+            $b['net'] = $this->m($b['money_in'] - $b['money_out']);
 
             return $b;
         })->values();
@@ -288,26 +287,26 @@ class ReportService
                 SUM(CASE WHEN quantity <= 0 THEN 1 ELSE 0 END) AS out_of_stock')->first();
 
         $supplierRows = $purchases->supplierBalances($from, $to);
-        $credit       = $customers->marketCredit();   // paisa
+        $credit = $customers->marketCredit();   // paisa
 
         return [
-            'sales'      => $this->salesTotals($f),
-            'pl'         => $this->profitLoss->forPeriod($from, $to),
-            'purchases'  => $purchases->totals($from, $to),
-            'ledger'     => $this->ledger($from, $to, 'month')['totals'],
-            'accounts'   => $balances,
+            'sales' => $this->salesTotals($f),
+            'pl' => $this->profitLoss->forPeriod($from, $to),
+            'purchases' => $purchases->totals($from, $to),
+            'ledger' => $this->ledger($from, $to, 'month')['totals'],
+            'accounts' => $balances,
             'cash_total' => $this->m($balances->sum('balance')),
             'receivable' => $this->m($credit['receivable'] / 100),
-            'debtors'    => (int) $credit['debtors'],
-            'payable'    => $this->m($supplierRows->sum(fn ($r) => max($r->balance, 0))),
-            'stock'      => [
+            'debtors' => (int) $credit['debtors'],
+            'payable' => $this->m($supplierRows->sum(fn ($r) => max($r->balance, 0))),
+            'stock' => [
                 'products' => (int) $stock->n, 'cost' => $this->m($stock->cost), 'retail' => $this->m($stock->retail),
                 'out' => (int) $stock->out_of_stock, 'low' => StockController::lowStockQuery()->count(),
             ],
-            'topProducts'  => $this->salesByProduct($f, 5),
-            'byMethod'     => $this->salesByMethod($f),
-            'byCashier'    => $this->salesByCashier($f),
-            'byDay'        => $this->salesByDay($f),
+            'topProducts' => $this->salesByProduct($f, 5),
+            'byMethod' => $this->salesByMethod($f),
+            'byCashier' => $this->salesByCashier($f),
+            'byDay' => $this->salesByDay($f),
             'topCustomers' => DB::table('sales')->whereBetween('sold_at', $this->range($from, $to))->whereNotNull('customer_id')
                 ->selectRaw('customer_name AS name, COUNT(*) AS n, SUM(total) AS total')->groupBy('customer_id', 'customer_name')
                 ->orderByDesc('total')->limit(5)->get(),

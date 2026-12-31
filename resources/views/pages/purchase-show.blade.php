@@ -22,7 +22,7 @@
 	$qty      = fn ($v) => \App\Models\Product::trimNumber($v);
 	$returned = (float) $purchase->returns->sum('total');
 	$left     = $purchase->items->mapWithKeys(fn ($i) => [$i->id => round((float) $i->quantity - (float) $i->returnItems->sum('quantity'), 3)]);
-	$canReturn = $canManage && $left->contains(fn ($q) => $q > 0);
+	$canReturn = $canManage && ! $purchase->voided_at && $left->contains(fn ($q) => $q > 0);
 	$returnOld = old('_form') === 'purchase-return';
 	// Opened from the expiry list: "return this lot"
 	$askItem   = $canReturn && ! $returnOld ? request()->integer('return_item') : 0;
@@ -39,12 +39,31 @@
 		</div>
 		@endif
 
+		@if($errors->has('purchase') || $errors->has('items') || $errors->has('reason') || (old('_form') !== 'purchase-return' && $errors->any()))
+		<div class="alert alert-danger">{{ $errors->first() }}</div>
+		@endif
+
+		@if($purchase->voided_at)
+		<div class="alert alert-warning">
+			@if($purchase->void?->replacement)
+			This is an old version. It was corrected, and <a href="{{ route('purchases.show', $purchase->void->replacement) }}"><b>{{ $purchase->void->replacement->purchase_no }}</b></a> took its place.
+			@else
+			<b>This purchase is cancelled.</b> Its stock and money were taken back, and it is not counted in any report.
+			@endif
+			<div>{{ $purchase->voided_at->format('d M Y, h:i A') }}{{ $purchase->void?->user ? ', ' . $purchase->void->user->name : '' }}: {{ $purchase->void?->reason }}</div>
+		</div>
+		@endif
+
 		<div class="page-header">
 			<div class="page-title">
 				<h4>Purchase {{ $purchase->purchase_no }}</h4>
 				<h6>{{ $purchase->purchased_at->format('d M Y, h:i A') }}</h6>
 			</div>
 			<div class="page-btn d-flex gap-2">
+				@if($canCorrect)
+				<a href="{{ route('purchases.edit', $purchase) }}" class="btn btn-primary">Edit</a>
+				<button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#purchase-cancel">Cancel purchase</button>
+				@endif
 				@if($canReturn)
 				<button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#purchase-return">Return goods</button>
 				@endif
@@ -128,8 +147,59 @@
 		</div></div>
 		@endif
 
+		@if($history)
+		<div class="card"><div class="card-body">
+			<h5 class="mb-3">Corrections</h5>
+			<div class="table-responsive"><table class="table">
+				<thead><tr><th>When</th><th>By</th><th>What was wrong</th><th>What changed</th><th class="text-end">Old total</th><th>Old version</th></tr></thead>
+				<tbody>
+				@foreach($history as $h)
+					<tr>
+						<td>{{ $h['void']->voided_at->format('d M Y, h:i A') }}</td>
+						<td>{{ $h['void']->user?->name ?: '-' }}</td>
+						<td>{{ $h['void']->reason }}</td>
+						<td>@forelse($h['changes'] as $change)<div>{{ $change }}</div>@empty - @endforelse</td>
+						<td class="text-end">{{ $money($h['old']->total) }}</td>
+						<td><a href="{{ route('purchases.show', $h['old']) }}">{{ $h['old']->purchase_no }}</a></td>
+					</tr>
+				@endforeach
+				</tbody>
+			</table></div>
+		</div></div>
+		@endif
+
 	</div>
 </div>
+
+@if($canCorrect)
+<div class="modal fade" id="purchase-cancel" tabindex="-1" aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered">
+		<div class="modal-content">
+			<form method="POST" action="{{ route('purchases.cancel', $purchase) }}">
+				@csrf
+				<div class="modal-header">
+					<h4 class="modal-title">Cancel {{ $purchase->purchase_no }}?</h4>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+				<div class="modal-body">
+					<p>For a purchase that should never have been entered, such as a bill entered twice. If only something on it is wrong, use <b>Edit</b>.</p>
+					<ul>
+						<li>All its goods come out of the stock again.</li>
+						<li>{{ $money($purchase->total) }} comes off {{ $purchase->supplier?->name }}'s account.</li>
+						@if((float) $purchase->paid > 0)<li>{{ $money($purchase->paid) }} goes back into {{ $purchase->account?->name ?? 'the account' }}, dated today.</li>@endif
+					</ul>
+					<label class="form-label" for="pv-reason">Why? <span class="text-danger">*</span></label>
+					<input type="text" name="reason" id="pv-reason" maxlength="200" required class="form-control" placeholder="e.g. entered twice">
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Keep it</button>
+					<button type="submit" class="btn btn-danger">Cancel purchase</button>
+				</div>
+			</form>
+		</div>
+	</div>
+</div>
+@endif
 
 @if($canReturn)
 <div class="modal fade" id="purchase-return" tabindex="-1" aria-hidden="true">
