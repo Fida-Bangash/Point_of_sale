@@ -12,6 +12,9 @@
 	.sr-badge.in { background: #e7f6ec; color: #067647; }
 	.sr-badge.low { background: #fff4e5; color: #b54708; }
 	.sr-badge.out { background: #fde8e8; color: #b42318; }
+	.sr-badge.active { background: #e7f6ec; color: #067647; }
+	.sr-badge.inactive { background: #6b7280; color: #fff; }
+	.sr-off td { background: #f3f4f6; }
 	.sr-neg { color: #b42318; }
 	@media print { .sr-noprint { display: none !important; } }
 </style>
@@ -79,17 +82,20 @@
 		<div class="card"><div class="card-body">
 			<div class="table-responsive"><table class="table">
 				<thead><tr>
-					<th>Product</th><th>Category</th><th class="text-end">In stock</th><th class="text-end">Alert at</th>
+					<th>Product</th>@if($filters['inactive'])<th>Active / Inactive</th>@endif<th>Category</th><th class="text-end">In stock</th><th class="text-end">Alert at</th>
 					@if($showValue)
 					<th class="text-end">Purchase rate</th><th class="text-end">Stock value</th><th class="text-end">Selling rate</th><th class="text-end">At selling price</th>
 					@endif
-					<th>Status</th>
+					<th>Stock status</th>
 				</tr></thead>
 				<tbody>
 				@forelse($rows as $r)
 					@php $p = $r->product; @endphp
-					<tr>
-						<td>{{ $p->name }}@if($p->sku)<span class="sr-sub">{{ $p->sku }}</span>@endif @unless($p->is_active)<span class="sr-sub">Inactive</span>@endunless</td>
+					<tr @class(['sr-off' => ! $p->is_active])>
+						<td>{{ $p->name }}@if($p->sku)<span class="sr-sub">{{ $p->sku }}</span>@endif</td>
+						@if($filters['inactive'])
+						<td><span class="sr-badge {{ $p->is_active ? 'active' : 'inactive' }}">{{ $p->is_active ? 'Active' : 'Inactive' }}</span></td>
+						@endif
 						<td>{{ $p->categoryLabel() }}</td>
 						<td class="text-end {{ (float) $p->quantity < 0 ? 'sr-neg' : '' }}">{{ $p->qty() }} {{ $p->unit?->short_name }}</td>
 						<td class="text-end">{{ $p->alertQty() }}</td>
@@ -102,12 +108,12 @@
 						<td><span class="sr-badge {{ $r->status }}">{{ $r->statusLabel }}</span></td>
 					</tr>
 				@empty
-					<tr><td colspan="{{ $showValue ? 9 : 5 }}" class="text-center text-muted">No products match.</td></tr>
+					<tr><td colspan="{{ ($showValue ? 9 : 5) + ($filters['inactive'] ? 1 : 0) }}" class="text-center text-muted">No products match.</td></tr>
 				@endforelse
 				</tbody>
 				@if($showValue && $rows->isNotEmpty())
 				<tfoot><tr>
-					<th colspan="5">Total</th>
+					<th colspan="{{ $filters['inactive'] ? 6 : 5 }}">Total</th>
 					<th class="text-end">{{ $shop->money($totals['cost']) }}</th><th></th>
 					<th class="text-end">{{ $shop->money($totals['retail']) }}</th><th></th>
 				</tr></tfoot>

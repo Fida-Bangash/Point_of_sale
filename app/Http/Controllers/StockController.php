@@ -6,9 +6,10 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\PurchaseItem;
 use App\Models\ShopSetting;
-use App\Models\Subcategory;
 use App\Models\StockAdjustment;
+use App\Models\Subcategory;
 use App\Services\StockService;
+use App\Support\Barcode;
 use App\Support\DeviceIdentity;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -24,38 +25,40 @@ class StockController extends Controller
 
     public function report(Request $request)
     {
-        $f    = $this->reportFilters($request);
+        $f = $this->reportFilters($request);
         $rows = $this->reportRows($f);
 
         return view('pages.inventory-report', [
-            'filters'    => $f,
-            'rows'       => $rows,
-            'totals'     => $this->reportTotals($rows),
+            'filters' => $f,
+            'rows' => $rows,
+            'totals' => $this->reportTotals($rows),
             'categories' => Category::choices(),
-            'shop'       => ShopSetting::current(),
-            'showValue'  => $request->user()->can('reports.view'),
+            'shop' => ShopSetting::current(),
+            'showValue' => $request->user()->can('reports.view'),
         ]);
     }
 
     /** The same list as a CSV file for Excel. Money columns only for people who may see reports. */
     public function reportCsv(Request $request): StreamedResponse
     {
-        $f         = $this->reportFilters($request);
-        $rows      = $this->reportRows($f);
+        $f = $this->reportFilters($request);
+        $rows = $this->reportRows($f);
         $showValue = $request->user()->can('reports.view');
 
-        return response()->streamDownload(function () use ($rows, $showValue) {
+        return response()->streamDownload(function () use ($rows, $showValue, $f) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, array_merge(
                 ['Product', 'SKU', 'Category', 'Unit', 'In stock', 'Alert at', 'Status'],
+                $f['inactive'] ? ['Active / Inactive'] : [],
                 $showValue ? ['Purchase rate', 'Stock value (cost)', 'Selling rate', 'Value at selling price'] : [],
             ));
 
             foreach ($rows as $r) {
                 fputcsv($out, array_merge(
                     [$r->product->name, $r->product->sku, $r->product->categoryLabel(), $r->product->unit?->short_name,
-                     $r->product->qty(), $r->product->alertQty(), $r->statusLabel],
+                        $r->product->qty(), $r->product->alertQty(), $r->statusLabel],
+                    $f['inactive'] ? [$r->product->is_active ? 'Active' : 'Inactive'] : [],
                     $showValue ? [
                         number_format((float) $r->product->purchase_price, 2, '.', ''), number_format($r->cost, 2, '.', ''),
                         number_format((float) $r->product->selling_price, 2, '.', ''), number_format($r->retail, 2, '.', ''),
@@ -64,23 +67,23 @@ class StockController extends Controller
             }
 
             fclose($out);
-        }, 'stock-report-' . now()->format('Y-m-d') . '.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }, 'stock-report-'.now()->format('Y-m-d').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     private function reportFilters(Request $request): array
     {
         $f = $request->validate([
-            'q'           => ['nullable', 'string', 'max:100'],
+            'q' => ['nullable', 'string', 'max:100'],
             'category_id' => ['nullable', Subcategory::CHOICE_RULE],
-            'status'      => ['nullable', Rule::in(['all', 'in', 'low', 'out'])],
-            'inactive'    => ['nullable', 'boolean'],
+            'status' => ['nullable', Rule::in(['all', 'in', 'low', 'out'])],
+            'inactive' => ['nullable', 'boolean'],
         ]);
 
         return [
-            'q'           => trim((string) ($f['q'] ?? '')),
+            'q' => trim((string) ($f['q'] ?? '')),
             'category_id' => $f['category_id'] ?? null,
-            'status'      => $f['status'] ?? 'all',
-            'inactive'    => (bool) ($f['inactive'] ?? false),
+            'status' => $f['status'] ?? 'all',
+            'inactive' => (bool) ($f['inactive'] ?? false),
         ];
     }
 
@@ -92,41 +95,41 @@ class StockController extends Controller
             ->when(! $f['inactive'], fn (Builder $q) => $q->where('is_active', true))
             ->inCategory($f['category_id'] ?? null)
             ->when($f['q'] !== '', fn (Builder $q) => $q->where(fn (Builder $w) => $w
-                ->where('name', 'like', '%' . $f['q'] . '%')
-                ->orWhere('sku', 'like', '%' . $f['q'] . '%')
-                ->orWhere('barcode', 'like', '%' . $f['q'] . '%')
-                ->orWhereIn('barcode', \App\Support\Barcode::variants($f['q']))))
+                ->where('name', 'like', '%'.$f['q'].'%')
+                ->orWhere('sku', 'like', '%'.$f['q'].'%')
+                ->orWhere('barcode', 'like', '%'.$f['q'].'%')
+                ->orWhereIn('barcode', Barcode::variants($f['q']))))
             ->when($f['status'] === 'in', fn (Builder $q) => $q->whereColumn('quantity', '>', 'alert_quantity'))
             ->when($f['status'] === 'low', fn (Builder $q) => $q->where('quantity', '>', 0)->whereColumn('quantity', '<=', 'alert_quantity'))
             ->when($f['status'] === 'out', fn (Builder $q) => $q->where('quantity', '<=', 0))
             ->orderBy('name')
             ->get()
             ->map(function (Product $p) {
-                $qty    = max((float) $p->quantity, 0);   // stock below zero is not worth anything
+                $qty = max((float) $p->quantity, 0);   // stock below zero is not worth anything
                 $status = (float) $p->quantity <= 0 ? 'out' : ($p->isLowStock() ? 'low' : 'in');
 
                 return (object) [
-                    'product'     => $p,
-                    'status'      => $status,
+                    'product' => $p,
+                    'status' => $status,
                     'statusLabel' => ['in' => 'In stock', 'low' => 'Low', 'out' => 'Out of stock'][$status],
-                    'cost'        => round($qty * (float) $p->purchase_price, 2),
-                    'retail'      => round($qty * (float) $p->selling_price, 2),
+                    'cost' => round($qty * (float) $p->purchase_price, 2),
+                    'retail' => round($qty * (float) $p->selling_price, 2),
                 ];
             });
     }
 
     private function reportTotals(Collection $rows): array
     {
-        $cost   = round($rows->sum('cost'), 2);
+        $cost = round($rows->sum('cost'), 2);
         $retail = round($rows->sum('retail'), 2);
 
         return [
             'products' => $rows->count(),
-            'cost'     => $cost,
-            'retail'   => $retail,
-            'profit'   => round($retail - $cost, 2),
-            'low'      => $rows->where('status', 'low')->count(),
-            'out'      => $rows->where('status', 'out')->count(),
+            'cost' => $cost,
+            'retail' => $retail,
+            'profit' => round($retail - $cost, 2),
+            'low' => $rows->where('status', 'low')->count(),
+            'out' => $rows->where('status', 'out')->count(),
         ];
     }
 
@@ -151,11 +154,11 @@ class StockController extends Controller
             ->keyBy('product_id');
 
         return view('pages.low-stocks', [
-            'products'  => $products,
-            'last'      => $last,
-            'shop'      => ShopSetting::current(),
-            'canBuy'    => ! DeviceIdentity::isCounter() && $request->user()->can('purchases.manage'),
-            'canEdit'   => $request->user()->can('products.manage'),
+            'products' => $products,
+            'last' => $last,
+            'shop' => ShopSetting::current(),
+            'canBuy' => ! DeviceIdentity::isCounter() && $request->user()->can('purchases.manage'),
+            'canEdit' => $request->user()->can('products.manage'),
         ]);
     }
 
@@ -170,21 +173,21 @@ class StockController extends Controller
     public function adjustments(Request $request)
     {
         $f = $request->validate([
-            'from'   => ['nullable', 'date_format:Y-m-d'],
-            'to'     => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
             'reason' => ['nullable', Rule::in(array_keys(StockAdjustment::REASONS))],
-            'q'      => ['nullable', 'string', 'max:100'],
+            'q' => ['nullable', 'string', 'max:100'],
         ]);
 
         $from = $f['from'] ?? now()->startOfMonth()->toDateString();
-        $to   = $f['to'] ?? now()->toDateString();
-        $q    = trim((string) ($f['q'] ?? ''));
+        $to = $f['to'] ?? now()->toDateString();
+        $q = trim((string) ($f['q'] ?? ''));
 
         $list = StockAdjustment::query()
             ->with(['user:id,name', 'product:id,unit_id', 'product.unit:id,short_name'])
             ->whereBetween('adjusted_at', [Carbon::parse($from)->startOfDay(), Carbon::parse($to)->endOfDay()])
             ->when($f['reason'] ?? null, fn ($w, $r) => $w->where('reason', $r))
-            ->when($q !== '', fn ($w) => $w->where('product_name', 'like', '%' . $q . '%'))
+            ->when($q !== '', fn ($w) => $w->where('product_name', 'like', '%'.$q.'%'))
             ->orderByDesc('adjusted_at')->orderByDesc('id')
             ->get();
 
@@ -192,17 +195,17 @@ class StockController extends Controller
 
         return view('pages.stock-adjustment', [
             'adjustments' => $list,
-            'byReason'    => $list->groupBy('reason')->map(fn ($g) => ['count' => $g->count(), 'value' => round((float) $g->sum('value'), 2)]),
-            'filters'     => ['from' => $from, 'to' => $to, 'reason' => $f['reason'] ?? null, 'q' => $q],
-            'shop'        => ShopSetting::current(),
-            'canAdjust'   => $canAdjust,
-            'counterPc'   => DeviceIdentity::isCounter(),
-            'showValue'   => $request->user()->can('reports.view'),
-            'products'    => $canAdjust
+            'byReason' => $list->groupBy('reason')->map(fn ($g) => ['count' => $g->count(), 'value' => round((float) $g->sum('value'), 2)]),
+            'filters' => ['from' => $from, 'to' => $to, 'reason' => $f['reason'] ?? null, 'q' => $q],
+            'shop' => ShopSetting::current(),
+            'canAdjust' => $canAdjust,
+            'counterPc' => DeviceIdentity::isCounter(),
+            'showValue' => $request->user()->can('reports.view'),
+            'products' => $canAdjust
                 ? Product::query()->with('unit:id,short_name')->where('is_active', true)->orderBy('name')
                     ->get(['id', 'name', 'sku', 'barcode', 'quantity', 'unit_id'])
                 : collect(),
-            'productId'   => $request->integer('product_id') ?: null,
+            'productId' => $request->integer('product_id') ?: null,
         ]);
     }
 
@@ -212,21 +215,21 @@ class StockController extends Controller
 
         $data = $request->validate([
             'product_id' => ['required', 'integer'],
-            'mode'       => ['required', Rule::in([StockService::MODE_OUT, StockService::MODE_IN, StockService::MODE_COUNT])],
-            'quantity'   => ['required', 'numeric', 'min:0', 'max:9999999'],
-            'reason'     => ['required', Rule::in(array_keys(StockAdjustment::REASONS))],
-            'note'       => ['nullable', 'string', 'max:500'],
+            'mode' => ['required', Rule::in([StockService::MODE_OUT, StockService::MODE_IN, StockService::MODE_COUNT])],
+            'quantity' => ['required', 'numeric', 'min:0', 'max:9999999'],
+            'reason' => ['required', Rule::in(array_keys(StockAdjustment::REASONS))],
+            'note' => ['nullable', 'string', 'max:500'],
         ], [
             'product_id.required' => 'Choose the product.',
-            'reason.required'     => 'Choose why the stock is changing.',
-            'reason.in'           => 'Choose why the stock is changing.',
-            'quantity.required'   => 'Enter the quantity.',
+            'reason.required' => 'Choose why the stock is changing.',
+            'reason.in' => 'Choose why the stock is changing.',
+            'quantity.required' => 'Enter the quantity.',
         ]);
 
         $adj = $stock->adjust((int) $data['product_id'], $data['mode'], $data['quantity'], $data['reason'], $data['note'] ?? null, $request->user()->id);
 
         return redirect()->route('stock-adjustment')->with('status',
-            $adj->adjustment_no . ' saved: ' . $adj->product_name . ' ' . ((float) $adj->quantity > 0 ? '+' : '') . Product::trimNumber($adj->quantity)
-            . '. Stock is now ' . Product::trimNumber($adj->product?->quantity) . '.');
+            $adj->adjustment_no.' saved: '.$adj->product_name.' '.((float) $adj->quantity > 0 ? '+' : '').Product::trimNumber($adj->quantity)
+            .'. Stock is now '.Product::trimNumber($adj->product?->quantity).'.');
     }
 }

@@ -10,6 +10,7 @@ use App\Models\StockMovement;
 use App\Models\Supplier;
 use App\Models\Unit;
 use App\Models\User;
+use App\Services\NotificationService;
 use App\Services\SyncService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
@@ -22,7 +23,9 @@ class StockTest extends TestCase
     use RefreshDatabase;
 
     private Product $tea;     // 10 in stock, alert at 2, bought at 100, sold at 150
+
     private Product $sugar;   // out of stock
+
     private Product $rice;    // 3 in stock, alert at 5: low
 
     protected function setUp(): void
@@ -30,16 +33,16 @@ class StockTest extends TestCase
         parent::setUp();
 
         $category = Category::firstOrCreate(['name' => 'Food'], ['slug' => 'food', 'is_active' => true]);
-        $unit     = Unit::query()->first() ?? Unit::forceCreate(['name' => 'Piece', 'short_name' => 'pc', 'is_active' => true]);
+        $unit = Unit::query()->first() ?? Unit::forceCreate(['name' => 'Piece', 'short_name' => 'pc', 'is_active' => true]);
 
         $make = fn (string $name, float $qty, float $alert, float $cost, float $price) => Product::create([
-            'name' => $name, 'barcode' => strtoupper(substr($name, 0, 2)) . '1', 'category_id' => $category->id, 'unit_id' => $unit->id,
+            'name' => $name, 'barcode' => strtoupper(substr($name, 0, 2)).'1', 'category_id' => $category->id, 'unit_id' => $unit->id,
             'purchase_price' => $cost, 'selling_price' => $price, 'quantity' => $qty, 'alert_quantity' => $alert, 'is_active' => true,
         ]);
 
-        $this->tea   = $make('Tea', 10, 2, 100, 150);
+        $this->tea = $make('Tea', 10, 2, 100, 150);
         $this->sugar = $make('Sugar', 0, 2, 50, 70);
-        $this->rice  = $make('Rice', 3, 5, 200, 260);
+        $this->rice = $make('Rice', 3, 5, 200, 260);
     }
 
     private function user(string $role): User
@@ -55,7 +58,7 @@ class StockTest extends TestCase
     public function test_the_stock_report_shows_quantity_and_value(): void
     {
         // The bell in the header names low products too; here only the report's own rows count
-        $this->mock(\App\Services\NotificationService::class)->shouldReceive('for')->andReturn([]);
+        $this->mock(NotificationService::class)->shouldReceive('for')->andReturn([]);
         $admin = $this->user('admin');
 
         // value at cost: tea 10 x 100 + rice 3 x 200 = 1600; at selling price 10 x 150 + 3 x 260 = 2280
@@ -77,6 +80,22 @@ class StockTest extends TestCase
         $this->assertStringContainsString('1000.00', $csv);
     }
 
+    public function test_inactive_products_are_marked_when_they_are_included(): void
+    {
+        $admin = $this->user('admin');
+        $this->tea->update(['is_active' => false]);
+
+        $this->actingAs($admin)->get(route('inventory-report'))->assertOk()
+            ->assertDontSee('>Tea<', false)->assertDontSee('Active / Inactive');
+
+        $this->actingAs($admin)->get(route('inventory-report', ['inactive' => 1]))->assertOk()
+            ->assertSeeInOrder(['Rice', '>Active</span>', 'Sugar', '>Active</span>', 'Tea', '>Inactive</span>'], false);
+
+        $csv = $this->actingAs($admin)->get(route('inventory-report.csv', ['inactive' => 1]))->assertOk()->streamedContent();
+        $this->assertMatchesRegularExpression('/^Tea,.*,Inactive,/m', $csv);
+        $this->assertMatchesRegularExpression('/^Rice,.*,Active,/m', $csv);
+    }
+
     public function test_the_stock_keeper_sees_stock_but_not_money(): void
     {
         $stock = $this->user('stock');
@@ -92,7 +111,7 @@ class StockTest extends TestCase
 
     public function test_low_stock_lists_products_at_or_under_their_alert_level(): void
     {
-        $admin    = $this->user('admin');
+        $admin = $this->user('admin');
         $supplier = Supplier::create(['name' => 'Ali Traders', 'is_active' => true]);
 
         // Rice was last bought from Ali Traders at 190
@@ -184,7 +203,7 @@ class StockTest extends TestCase
     public function test_wrong_adjustments_are_refused(): void
     {
         $admin = $this->user('admin');
-        $post  = fn (array $data) => $this->actingAs($admin)->post(route('stock-adjustment.store'), $data + [
+        $post = fn (array $data) => $this->actingAs($admin)->post(route('stock-adjustment.store'), $data + [
             'product_id' => $this->tea->id, 'mode' => 'out', 'quantity' => '1', 'reason' => 'damaged',
         ]);
 
@@ -224,7 +243,7 @@ class StockTest extends TestCase
     public function test_an_adjustment_arrives_from_the_office_pc(): void
     {
         $stamp = '2026-12-18 10:00:00';
-        $uuid  = (string) Str::uuid();
+        $uuid = (string) Str::uuid();
 
         StockAdjustment::applyFromServer([
             'uuid' => $uuid, 'adjustment_no' => 'ADJ-A20261218-0001', 'product_uuid' => $this->tea->uuid, 'user_uuid' => null,
