@@ -2,89 +2,123 @@
 
 namespace App\Services;
 
-use App\Models\Brand;
-use App\Models\Category;
-use App\Models\Customer;
-use App\Models\CustomerLedger;
-use App\Models\Product;
-use App\Models\Sale;
-use App\Models\SaleItem;
-use App\Models\SaleReturn;        
-use App\Models\SaleReturnItem;
-use App\Models\ShopSetting;
-use App\Models\Exchange;
-use App\Models\MoneyAccount;
-use App\Models\StockMovement;
-use App\Models\Unit;
-use App\Support\DeviceIdentity;
-use App\Models\User;
-use App\Models\Quotation;
-use App\Models\QuotationItem;
 use App\Models\AccountEntry;
+use App\Models\AccountNote;
+use App\Models\ActivityLog;
+use App\Models\Brand;
 use App\Models\CashAdjustment;
 use App\Models\CashMovement;
 use App\Models\CashSession;
+use App\Models\Category;
+use App\Models\Cheque;
+use App\Models\CompanyScheme;
+use App\Models\Customer;
+use App\Models\CustomerLedger;
+use App\Models\DiscountRule;
+use App\Models\Exchange;
+use App\Models\ExpenseCategory;
+use App\Models\HeldBillRecord;
+use App\Models\JournalEntry;
+use App\Models\LedgerHead;
+use App\Models\MoneyAccount;
+use App\Models\PriceChange;
+use App\Models\Product;
+use App\Models\Purchase;
+use App\Models\PurchaseItem;
+use App\Models\PurchaseOrder;
+use App\Models\PurchaseOrderItem;
+use App\Models\PurchaseRequest;
+use App\Models\PurchaseReturn;
+use App\Models\PurchaseReturnItem;
+use App\Models\Quotation;
+use App\Models\QuotationItem;
+use App\Models\Sale;
+use App\Models\SaleItem;
+use App\Models\SaleReturn;
+use App\Models\SaleReturnItem;
+use App\Models\SchemeClaim;
+use App\Models\ShopSetting;
+use App\Models\StaffMessage;
+use App\Models\StockAdjustment;
+use App\Models\StockMovement;
+use App\Models\Subcategory;
+use App\Models\Supplier;
+use App\Models\SupplierLedger;
+use App\Models\TimedPrice;
+use App\Models\Unit;
+use App\Models\User;
+use App\Support\DeviceIdentity;
+use Illuminate\Contracts\Cache\Lock;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class SyncService
 {
     // The order matters: products need their category/brand/unit first
     public const MODELS = [
-        'units'      => Unit::class,
+        'units' => Unit::class,
         'categories' => Category::class,
-        'subcategories' => \App\Models\Subcategory::class,
-        'brands'     => Brand::class,
-        'products'   => Product::class,
+        'subcategories' => Subcategory::class,
+        'brands' => Brand::class,
+        'products' => Product::class,
         'stock_movements' => StockMovement::class,
-        'users'      => User::class,
+        'users' => User::class,
         'shop_settings' => ShopSetting::class,
-        'customers'     => Customer::class,   
-        'sales'         => Sale::class,
-        'sale_items'    => SaleItem::class,
-        'sale_returns'      => SaleReturn::class,
+        'customers' => Customer::class,
+        'sales' => Sale::class,
+        'sale_items' => SaleItem::class,
+        'sale_returns' => SaleReturn::class,
         'sale_return_items' => SaleReturnItem::class,
-        'exchanges'         => Exchange::class,
-        'customer_ledger'   => CustomerLedger::class, 
-        'quotations'      => Quotation::class,
+        'exchanges' => Exchange::class,
+        'customer_ledger' => CustomerLedger::class,
+        'quotations' => Quotation::class,
         'quotation_items' => QuotationItem::class,
-        'cash_sessions'   => CashSession::class,   
-        'cash_movements'  => CashMovement::class,
+        'cash_sessions' => CashSession::class,
+        'cash_movements' => CashMovement::class,
         'cash_adjustments' => CashAdjustment::class,
-        'money_accounts'  => MoneyAccount::class,
+        'money_accounts' => MoneyAccount::class,
         'account_entries' => AccountEntry::class,
-        'expense_categories' => \App\Models\ExpenseCategory::class,
-        'suppliers'          => \App\Models\Supplier::class,
-        'supplier_ledger'    => \App\Models\SupplierLedger::class,   // after suppliers: each line needs its supplier
-        'purchases'             => \App\Models\Purchase::class,
-        'purchase_items'        => \App\Models\PurchaseItem::class,
-        'purchase_returns'      => \App\Models\PurchaseReturn::class,
-        'purchase_return_items' => \App\Models\PurchaseReturnItem::class,
-        'purchase_orders'       => \App\Models\PurchaseOrder::class,
-        'purchase_order_items'  => \App\Models\PurchaseOrderItem::class,
-        'purchase_requests'     => \App\Models\PurchaseRequest::class,
-        'stock_adjustments'     => \App\Models\StockAdjustment::class,
-        'price_changes'         => \App\Models\PriceChange::class,
-        'discount_rules'        => \App\Models\DiscountRule::class,
-        'timed_prices'          => \App\Models\TimedPrice::class,
-        'company_schemes'       => \App\Models\CompanyScheme::class,
-        'scheme_claims'         => \App\Models\SchemeClaim::class,
-        'ledger_heads'          => \App\Models\LedgerHead::class,
-        'journal_entries'       => \App\Models\JournalEntry::class,
-        'account_notes'         => \App\Models\AccountNote::class,
-        'cheques'               => \App\Models\Cheque::class,
-        'activity_logs'         => \App\Models\ActivityLog::class,
-        'held_bill_records'     => \App\Models\HeldBillRecord::class,
-        'staff_messages'        => \App\Models\StaffMessage::class,
+        'expense_categories' => ExpenseCategory::class,
+        'suppliers' => Supplier::class,
+        'supplier_ledger' => SupplierLedger::class,   // after suppliers: each line needs its supplier
+        'purchases' => Purchase::class,
+        'purchase_items' => PurchaseItem::class,
+        'purchase_returns' => PurchaseReturn::class,
+        'purchase_return_items' => PurchaseReturnItem::class,
+        'purchase_orders' => PurchaseOrder::class,
+        'purchase_order_items' => PurchaseOrderItem::class,
+        'purchase_requests' => PurchaseRequest::class,
+        'stock_adjustments' => StockAdjustment::class,
+        'price_changes' => PriceChange::class,
+        'discount_rules' => DiscountRule::class,
+        'timed_prices' => TimedPrice::class,
+        'company_schemes' => CompanyScheme::class,
+        'scheme_claims' => SchemeClaim::class,
+        'ledger_heads' => LedgerHead::class,
+        'journal_entries' => JournalEntry::class,
+        'account_notes' => AccountNote::class,
+        'cheques' => Cheque::class,
+        'activity_logs' => ActivityLog::class,
+        'held_bill_records' => HeldBillRecord::class,
+        'staff_messages' => StaffMessage::class,
     ];
 
     public const LOCK = 'sync-run';
 
-    private ?\Illuminate\Contracts\Cache\Lock $lock = null;
+    /** After this many failed tries an upload counts as failed (shown on the sync page and the warning bar). */
+    public const UPLOAD_LIMIT = 10;
+
+    /** Failed uploads are retried one by one, at most this many in one sync (the server allows 120 requests a minute). */
+    public const STUCK_UPLOADS_PER_SYNC = 20;
+
+    private ?Lock $lock = null;
 
     public const IMAGE_COLUMNS = ['products' => 'image', 'shop_settings' => 'logo'];
 
@@ -97,7 +131,7 @@ class SyncService
 
         DB::table('sync_queue')->upsert(
             [['table_name' => $table, 'uuid' => $uuid, 'action' => $action, 'tries' => 0,
-              'last_error' => null, 'created_at' => now(), 'updated_at' => now()]],
+                'last_error' => null, 'created_at' => now(), 'updated_at' => now()]],
             ['table_name', 'uuid'],
             ['action', 'tries', 'last_error', 'updated_at']
         );
@@ -136,10 +170,10 @@ class SyncService
         }
         $token = Crypt::decryptString($enc);
 
-        return fn () => Http::withToken($token)->acceptJson()->timeout(20)->baseUrl($url . '/api/sync');
+        return fn () => Http::withToken($token)->acceptJson()->timeout(20)->baseUrl($url.'/api/sync');
     }
 
-        // First run: register this PC with the server and keep the token it returns
+    // First run: register this PC with the server and keep the token it returns
     private function enroll(): bool
     {
         $url = rtrim((string) (self::get('sync_url') ?: config('sync.url')), '/');
@@ -157,11 +191,11 @@ class SyncService
         try {
             $res = Http::withHeaders(['X-Enroll-Key' => $key])
                 ->acceptJson()->timeout(10)
-                ->post($url . '/api/sync/enroll', array_filter([
+                ->post($url.'/api/sync/enroll', array_filter([
                     'install_id' => $id,
-                    'name'       => gethostname() ?: 'POS',
+                    'name' => gethostname() ?: 'POS',
                     // Groups the PCs of one shop on the server (optional)
-                    'shop_code'  => $this->shopCode(),
+                    'shop_code' => $this->shopCode(),
                 ], fn ($v) => $v !== null && $v !== ''));
         } catch (\Throwable) {
             return false;
@@ -184,89 +218,76 @@ class SyncService
     }
 
     public function run(int $maxBatches = 5): array
-{
-    $client = $this->client();
-    if (! $client) {
-        if (! $this->enroll() || ! ($client = $this->client())) {
-            return ['status' => 'not_configured'];
+    {
+        $client = $this->client();
+        if (! $client) {
+            if (! $this->enroll() || ! ($client = $this->client())) {
+                return ['status' => 'not_configured'];
+            }
         }
-    }
 
-    if (! app()->runningInConsole()) {
-        @set_time_limit(600);   // a stop at 30 seconds in the middle would leave the lock behind
-    }
+        if (! app()->runningInConsole()) {
+            @set_time_limit(600);   // a stop at 30 seconds in the middle would leave the lock behind
+        }
 
-    $this->lock = $lock = Cache::lock(self::LOCK, 120);
-    if (! $lock->get()) {
-        return ['status' => 'busy'];
-    }
+        $this->lock = $lock = Cache::lock(self::LOCK, 120);
+        if (! $lock->get()) {
+            return ['status' => 'busy'];
+        }
 
-    try {
         try {
-            $client()->timeout(5)->get('ping')->throw();
-        } catch (\Illuminate\Http\Client\RequestException $e) {
-            // 401 = this device is not approved yet (or was disabled)
-            if ($e->response->status() === 401) {
-                return ['status' => 'not_approved'];
+            try {
+                $client()->timeout(5)->get('ping')->throw();
+            } catch (RequestException $e) {
+                // 401 = this device is not approved yet (or was disabled)
+                if ($e->response->status() === 401) {
+                    return ['status' => 'not_approved'];
+                }
+
+                // Reached, but it cannot work right now: that is not "no internet"
+                return ['status' => 'error', 'message' => 'The server has a problem (HTTP '.$e->response->status().'). Your data is safe and will upload later.'];
+            } catch (\Throwable) {
+                return ['status' => 'offline']; // no net/server: quietly go back
             }
 
-            // Reached, but it cannot work right now: that is not "no internet"
-            return ['status' => 'error', 'message' => 'The server has a problem (HTTP ' . $e->response->status() . '). Your data is safe and will upload later.'];
-        } catch (\Throwable) {
-            return ['status' => 'offline']; // no net/server: quietly go back
-        }
-
-        // Keep the local copy of the shop's accounts current (best effort).
-        try {
-            app(\App\Services\ServerAccounts::class)->pull();
+            // Keep the local copy of the shop's accounts current (best effort).
+            try {
+                app(ServerAccounts::class)->pull();
             } catch (\Throwable) {
-        }
+            }
 
-        $sent      = 0;
-        $pushError = null;
-        foreach (self::MODELS as $table => $class) {
-            for ($i = 0; $i < $maxBatches; $i++) {
-                $items = DB::table('sync_queue')->where('table_name', $table)
-                    ->where('tries', '<', 10)->orderBy('id')->limit(100)->get();
-                if ($items->isEmpty()) {
-                    break;
-                }
-
-                $upserts = [];
-                $deletes = [];
-                foreach ($items as $q) {
-                    $m = $q->action === 'upsert' ? $class::where('uuid', $q->uuid)->first() : null;
-                    if ($m) {
-                        $upserts[] = $m->toSync();
-                    } else {
-                        $deletes[] = $q->uuid;
+            $sent = 0;
+            $pushError = null;
+            $connected = true;
+            foreach (self::MODELS as $table => $class) {
+                for ($i = 0; $i < $maxBatches; $i++) {
+                    $items = DB::table('sync_queue')->where('table_name', $table)
+                        ->where('tries', '<', self::UPLOAD_LIMIT)->orderBy('id')->limit(100)->get();
+                    if ($items->isEmpty()) {
+                        break;
                     }
-                }
 
-                $lock->refresh(120);
-                $rejected = [];
-                try {
-                    $res = $client()->post('push', compact('table', 'upserts', 'deletes'))->throw();
-                    $rejected = collect($res->json('rejected', []))
-                        ->filter(fn ($x) => ! empty($x['uuid']))
-                        ->pluck('reason', 'uuid')
-                        ->all(); // [uuid => reason]
-                } catch (\Throwable $e) {
+                    $lock->refresh(120);
+                    $error = $this->pushItems($client, $table, $class, $items);
+
+                    if ($error === null) {
+                        $sent += $items->count();
+
+                        continue;
+                    }
+
                     // The server has not been updated yet and does not know this table: not a problem of
                     // these records. They wait, and go up once the server is updated.
-                    if (self::unknownTable($e)) {
+                    if (self::unknownTable($error)) {
                         continue 2;
                     }
 
-                    DB::table('sync_queue')->whereIn('id', $items->pluck('id'))->update([
-                        'tries'      => DB::raw('tries + 1'),
-                        'last_error' => substr($e->getMessage(), 0, 250),
-                    ]);
                     // An upload problem must not stop the download: new products still have to reach this PC.
-                    $pushError ??= $e->getMessage();
+                    $pushError ??= $error->getMessage();
 
                     // No connection: the next tables would fail the same way, stop here.
-                    if ($e instanceof \Illuminate\Http\Client\ConnectionException) {
+                    if ($error instanceof ConnectionException) {
+                        $connected = false;
                         break 2;
                     }
 
@@ -274,56 +295,125 @@ class SyncService
                     // upload even when, say, units fail). The failed batch is retried on the next sync.
                     continue 2;
                 }
+            }
 
-                self::noteImages($table, $upserts);
+            if ($connected) {
+                $sent += $this->retryStuckUploads($client);
+            }
 
-                foreach ($items as $q) {
-    if (array_key_exists($q->uuid, $rejected)) {
-        DB::table('sync_queue')->where('id', $q->id)->update([
-            'tries'      => 10,
-            'last_error' => substr(
-                'Rejected: ' . ($rejected[$q->uuid] ?: 'Unknown reason'),
-                0,
-                250
-            ),
-        ]);
+            // Download what the shop's other PCs changed. A download problem must not hide a good upload.
+            $received = 0;
+            $pullError = null;
 
-        continue;
+            try {
+                $received = $this->pull($client);
+            } catch (\Throwable $e) {
+                $pullError = $e->getMessage();
+            }
+
+            $pictures = $this->pushImages($client);
+
+            self::put('last_sync_at', now()->toDateTimeString());
+
+            return ['status' => $pushError === null ? 'ok' : 'error', 'sent' => $sent, 'received' => $received, 'pictures' => $pictures]
+                + ($pushError !== null ? ['message' => $pushError] : [])
+                + ($pullError !== null ? ['pull_error' => $pullError] : []);
+        } finally {
+            $lock->release();
+        }
     }
 
-    DB::table('sync_queue')->where('id', $q->id)
-        ->where('updated_at', $q->updated_at)
-        ->delete();
-}
-                $sent += $items->count();
+    /**
+     * Upload these queue rows of one table and take the accepted ones off the queue. Returns what went wrong
+     * with the request, or null. A record the server refused stays on the queue as failed, with the reason.
+     */
+    private function pushItems(\Closure $client, string $table, string $class, Collection $items): ?\Throwable
+    {
+        $upserts = [];
+        $deletes = [];
+
+        foreach ($items as $q) {
+            $m = $q->action === 'upsert' ? $class::where('uuid', $q->uuid)->first() : null;
+
+            if ($m) {
+                $upserts[] = $m->toSync();
+            } else {
+                $deletes[] = $q->uuid;
             }
         }
 
-        // Download what the shop's other PCs changed. A download problem must not hide a good upload.
-        $received  = 0;
-        $pullError = null;
-
         try {
-            $received = $this->pull($client);
+            $res = $client()->post('push', compact('table', 'upserts', 'deletes'))->throw();
         } catch (\Throwable $e) {
-            $pullError = $e->getMessage();
+            if (! self::unknownTable($e)) {
+                DB::table('sync_queue')->whereIn('id', $items->pluck('id'))->update([
+                    'tries' => DB::raw('tries + 1'),
+                    'last_error' => substr($e->getMessage(), 0, 250),
+                    'updated_at' => now(),
+                ]);
+            }
+
+            return $e;
         }
 
-        $pictures = $this->pushImages($client);
+        $rejected = collect($res->json('rejected', []))
+            ->filter(fn ($x) => ! empty($x['uuid']))
+            ->pluck('reason', 'uuid')
+            ->all(); // [uuid => reason]
 
-        self::put('last_sync_at', now()->toDateTimeString());
+        self::noteImages($table, $upserts);
 
-        return ['status' => $pushError === null ? 'ok' : 'error', 'sent' => $sent, 'received' => $received, 'pictures' => $pictures]
-            + ($pushError !== null ? ['message' => $pushError] : [])
-            + ($pullError !== null ? ['pull_error' => $pullError] : []);
-    } finally {
-        $lock->release();
+        foreach ($items as $q) {
+            if (array_key_exists($q->uuid, $rejected)) {
+                DB::table('sync_queue')->where('id', $q->id)->update([
+                    'tries' => self::UPLOAD_LIMIT,
+                    'last_error' => substr('Rejected: '.($rejected[$q->uuid] ?: 'Unknown reason'), 0, 250),
+                    'updated_at' => now(),
+                ]);
+
+                continue;
+            }
+
+            DB::table('sync_queue')->where('id', $q->id)
+                ->where('updated_at', $q->updated_at)
+                ->delete();
+        }
+
+        return null;
     }
-}
+
+    /**
+     * Failed uploads are not abandoned: each is tried again every STUCK_RETRY_MINUTES, so it heals once the
+     * cause is fixed. One by one, so a record the server cannot take never holds back the others.
+     * Returns how many went up.
+     */
+    private function retryStuckUploads(\Closure $client): int
+    {
+        $sent = 0;
+        $stuck = DB::table('sync_queue')->where('tries', '>=', self::UPLOAD_LIMIT)
+            ->whereIn('table_name', array_keys(self::MODELS))
+            ->where('updated_at', '<=', now()->subMinutes(self::STUCK_RETRY_MINUTES))
+            ->orderBy('updated_at')->orderBy('id')->limit(self::STUCK_UPLOADS_PER_SYNC)->get();
+
+        foreach ($stuck as $item) {
+            $this->lock?->refresh(120);
+            $error = $this->pushItems($client, $item->table_name, self::MODELS[$item->table_name], collect([$item]));
+
+            if ($error instanceof ConnectionException) {
+                break;
+            }
+
+            if ($error === null && ! DB::table('sync_queue')->where('id', $item->id)->exists()) {
+                $sent++;
+            }
+        }
+
+        return $sent;
+    }
 
     private static function unknownTable(\Throwable $e): bool
     {
-        return $e instanceof \Illuminate\Http\Client\RequestException
+        return $e instanceof RequestException
             && $e->response->status() === 422
             && $e->response->json('errors.table') !== null;
     }
@@ -331,7 +421,7 @@ class SyncService
     /** After this many quick attempts a waiting record is marked "stuck" (shown on the sync page and the warning bar). */
     public const DEFER_LIMIT = 30;
 
-    /** A stuck record is not abandoned: it is tried again this often, so it heals once the cause is fixed. */
+    /** A stuck record (download or upload) is not abandoned: it is tried again this often, so it heals once the cause is fixed. */
     public const STUCK_RETRY_MINUTES = 10;
 
     /** After this many failed tries, a record whose parent the server does not have is stored with a stand-in parent. */
@@ -345,13 +435,13 @@ class SyncService
     {
         $client ??= $this->client() ?? throw new \RuntimeException('Sync is not set up in this app.');
 
-        $images  = [];
+        $images = [];
         $applied = $this->retryDeferred($images, $client);
-        $cursor  = (int) (self::get('pull_cursor') ?: 0);
-        $order   = array_flip(array_keys(self::MODELS));
+        $cursor = (int) (self::get('pull_cursor') ?: 0);
+        $order = array_flip(array_keys(self::MODELS));
 
         for ($page = 0; $page < $maxPages; $page++) {
-            $res     = $client()->get('changes', ['after' => $cursor, 'limit' => 200])->throw()->json();
+            $res = $client()->get('changes', ['after' => $cursor, 'limit' => 200])->throw()->json();
             $changes = $res['changes'] ?? [];
 
             // Parents before children: categories before products, sales before their items...
@@ -395,7 +485,7 @@ class SyncService
     {
         $table = (string) ($change['table'] ?? '');
         $class = self::MODELS[$table] ?? null;
-        $uuid  = $change['uuid'] ?? null;
+        $uuid = $change['uuid'] ?? null;
 
         if (! $class || ! $uuid) {
             return false;
@@ -448,7 +538,7 @@ class SyncService
     /** @param list<string> $images */
     private function retryDeferred(array &$images, ?\Closure $client = null): int
     {
-        $order   = array_flip(array_keys(self::MODELS));
+        $order = array_flip(array_keys(self::MODELS));
         $applied = 0;
 
         $waiting = DB::table('sync_deferred')
@@ -540,9 +630,9 @@ class SyncService
     {
         return [
             'last_pull' => self::get('last_pull_at'),
-            'waiting'   => DB::table('sync_deferred')->where('tries', '<', self::DEFER_LIMIT)->count(),
-            'stuck'     => DB::table('sync_deferred')->where('tries', '>=', self::DEFER_LIMIT)->count(),
-            'errors'    => DB::table('sync_deferred')->orderByDesc('updated_at')->limit(5)
+            'waiting' => DB::table('sync_deferred')->where('tries', '<', self::DEFER_LIMIT)->count(),
+            'stuck' => DB::table('sync_deferred')->where('tries', '>=', self::DEFER_LIMIT)->count(),
+            'errors' => DB::table('sync_deferred')->orderByDesc('updated_at')->limit(5)
                 ->get(['table_name', 'last_error', 'tries'])
                 ->map(fn ($r) => ['table' => $r->table_name, 'error' => $r->last_error, 'tries' => (int) $r->tries])
                 ->all(),
@@ -558,19 +648,19 @@ class SyncService
     public static function problems(): array
     {
         $download = DB::table('sync_deferred')->count();
-        $upload   = DB::table('sync_queue')->where('tries', '>=', 10)->count();
+        $upload = DB::table('sync_queue')->where('tries', '>=', self::UPLOAD_LIMIT)->count();
 
         $errors = DB::table('sync_deferred')->whereNotNull('last_error')->orderByDesc('updated_at')->limit(3)
             ->get(['table_name', 'last_error'])
-            ->map(fn ($r) => $r->table_name . ': ' . $r->last_error)
+            ->map(fn ($r) => $r->table_name.': '.$r->last_error)
             ->all();
 
         if ($upload > 0) {
-            $row = DB::table('sync_queue')->where('tries', '>=', 10)->whereNotNull('last_error')
+            $row = DB::table('sync_queue')->where('tries', '>=', self::UPLOAD_LIMIT)->whereNotNull('last_error')
                 ->orderByDesc('updated_at')->first(['table_name', 'last_error']);
 
             if ($row) {
-                $errors[] = $row->table_name . ': ' . $row->last_error;
+                $errors[] = $row->table_name.': '.$row->last_error;
             }
         }
 
@@ -582,7 +672,7 @@ class SyncService
     {
         DB::table('sync_deferred')->update(['tries' => 0, 'updated_at' => now()]);
 
-        DB::table('sync_queue')->where('tries', '>=', 10)->update(['tries' => 0, 'last_error' => null]);
+        DB::table('sync_queue')->where('tries', '>=', self::UPLOAD_LIMIT)->update(['tries' => 0, 'last_error' => null]);
     }
 
     /** Pictures the server already has from this PC. Starts empty again when the PC is linked anew. */
@@ -595,7 +685,7 @@ class SyncService
 
     private static function linkKey(): string
     {
-        return md5(self::get('sync_url') . '|' . self::get('sync_token'));
+        return md5(self::get('sync_url').'|'.self::get('sync_token'));
     }
 
     /** @return array<string, array{string, string}> picture => [table, uuid of its record], not on the server yet */
@@ -608,7 +698,7 @@ class SyncService
     private static function noteImages(string $table, array $rows): void
     {
         $column = self::IMAGE_COLUMNS[$table] ?? null;
-        $new    = [];
+        $new = [];
 
         foreach ($column ? $rows : [] as $row) {
             if (! empty($row[$column])) {
@@ -628,8 +718,8 @@ class SyncService
     private function pushImages(\Closure $client): int
     {
         $waiting = self::waitingImages();
-        $until   = microtime(true) + (app()->runningInConsole() ? 45 : 10);
-        $disk    = Storage::disk('public');
+        $until = microtime(true) + (app()->runningInConsole() ? 45 : 10);
+        $disk = Storage::disk('public');
 
         foreach ($waiting as $image => [$table, $uuid]) {
             if (microtime(true) > $until) {
@@ -644,7 +734,7 @@ class SyncService
                         ->post('image', ['path' => $image])->throw();
                 } catch (\Throwable $e) {
                     // The server does not want this file (too big, not a picture): asking again would not help
-                    $refused = $e instanceof \Illuminate\Http\Client\RequestException && in_array($e->response->status(), [413, 422], true);
+                    $refused = $e instanceof RequestException && in_array($e->response->status(), [413, 422], true);
 
                     if (! $refused) {
                         break;   // the line or the server: the next sync goes on from here
@@ -664,70 +754,71 @@ class SyncService
         return count($waiting);
     }
 
-        public function restoreWithLogin(string $email, string $password, ?int $deviceId = null): array
-{
-    $url = rtrim((string) (self::get('sync_url') ?: config('sync.url')), '/');
-    $key = config('sync.enroll_key');
-    if (! $url || ! $key) {
-        throw new \RuntimeException('Server URL is not configured in this app.');
-    }
+    public function restoreWithLogin(string $email, string $password, ?int $deviceId = null): array
+    {
+        $url = rtrim((string) (self::get('sync_url') ?: config('sync.url')), '/');
+        $key = config('sync.enroll_key');
+        if (! $url || ! $key) {
+            throw new \RuntimeException('Server URL is not configured in this app.');
+        }
 
-    // Was a request sent before? It may be approved by now.
-    if (self::get('sync_token') && self::get('install_id') && ($client = $this->client())) {
-        $approved = false;
+        // Was a request sent before? It may be approved by now.
+        if (self::get('sync_token') && self::get('install_id') && ($client = $this->client())) {
+            $approved = false;
+            try {
+                $client()->timeout(5)->get('ping')->throw();
+                $approved = true;
+            } catch (\Throwable) {
+                // not approved yet: a new request is sent below
+            }
+            if ($approved) {
+                $this->restore();
+
+                return ['status' => 'ok'];
+            }
+        }
+
+        $installId = self::get('install_id') ?: (string) Str::uuid();
+        self::put('install_id', $installId);
+
         try {
-            $client()->timeout(5)->get('ping')->throw();
-            $approved = true;
+            $res = Http::withHeaders(['X-Enroll-Key' => $key])
+                ->acceptJson()->timeout(20)
+                ->post($url.'/api/sync/restore-request', array_filter([
+                    'email' => $email,
+                    'password' => $password,
+                    'install_id' => $installId,
+                    'device_id' => $deviceId,
+                ], fn ($v) => $v !== null));
         } catch (\Throwable) {
-            // not approved yet: a new request is sent below
+            throw new \RuntimeException('Cannot reach the server. Check your internet connection and try again.');
         }
-        if ($approved) {
-            $this->restore();
-            return ['status' => 'ok'];
+
+        if (! $res->successful()) {
+            throw new \RuntimeException($res->json('message') ?: 'Restore failed (HTTP '.$res->status().').');
         }
+
+        if ($res->json('status') === 'choose') {
+            return ['status' => 'choose', 'devices' => $res->json('devices', [])];
+        }
+
+        $token = $res->json('token');
+        if (! $token) {
+            throw new \RuntimeException('The server did not return a token.');
+        }
+
+        self::put('sync_url', $url);
+        self::put('sync_token', Crypt::encryptString($token));
+
+        // The server keeps the request pending until an administrator approves it
+        if ($res->json('status') === 'pending') {
+            throw new \RuntimeException('The request has been sent. Press Restore again after an administrator approves it.');
+        }
+
+        $this->restore();
+
+        return ['status' => 'ok'];
     }
-
-    $installId = self::get('install_id') ?: (string) Str::uuid();
-    self::put('install_id', $installId);
-
-    try {
-        $res = Http::withHeaders(['X-Enroll-Key' => $key])
-            ->acceptJson()->timeout(20)
-            ->post($url . '/api/sync/restore-request', array_filter([
-                'email'      => $email,
-                'password'   => $password,
-                'install_id' => $installId,
-                'device_id'  => $deviceId,
-            ], fn ($v) => $v !== null));
-    } catch (\Throwable) {
-        throw new \RuntimeException('Cannot reach the server. Check your internet connection and try again.');
-    }
-
-    if (! $res->successful()) {
-        throw new \RuntimeException($res->json('message') ?: 'Restore failed (HTTP ' . $res->status() . ').');
-    }
-
-    if ($res->json('status') === 'choose') {
-        return ['status' => 'choose', 'devices' => $res->json('devices', [])];
-    }
-
-    $token = $res->json('token');
-    if (! $token) {
-        throw new \RuntimeException('The server did not return a token.');
-    }
-
-    self::put('sync_url', $url);
-    self::put('sync_token', Crypt::encryptString($token));
-
-    // The server keeps the request pending until an administrator approves it
-    if ($res->json('status') === 'pending') {
-        throw new \RuntimeException('The request has been sent. Press Restore again after an administrator approves it.');
-    }
-
-    $this->restore();
-
-    return ['status' => 'ok'];
-}
 
     public function restore(): void
     {
@@ -741,7 +832,7 @@ class SyncService
                 do {
                     try {
                         $res = $client()->get('pull', ['table' => $table, 'after' => $after])->throw()->json();
-                    } catch (\Illuminate\Http\Client\RequestException $e) {
+                    } catch (RequestException $e) {
                         if (self::unknownTable($e)) {
                             break;   // an older server has nothing of this kind to give back
                         }
@@ -750,17 +841,17 @@ class SyncService
                     foreach ($res['rows'] as $row) {
                         $class::applyFromServer($row);
                         $imageColumn = self::IMAGE_COLUMNS[$table] ?? null;
-                            if ($imageColumn && ! empty($row[$imageColumn])) {
-                                $images[] = $row[$imageColumn];
-                                    }
-                                }
+                        if ($imageColumn && ! empty($row[$imageColumn])) {
+                            $images[] = $row[$imageColumn];
+                        }
+                    }
                     $after = $res['last_id'] ?? $after;
                 } while (count($res['rows']) >= 200);
             }
         });
 
         DB::table('sync_queue')->delete();
-        
+
         foreach ($images as $image) {
             $this->pullImage($client, $image);
         }

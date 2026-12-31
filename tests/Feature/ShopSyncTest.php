@@ -9,6 +9,7 @@ use App\Models\Sale;
 use App\Models\SaleItem;
 use App\Models\StockMovement;
 use App\Models\Unit;
+use App\Models\User;
 use App\Services\CashSessionService;
 use App\Services\CashSummaryService;
 use App\Services\ReturnService;
@@ -19,6 +20,7 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 /** Shop-wide two-way sync: stock movements, ownership, pulling the other PCs' changes, per-PC cash drawer. */
@@ -46,8 +48,8 @@ class ShopSyncTest extends TestCase
     private function sell(Product $product, int $qty = 1, string $method = 'cash'): Sale
     {
         return app(SaleService::class)->create([
-            'items'          => [['product_id' => $product->id, 'quantity' => $qty]],
-            'paid'           => 100 * $qty,
+            'items' => [['product_id' => $product->id, 'quantity' => $qty]],
+            'paid' => 100 * $qty,
             'payment_method' => $method,
         ], null);
     }
@@ -87,15 +89,15 @@ class ShopSyncTest extends TestCase
     public function test_a_sale_and_a_return_write_movements_with_their_reference(): void
     {
         $product = $this->product(10);
-        $sale    = $this->sell($product, 2);
+        $sale = $this->sell($product, 2);
 
         $item = SaleItem::query()->where('sale_id', $sale->id)->firstOrFail();
         $return = app(ReturnService::class)->create($sale, [
-            'items'         => [['sale_item_id' => $item->id, 'quantity' => 1, 'restock' => true]],
+            'items' => [['sale_item_id' => $item->id, 'quantity' => 1, 'restock' => true]],
             'refund_method' => 'cash',
         ], null);
 
-        $sold     = StockMovement::query()->where('type', 'sale')->firstOrFail();
+        $sold = StockMovement::query()->where('type', 'sale')->firstOrFail();
         $returned = StockMovement::query()->where('type', 'return')->firstOrFail();
 
         $this->assertSame(-2.0, (float) $sold->quantity);
@@ -108,8 +110,8 @@ class ShopSyncTest extends TestCase
     public function test_a_movement_from_another_pc_is_applied_to_the_stock_exactly_once(): void
     {
         $product = $this->product(10);
-        $row     = $this->movementRow($product, 5);
-        $before  = StockMovement::query()->count();
+        $row = $this->movementRow($product, 5);
+        $before = StockMovement::query()->count();
 
         StockMovement::applyFromServer($row, true);
         StockMovement::applyFromServer($row, true);   // the same movement arriving twice
@@ -155,7 +157,7 @@ class ShopSyncTest extends TestCase
 
         $sale = $this->sell($this->product(5));
 
-        $this->assertStringStartsWith('INV-B-' . now()->format('Ymd') . '-', $sale->invoice_no);
+        $this->assertStringStartsWith('INV-B-'.now()->format('Ymd').'-', $sale->invoice_no);
     }
 
     // ------------------------------------------------------------------ pulling
@@ -165,9 +167,9 @@ class ShopSyncTest extends TestCase
         $this->connect();
 
         $unit = (string) Str::uuid();
-        $cat  = (string) Str::uuid();
+        $cat = (string) Str::uuid();
         $prod = (string) Str::uuid();
-        $now  = now()->toDateTimeString();
+        $now = now()->toDateTimeString();
 
         // The feed delivers the product BEFORE its category and unit: pull must sort that out.
         Http::fake(['shop.test/api/sync/changes*' => Http::response([
@@ -188,7 +190,7 @@ class ShopSyncTest extends TestCase
                 ]],
             ],
             'last_id' => 3,
-            'more'    => false,
+            'more' => false,
         ])]);
 
         $queuedBefore = DB::table('sync_queue')->count();
@@ -208,12 +210,12 @@ class ShopSyncTest extends TestCase
     {
         $this->connect();
 
-        $uuid  = (string) Str::uuid();
-        $ghost = new Product();
+        $uuid = (string) Str::uuid();
+        $ghost = new Product;
         $ghost->uuid = (string) Str::uuid();          // a product that has not been downloaded yet
         $change = [
             'table' => 'stock_movements', 'uuid' => $uuid, 'action' => 'upsert',
-            'row'   => $this->movementRow($ghost, 7) + [],
+            'row' => $this->movementRow($ghost, 7) + [],
         ];
         $change['row']['uuid'] = $uuid;
 
@@ -239,7 +241,7 @@ class ShopSyncTest extends TestCase
     public function test_a_day_opened_on_another_pc_does_not_block_this_pc(): void
     {
         $uuid = (string) Str::uuid();
-        $now  = now()->toDateTimeString();
+        $now = now()->toDateTimeString();
 
         CashSession::applyFromServer([
             'uuid' => $uuid, 'opened_by_uuid' => null, 'closed_by_uuid' => null, 'opened_at' => $now, 'closed_at' => null,
@@ -274,7 +276,7 @@ class ShopSyncTest extends TestCase
     private function dayFromOtherPc(string $status = 'open', ?string $uuid = null, ?string $openerUuid = null): string
     {
         $uuid ??= (string) Str::uuid();
-        $now    = now()->toDateTimeString();
+        $now = now()->toDateTimeString();
 
         CashSession::applyFromServer([
             'uuid' => $uuid, 'opened_by_uuid' => $openerUuid, 'closed_by_uuid' => null, 'opened_at' => $now,
@@ -291,9 +293,9 @@ class ShopSyncTest extends TestCase
     {
         config(['pos.require_open_day' => true]);
         $product = $this->product(20);
-        $cashier = \App\Models\User::factory()->create(['name' => 'Asad Cashier', 'role' => 'cashier']);
-        $admin   = \App\Models\User::factory()->create(['role' => 'admin']);
-        $uuid    = $this->dayFromOtherPc('open', null, $cashier->uuid);
+        $cashier = User::factory()->create(['name' => 'Asad Cashier', 'role' => 'cashier']);
+        $admin = User::factory()->create(['role' => 'admin']);
+        $uuid = $this->dayFromOtherPc('open', null, $cashier->uuid);
 
         $this->actingAs($admin)->get('/cash-drawer')->assertOk()
             ->assertSeeText("The shop's day is open")->assertSeeText('Asad Cashier')->assertSeeText('You can sell on this PC now');
@@ -319,10 +321,61 @@ class ShopSyncTest extends TestCase
     {
         config(['pos.require_open_day' => true]);
         $product = $this->product(20);
-        $uuid    = $this->dayFromOtherPc();
+        $uuid = $this->dayFromOtherPc();
         $this->dayFromOtherPc('closed', $uuid);
 
-        $this->expectException(\Illuminate\Validation\ValidationException::class);
+        $this->expectException(ValidationException::class);
         $this->sell($product, 1);
+    }
+
+    // ------------------------------------------------------------------ uploads that failed
+
+    public function test_a_sale_does_not_make_the_product_look_edited(): void
+    {
+        $product = $this->product(10);
+        DB::table('sync_queue')->delete();
+        $edited = $product->fresh()->updated_at;
+
+        $this->travel(5)->minutes();
+        $this->sell($product);
+
+        $this->assertEquals(9, $product->fresh()->quantity);
+        $this->assertEquals($edited, $product->fresh()->updated_at);
+
+        $product->fresh()->update(['selling_price' => 120, 'quantity' => 8]);
+
+        $this->assertTrue($product->fresh()->updated_at->gt($edited));
+        $this->assertDatabaseHas('sync_queue', ['table_name' => 'products', 'uuid' => $product->uuid]);
+    }
+
+    public function test_a_failed_upload_is_retried_by_itself_without_holding_back_the_others(): void
+    {
+        $this->connect();
+        $good = Category::create(['name' => 'Good', 'slug' => 'good', 'is_active' => true]);
+        $bad = Category::create(['name' => 'Bad', 'slug' => 'bad', 'is_active' => true]);
+        DB::table('sync_queue')->whereNotIn('uuid', [$good->uuid, $bad->uuid])->delete();
+        DB::table('sync_queue')->update(['tries' => SyncService::UPLOAD_LIMIT, 'last_error' => 'HTTP 500']);
+
+        Http::fake([
+            '*/api/sync/push' => fn ($request) => in_array($bad->uuid, array_column($request['upserts'], 'uuid'), true)
+                ? Http::response(['message' => 'Server Error'], 500)
+                : Http::response(['ok' => true, 'rejected' => []]),
+            '*/api/sync/changes*' => Http::response(['changes' => [], 'last_id' => 0, 'more' => false]),
+            '*' => Http::response(['ok' => true]),
+        ]);
+        $pushes = fn () => Http::recorded(fn ($r) => str_ends_with($r->url(), '/api/sync/push'))->count();
+
+        app(SyncService::class)->run();
+        $this->assertSame(0, $pushes(), 'Failed a moment ago: not yet.');
+
+        $this->travel(SyncService::STUCK_RETRY_MINUTES + 1)->minutes();
+        app(SyncService::class)->run();
+
+        $this->assertDatabaseMissing('sync_queue', ['uuid' => $good->uuid]);
+        $this->assertDatabaseHas('sync_queue', ['uuid' => $bad->uuid, 'tries' => SyncService::UPLOAD_LIMIT + 1]);
+        $this->assertSame(1, SyncService::problems()['upload'], 'Still shown as failed.');
+
+        app(SyncService::class)->run();
+        $this->assertSame(2, $pushes(), 'Not again before the time is up.');
     }
 }
