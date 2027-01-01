@@ -50,11 +50,12 @@
             .si-panel li { display: flex; gap: 12px; align-items: flex-start; color: #e3e7ef; font-size: 14px; padding: 10px 0; border-top: 1px solid rgba(255,255,255,.07); }
             .si-panel li span.si-dot { flex: 0 0 22px; height: 22px; border-radius: 7px; background: rgba(210, 167, 90, .18); color: #ecd3a0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; }
             .si-panel li small { display: block; color: #8f99ae; font-size: 12.5px; }
-            .si-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 34px; }
+            .si-brand { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 34px; }
             .si-brand .pp-mark { width: 44px; height: 44px; flex-basis: 44px; font-size: 20px; border-radius: 12px; margin: 0; }
             .si-brand b { display: block; color: #0e1628; font-size: 18px; font-weight: 800; line-height: 1.1; }
             .si-brand small { color: #8a6420; font-size: 10.5px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
 
+            #signin-form { width: 100%; max-width: 400px; }
             .signin-wrap .login-userset {
                 width: 100%;
                 max-width: 440px;
@@ -126,6 +127,7 @@
                                 @endphp
                                 <div class="si-brand">
                                     <img src="{{ asset('assets/img/smartbiz/brand-logo.svg') }}" alt="{{ config('pos.brand') }}" style="height:64px;width:auto;">
+                                    @include('partials.language-menu', ['plain' => true])
                                 </div>
 
                                 <div class="login-userheading">
@@ -197,7 +199,7 @@
                                 </div> -->
                             </div>
                         </form>
-                        <div style="position: absolute; top: 4px; left: 20px; z-index: 5;">@include('partials.language-menu', ['plain' => true])</div>
+                        <form method="POST" action="{{ route('language.update') }}" id="language-form">@csrf</form>
 
                     </div>
 

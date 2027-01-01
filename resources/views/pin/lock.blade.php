@@ -56,7 +56,8 @@
         @else
             <a href="{{ route('signin') }}" class="pin-alt">{{ __('Sign in with email') }}</a>
         @endauth
-        @include('partials.language-menu', ['plain' => true])
+        <form method="POST" action="{{ route('language.update') }}" id="language-form">@csrf</form>
+        @include('partials.language-menu', ['plain' => true, 'class' => 'is-dark'])
     </main>
 
     <script>

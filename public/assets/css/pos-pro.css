@@ -742,6 +742,39 @@ hr { border-color: var(--pp-line); opacity: 1; }
 .account-page .login-logo img[src*="assets/img/logo"] { filter: grayscale(1) brightness(.25); }
 .login-userheading h3 { font-weight: 750; color: var(--pp-ink); }
 
+/* the language picker of the sign-in and PIN pages (partials/language-menu.blade.php) */
+.lang-pick { position: relative; flex: none; font-size: 13.5px; text-align: left; }
+.lang-pick summary {
+	display: inline-flex; align-items: center; gap: 9px; height: 40px; padding: 0 14px 0 5px; list-style: none; cursor: pointer; user-select: none;
+	border: 1px solid var(--pp-line); border-radius: 999px; background: #fff; box-shadow: var(--pp-shadow);
+	color: var(--pp-ink); font-weight: 600; white-space: nowrap; transition: background-color .18s, border-color .18s;
+}
+.lang-pick summary::-webkit-details-marker { display: none; }
+.lang-pick summary .fa-globe {
+	display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%;
+	background: linear-gradient(135deg, var(--pp-gold-bg), var(--pp-gold-bg-2)); color: #fff; font-size: 14px;
+}
+.lang-pick summary .fa-chevron-down { font-size: 10px; color: var(--pp-gold-deep); transition: transform .18s; }
+.lang-pick[open] summary .fa-chevron-down { transform: rotate(180deg); }
+.lang-pick summary:hover, .lang-pick[open] summary { background: var(--pp-gold-soft); border-color: var(--pp-gold-2); }
+.lang-pick summary:focus-visible, .lang-pick-list button:focus-visible { outline: 2px solid var(--pp-gold); outline-offset: 2px; }
+.lang-pick-list {
+	position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; min-width: 180px; padding: 6px;
+	border: 1px solid var(--pp-line); border-radius: 14px; background: #fff; box-shadow: var(--pp-shadow-lg);
+}
+.lang-pick-list button {
+	display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 9px 12px;
+	border: 0; border-radius: 9px; background: transparent; color: var(--pp-ink); font-weight: 500; text-align: left;
+}
+.lang-pick-list button:hover { background: var(--pp-line-2); }
+.lang-pick-list button[aria-current] { background: var(--pp-gold-soft); color: var(--pp-gold-deep); font-weight: 700; }
+/* on the PIN page: on the dark background, at the bottom, so it opens upwards */
+.lang-pick.is-dark { width: fit-content; margin: 14px auto 0; }
+.lang-pick.is-dark summary { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .16); box-shadow: none; color: #fff; }
+.lang-pick.is-dark summary:hover, .lang-pick.is-dark[open] summary { background: rgba(255, 255, 255, .12); border-color: var(--pp-gold-2); }
+.lang-pick.is-dark summary .fa-chevron-down { color: var(--pp-gold-3); }
+.lang-pick.is-dark .lang-pick-list { top: auto; bottom: calc(100% + 8px); right: 50%; transform: translateX(50%); }
+
 /* ---------------------------------------------------------------- POS selling screen */
 
 body .pos-app, body .pos-mask {
