@@ -765,6 +765,13 @@ hr { border-color: var(--pp-line); opacity: 1; }
 .lang-pick-list button:hover { background: var(--pp-line-2); }
 .lang-pick-list button[aria-current] { background: var(--pp-gold-soft); color: var(--pp-gold-deep); font-weight: 700; }
 
+.lang-pick.is-corner { position: absolute; top: 16px; left: 18px; z-index: 5; font-size: 12.5px; }
+.lang-pick.is-corner summary { gap: 7px; height: 32px; padding: 0 11px 0 4px; }
+.lang-pick.is-corner summary .fa-globe { width: 24px; height: 24px; font-size: 12px; }
+.lang-pick.is-corner summary .fa-chevron-down { font-size: 9px; }
+.lang-pick.is-corner .lang-pick-list { left: 0; right: auto; top: calc(100% + 6px); min-width: 150px; }
+.lang-pick.is-corner .lang-pick-list button { padding: 7px 10px; }
+
 .lang-pick.is-dark { width: fit-content; margin: 14px auto 0; }
 .lang-pick.is-dark summary { background: rgba(255, 255, 255, .06); border-color: rgba(42, 54, 76, 0.16); box-shadow: none; color: #fff; }
 .lang-pick.is-dark summary:hover, .lang-pick.is-dark[open] summary { background: rgba(255, 255, 255, .12); border-color: var(--pp-gold-2); }

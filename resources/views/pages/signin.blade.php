@@ -19,7 +19,8 @@
             /* Same layout as reset-password / register: form on the left half, picture on the right half
                (illustration is hidden on small screens by the template) */
             .login-wrapper.signin-wrap { background: #fff; }
-            .login-wrapper.signin-wrap .login-content { background: #fff; padding: 32px 24px; }
+            /* the space at the top is for the language picker in the corner */
+            .login-wrapper.signin-wrap .login-content { position: relative; background: #fff; padding: 64px 24px; }
 
             /* Illustration like the register page; uses the 3x HD version (2118x3222)
                so it stays sharp on a half-screen panel */
@@ -50,7 +51,7 @@
             .si-panel li { display: flex; gap: 12px; align-items: flex-start; color: #e3e7ef; font-size: 14px; padding: 10px 0; border-top: 1px solid rgba(255,255,255,.07); }
             .si-panel li span.si-dot { flex: 0 0 22px; height: 22px; border-radius: 7px; background: rgba(210, 167, 90, .18); color: #ecd3a0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; }
             .si-panel li small { display: block; color: #8f99ae; font-size: 12.5px; }
-            .si-brand { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 34px; }
+            .si-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 34px; }
             .si-brand .pp-mark { width: 44px; height: 44px; flex-basis: 44px; font-size: 20px; border-radius: 12px; margin: 0; }
             .si-brand b { display: block; color: #0e1628; font-size: 18px; font-weight: 800; line-height: 1.1; }
             .si-brand small { color: #8a6420; font-size: 10.5px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
@@ -93,7 +94,7 @@
             .form-status { margin: 10px 0 0; text-align: center; font-size: 13px; color: #6b7280; min-height: 18px; }
 
             @media (max-width: 575.98px) {
-                .login-wrapper.signin-wrap .login-content { padding: 24px 18px; }
+                .login-wrapper.signin-wrap .login-content { padding: 64px 18px 24px; }
             }
         </style>
         @include('partials.zoom')
@@ -116,6 +117,7 @@
                     </div>
                     @endif
 
+                       @include('partials.language-menu', ['plain' => true, 'class' => 'is-corner'])
                        <form method="POST" action="{{ url('/signin') }}" id="signin-form" novalidate>
                             @csrf
                             <div class="login-userset">
@@ -127,7 +129,6 @@
                                 @endphp
                                 <div class="si-brand">
                                     <img src="{{ asset('assets/img/smartbiz/brand-logo.svg') }}" alt="{{ config('pos.brand') }}" style="height:64px;width:auto;">
-                                    @include('partials.language-menu', ['plain' => true])
                                 </div>
 
                                 <div class="login-userheading">

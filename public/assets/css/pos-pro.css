@@ -768,6 +768,13 @@ hr { border-color: var(--pp-line); opacity: 1; }
 }
 .lang-pick-list button:hover { background: var(--pp-line-2); }
 .lang-pick-list button[aria-current] { background: var(--pp-gold-soft); color: var(--pp-gold-deep); font-weight: 700; }
+/* on the sign-in page: small, in the top left corner */
+.lang-pick.is-corner { position: absolute; top: 16px; left: 18px; z-index: 5; font-size: 12.5px; }
+.lang-pick.is-corner summary { gap: 7px; height: 32px; padding: 0 11px 0 4px; }
+.lang-pick.is-corner summary .fa-globe { width: 24px; height: 24px; font-size: 12px; }
+.lang-pick.is-corner summary .fa-chevron-down { font-size: 9px; }
+.lang-pick.is-corner .lang-pick-list { left: 0; right: auto; top: calc(100% + 6px); min-width: 150px; }
+.lang-pick.is-corner .lang-pick-list button { padding: 7px 10px; }
 /* on the PIN page: on the dark background, at the bottom, so it opens upwards */
 .lang-pick.is-dark { width: fit-content; margin: 14px auto 0; }
 .lang-pick.is-dark summary { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .16); box-shadow: none; color: #fff; }
