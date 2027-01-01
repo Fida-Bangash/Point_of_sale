@@ -219,6 +219,23 @@ class ServerAccounts
         return $data;
     }
 
+    /**
+     * Demo records for testing, into a shop (see the demo:shop command).
+     *
+     * @param  array<string, string>  $accounts  uuid => code of this PC's default accounts (Till, Bank...)
+     * @return list<array{uuid: string, reason: string}> what the server refused
+     */
+    public function sendDemo(int $shopId, string $table, string $userUuid, array $accounts, array $rows): array
+    {
+        return $this->superCall('post', "/api/super/shops/{$shopId}/demo", ['table' => $table, 'user_uuid' => $userUuid, 'accounts' => $accounts, 'upserts' => $rows])->json('rejected', []);
+    }
+
+    /** @return array{removed: int, more: bool} one part of them; called again while there is more */
+    public function removeDemo(int $shopId): array
+    {
+        return $this->superCall('delete', "/api/super/shops/{$shopId}/demo")->json();
+    }
+
     public function createShop(array $data): void
     {
         $this->superCall('post', '/api/super/shops', $data);
