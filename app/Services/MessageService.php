@@ -41,8 +41,8 @@ class MessageService
         $lastIds = StaffMessage::query()->visibleTo($user)
             ->selectRaw('sender_uuid, recipient_uuid, MAX(id) AS last')->groupBy('sender_uuid', 'recipient_uuid')->get()
             ->groupBy(fn (StaffMessage $m) => $m->peerFor($user))->map(fn ($g) => (int) $g->max('last'));
-        $last    = StaffMessage::query()->whereKey($lastIds->values())->get()->keyBy(fn (StaffMessage $m) => $m->peerFor($user));
-        $unread  = $this->unread($user);
+        $last = StaffMessage::query()->whereKey($lastIds->values())->get()->keyBy(fn (StaffMessage $m) => $m->peerFor($user));
+        $unread = $this->unread($user);
 
         $people = User::query()->where('uuid', '!=', $user->uuid)
             ->where(fn ($q) => $q->whereIn('uuid', $last->keys())
@@ -51,14 +51,14 @@ class MessageService
             ->orderBy('name')->get()
             ->map(fn (User $u) => (object) [
                 'peer' => $u->uuid, 'name' => $u->name, 'initials' => $u->initials(),
-                'role' => $u->roleLabel() . ($u->is_active ? '' : ', not active'), 'active' => $u->is_active,
+                'role' => $u->roleLabel().($u->is_active ? '' : ', '.__('not active')), 'active' => $u->is_active,
             ])
             ->sortByDesc(fn ($c) => $lastIds[$c->peer] ?? 0);
 
-        return collect([(object) ['peer' => StaffMessage::EVERYONE, 'name' => 'Everyone', 'initials' => null, 'role' => 'The whole shop', 'active' => true]])
+        return collect([(object) ['peer' => StaffMessage::EVERYONE, 'name' => __('Everyone'), 'initials' => null, 'role' => __('The whole shop'), 'active' => true]])
             ->concat($people)
             ->each(function ($c) use ($last, $unread) {
-                $c->last   = $last[$c->peer] ?? null;
+                $c->last = $last[$c->peer] ?? null;
                 $c->unread = $unread[$c->peer] ?? 0;
             })
             ->keyBy('peer');
@@ -67,11 +67,11 @@ class MessageService
     public function send(User $from, string $peer, string $body): StaffMessage
     {
         return StaffMessage::create([
-            'sender_uuid'    => $from->uuid,
-            'sender_name'    => $from->name,
+            'sender_uuid' => $from->uuid,
+            'sender_name' => $from->name,
             'recipient_uuid' => $peer === StaffMessage::EVERYONE ? null : $peer,
-            'body'           => $body,
-            'sent_at'        => now(),
+            'body' => $body,
+            'sent_at' => now(),
         ]);
     }
 

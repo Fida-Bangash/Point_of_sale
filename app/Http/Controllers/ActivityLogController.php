@@ -68,6 +68,6 @@ class ActivityLogController extends Controller
     /** "selling_price" -> "Selling price" */
     public static function fieldLabel(string $field): string
     {
-        return Str::ucfirst(str_replace(['_id', '_'], ['', ' '], $field));
+        return __(Str::ucfirst(str_replace(['_id', '_'], ['', ' '], $field)));
     }
 }

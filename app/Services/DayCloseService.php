@@ -16,13 +16,11 @@ use Illuminate\Support\Facades\DB;
  */
 class DayCloseService
 {
-    public function __construct(private readonly StockAgeService $stock)
-    {
-    }
+    public function __construct(private readonly StockAgeService $stock) {}
 
     /**
      * @return list<array{key: string, label: string, detail: string, ok: bool, url: ?string, link: ?string}>
-     *   ok = nothing to look at; a warning otherwise
+     *                                                                                                        ok = nothing to look at; a warning otherwise
      */
     public function checklist(?User $user = null): array
     {
@@ -30,54 +28,54 @@ class DayCloseService
         $items = [];
 
         $held = HeldBill::query()->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>=', now()))->count();
-        $items[] = $this->item('held', 'Held bills', $held === 0,
-            $held === 0 ? 'No bills on hold.' : $held . ' bill(s) still on hold. Finish or remove them, or they carry into tomorrow.',
-            '/pos', 'Open POS');
+        $items[] = $this->item('held', __('Held bills'), $held === 0,
+            $held === 0 ? __('No bills on hold.') : __(':held bill(s) still on hold. Finish or remove them, or they carry into tomorrow.', ['held' => $held]),
+            '/pos', __('Open POS'));
 
         if ($can('cheques.manage')) {
             $due = Cheque::query()->whereIn('status', [Cheque::PENDING, Cheque::DEPOSITED])->whereDate('cheque_date', '<=', today())->count();
-            $items[] = $this->item('cheques', 'Cheques due', $due === 0,
-                $due === 0 ? 'No cheque is due today.' : $due . ' cheque(s) due today or overdue. Deposit them or mark what happened.',
-                '/cheques', 'Cheque register');
+            $items[] = $this->item('cheques', __('Cheques due'), $due === 0,
+                $due === 0 ? __('No cheque is due today.') : __(':due cheque(s) due today or overdue. Deposit them or mark what happened.', ['due' => $due]),
+                '/cheques', __('Cheque register'));
         }
 
         if ($can('purchases.manage')) {
             $asked = PurchaseRequest::query()->where('status', 'pending')->count();
-            $items[] = $this->item('requests', 'Purchase requests', $asked === 0,
-                $asked === 0 ? 'No staff request is waiting.' : $asked . ' request(s) for goods are waiting for an answer.',
-                '/purchase-requests', 'Requests');
+            $items[] = $this->item('requests', __('Purchase requests'), $asked === 0,
+                $asked === 0 ? __('No staff request is waiting.') : __(':asked request(s) for goods are waiting for an answer.', ['asked' => $asked]),
+                '/purchase-requests', __('Requests'));
         }
 
         if ($can('inventory.view')) {
             $low = StockController::lowStockQuery()->count();
-            $items[] = $this->item('low', 'Low stock', $low === 0,
-                $low === 0 ? 'Nothing is running low.' : $low . ' product(s) are low or out. Order before tomorrow.',
-                '/low-stocks', 'Low stock');
+            $items[] = $this->item('low', __('Low stock'), $low === 0,
+                $low === 0 ? __('Nothing is running low.') : __(':low product(s) are low or out. Order before tomorrow.', ['low' => $low]),
+                '/low-stocks', __('Low stock'));
 
             $expiring = $this->stock->expiryCount(7);
-            $items[] = $this->item('expiry', 'Expiry', $expiring === 0,
-                $expiring === 0 ? 'Nothing expired or expiring in 7 days.' : $expiring . ' lot(s) expired or expiring within 7 days. Take them off the shelf.',
-                '/expiry', 'Expiry list');
+            $items[] = $this->item('expiry', __('Expiry'), $expiring === 0,
+                $expiring === 0 ? __('Nothing expired or expiring in 7 days.') : __(':expiring lot(s) expired or expiring within 7 days. Take them off the shelf.', ['expiring' => $expiring]),
+                '/expiry', __('Expiry list'));
         }
 
         // Sync: only when this PC is set up to sync
         if (SyncService::get('sync_url')) {
             $pending = DB::table('sync_queue')->count();
-            $last    = SyncService::get('last_sync_at');
-            $stale   = ! $last || Carbon::parse($last)->lt(now()->subHour());
-            $items[] = $this->item('sync', 'Sync', $pending === 0 && ! $stale,
-                ($pending === 0 ? 'Everything is sent.' : $pending . ' change(s) not sent to the server yet.')
-                . ' Last sync: ' . ($last ? Carbon::parse($last)->diffForHumans() : 'never') . '.',
-                '/sync', 'Sync now');
+            $last = SyncService::get('last_sync_at');
+            $stale = ! $last || Carbon::parse($last)->lt(now()->subHour());
+            $items[] = $this->item('sync', __('Sync'), $pending === 0 && ! $stale,
+                ($pending === 0 ? __('Everything is sent.') : __(':pending change(s) not sent to the server yet.', ['pending' => $pending]))
+                .' '.__('Last sync: :time.', ['time' => $last ? Carbon::parse($last)->diffForHumans() : __('never')]),
+                '/sync', __('Sync now'));
         }
 
         // Backup: only the local SQLite database can be backed up from here
         if (DB::connection()->getDriverName() === 'sqlite' && $can('backup.manage')) {
             $last = SyncService::get('last_backup_at');
-            $ok   = $last && Carbon::parse($last)->gte(now()->subDay());
-            $items[] = $this->item('backup', 'Backup', (bool) $ok,
-                $last ? 'Last backup ' . Carbon::parse($last)->diffForHumans() . '.' . ($ok ? '' : ' Take one today.') : 'No backup taken on this PC yet. Take one today.',
-                '/backup', 'Backup');
+            $ok = $last && Carbon::parse($last)->gte(now()->subDay());
+            $items[] = $this->item('backup', __('Backup'), (bool) $ok,
+                $last ? ($ok ? __('Last backup :last.', ['last' => Carbon::parse($last)->diffForHumans()]) : __('Last backup :last. Take one today.', ['last' => Carbon::parse($last)->diffForHumans()])) : __('No backup taken on this PC yet. Take one today.'),
+                '/backup', __('Backup'));
         }
 
         return $items;

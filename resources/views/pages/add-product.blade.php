@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Add Product')
+@section('title', __('Add Product'))
 
 @push('styles')
 <style>
@@ -237,12 +237,12 @@
 		<div class="page-header">
 			<div class="add-item d-flex">
 				<div class="page-title">
-					<h4>Add Product</h4>
-					<h6>Create a new product</h6>
+					<h4>{{ __('Add Product') }}</h4>
+					<h6>{{ __('Create a new product') }}</h6>
 				</div>
 			</div>
 			<div class="page-btn">
-				<a href="{{ url('/product-list') }}" class="btn btn-secondary"><i data-feather="arrow-left" class="me-2"></i>Back to products</a>
+				<a href="{{ url('/product-list') }}" class="btn btn-secondary"><i data-feather="arrow-left" class="me-2"></i>{{ __('Back to products') }}</a>
 			</div>
 		</div>
 
@@ -254,8 +254,8 @@
 					@include('partials.product-form')
 
 					<div class="modal-footer-btn mt-3">
-						<a href="{{ url('/product-list') }}" class="btn btn-cancel me-2">Cancel</a>
-						<button type="submit" class="btn btn-submit">Create product</button>
+						<a href="{{ url('/product-list') }}" class="btn btn-cancel me-2">{{ __('Cancel') }}</a>
+						<button type="submit" class="btn btn-submit">{{ __('Create product') }}</button>
 					</div>
 				</form>
 			</div>

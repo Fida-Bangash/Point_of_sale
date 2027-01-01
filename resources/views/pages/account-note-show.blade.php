@@ -41,11 +41,11 @@
 	<div class="content">
 		<div class="d-print-none">@include('partials.flash')</div>
 		<div class="page-header d-print-none">
-			<div class="page-title"><h4>{{ $note->kind === 'credit' ? 'Credit note' : 'Debit note' }} {{ $note->note_no }}</h4><h6>{{ $note->effectText() }}</h6></div>
+			<div class="page-title"><h4>{{ $note->kind === 'credit' ? __('Credit note') : __('Debit note') }} {{ $note->note_no }}</h4><h6>{{ $note->effectText() }}</h6></div>
 			<div class="page-btn d-flex gap-2">
-				<a href="{{ route('account-notes') }}" class="btn btn-outline-secondary">All notes</a>
-				<a href="{{ route('account-notes', ['party' => $note->party, 'kind' => $note->kind === 'credit' ? 'debit' : 'credit', $note->party . '_id' => $note->party === 'customer' ? $note->customer_id : $note->supplier_id]) }}" class="btn btn-outline-danger">Issue the opposite note</a>
-				<button type="button" class="btn btn-primary" onclick="window.print()">Print</button>
+				<a href="{{ route('account-notes') }}" class="btn btn-outline-secondary">{{ __('All notes') }}</a>
+				<a href="{{ route('account-notes', ['party' => $note->party, 'kind' => $note->kind === 'credit' ? 'debit' : 'credit', $note->party . '_id' => $note->party === 'customer' ? $note->customer_id : $note->supplier_id]) }}" class="btn btn-outline-danger">{{ __('Issue the opposite note') }}</a>
+				<button type="button" class="btn btn-primary" onclick="window.print()">{{ __('Print') }}</button>
 			</div>
 		</div>
 
@@ -61,32 +61,32 @@
 				<div class="nd-title">
 					<span>{{ $note->title() }}</span>
 					<b>{{ $note->note_no }}</b>
-					<div class="nd-muted">{{ $note->note_date->format('d M Y') }}</div>
+					<div class="nd-muted">{{ $note->note_date->translatedFormat('d M Y') }}</div>
 				</div>
 			</div>
 
 			<div class="nd-boxes">
 				<div class="nd-box">
-					<span class="nd-label">{{ $note->party === 'customer' ? 'Customer' : 'Supplier' }}</span>
+					<span class="nd-label">{{ $note->party === 'customer' ? __('Customer') : __('Supplier') }}</span>
 					<b>{{ $note->partyName() }}</b>
 					@if($party?->phone)<div class="nd-muted">{{ $party->phone }}</div>@endif
 				</div>
 				<div class="nd-box amount">
-					<span class="nd-label">Amount</span>
+					<span class="nd-label">{{ __('Amount') }}</span>
 					<b>{{ $symbol }} {{ number_format((float) $note->amount, 2) }}</b>
 					<em>{{ $note->effectText() }}</em>
 				</div>
 			</div>
 
 			<div class="nd-info">
-				<div><span>Reason</span><span>{{ $note->reason }}</span></div>
-				@if($note->reference)<div><span>About bill / invoice</span><span>{{ $note->reference }}</span></div>@endif
-				<div><span>Issued by</span><span>{{ $note->user?->name ?? '-' }}</span></div>
+				<div><span>{{ __('Reason') }}</span><span>{{ $note->reason }}</span></div>
+				@if($note->reference)<div><span>{{ __('About bill / invoice') }}</span><span>{{ $note->reference }}</span></div>@endif
+				<div><span>{{ __('Issued by') }}</span><span>{{ $note->user?->name ?? '-' }}</span></div>
 			</div>
 
 			<div class="nd-foot">
-				<div class="nd-sign">{{ $note->party === 'customer' ? 'Customer' : 'Supplier' }}'s signature</div>
-				<div class="nd-sign">For {{ $shop->shop_name }}</div>
+				<div class="nd-sign">{{ __(':party\'s signature', ['party' => $note->party === 'customer' ? __('Customer') : __('Supplier')]) }}</div>
+				<div class="nd-sign">{{ __('For :shop_name', ['shop_name' => $shop->shop_name]) }}</div>
 			</div>
 		</div>
 	</div>

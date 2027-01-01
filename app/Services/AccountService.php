@@ -91,7 +91,7 @@ class AccountService
 
                 if ($clash !== []) {
                     throw ValidationException::withMessages([
-                        'methods' => MoneyAccount::METHODS[$clash[0]].' is already used by '.$other->name.'.',
+                        'methods' => __(':clash is already used by :other.', ['clash' => __(MoneyAccount::METHODS[$clash[0]]), 'other' => $other->name]),
                     ]);
                 }
             }
@@ -248,7 +248,7 @@ class AccountService
         ?int $userId,
     ): void {
         if ($from->is($to)) {
-            throw ValidationException::withMessages(['to_account_id' => 'Choose two different accounts.']);
+            throw ValidationException::withMessages(['to_account_id' => __('Choose two different accounts.')]);
         }
 
         $cents = $this->positive($amount);
@@ -323,11 +323,11 @@ class AccountService
         $cents = Cents::from($amount);
 
         if ($cents === 0) {
-            throw ValidationException::withMessages(['amount' => 'A correction cannot be zero.']);
+            throw ValidationException::withMessages(['amount' => __('A correction cannot be zero.')]);
         }
 
         if (trim($reason) === '') {
-            throw ValidationException::withMessages(['reason' => 'Please explain the correction.']);
+            throw ValidationException::withMessages(['reason' => __('Please explain the correction.')]);
         }
 
         return DB::transaction(function () use ($account, $cents, $reason, $userId) {
@@ -358,7 +358,7 @@ class AccountService
         $cents = Cents::from(abs($amount));
 
         if ($cents <= 0) {
-            throw ValidationException::withMessages(['amount' => 'Enter an amount greater than zero.']);
+            throw ValidationException::withMessages(['amount' => __('Enter an amount greater than zero.')]);
         }
 
         $this->assertUsable($account);
@@ -387,7 +387,7 @@ class AccountService
         $cents = Cents::from(abs($amount));
 
         if ($cents <= 0) {
-            throw ValidationException::withMessages(['amount' => 'Enter an amount greater than zero.']);
+            throw ValidationException::withMessages(['amount' => __('Enter an amount greater than zero.')]);
         }
 
         $this->assertUsable($account);
@@ -415,7 +415,7 @@ class AccountService
         $cents = Cents::from($amount);
 
         if ($cents <= 0) {
-            throw ValidationException::withMessages(['amount' => 'Enter an amount greater than zero.']);
+            throw ValidationException::withMessages(['amount' => __('Enter an amount greater than zero.')]);
         }
 
         return $cents;
@@ -424,7 +424,7 @@ class AccountService
     private function assertUsable(MoneyAccount $account): void
     {
         if (! $account->is_active) {
-            throw ValidationException::withMessages(['account' => $account->name.' is switched off.']);
+            throw ValidationException::withMessages(['account' => __(':account is switched off.', ['account' => $account->name])]);
         }
 
         // Cash physically moves in or out of the drawer, so the day must be open to count it.
@@ -440,8 +440,7 @@ class AccountService
 
         if ($cents > $balance) {
             throw ValidationException::withMessages([
-                'amount' => $account->name.' only holds '.Cents::format(max($balance, 0))
-                    .'. Set its opening balance on the Accounts page if this looks wrong.',
+                'amount' => __(':account only holds :balance. Set its opening balance on the Accounts page if this looks wrong.', ['account' => $account->name, 'balance' => Cents::format(max($balance, 0))]),
             ]);
         }
 
@@ -450,7 +449,7 @@ class AccountService
 
             if ($cents > $drawer) {
                 throw ValidationException::withMessages([
-                    'amount' => 'The drawer should only hold '.Cents::format(max($drawer, 0)).', so that much cannot be taken out.',
+                    'amount' => __('The drawer should only hold :drawer, so that much cannot be taken out.', ['drawer' => Cents::format(max($drawer, 0))]),
                 ]);
             }
         }

@@ -22,7 +22,7 @@ class ServerAccounts
     /** First sign-in of a new PC: authenticate on the server, link this PC to the shop, download the accounts. */
     public function provision(string $email, string $password): void
     {
-        $url       = $this->url();
+        $url = $this->url();
         $installId = SyncService::get('install_id');
 
         if (! $installId) {
@@ -31,18 +31,18 @@ class ServerAccounts
         }
 
         try {
-            $res = Http::acceptJson()->timeout(20)->post($url . '/api/auth/login', [
-                'email'       => $email,
-                'password'    => $password,
-                'install_id'  => $installId,
+            $res = Http::acceptJson()->timeout(20)->post($url.'/api/auth/login', [
+                'email' => $email,
+                'password' => $password,
+                'install_id' => $installId,
                 'device_name' => gethostname() ?: 'POS',
             ]);
         } catch (ConnectionException) {
-            throw new RuntimeException('Cannot reach the server. Check your internet connection and try again.');
+            throw new RuntimeException(__('Cannot reach the server. Check your internet connection and try again.'));
         }
 
         if (! $res->successful()) {
-            throw new RuntimeException($res->json('message') ?: 'Sign-in failed (HTTP ' . $res->status() . ').');
+            throw new RuntimeException($res->json('message') ?: __('Sign-in failed (HTTP :status).', ['status' => $res->status()]));
         }
 
         SyncService::put('sync_url', $url);
@@ -65,7 +65,7 @@ class ServerAccounts
         }
 
         $res = Http::withToken(Crypt::decryptString($token))->acceptJson()->timeout(10)
-            ->get($this->url() . '/api/auth/accounts');
+            ->get($this->url().'/api/auth/accounts');
 
         if ($res->successful()) {
             DeviceIdentity::apply($res->json('device'));
@@ -85,7 +85,7 @@ class ServerAccounts
 
     public function update(User $actor, string $actorPassword, User $target, array $data): User
     {
-        $res = $this->call('put', '/api/accounts/' . $target->uuid, $actor, $actorPassword, $data);
+        $res = $this->call('put', '/api/accounts/'.$target->uuid, $actor, $actorPassword, $data);
 
         return $this->store($res->json('user'));
     }
@@ -103,20 +103,20 @@ class ServerAccounts
         }
 
         return $this->store($this->call('put', '/api/account/profile', $user, $currentPassword, $data, [
-            401 => 'The server did not accept your current password. It may have been changed on another PC: sign out, sign in again and retry.',
-            404 => 'The server is not updated yet, so your profile cannot be changed. Please contact support.',
+            401 => __('The server did not accept your current password. It may have been changed on another PC: sign out, sign in again and retry.'),
+            404 => __('The server is not updated yet, so your profile cannot be changed. Please contact support.'),
         ])->json('user'));
     }
 
     private function call(string $method, string $path, User $actor, string $password, array $data, array $messages = []): Response
     {
         try {
-            $res = Http::acceptJson()->timeout(20)->{$method}($this->url() . $path, $data + [
-                'actor_email'    => $actor->email,
+            $res = Http::acceptJson()->timeout(20)->{$method}($this->url().$path, $data + [
+                'actor_email' => $actor->email,
                 'actor_password' => $password,
             ]);
         } catch (ConnectionException) {
-            throw new RuntimeException('An internet connection is required to create or edit accounts.');
+            throw new RuntimeException(__('An internet connection is required to create or edit accounts.'));
         }
 
         if ($res->status() === 422 && $res->json('errors')) {
@@ -124,7 +124,7 @@ class ServerAccounts
         }
 
         if (! $res->successful()) {
-            throw new RuntimeException($messages[$res->status()] ?? $res->json('message') ?: 'The server refused the request (HTTP ' . $res->status() . ').');
+            throw new RuntimeException($messages[$res->status()] ?? $res->json('message') ?: __('The server refused the request (HTTP :status).', ['status' => $res->status()]));
         }
 
         return $res;
@@ -137,115 +137,115 @@ class ServerAccounts
         return User::where('uuid', $row['uuid'])->firstOrFail();
     }
 
-   public function setPin(User $actor, string $password, User $target, ?string $pin): void
-{
-    $response = $this->call('put', "/api/accounts/{$target->uuid}/pin", $actor, $password, ['pin' => $pin]);
+    public function setPin(User $actor, string $password, User $target, ?string $pin): void
+    {
+        $response = $this->call('put', "/api/accounts/{$target->uuid}/pin", $actor, $password, ['pin' => $pin]);
 
-    $this->store($response->json('user'));
-}
+        $this->store($response->json('user'));
+    }
 
-private function apply(array $rows): void
-{
-    DB::transaction(function () use ($rows) {
-        foreach ($rows as $row) {
-            User::applyFromServer($row + ['recovery_code' => null]);
+    private function apply(array $rows): void
+    {
+        DB::transaction(function () use ($rows) {
+            foreach ($rows as $row) {
+                User::applyFromServer($row + ['recovery_code' => null]);
 
-            // Query builder keeps the PIN hash out of table sync.
-            if (array_key_exists('pin_hash', $row)) {
-                DB::table('users')->where('uuid', $row['uuid'])->update(['pin_hash' => $row['pin_hash']]);
+                // Query builder keeps the PIN hash out of table sync.
+                if (array_key_exists('pin_hash', $row)) {
+                    DB::table('users')->where('uuid', $row['uuid'])->update(['pin_hash' => $row['pin_hash']]);
+                }
             }
-        }
-    });
-}
+        });
+    }
 
     /** Super Admin PC only: calls the Super Admin API with this PC's device token. */
-private function superCall(string $method, string $path, array $data = []): Response
-{
-    $token = SyncService::get('sync_token');
+    private function superCall(string $method, string $path, array $data = []): Response
+    {
+        $token = SyncService::get('sync_token');
 
-    if (! $token) {
-        throw new RuntimeException('This PC is not linked to the server. Sign in again.');
-    }
-
-    try {
-        $res = Http::withToken(Crypt::decryptString($token))->acceptJson()->timeout(20)
-            ->{$method}($this->url() . $path, $data);
-    } catch (ConnectionException) {
-        throw new RuntimeException('An internet connection is required for this action.');
-    }
-
-    if ($res->status() === 422 && $res->json('errors')) {
-        throw ValidationException::withMessages($res->json('errors'));
-    }
-
-    if (! $res->successful()) {
-        throw new RuntimeException($res->json('message') ?: 'The server refused the request (HTTP ' . $res->status() . ').');
-    }
-
-    return $res;
-}
-
-public function shops(): array
-{
-    return $this->superCall('get', '/api/super/shops')->json('shops', []);
-}
-
-public function createShop(array $data): void
-{
-    $this->superCall('post', '/api/super/shops', $data);
-}
-
-public function toggleShop(int $shopId): void
-{
-    $this->superCall('post', "/api/super/shops/{$shopId}/toggle");
-}
-
-public function resetShopPassword(int $shopId, string $password): void
-{
-    $this->superCall('put', "/api/super/shops/{$shopId}/password", ['password' => $password]);
-}
-
-public function savePermissions(array $rows): void
-{
-    $this->superCall('put', '/api/super/permissions', ['rows' => $rows]);
-}
-
-public function resetPermissions(?string $role): void
-{
-    $this->superCall('post', '/api/super/permissions/reset', ['role' => $role]);
-}
-
-/** The server is the source of truth: replace the local role_permissions with its copy. */
-private function applyPermissions(mixed $payload): void
-{
-    if (! is_array($payload) || ! array_key_exists('permissions', $payload)) {
-        return;
-    }
-
-    $now  = now();
-    $rows = collect($payload['permissions'])->map(fn ($p) => [
-        'role'       => $p['role'],
-        'permission' => $p['permission'],
-        'allowed'    => (bool) $p['allowed'],
-        'created_at' => $now,
-        'updated_at' => $now,
-    ])->all();
-
-    DB::transaction(function () use ($rows) {
-        DB::table('role_permissions')->delete();
-
-        if ($rows) {
-            DB::table('role_permissions')->insert($rows);
+        if (! $token) {
+            throw new RuntimeException(__('This PC is not linked to the server. Sign in again.'));
         }
-    });
-}
+
+        try {
+            $res = Http::withToken(Crypt::decryptString($token))->acceptJson()->timeout(20)
+                ->{$method}($this->url().$path, $data);
+        } catch (ConnectionException) {
+            throw new RuntimeException(__('An internet connection is required for this action.'));
+        }
+
+        if ($res->status() === 422 && $res->json('errors')) {
+            throw ValidationException::withMessages($res->json('errors'));
+        }
+
+        if (! $res->successful()) {
+            throw new RuntimeException($res->json('message') ?: __('The server refused the request (HTTP :status).', ['status' => $res->status()]));
+        }
+
+        return $res;
+    }
+
+    public function shops(): array
+    {
+        return $this->superCall('get', '/api/super/shops')->json('shops', []);
+    }
+
+    public function createShop(array $data): void
+    {
+        $this->superCall('post', '/api/super/shops', $data);
+    }
+
+    public function toggleShop(int $shopId): void
+    {
+        $this->superCall('post', "/api/super/shops/{$shopId}/toggle");
+    }
+
+    public function resetShopPassword(int $shopId, string $password): void
+    {
+        $this->superCall('put', "/api/super/shops/{$shopId}/password", ['password' => $password]);
+    }
+
+    public function savePermissions(array $rows): void
+    {
+        $this->superCall('put', '/api/super/permissions', ['rows' => $rows]);
+    }
+
+    public function resetPermissions(?string $role): void
+    {
+        $this->superCall('post', '/api/super/permissions/reset', ['role' => $role]);
+    }
+
+    /** The server is the source of truth: replace the local role_permissions with its copy. */
+    private function applyPermissions(mixed $payload): void
+    {
+        if (! is_array($payload) || ! array_key_exists('permissions', $payload)) {
+            return;
+        }
+
+        $now = now();
+        $rows = collect($payload['permissions'])->map(fn ($p) => [
+            'role' => $p['role'],
+            'permission' => $p['permission'],
+            'allowed' => (bool) $p['allowed'],
+            'created_at' => $now,
+            'updated_at' => $now,
+        ])->all();
+
+        DB::transaction(function () use ($rows) {
+            DB::table('role_permissions')->delete();
+
+            if ($rows) {
+                DB::table('role_permissions')->insert($rows);
+            }
+        });
+    }
 
     private function url(): string
     {
         $url = rtrim((string) (SyncService::get('sync_url') ?: config('sync.url')), '/');
 
         if ($url === '') {
-            throw new RuntimeException('SYNC_SERVER_URL is not set in this app.');
+            throw new RuntimeException(__('SYNC_SERVER_URL is not set in this app.'));
         }
 
         return $url;

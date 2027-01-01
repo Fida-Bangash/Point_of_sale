@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Company Report')
+@section('title', __('Company Report'))
 
 @push('styles')
 @include('partials.report-styles')
@@ -15,18 +15,18 @@
     $pl = $r['pl'];
     $p = $r['purchases'];
     $qty  = fn ($v) => \App\Models\Product::trimNumber($v);
-    $from = \Illuminate\Support\Carbon::parse($filters['from'])->format('d M Y');
-    $to   = \Illuminate\Support\Carbon::parse($filters['to'])->format('d M Y');
+    $from = \Illuminate\Support\Carbon::parse($filters['from'])->translatedFormat('d M Y');
+    $to   = \Illuminate\Support\Carbon::parse($filters['to'])->translatedFormat('d M Y');
     $maxDay = max(1, (float) $r['byDay']->max('total'));
 @endphp
 <div class="page-wrapper"><div class="content">
     <div class="page-header">
         <div class="page-title">
-            <h4>Company Report</h4>
-            <h6>{{ $shop->shop_name }} · the whole business at a glance · {{ $from }} to {{ $to }}</h6>
+            <h4>{{ __('Company Report') }}</h4>
+            <h6>{{ $shop->shop_name }} · {{ __('the whole business at a glance · :from to :to', ['from' => $from, 'to' => $to]) }}</h6>
         </div>
         <div class="page-btn d-print-none">
-            <button type="button" class="btn btn-outline-primary" onclick="window.print()">Print</button>
+            <button type="button" class="btn btn-outline-primary" onclick="window.print()">{{ __('Print') }}</button>
         </div>
     </div>
 
@@ -34,9 +34,9 @@
 
     <div class="card d-print-none"><div class="card-body">
         <form class="row g-2">
-            <div class="col-md-4"><input type="date" name="from" value="{{ $filters['from'] }}" class="form-control" aria-label="From"></div>
-            <div class="col-md-4"><input type="date" name="to" value="{{ $filters['to'] }}" class="form-control" aria-label="To"></div>
-            <div class="col-md-4 d-grid"><button class="btn btn-primary">Show</button></div>
+            <div class="col-md-4"><input type="date" name="from" value="{{ $filters['from'] }}" class="form-control" aria-label="{{ __('From') }}"></div>
+            <div class="col-md-4"><input type="date" name="to" value="{{ $filters['to'] }}" class="form-control" aria-label="{{ __('To') }}"></div>
+            <div class="col-md-4 d-grid"><button class="btn btn-primary">{{ __('Show') }}</button></div>
         </form>
         @include('partials.report-quick-dates')
         @if($errors->any())<div class="text-danger mt-2">{{ $errors->first() }}</div>@endif
@@ -44,100 +44,100 @@
 
     {{-- 1. The result --}}
     <div class="row g-3 mb-3">
-        <div class="col-md-3"><div class="rp-stat"><p class="cr-h">Net sales</p><div class="cr-big">{{ $shop->money($pl['net_sales']) }}</div><p>{{ $s['count'] }} bills · average {{ $shop->money($s['average']) }}</p></div></div>
-        <div class="col-md-3"><div class="rp-stat"><p class="cr-h">Gross profit</p><div class="cr-big rp-good">{{ $shop->money($pl['gross_profit']) }}</div><p>after the cost of goods</p></div></div>
-        <div class="col-md-3"><div class="rp-stat"><p class="cr-h">Expenses</p><div class="cr-big rp-bad">{{ $shop->money($pl['expenses']) }}</div><p>rent, bills, salaries …</p></div></div>
-        <div class="col-md-3"><div class="rp-stat"><p class="cr-h">Net profit</p><div class="cr-big {{ $pl['net_profit'] < 0 ? 'rp-bad' : 'rp-good' }}">{{ $shop->money($pl['net_profit']) }}</div><p>{{ $pl['margin'] !== null ? $pl['margin'] . '% of net sales' : '' }}</p></div></div>
+        <div class="col-md-3"><div class="rp-stat"><p class="cr-h">{{ __('Net sales') }}</p><div class="cr-big">{{ $shop->money($pl['net_sales']) }}</div><p>{{ __(':value bills · average :amount', ['value' => $s['count'], 'amount' => $shop->money($s['average'])]) }}</p></div></div>
+        <div class="col-md-3"><div class="rp-stat"><p class="cr-h">{{ __('Gross profit') }}</p><div class="cr-big rp-good">{{ $shop->money($pl['gross_profit']) }}</div><p>{{ __('after the cost of goods') }}</p></div></div>
+        <div class="col-md-3"><div class="rp-stat"><p class="cr-h">{{ __('Expenses') }}</p><div class="cr-big rp-bad">{{ $shop->money($pl['expenses']) }}</div><p>{{ __('rent, bills, salaries …') }}</p></div></div>
+        <div class="col-md-3"><div class="rp-stat"><p class="cr-h">{{ __('Net profit') }}</p><div class="cr-big {{ $pl['net_profit'] < 0 ? 'rp-bad' : 'rp-good' }}">{{ $shop->money($pl['net_profit']) }}</div><p>{{ $pl['margin'] !== null ? __(':pl% of net sales', ['pl' => $pl['margin']]) : '' }}</p></div></div>
     </div>
 
     {{-- 2. Where the business stands today --}}
     <div class="row g-3 mb-3">
-        <div class="col-md-3"><div class="rp-stat"><p class="cr-h">Money in accounts</p><div class="cr-big">{{ $shop->money($r['cash_total']) }}</div>
+        <div class="col-md-3"><div class="rp-stat"><p class="cr-h">{{ __('Money in accounts') }}</p><div class="cr-big">{{ $shop->money($r['cash_total']) }}</div>
             <p>@foreach($r['accounts'] as $a){{ $a['account']->name }} {{ $shop->money($a['balance']) }}@if(! $loop->last) · @endif @endforeach</p></div></div>
-        <div class="col-md-3"><div class="rp-stat"><p class="cr-h">Customers owe you</p><div class="cr-big">{{ $shop->money($r['receivable']) }}</div><p>{{ $r['debtors'] }} customers on credit</p></div></div>
-        <div class="col-md-3"><div class="rp-stat"><p class="cr-h">You owe suppliers</p><div class="cr-big">{{ $shop->money($r['payable']) }}</div><p>supplier accounts</p></div></div>
-        <div class="col-md-3"><div class="rp-stat"><p class="cr-h">Stock value</p><div class="cr-big">{{ $shop->money($r['stock']['cost']) }}</div>
-            <p>at cost · {{ $shop->money($r['stock']['retail']) }} at sale price · {{ $r['stock']['low'] }} low, {{ $r['stock']['out'] }} out</p></div></div>
+        <div class="col-md-3"><div class="rp-stat"><p class="cr-h">{{ __('Customers owe you') }}</p><div class="cr-big">{{ $shop->money($r['receivable']) }}</div><p>{{ __(':value customers on credit', ['value' => $r['debtors']]) }}</p></div></div>
+        <div class="col-md-3"><div class="rp-stat"><p class="cr-h">{{ __('You owe suppliers') }}</p><div class="cr-big">{{ $shop->money($r['payable']) }}</div><p>{{ __('supplier accounts') }}</p></div></div>
+        <div class="col-md-3"><div class="rp-stat"><p class="cr-h">{{ __('Stock value') }}</p><div class="cr-big">{{ $shop->money($r['stock']['cost']) }}</div>
+            <p>{{ __('at cost · :amount at sale price · :value low, :value2 out', ['amount' => $shop->money($r['stock']['retail']), 'value' => $r['stock']['low'], 'value2' => $r['stock']['out']]) }}</p></div></div>
     </div>
 
     <div class="row g-3">
         <div class="col-lg-6">
             <div class="card"><div class="card-body">
-                <h5 class="mb-2">Profit &amp; loss</h5>
+                <h5 class="mb-2">{{ __('Profit & loss') }}</h5>
                 <table class="table table-sm mb-0"><tbody>
-                    <tr><td>Sales (after discount)</td><td class="text-end">{{ $shop->money($pl['sales']) }}</td></tr>
-                    <tr><td>Less: returns</td><td class="text-end">- {{ $shop->money($pl['returns']) }}</td></tr>
-                    @if($pl['tax'] != 0)<tr><td>Less: tax collected</td><td class="text-end">- {{ $shop->money($pl['tax']) }}</td></tr>@endif
-                    <tr class="fw-bold"><td>Net sales</td><td class="text-end">{{ $shop->money($pl['net_sales']) }}</td></tr>
-                    <tr><td>Less: cost of goods sold</td><td class="text-end">- {{ $shop->money($pl['cost_of_goods']) }}</td></tr>
-                    <tr class="fw-bold"><td>Gross profit</td><td class="text-end">{{ $shop->money($pl['gross_profit']) }}</td></tr>
-                    <tr><td>Less: expenses</td><td class="text-end">- {{ $shop->money($pl['expenses']) }}</td></tr>
-                    <tr class="fw-bold"><td>Net profit</td><td class="text-end {{ $pl['net_profit'] < 0 ? 'rp-bad' : 'rp-good' }}">{{ $shop->money($pl['net_profit']) }}</td></tr>
+                    <tr><td>{{ __('Sales (after discount)') }}</td><td class="text-end">{{ $shop->money($pl['sales']) }}</td></tr>
+                    <tr><td>{{ __('Less: returns') }}</td><td class="text-end">- {{ $shop->money($pl['returns']) }}</td></tr>
+                    @if($pl['tax'] != 0)<tr><td>{{ __('Less: tax collected') }}</td><td class="text-end">- {{ $shop->money($pl['tax']) }}</td></tr>@endif
+                    <tr class="fw-bold"><td>{{ __('Net sales') }}</td><td class="text-end">{{ $shop->money($pl['net_sales']) }}</td></tr>
+                    <tr><td>{{ __('Less: cost of goods sold') }}</td><td class="text-end">- {{ $shop->money($pl['cost_of_goods']) }}</td></tr>
+                    <tr class="fw-bold"><td>{{ __('Gross profit') }}</td><td class="text-end">{{ $shop->money($pl['gross_profit']) }}</td></tr>
+                    <tr><td>{{ __('Less: expenses') }}</td><td class="text-end">- {{ $shop->money($pl['expenses']) }}</td></tr>
+                    <tr class="fw-bold"><td>{{ __('Net profit') }}</td><td class="text-end {{ $pl['net_profit'] < 0 ? 'rp-bad' : 'rp-good' }}">{{ $shop->money($pl['net_profit']) }}</td></tr>
                 </tbody></table>
             </div></div>
 
             <div class="card"><div class="card-body">
-                <h5 class="mb-2">Money in and out</h5>
+                <h5 class="mb-2">{{ __('Money in and out') }}</h5>
                 <table class="table table-sm mb-0"><tbody>
-                    <tr><td>Received for sales</td><td class="text-end rp-good">{{ $shop->money($r['ledger']['sales_received']) }}</td></tr>
-                    <tr><td>Customer payments</td><td class="text-end rp-good">{{ $shop->money($r['ledger']['collected']) }}</td></tr>
-                    <tr><td>Paid to suppliers</td><td class="text-end rp-bad">{{ $shop->money($r['ledger']['supplier_paid']) }}</td></tr>
-                    <tr><td>Expenses</td><td class="text-end rp-bad">{{ $shop->money($r['ledger']['expenses']) }}</td></tr>
-                    <tr><td>Refunds to customers</td><td class="text-end rp-bad">{{ $shop->money($r['ledger']['refunds_paid']) }}</td></tr>
-                    <tr class="fw-bold"><td>Net money flow</td><td class="text-end {{ $r['ledger']['net'] < 0 ? 'rp-bad' : 'rp-good' }}">{{ $shop->money($r['ledger']['net']) }}</td></tr>
-                    <tr><td class="text-muted">Credit given on sales</td><td class="text-end text-muted">{{ $shop->money($r['ledger']['credit_given']) }}</td></tr>
+                    <tr><td>{{ __('Received for sales') }}</td><td class="text-end rp-good">{{ $shop->money($r['ledger']['sales_received']) }}</td></tr>
+                    <tr><td>{{ __('Customer payments') }}</td><td class="text-end rp-good">{{ $shop->money($r['ledger']['collected']) }}</td></tr>
+                    <tr><td>{{ __('Paid to suppliers') }}</td><td class="text-end rp-bad">{{ $shop->money($r['ledger']['supplier_paid']) }}</td></tr>
+                    <tr><td>{{ __('Expenses') }}</td><td class="text-end rp-bad">{{ $shop->money($r['ledger']['expenses']) }}</td></tr>
+                    <tr><td>{{ __('Refunds to customers') }}</td><td class="text-end rp-bad">{{ $shop->money($r['ledger']['refunds_paid']) }}</td></tr>
+                    <tr class="fw-bold"><td>{{ __('Net money flow') }}</td><td class="text-end {{ $r['ledger']['net'] < 0 ? 'rp-bad' : 'rp-good' }}">{{ $shop->money($r['ledger']['net']) }}</td></tr>
+                    <tr><td class="text-muted">{{ __('Credit given on sales') }}</td><td class="text-end text-muted">{{ $shop->money($r['ledger']['credit_given']) }}</td></tr>
                 </tbody></table>
             </div></div>
 
             <div class="card"><div class="card-body">
-                <h5 class="mb-2">Purchases</h5>
+                <h5 class="mb-2">{{ __('Purchases') }}</h5>
                 <table class="table table-sm mb-0"><tbody>
-                    <tr><td>Bought ({{ $p['count'] }} purchases)</td><td class="text-end">{{ $shop->money($p['total']) }}</td></tr>
-                    <tr><td>Returned to suppliers</td><td class="text-end">- {{ $shop->money($p['returned']) }}</td></tr>
-                    <tr class="fw-bold"><td>Net purchases</td><td class="text-end">{{ $shop->money($p['net']) }}</td></tr>
-                    <tr><td>Bought on credit</td><td class="text-end">{{ $shop->money($p['on_credit']) }}</td></tr>
+                    <tr><td>{{ __('Bought (:value purchases)', ['value' => $p['count']]) }}</td><td class="text-end">{{ $shop->money($p['total']) }}</td></tr>
+                    <tr><td>{{ __('Returned to suppliers') }}</td><td class="text-end">- {{ $shop->money($p['returned']) }}</td></tr>
+                    <tr class="fw-bold"><td>{{ __('Net purchases') }}</td><td class="text-end">{{ $shop->money($p['net']) }}</td></tr>
+                    <tr><td>{{ __('Bought on credit') }}</td><td class="text-end">{{ $shop->money($p['on_credit']) }}</td></tr>
                 </tbody></table>
             </div></div>
         </div>
 
         <div class="col-lg-6">
             <div class="card"><div class="card-body">
-                <h5 class="mb-2">Sales day by day</h5>
+                <h5 class="mb-2">{{ __('Sales day by day') }}</h5>
                 <table class="table table-sm mb-0"><tbody>
                 @forelse($r['byDay'] as $d)
-                    <tr><td class="text-nowrap">{{ \Illuminate\Support\Carbon::parse($d->day)->format('D d M') }}</td>
+                    <tr><td class="text-nowrap">{{ \Illuminate\Support\Carbon::parse($d->day)->translatedFormat('D d M') }}</td>
                         <td style="width:45%"><div class="rp-bar"><span style="width: {{ round($d->total / $maxDay * 100) }}%"></span></div></td>
                         <td class="text-end">{{ $shop->money($d->total) }}</td></tr>
-                @empty<tr><td class="text-muted">No sales in this period.</td></tr>@endforelse
+                @empty<tr><td class="text-muted">{{ __('No sales in this period.') }}</td></tr>@endforelse
                 </tbody></table>
             </div></div>
 
             <div class="card"><div class="card-body">
-                <h5 class="mb-2">Top 5 products</h5>
+                <h5 class="mb-2">{{ __('Top 5 products') }}</h5>
                 <table class="table table-sm mb-0"><tbody>
                 @forelse($r['topProducts'] as $i => $t)
                     <tr><td>{{ $i + 1 }}. {{ $t->name }}</td><td class="text-end text-muted">{{ $qty($t->qty) }}</td><td class="text-end">{{ $shop->money($t->amount) }}</td></tr>
-                @empty<tr><td class="text-muted">No sales.</td></tr>@endforelse
+                @empty<tr><td class="text-muted">{{ __('No sales.') }}</td></tr>@endforelse
                 </tbody></table>
             </div></div>
 
             <div class="card"><div class="card-body">
-                <h5 class="mb-2">Top 5 customers</h5>
+                <h5 class="mb-2">{{ __('Top 5 customers') }}</h5>
                 <table class="table table-sm mb-0"><tbody>
                 @forelse($r['topCustomers'] as $i => $c)
-                    <tr><td>{{ $i + 1 }}. {{ $c->name }}</td><td class="text-end text-muted">{{ $c->n }} bills</td><td class="text-end">{{ $shop->money($c->total) }}</td></tr>
-                @empty<tr><td class="text-muted">No registered customers bought in this period.</td></tr>@endforelse
+                    <tr><td>{{ $i + 1 }}. {{ $c->name }}</td><td class="text-end text-muted">{{ __(':value bills', ['value' => $c->n]) }}</td><td class="text-end">{{ $shop->money($c->total) }}</td></tr>
+                @empty<tr><td class="text-muted">{{ __('No registered customers bought in this period.') }}</td></tr>@endforelse
                 </tbody></table>
             </div></div>
 
             <div class="card"><div class="card-body">
-                <h5 class="mb-2">By payment and cashier</h5>
+                <h5 class="mb-2">{{ __('By payment and cashier') }}</h5>
                 <table class="table table-sm mb-0"><tbody>
                 @foreach($r['byMethod'] as $m)
                     <tr><td>{{ $m->label }}</td><td class="text-end text-muted">{{ $m->count }}</td><td class="text-end">{{ $shop->money($m->total) }}</td></tr>
                 @endforeach
                 @foreach($r['byCashier'] as $c)
-                    <tr><td>Cashier: {{ $c->name }}</td><td class="text-end text-muted">{{ $c->count }}</td><td class="text-end">{{ $shop->money($c->total) }}</td></tr>
+                    <tr><td>{{ __('Cashier') }}: {{ $c->name }}</td><td class="text-end text-muted">{{ $c->count }}</td><td class="text-end">{{ $shop->money($c->total) }}</td></tr>
                 @endforeach
                 </tbody></table>
             </div></div>

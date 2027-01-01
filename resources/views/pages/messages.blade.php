@@ -3,12 +3,12 @@
 @section('content')
 <div class="page-wrapper msg-page"><div class="content">
     <div class="page-header"><div class="page-title">
-        <h4>Messages</h4>
-        <h6>Write to one person or to the whole shop</h6>
+        <h4>{{ __('Messages') }}</h4>
+        <h6>{{ __('Write to one person or to the whole shop') }}</h6>
     </div></div>
 
     <div class="card msg-box">
-        <nav class="msg-people" aria-label="People">
+        <nav class="msg-people" aria-label="{{ __('People') }}">
             @foreach($contacts as $c)
             <a href="{{ route('messages', ['with' => $c->peer]) }}" class="{{ $c->peer === $peer ? 'active' : '' }}" data-peer="{{ $c->peer }}" @if($c->peer === $peer) aria-current="page" @endif>
                 <span class="user-initials" aria-hidden="true">@if($c->initials){{ $c->initials }}@else<i data-feather="users"></i>@endif</span>
@@ -18,16 +18,16 @@
             @endforeach
         </nav>
 
-        <section class="msg-talk" aria-label="Conversation with {{ $current->name }}">
+        <section class="msg-talk" aria-label="{{ __('Conversation with :current', ['current' => $current->name]) }}">
             <header><strong>{{ $current->name }}</strong><small>{{ $current->role }}</small></header>
             <div class="msg-list" id="msg-list" role="log" tabindex="0">
                 @foreach($messages as $m)@include('partials.message-bubble', ['showName' => $peer === 'all'])@endforeach
-                @if($messages->isEmpty())<p class="msg-none" id="msg-none">No messages yet.</p>@endif
+                @if($messages->isEmpty())<p class="msg-none" id="msg-none">{{ __('No messages yet.') }}</p>@endif
             </div>
             @if($current->active)
             <form id="msg-form">
-                <textarea id="msg-body" rows="1" maxlength="1000" dir="auto" placeholder="Write a message" aria-label="Message" required autofocus></textarea>
-                <button class="btn btn-primary" id="msg-send">Send</button>
+                <textarea id="msg-body" rows="1" maxlength="1000" dir="auto" placeholder="{{ __('Write a message') }}" aria-label="{{ __('Message') }}" required autofocus></textarea>
+                <button class="btn btn-primary" id="msg-send">{{ __('Send') }}</button>
             </form>
             <p class="msg-error" id="msg-error" role="alert" hidden></p>
             @endif
@@ -85,7 +85,7 @@
                 down();
                 window.syncNow && window.syncNow();   // on its way to the other PCs straight away
             } catch (e) {
-                error.textContent = e.message && !/fetch/i.test(e.message) ? e.message : 'The message was not sent. Please try again.';
+                error.textContent = e.message && !/fetch/i.test(e.message) ? e.message : __('The message was not sent. Please try again.');
                 error.hidden = false;
             }
             send.disabled = false;

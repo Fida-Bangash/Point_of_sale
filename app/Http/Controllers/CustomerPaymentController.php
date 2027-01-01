@@ -27,7 +27,7 @@ class CustomerPaymentController extends Controller
             'note' => ['nullable', 'string', 'max:500'],
             'confirm_advance' => ['nullable', 'boolean'],
         ], [
-            'payment_date.before_or_equal' => 'The payment date cannot be in the future.',
+            'payment_date.before_or_equal' => __('The payment date cannot be in the future.'),
         ]);
 
         $amount = round((float) $data['amount'], 2);
@@ -38,7 +38,7 @@ class CustomerPaymentController extends Controller
         if ($amount > max($balance, 0.0) && ! $request->boolean('confirm_advance')) {
             throw ValidationException::withMessages([
                 'amount' => sprintf(
-                    'This is %s more than the customer owes. Tick "keep the extra as advance" to continue.',
+                    __('This is %s more than the customer owes. Tick "keep the extra as advance" to continue.'),
                     ShopSetting::current()->money($amount - max($balance, 0.0)),
                 ),
             ]);
@@ -60,7 +60,7 @@ class CustomerPaymentController extends Controller
 
         return redirect()
             ->route('customers.payments.receipt', [$customer, $entry])
-            ->with('status', 'Payment received.');
+            ->with('status', __('Payment received.'));
     }
 
     /** Printable payment receipt: ?size=a4 for A4, default is 80mm thermal. */
@@ -98,7 +98,7 @@ class CustomerPaymentController extends Controller
             $request->user()->id,
         );
 
-        return back()->with('status', 'Payment cancelled. A reversal entry was added to the ledger.');
+        return back()->with('status', __('Payment cancelled. A reversal entry was added to the ledger.'));
     }
 
     /** The entry must be a payment that belongs to this customer, otherwise the URL is wrong. */

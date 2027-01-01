@@ -131,11 +131,21 @@ table, .rp-stat h3, .card h3, .pos-app { font-variant-numeric: tabular-nums; }
 /* the Back button (partials/back.blade.php) */
 .header .pp-back { display: flex; align-items: center; }
 .header .pp-back [data-back] {
-	display: inline-flex; align-items: center; gap: 6px; height: 38px; margin: 0 4px 0 22px; padding: 0 14px;
-	border: 1px solid var(--pp-line); border-radius: 10px; background: #fff; color: var(--pp-ink); font-size: 13.5px; font-weight: 650;
+	display: inline-flex; align-items: center; gap: 9px; height: 40px; margin: 0 4px 0 22px; padding: 0 16px 0 5px;
+	border: 1px solid var(--pp-line); border-radius: 999px; background: var(--pp-card); box-shadow: var(--pp-shadow);
+	color: var(--pp-ink); font-size: 13.5px; font-weight: 600; white-space: nowrap;
+	transition: background-color .18s, border-color .18s, box-shadow .18s;
 }
-.header .pp-back [data-back]:hover { background: var(--pp-gold-soft); }
-.header .pp-back [data-back] svg { width: 16px; height: 16px; }
+.header .pp-back [data-back] svg {
+	box-sizing: border-box; width: 30px; height: 30px; padding: 7px; border-radius: 50%; flex: none;
+	background: linear-gradient(135deg, var(--pp-gold-bg), var(--pp-gold-bg-2)); color: #fff; stroke: #fff; stroke-width: 2.6;
+	transition: transform .18s;
+}
+.header .pp-back [data-back]:hover { background: var(--pp-gold-soft); border-color: var(--pp-gold-2); box-shadow: 0 4px 14px rgba(14, 22, 40, .12); }
+.header .pp-back [data-back]:hover svg { transform: translateX(-2px); }
+.header .pp-back [data-back]:active { box-shadow: none; }
+.header .pp-back [data-back]:focus-visible { outline: 2px solid var(--pp-gold); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .header .pp-back [data-back] svg { transition: none; } .header .pp-back [data-back]:hover svg { transform: none; } }
 .header .pp-back [data-back][hidden], .header .pp-back-small { display: none; }
 @media (max-width: 991.98px) {
 	.header .pp-back-small:not([hidden]) {
@@ -1123,3 +1133,7 @@ html[data-ui-accent="grey"] {
 	html[data-ui-mode="dark"] .apexcharts-text, html[data-ui-mode="dark"] .apexcharts-legend-text { fill: #9ba7bc !important; color: #9ba7bc !important; }
 	html[data-ui-mode="dark"] .apexcharts-gridline { stroke: #2a3549; }
 }
+
+/* German and Italian do not write Every Word With A Capital */
+html:not([lang="en"]) .card .card-title,
+html:not([lang="en"]) .badge { text-transform: none; }

@@ -1,27 +1,27 @@
 {{-- Theme button in the header: light / dark and the main colour. Remembered on this PC (cookies). --}}
 @php use App\Support\DarkTheme; @endphp
 <li class="nav-item nav-item-box dropdown theme-menu">
-    <a href="#" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" title="Theme" aria-label="Theme"><i data-feather="droplet"></i></a>
+    <a href="#" role="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" title="{{ __('Theme') }}" aria-label="{{ __('Theme') }}"><i data-feather="droplet"></i></a>
     <div class="dropdown-menu dropdown-menu-end theme-panel" id="theme-panel">
-        <h6>Theme</h6>
-        <div class="theme-modes" role="group" aria-label="Light or dark">
-            @foreach(['light' => ['sun', 'Light'], 'dark' => ['moon', 'Dark']] as $key => [$icon, $label])
+        <h6>{{ __('Theme') }}</h6>
+        <div class="theme-modes" role="group" aria-label="{{ __('Light or dark') }}">
+            @foreach(['light' => ['sun', __('Light')], 'dark' => ['moon', __('Dark')]] as $key => [$icon, $label])
             <button type="button" data-mode="{{ $key }}" aria-pressed="{{ DarkTheme::mode() === $key ? 'true' : 'false' }}"><i data-feather="{{ $icon }}"></i>{{ $label }}</button>
             @endforeach
         </div>
-        <h6>Colour</h6>
-        <div class="theme-accents" role="group" aria-label="Colour">
-            @foreach(DarkTheme::ACCENTS as $key => $label)
+        <h6>{{ __('Colour') }}</h6>
+        <div class="theme-accents" role="group" aria-label="{{ __('Colour') }}">
+            @foreach(array_map('__', DarkTheme::ACCENTS) as $key => $label)
             <button type="button" data-accent="{{ $key }}" aria-pressed="{{ DarkTheme::accent() === $key ? 'true' : 'false' }}"><span class="theme-dot is-{{ $key }}" aria-hidden="true"></span>{{ $label }}</button>
             @endforeach
         </div>
-        <h6>Page size</h6>
-        <div class="theme-zoom" role="group" aria-label="Page size">
-            <button type="button" data-zoom="-1" title="Smaller (Ctrl -)" aria-label="Smaller"><i data-feather="minus"></i></button>
-            <button type="button" data-zoom="0" title="Back to 100% (Ctrl 0)"><span id="theme-zoom-now" aria-live="polite">100%</span></button>
-            <button type="button" data-zoom="1" title="Bigger (Ctrl +)" aria-label="Bigger"><i data-feather="plus"></i></button>
+        <h6>{{ __('Page size') }}</h6>
+        <div class="theme-zoom" role="group" aria-label="{{ __('Page size') }}">
+            <button type="button" data-zoom="-1" title="{{ __('Smaller (Ctrl -)') }}" aria-label="{{ __('Smaller') }}"><i data-feather="minus"></i></button>
+            <button type="button" data-zoom="0" title="{{ __('Back to 100% (Ctrl 0)') }}"><span id="theme-zoom-now" aria-live="polite">100%</span></button>
+            <button type="button" data-zoom="1" title="{{ __('Bigger (Ctrl +)') }}" aria-label="{{ __('Bigger') }}"><i data-feather="plus"></i></button>
         </div>
-        <button type="button" class="theme-reset" data-reset>Back to the original look</button>
+        <button type="button" class="theme-reset" data-reset>{{ __('Back to the original look') }}</button>
     </div>
 </li>
 <script>

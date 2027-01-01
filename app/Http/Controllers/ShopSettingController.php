@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\ShopSetting;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class ShopSettingController extends Controller
 {
@@ -19,18 +19,18 @@ class ShopSettingController extends Controller
         $this->prepare($request);
 
         $data = $request->validate([
-            'shop_name'       => ['required', 'string', 'max:255'],
-            'phone'           => ['nullable', 'string', 'max:30'],
-            'email'           => ['nullable', 'email', 'max:255'],
-            'address'         => ['nullable', 'string', 'max:500'],
-            'city'            => ['nullable', 'string', 'max:100'],
-            'country'         => ['required', 'string', 'max:100'],
-            'tax_number'      => ['nullable', 'string', 'max:50'],
+            'shop_name' => ['required', 'string', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'email' => ['nullable', 'email', 'max:255'],
+            'address' => ['nullable', 'string', 'max:500'],
+            'city' => ['nullable', 'string', 'max:100'],
+            'country' => ['required', 'string', 'max:100'],
+            'tax_number' => ['nullable', 'string', 'max:50'],
             'currency_symbol' => ['required', 'string', 'max:10'],
-            'currency_code'   => ['required', 'alpha', 'size:3'],
-            'receipt_footer'  => ['nullable', 'string', 'max:500'],
-            'logo'            => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'remove_logo'     => ['nullable', 'boolean'],
+            'currency_code' => ['required', 'alpha', 'size:3'],
+            'receipt_footer' => ['nullable', 'string', 'max:500'],
+            'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'remove_logo' => ['nullable', 'boolean'],
         ]);
 
         $shop = ShopSetting::current();
@@ -38,7 +38,7 @@ class ShopSettingController extends Controller
 
         $shop->update($data);
 
-        return back()->with('status', 'Shop settings saved successfully.');
+        return back()->with('status', __('Shop settings saved successfully.'));
     }
 
     public function tax()
@@ -50,9 +50,9 @@ class ShopSettingController extends Controller
     public function updateTax(Request $request)
     {
         $data = $request->validate([
-            'tax_name'   => ['required', 'string', 'max:30'],
-            'tax_rate'   => ['required', 'numeric', 'min:0', 'max:100'],
-            'tax_mode'   => ['required', Rule::in(array_keys(ShopSetting::TAX_MODES))],
+            'tax_name' => ['required', 'string', 'max:30'],
+            'tax_rate' => ['required', 'numeric', 'min:0', 'max:100'],
+            'tax_mode' => ['required', Rule::in(array_keys(ShopSetting::TAX_MODES))],
             'tax_number' => ['nullable', 'string', 'max:50'],
         ]);
 
@@ -63,7 +63,7 @@ class ShopSettingController extends Controller
 
         ShopSetting::current()->update($data);
 
-        return back()->with('status', 'Tax settings saved. New bills use them from now on; old bills keep the tax they were made with.');
+        return back()->with('status', __('Tax settings saved. New bills use them from now on; old bills keep the tax they were made with.'));
     }
 
     private function prepare(Request $request): void

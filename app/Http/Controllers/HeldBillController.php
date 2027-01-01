@@ -6,6 +6,7 @@ use App\Models\Customer;
 use App\Models\HeldBill;
 use App\Models\HeldBillRecord;
 use App\Models\Product;
+use App\Services\TimedPriceService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -26,13 +27,13 @@ class HeldBillController extends Controller
             ->orderBy('held_at')
             ->get()
             ->map(fn (HeldBill $b) => [
-                'uuid'          => $b->uuid,
+                'uuid' => $b->uuid,
                 'customer_name' => $b->customer_name,
-                'total'         => (float) $b->total,
-                'items_count'   => count($b->items),
-                'held_at'       => $b->held_at->toIso8601String(),
-                'mine'          => $b->user_id === $me->id,
-                'by'            => $b->user?->name,
+                'total' => (float) $b->total,
+                'items_count' => count($b->items),
+                'held_at' => $b->held_at->toIso8601String(),
+                'mine' => $b->user_id === $me->id,
+                'by' => $b->user?->name,
             ]);
 
         return response()->json($bills);
@@ -42,13 +43,13 @@ class HeldBillController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'items'              => ['required', 'array', 'min:1', 'max:200'],
+            'items' => ['required', 'array', 'min:1', 'max:200'],
             'items.*.product_id' => ['required', 'integer', 'exists:products,id'],
-            'items.*.quantity'   => ['required', 'numeric', 'gt:0', 'max:99999'],
-            'discount'           => ['nullable', 'numeric', 'min:0'],
-            'customer_id'        => ['nullable', 'integer', 'exists:customers,id'],
-            'customer_name'      => ['nullable', 'string', 'max:255'],
-            'replace_uuid'       => ['nullable', 'uuid'],
+            'items.*.quantity' => ['required', 'numeric', 'gt:0', 'max:99999'],
+            'discount' => ['nullable', 'numeric', 'min:0'],
+            'customer_id' => ['nullable', 'integer', 'exists:customers,id'],
+            'customer_name' => ['nullable', 'string', 'max:255'],
+            'replace_uuid' => ['nullable', 'uuid'],
         ]);
 
         $user = $request->user();
@@ -65,7 +66,7 @@ class HeldBillController extends Controller
             $max = (int) config('pos.held_bills.max');
             if (HeldBill::where('user_id', $user->id)->count() >= $max) {
                 throw ValidationException::withMessages([
-                    'items' => "You can keep at most {$max} held bills. Finish or delete one first.",
+                    'items' => __('You can keep at most :value held bills. Finish or delete one first.', ['value' => $max]),
                 ]);
             }
 
@@ -75,7 +76,7 @@ class HeldBillController extends Controller
 
             $products = Product::whereIn('id', $lines->keys())->get()->keyBy('id');
 
-            $items    = [];
+            $items = [];
             $subtotal = 0.0;
 
             foreach ($lines as $productId => $qty) {
@@ -85,13 +86,13 @@ class HeldBillController extends Controller
                 }
 
                 $items[] = [
-                    'product_id'   => $p->id,
+                    'product_id' => $p->id,
                     'product_uuid' => $p->uuid,
-                    'barcode'      => $p->barcode,
-                    'sku'          => $p->sku,
-                    'name'         => $p->name,
-                    'price'        => $now = app(\App\Services\TimedPriceService::class)->priceFor($p)[0],
-                    'quantity'     => $qty,
+                    'barcode' => $p->barcode,
+                    'sku' => $p->sku,
+                    'name' => $p->name,
+                    'price' => $now = app(TimedPriceService::class)->priceFor($p)[0],
+                    'quantity' => $qty,
                 ];
                 $subtotal += round($qty * $now, 2);
             }
@@ -103,15 +104,15 @@ class HeldBillController extends Controller
             $customer = filled($data['customer_id'] ?? null) ? Customer::find($data['customer_id']) : null;
 
             $bill = HeldBill::create([
-                'uuid'          => $uuid,
-                'user_id'       => $user->id,
-                'customer_id'   => $customer?->id,
+                'uuid' => $uuid,
+                'user_id' => $user->id,
+                'customer_id' => $customer?->id,
                 'customer_name' => $customer?->name ?? ($data['customer_name'] ?? null),
-                'discount'      => $discount,
-                'total'         => round($subtotal - $discount, 2),
-                'items'         => $items,
-                'held_at'       => now(),
-                'expires_at'    => now()->addDays((int) config('pos.held_bills.ttl_days')),
+                'discount' => $discount,
+                'total' => round($subtotal - $discount, 2),
+                'items' => $items,
+                'held_at' => now(),
+                'expires_at' => now()->addDays((int) config('pos.held_bills.ttl_days')),
             ]);
 
             HeldBillRecord::held($bill);
@@ -130,41 +131,43 @@ class HeldBillController extends Controller
     {
         $bill = HeldBill::visibleTo($request->user())->where('uuid', $uuid)->firstOrFail();
 
-        $lines    = [];
+        $lines = [];
         $warnings = [];
 
         foreach ($bill->items as $row) {
             $product = $this->findProduct($row);
 
             if (! $product || ! $product->is_active) {
-                $warnings[] = "\"{$row['name']}\" is no longer available and was removed.";
+                $warnings[] = __('":row" is no longer available and was removed.', ['row' => $row['name']]);
+
                 continue;
             }
 
             $stock = round((float) $product->quantity, 3);
-            $qty   = round((float) $row['quantity'], 3);
+            $qty = round((float) $row['quantity'], 3);
 
             if ($stock <= 0) {
-                $warnings[] = "\"{$product->name}\" is out of stock and was removed.";
+                $warnings[] = __('":product" is out of stock and was removed.', ['product' => $product->name]);
+
                 continue;
             }
 
             if ($qty > $stock) {
-                $warnings[] = "\"{$product->name}\": only {$stock} in stock (was {$qty}).";
+                $warnings[] = __('":product": only :stock in stock (was :qty).', ['product' => $product->name, 'stock' => $stock, 'qty' => $qty]);
                 $qty = $stock;
             }
 
-            $price = app(\App\Services\TimedPriceService::class)->priceFor($product)[0];
+            $price = app(TimedPriceService::class)->priceFor($product)[0];
             if (abs($price - (float) $row['price']) > 0.001) {
-                $warnings[] = "\"{$product->name}\": price changed from " . (float) $row['price'] . " to {$price}.";
+                $warnings[] = __('":product": price changed from :row to :price.', ['product' => $product->name, 'row' => (float) $row['price'], 'price' => $price]);
             }
 
             $lines[] = [
-                'id'    => $product->id,
-                'name'  => $product->name,
+                'id' => $product->id,
+                'name' => $product->name,
                 'price' => $price,
                 'stock' => $stock,
-                'qty'   => $qty,
+                'qty' => $qty,
                 'category_id' => $product->category_id,
                 'subcategory_id' => $product->subcategory_id,
             ];
@@ -174,18 +177,18 @@ class HeldBillController extends Controller
         $customer = $bill->customer_id ? Customer::find($bill->customer_id) : null;
 
         if ($bill->customer_id && ! $customer) {
-            $warnings[] = 'The customer of this bill no longer exists.';
+            $warnings[] = __('The customer of this bill no longer exists.');
         } elseif ($customer && ! $customer->is_active) {
-            $warnings[] = "Customer \"{$customer->name}\" is inactive. Credit sales are not allowed for this customer.";
+            $warnings[] = __('Customer ":customer" is inactive. Credit sales are not allowed for this customer.', ['customer' => $customer->name]);
         }
 
         return response()->json([
-            'uuid'          => $bill->uuid,
-            'customer'      => $customer?->toPosArray(),
+            'uuid' => $bill->uuid,
+            'customer' => $customer?->toPosArray(),
             'customer_name' => $customer ? $customer->name : $bill->customer_name,
-            'discount'      => (float) $bill->discount,
-            'items'         => $lines,
-            'warnings'      => $warnings,
+            'discount' => (float) $bill->discount,
+            'items' => $lines,
+            'warnings' => $warnings,
         ]);
     }
 

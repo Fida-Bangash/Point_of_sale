@@ -25,14 +25,14 @@ class UnitController extends Controller
         $this->prepare($request);
 
         $data = $request->validate([
-            'name'       => ['required', 'string', 'max:100', 'unique:units,name'],
+            'name' => ['required', 'string', 'max:100', 'unique:units,name'],
             'short_name' => ['required', 'string', 'max:20', 'unique:units,short_name'],
-            'is_active'  => ['required', 'boolean'],
-        ], self::MESSAGES);
+            'is_active' => ['required', 'boolean'],
+        ], array_map('__', self::MESSAGES));
 
         Unit::create($data);
 
-        return back()->with('status', 'Unit created successfully.');
+        return back()->with('status', __('Unit created successfully.'));
     }
 
     public function update(Request $request, Unit $unit)
@@ -40,14 +40,14 @@ class UnitController extends Controller
         $this->prepare($request);
 
         $data = $request->validate([
-            'name'       => ['required', 'string', 'max:100', Rule::unique('units', 'name')->ignore($unit->id)],
+            'name' => ['required', 'string', 'max:100', Rule::unique('units', 'name')->ignore($unit->id)],
             'short_name' => ['required', 'string', 'max:20', Rule::unique('units', 'short_name')->ignore($unit->id)],
-            'is_active'  => ['required', 'boolean'],
-        ], self::MESSAGES);
+            'is_active' => ['required', 'boolean'],
+        ], array_map('__', self::MESSAGES));
 
         $unit->update($data);
 
-        return back()->with('status', 'Unit updated successfully.');
+        return back()->with('status', __('Unit updated successfully.'));
     }
 
     public function destroy(Unit $unit)
@@ -55,18 +55,18 @@ class UnitController extends Controller
         $count = $unit->products()->count();
 
         if ($count > 0) {
-            return back()->with('error', "Cannot delete \"{$unit->name}\": {$count} product(s) use it. Change or delete those products first.");
+            return back()->with('error', __('Cannot delete ":unit": :count product(s) use it. Change or delete those products first.', ['unit' => $unit->name, 'count' => $count]));
         }
 
         $unit->delete();
 
-        return back()->with('status', 'Unit deleted successfully.');
+        return back()->with('status', __('Unit deleted successfully.'));
     }
 
     private function prepare(Request $request): void
     {
         $request->merge([
-            'name'       => trim((string) $request->name),
+            'name' => trim((string) $request->name),
             'short_name' => trim((string) $request->short_name),
         ]);
     }

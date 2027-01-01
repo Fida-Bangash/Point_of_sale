@@ -81,17 +81,17 @@ class SaleReturn extends Model
     {
         // Returns made as part of an exchange are paid as credit towards the new goods
         if ($this->refund_method === 'exchange') {
-            return $this->hasLedgerPart() ? 'Exchange credit + Customer account' : 'Exchange credit';
+            return $this->hasLedgerPart() ? __('Exchange credit + Customer account') : __('Exchange credit');
         }
 
         // The whole refund went to the customer's account
         if ($this->refund_method === 'ledger') {
-            return 'Customer account';
+            return __('Customer account');
         }
 
         $label = Sale::methodName($this->refund_method);
 
         // A cash refund of a credit sale: the unpaid part cannot be paid out, it clears the account instead
-        return $this->hasLedgerPart() ? $label.' + Customer account' : $label;
+        return $this->hasLedgerPart() ? __(':label + Customer account', ['label' => $label]) : $label;
     }
 }

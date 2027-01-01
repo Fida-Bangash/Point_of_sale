@@ -39,8 +39,8 @@ class CustomerStatementController extends Controller
 
         $s = $reports->statement($customer, $from, $to);
 
-        $rows = (function () use ($s, $customer) {
-            yield ['', 'Opening balance', '', '', '', '', '', Cents::plain($s['opening']), ''];
+        $rows = (function () use ($s) {
+            yield ['', __('Opening balance'), '', '', '', '', '', Cents::plain($s['opening']), ''];
 
             foreach ($s['rows'] as $r) {
                 $e = $r['entry'];
@@ -54,18 +54,18 @@ class CustomerStatementController extends Controller
                     $r['debit'] > 0 ? Cents::plain($r['debit']) : '',
                     $r['credit'] > 0 ? Cents::plain($r['credit']) : '',
                     Cents::plain($r['balance']),
-                    trim(($e->note ?? '') . ($e->user ? ' [' . $e->user->name . ']' : '')),
+                    trim(($e->note ?? '').($e->user ? ' ['.$e->user->name.']' : '')),
                 ];
             }
 
-            yield ['', 'Total / Closing balance', '', '', '', Cents::plain($s['debit_total']), Cents::plain($s['credit_total']), Cents::plain($s['closing']), ''];
+            yield ['', __('Total / Closing balance'), '', '', '', Cents::plain($s['debit_total']), Cents::plain($s['credit_total']), Cents::plain($s['closing']), ''];
         })();
 
-        $name = 'statement-' . $customer->name . '-' . ($from?->format('Ymd') ?? 'start') . '-' . ($to?->format('Ymd') ?? now()->format('Ymd'));
+        $name = 'statement-'.$customer->name.'-'.($from?->format('Ymd') ?? 'start').'-'.($to?->format('Ymd') ?? now()->format('Ymd'));
 
         return CsvResponse::download(
             $name,
-            ['Date', 'Time', 'Type', 'Receipt no', 'Method', 'Debit', 'Credit', 'Balance', 'Note / entered by'],
+            [__('Date'), __('Time'), __('Type'), __('Receipt no'), __('Method'), __('Debit'), __('Credit (ledger)'), __('Balance'), __('Note / entered by')],
             $rows,
         );
     }
@@ -73,11 +73,11 @@ class CustomerStatementController extends Controller
     private function data(Customer $customer, ?Carbon $from, ?Carbon $to, CustomerReportService $reports): array
     {
         return [
-            'customer'  => $customer,
+            'customer' => $customer,
             'statement' => $reports->statement($customer, $from, $to),
-            'from'      => $from,
-            'to'        => $to,
-            'shop'      => ShopSetting::current(),
+            'from' => $from,
+            'to' => $to,
+            'shop' => ShopSetting::current(),
         ];
     }
 
@@ -86,7 +86,7 @@ class CustomerStatementController extends Controller
     {
         $data = $request->validate([
             'from' => ['nullable', 'date_format:Y-m-d'],
-            'to'   => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
+            'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
         ]);
 
         return [

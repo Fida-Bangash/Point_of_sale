@@ -50,7 +50,7 @@ class ReportController extends Controller
         return response()->streamDownload(function () use ($sales) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['Invoice', 'Date', 'Cashier', 'Customer', 'Subtotal', 'Discount', 'Tax', 'Total', 'Paid', 'On credit', 'Payment', 'Status']);
+            fputcsv($out, [__('Invoice'), __('Date'), __('Cashier'), __('Customer'), __('Subtotal'), __('Discount'), __('Tax'), __('Total'), __('Paid'), __('On credit'), __('Payment'), __('Status')]);
 
             foreach ($sales->lazy() as $s) {
                 fputcsv($out, [

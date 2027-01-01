@@ -23,7 +23,9 @@ class CompanyScheme extends Model
     use HasSubcategory, Syncable;
 
     public const SCOPES = ['product' => 'One product', 'category' => 'A category', 'brand' => 'A brand'];
-    public const BASES  = ['sale' => 'On what is sold', 'purchase' => 'On what is bought'];
+
+    public const BASES = ['sale' => 'On what is sold', 'purchase' => 'On what is bought'];
+
     public const CLAIMS = ['per_unit' => 'Amount per unit', 'percent' => '% of the value'];
 
     public const SYNC_COLUMNS = ['name', 'company', 'scope', 'basis', 'claim_type', 'claim_value', 'starts_on', 'ends_on', 'note', 'is_active'];
@@ -32,10 +34,10 @@ class CompanyScheme extends Model
     {
         return [
             'supplier_id' => [Supplier::class, 'supplier_uuid'],
-            'product_id'  => [Product::class, 'product_uuid'],
+            'product_id' => [Product::class, 'product_uuid'],
             'category_id' => [Category::class, 'category_uuid'],
             'subcategory_id' => [Subcategory::class, 'subcategory_uuid'],
-            'brand_id'    => [Brand::class, 'brand_uuid'],
+            'brand_id' => [Brand::class, 'brand_uuid'],
         ];
     }
 
@@ -55,26 +57,45 @@ class CompanyScheme extends Model
         return ['claim_value' => 'decimal:2', 'starts_on' => 'date', 'ends_on' => 'date', 'is_active' => 'boolean'];
     }
 
-    public function supplier(): BelongsTo { return $this->belongsTo(Supplier::class); }
-    public function product(): BelongsTo { return $this->belongsTo(Product::class); }
-    public function category(): BelongsTo { return $this->belongsTo(Category::class); }
-    public function brand(): BelongsTo { return $this->belongsTo(Brand::class); }
-    public function claims(): HasMany { return $this->hasMany(SchemeClaim::class); }
+    public function supplier(): BelongsTo
+    {
+        return $this->belongsTo(Supplier::class);
+    }
+
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(Product::class);
+    }
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    public function brand(): BelongsTo
+    {
+        return $this->belongsTo(Brand::class);
+    }
+
+    public function claims(): HasMany
+    {
+        return $this->hasMany(SchemeClaim::class);
+    }
 
     public function scopeText(): string
     {
         return match ($this->scope) {
-            'product'  => $this->product?->name ?? 'a product',
-            'category' => 'Category: ' . $this->categoryLabel(),
-            default    => 'Brand: ' . ($this->brand?->name ?? '-'),
+            'product' => $this->product?->name ?? __('a product'),
+            'category' => __('Category').': '.$this->categoryLabel(),
+            default => __('Brand').': '.($this->brand?->name ?? '-'),
         };
     }
 
     public function claimText(string $symbol = 'Rs'): string
     {
         return $this->claim_type === 'percent'
-            ? rtrim(rtrim(number_format((float) $this->claim_value, 2), '0'), '.') . '% of the ' . ($this->basis === 'sale' ? 'sale' : 'purchase') . ' value'
-            : $symbol . ' ' . number_format((float) $this->claim_value, 2) . ' per unit ' . ($this->basis === 'sale' ? 'sold' : 'bought');
+            ? ($this->basis === 'sale' ? __(':claim_value% of the sale value', ['claim_value' => rtrim(rtrim(number_format((float) $this->claim_value, 2), '0'), '.')]) : __(':claim_value% of the purchase value', ['claim_value' => rtrim(rtrim(number_format((float) $this->claim_value, 2), '0'), '.')]))
+            : ($this->basis === 'sale' ? __(':value :claim_value per unit sold', ['value' => $symbol, 'claim_value' => number_format((float) $this->claim_value, 2)]) : __(':value :claim_value per unit bought', ['value' => $symbol, 'claim_value' => number_format((float) $this->claim_value, 2)]));
     }
 
     public function isRunning(): bool

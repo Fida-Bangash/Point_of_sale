@@ -157,8 +157,13 @@ $(document).ready(function(){
 			"language": {
 				search: ' ',
 				sLengthMenu: '_MENU_',
-				searchPlaceholder: "Search",
-				info: "_START_ - _END_ of _TOTAL_ items",
+				searchPlaceholder: __('Search'),
+				info: __(':first - :last of :total items', { first: '_START_', last: '_END_', total: '_TOTAL_' }),
+				infoEmpty: '',
+				infoFiltered: '',
+				emptyTable: __('Nothing here yet'),
+				zeroRecords: __('Nothing found'),
+				aria: { sortAscending: ': ' + __('sort up'), sortDescending: ': ' + __('sort down') },
 				paginate: {
 					next: ' <i class=" fa fa-angle-right"></i>',
 					previous: '<i class="fa fa-angle-left"></i> '

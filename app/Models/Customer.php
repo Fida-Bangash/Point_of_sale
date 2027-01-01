@@ -22,7 +22,7 @@ class Customer extends Model
         return [
             'credit_limit' => 'decimal:2',
             'discount_percent' => 'decimal:2',
-            'is_active'    => 'boolean',
+            'is_active' => 'boolean',
         ];
     }
 
@@ -51,7 +51,7 @@ class Customer extends Model
     /** "5%" (no trailing zeros) */
     public function discountText(): string
     {
-        return rtrim(rtrim(number_format((float) $this->discount_percent, 2, '.', ''), '0'), '.') . '%';
+        return rtrim(rtrim(number_format((float) $this->discount_percent, 2, '.', ''), '0'), '.').'%';
     }
 
     /**
@@ -66,13 +66,13 @@ class Customer extends Model
             : $this->currentBalance();
 
         return [
-            'id'           => $this->id,
-            'name'         => $this->name,
-            'phone'        => $this->phone,
-            'balance'      => $balance,
+            'id' => $this->id,
+            'name' => $this->name,
+            'phone' => $this->phone,
+            'balance' => $balance,
             'credit_limit' => $this->credit_limit === null ? null : (float) $this->credit_limit,
             'discount_percent' => (float) $this->discount_percent,
-            'is_active'    => (bool) $this->is_active,
+            'is_active' => (bool) $this->is_active,
         ];
     }
 
@@ -85,7 +85,7 @@ class Customer extends Model
         $digits = preg_replace('/\D/', '', (string) $this->phone);
 
         return preg_match('/^03\d{9}$/', $digits)
-            ? '92' . substr($digits, 1)
+            ? '92'.substr($digits, 1)
             : null;
     }
 
@@ -95,9 +95,9 @@ class Customer extends Model
     public function reminderText(float $balance, ShopSetting $shop): string
     {
         return sprintf(
-            'Hello %s, your balance at %s is %s. Please pay it as soon as you can. Thank you.',
+            __('Hello %s, your balance at %s is %s. Please pay it as soon as you can. Thank you.'),
             $this->name,
-            $shop->shop_name ?: 'our shop',
+            $shop->shop_name ?: __('our shop'),
             $shop->money($balance),
         );
     }

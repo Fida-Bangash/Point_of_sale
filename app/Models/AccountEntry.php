@@ -20,22 +20,28 @@ class AccountEntry extends Model
 {
     use Syncable, TracksOrigin;
 
-    public const TRANSFER_IN  = 'transfer_in';
+    public const TRANSFER_IN = 'transfer_in';
+
     public const TRANSFER_OUT = 'transfer_out';
-    public const EXPENSE      = 'expense';
-    public const ADJUSTMENT   = 'adjustment';
+
+    public const EXPENSE = 'expense';
+
+    public const ADJUSTMENT = 'adjustment';
+
     public const SUPPLIER_PAYMENT = 'supplier_payment';   // negative: paid to a supplier
-    public const SUPPLIER_REFUND  = 'supplier_refund';    // positive: a supplier paid back for returned goods
-    public const JOURNAL          = 'journal';            // accounting voucher, scheme claim or cheque (category says which)
+
+    public const SUPPLIER_REFUND = 'supplier_refund';    // positive: a supplier paid back for returned goods
+
+    public const JOURNAL = 'journal';            // accounting voucher, scheme claim or cheque (category says which)
 
     public const TYPE_LABELS = [
-        self::TRANSFER_IN  => 'Transfer in',
+        self::TRANSFER_IN => 'Transfer in',
         self::TRANSFER_OUT => 'Transfer out',
-        self::EXPENSE      => 'Expense',
-        self::ADJUSTMENT   => 'Correction',
+        self::EXPENSE => 'Expense',
+        self::ADJUSTMENT => 'Correction',
         self::SUPPLIER_PAYMENT => 'Supplier payment',
-        self::SUPPLIER_REFUND  => 'Supplier refund',
-        self::JOURNAL          => 'Accounting entry',
+        self::SUPPLIER_REFUND => 'Supplier refund',
+        self::JOURNAL => 'Accounting entry',
     ];
 
     /** Matches 'account_entries' in the server's sync.append_only. */
@@ -47,7 +53,7 @@ class AccountEntry extends Model
     {
         return [
             'money_account_id' => [MoneyAccount::class, 'money_account_uuid'],
-            'user_id'          => [User::class, 'user_uuid'],
+            'user_id' => [User::class, 'user_uuid'],
         ];
     }
 
@@ -60,14 +66,14 @@ class AccountEntry extends Model
     protected function casts(): array
     {
         return [
-            'amount'     => 'decimal:2',
+            'amount' => 'decimal:2',
             'entry_date' => 'datetime',
         ];
     }
 
     public function typeLabel(): string
     {
-        return self::TYPE_LABELS[$this->type] ?? ucfirst((string) $this->type);
+        return __(self::TYPE_LABELS[$this->type] ?? ucfirst((string) $this->type));
     }
 
     public function account(): BelongsTo

@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ \App\Support\Language::html() }}">
     <head>
+    @include('partials.language')
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <meta name="robots" content="noindex, nofollow">
-        <title>Forgot password - {{ config('pos.brand') }}</title>
+        <title>{{ __('Forgot password - :config', ['config' => config('pos.brand')]) }}</title>
 
         <link rel="icon" type="image/svg+xml" href="{{ asset('assets/img/smartbiz/brand-icon.svg') }}">
         <link rel="shortcut icon" type="image/png" href="{{ asset('assets/img/favicon.png') }}">
@@ -89,13 +90,13 @@
                                 </a>
 
                                 <div class="login-userheading">
-                                    <h3>Forgot your password?</h3>
-                                    <h4>Write your email, recovery code, and new password.</h4>
+                                    <h3>{{ __('Forgot your password?') }}</h3>
+                                    <h4>{{ __('Write your email, recovery code, and new password.') }}</h4>
                                 </div>
 
                                 {{-- Email --}}
                                 <div class="form-login">
-                                    <label for="email">Email address</label>
+                                    <label for="email">{{ __('Email address') }}</label>
                                     <div class="form-addons">
                                         <input type="email" id="email" name="email" class="form-control"
                                             placeholder="you@example.com" autocomplete="email" value="{{ old('email') }}">
@@ -105,30 +106,30 @@
                                 </div>
 
                                 <div class="form-login">
-    <label for="recovery_code">Recovery code</label>
+    <label for="recovery_code">{{ __('Recovery code') }}</label>
     <input type="text" id="recovery_code" name="recovery_code" class="form-control"
         placeholder="XXXX-XXXX-XXXX" autocomplete="off">
     @error('recovery_code')<span class="field-hint bad">{{ $message }}</span>@enderror
 </div>
 
 <div class="form-login">
-    <label for="password">New password</label>
+    <label for="password">{{ __('New password') }}</label>
     <input type="password" id="password" name="password" class="form-control" autocomplete="new-password">
     @error('password')<span class="field-hint bad">{{ $message }}</span>@enderror
 </div>
 
 <div class="form-login">
-    <label for="password_confirmation">Confirm new password</label>
+    <label for="password_confirmation">{{ __('Confirm new password') }}</label>
     <input type="password" id="password_confirmation" name="password_confirmation" class="form-control" autocomplete="new-password">
 </div>
 
                                 <div class="form-login">
-                                    <button type="submit" class="btn btn-login">Reset password</button>
+                                    <button type="submit" class="btn btn-login">{{ __('Reset password') }}</button>
                                     <p class="form-status" id="form-status" aria-live="polite"></p>
                                 </div>
 
                                 <div class="signinform text-center">
-                                    <h4>Remembered it? <a href="{{ url('/signin') }}" class="hover-a">Back to sign in</a></h4>
+                                    <h4>{{ __('Remembered it?') }} <a href="{{ url('/signin') }}" class="hover-a">{{ __('Back to sign in') }}</a></h4>
                                 </div>
 
                                 <!-- <div class="my-4 d-flex justify-content-center align-items-center copyright-text">

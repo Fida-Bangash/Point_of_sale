@@ -75,7 +75,7 @@ class OperationsReportController extends Controller
             'filters' => $f,
             'invoices' => $this->reports->invoices($f),
             'totals' => $this->reports->invoiceTotals($f),
-            'statuses' => OperationsReportService::INVOICE_STATUSES,
+            'statuses' => array_map('__', OperationsReportService::INVOICE_STATUSES),
             'methods' => Sale::reportMethods(),
             'shop' => ShopSetting::current(),
             'service' => $this->reports,
@@ -93,7 +93,7 @@ class OperationsReportController extends Controller
         ]);
 
         return $this->csv('invoices-'.$f['from'].'-to-'.$f['to'].'.csv',
-            ['Invoice', 'Date', 'Customer', 'Cashier', 'Payment', 'Total', 'Received', 'On credit', 'Returned', 'Net', 'Status'], $rows);
+            [__('Invoice'), __('Date'), __('Customer'), __('Cashier'), __('Payment'), __('Total'), __('Received'), __('On credit'), __('Returned'), __('Net'), __('Status')], $rows);
     }
 
     // ------------------------------------------------------------------ tax
@@ -128,13 +128,13 @@ class OperationsReportController extends Controller
 
             return [
                 $s->invoice_no, $s->sold_at?->format('Y-m-d H:i'), $s->customer_name, $s->taxLabel(),
-                $s->tax_mode === 'inclusive' ? 'Included' : 'Added', $this->n((float) $s->total - (float) $s->tax_amount),
+                $s->tax_mode === 'inclusive' ? __('Included') : __('Added'), $this->n((float) $s->total - (float) $s->tax_amount),
                 $this->n($s->tax_amount), $this->n($s->total), $this->n($back), $this->n((float) $s->tax_amount - $back),
             ];
         });
 
         return $this->csv('tax-'.$f['from'].'-to-'.$f['to'].'.csv',
-            ['Invoice', 'Date', 'Customer', 'Tax', 'Mode', 'Taxable value', 'Tax', 'Bill total', 'Tax returned', 'Net tax'], $rows);
+            [__('Invoice'), __('Date'), __('Customer'), __('Tax'), __('Mode'), __('Taxable value'), __('Tax'), __('Bill total'), __('Tax returned'), __('Net tax')], $rows);
     }
 
     // ------------------------------------------------------------------ purchase orders
@@ -164,7 +164,7 @@ class OperationsReportController extends Controller
             'pending' => $this->reports->pendingItems($f),
             'bySupplier' => $this->reports->ordersBySupplier($orders),
             'suppliers' => Supplier::query()->orderBy('name')->get(['id', 'name']),
-            'statuses' => PurchaseOrder::STATUSES,
+            'statuses' => array_map('__', PurchaseOrder::STATUSES),
             'shop' => ShopSetting::current(),
         ]);
     }
@@ -175,13 +175,13 @@ class OperationsReportController extends Controller
 
         $rows = $this->reports->orders($f)->sortBy(fn ($r) => $r->order->ordered_at)->map(fn ($r) => [
             $r->order->order_no, $r->order->ordered_at?->format('Y-m-d'), $r->order->supplier?->name,
-            $r->order->expected_on?->format('Y-m-d'), $r->order->statusLabel().($r->late ? ' (late)' : ''),
+            $r->order->expected_on?->format('Y-m-d'), $r->order->statusLabel().($r->late ? ' ('.__('late').')' : ''),
             $r->lines, Product::trimNumber($r->ordered), Product::trimNumber($r->received), $r->percent.'%',
             $this->n($r->value), $this->n($r->got), $this->n($r->pending),
         ]);
 
         return $this->csv('purchase-orders-'.$f['from'].'-to-'.$f['to'].'.csv',
-            ['Order', 'Date', 'Supplier', 'Expected', 'Status', 'Items', 'Ordered qty', 'Received qty', 'Received %', 'Order value', 'Received value', 'Still due'], $rows);
+            [__('Order'), __('Date'), __('Supplier'), __('Expected'), __('Status'), __('Items'), __('Ordered qty'), __('Received qty'), __('Received %'), __('Order value'), __('Received value'), __('Still due')], $rows);
     }
 
     // ------------------------------------------------------------------ stock movements (Manage Stock)
@@ -216,7 +216,7 @@ class OperationsReportController extends Controller
             'balances' => $product ? $this->reports->productBalances($product->id, $f, (float) $product->quantity) : null,
             'movements' => $this->reports->movements($f),
             'totals' => $this->reports->movementTotals($f),
-            'types' => StockMovement::TYPE_LABELS,
+            'types' => array_map('__', StockMovement::TYPE_LABELS),
             'products' => Product::query()->orderBy('name')->get(['id', 'name', 'sku']),
             'canAdjust' => $request->user()->can('inventory.adjust'),
         ]);
@@ -228,13 +228,13 @@ class OperationsReportController extends Controller
 
         $rows = $this->reports->movementsForExport($f)->map(fn (StockMovement $m) => [
             $m->moved_at?->format('Y-m-d H:i'), $m->product?->name, $m->product?->sku,
-            StockMovement::TYPE_LABELS[$m->type] ?? $m->type,
+            __(StockMovement::TYPE_LABELS[$m->type] ?? $m->type),
             (float) $m->quantity > 0 ? Product::trimNumber($m->quantity) : '',
             (float) $m->quantity < 0 ? Product::trimNumber(-(float) $m->quantity) : '',
             $m->user?->name, $m->note,
         ]);
 
         return $this->csv('stock-movements-'.$f['from'].'-to-'.$f['to'].'.csv',
-            ['Date', 'Product', 'SKU', 'Type', 'In', 'Out', 'By', 'Note'], $rows);
+            [__('Date'), __('Product'), 'SKU', __('Type'), __('In'), __('Out'), __('By'), __('Note')], $rows);
     }
 }

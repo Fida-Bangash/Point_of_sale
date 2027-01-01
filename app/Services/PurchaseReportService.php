@@ -82,7 +82,7 @@ class PurchaseReportService
 
             return (object) [
                 'supplier_id' => $id,
-                'name' => $names[$id] ?? 'Deleted supplier',
+                'name' => $names[$id] ?? __('Deleted supplier'),
                 'count' => (int) ($b->n ?? 0),
                 'total' => $total,
                 'paid' => round((float) ($b->paid ?? 0), 2),
@@ -180,7 +180,7 @@ class PurchaseReportService
             ->get()
             ->map(fn ($r) => (object) [
                 'reason' => $r->reason,
-                'label' => PurchaseReturn::REASONS[$r->reason] ?? PurchaseReturn::REASONS['other'],
+                'label' => __(PurchaseReturn::REASONS[$r->reason] ?? PurchaseReturn::REASONS['other']),
                 'count' => (int) $r->n,
                 'total' => round((float) $r->total, 2),
                 'refund' => round((float) $r->refund, 2),

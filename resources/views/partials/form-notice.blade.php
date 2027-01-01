@@ -8,12 +8,12 @@
 <div class="form-notice" role="alert">
     <span class="form-notice-icon" aria-hidden="true"><i class="fas fa-exclamation"></i></span>
     <div class="form-notice-text">
-        <strong>{{ $title ?? "{$what} not saved" }}</strong>
+        <strong>{{ $title ?? __(':what not saved', ['what' => __($what)]) }}</strong>
         @foreach ($noticeErrors->flatten() as $message)
             <p>{{ $message }}</p>
         @endforeach
     </div>
-    <button type="button" class="form-notice-close" aria-label="Close message"><i class="fas fa-times"></i></button>
+    <button type="button" class="form-notice-close" aria-label="{{ __('Close message') }}"><i class="fas fa-times"></i></button>
 </div>
 <script>
     // Mark the wrong fields; a field is cleared when it is edited, everything when the popup closes.

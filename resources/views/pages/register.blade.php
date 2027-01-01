@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ \App\Support\Language::html() }}">
 
 <head>
+    @include('partials.language')
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title>Create account - {{ config('pos.brand') }}</title>
+    <title>{{ __('Create account - :config', ['config' => config('pos.brand')]) }}</title>
 
     <link rel="icon" type="image/svg+xml" href="{{ asset('assets/img/smartbiz/brand-icon.svg') }}">
         <link rel="shortcut icon" type="image/png" href="{{ asset('assets/img/favicon.png') }}">
@@ -201,16 +202,16 @@
                             </a>
 
                             <div class="login-userheading">
-                                <h3>Create your account</h3>
-                                <h4>Add your details to start using the POS.</h4>
+                                <h3>{{ __('Create your account') }}</h3>
+                                <h4>{{ __('Add your details to start using the POS.') }}</h4>
                             </div>
 
                             {{-- Full name --}}
                             <div class="form-login">
-                                <label for="name">Full name</label>
+                                <label for="name">{{ __('Full name') }}</label>
                                 <div class="form-addons">
                                     <input type="text" id="name" name="name" class="form-control"
-                                        placeholder="e.g. Ahmed Khan" autocomplete="name" value="{{ old('name') }}">
+                                        placeholder="{{ __('e.g. Ahmed Khan') }}" autocomplete="name" value="{{ old('name') }}">
                                     <img src="{{ asset('assets/img/icons/user-icon.svg') }}" alt="">
                                 </div>
                                 <span class="field-hint bad" data-for="name">@error('name'){{ $message
@@ -219,7 +220,7 @@
 
                             {{-- Email --}}
                             <div class="form-login">
-                                <label for="email">Email address</label>
+                                <label for="email">{{ __('Email address') }}</label>
                                 <div class="form-addons">
                                     <input type="email" id="email" name="email" class="form-control"
                                         placeholder="you@example.com" autocomplete="email" value="{{ old('email') }}">
@@ -231,7 +232,7 @@
 
                             <div class="row-2">
                                 <div class="form-login">
-                                    <label for="phone">Phone number</label>
+                                    <label for="phone">{{ __('Phone number') }}</label>
                                     <input type="tel" id="phone" name="phone" class="form-control" maxlength="11"
                                         inputmode="numeric" pattern="[0-9]*" placeholder="03XXXXXXXXX" autocomplete="tel"
                                         value="{{ old('phone') }}">
@@ -242,7 +243,7 @@
 
                             {{-- Password --}}
                             <div class="form-login">
-                                <label for="password">Password</label>
+                                <label for="password">{{ __('Password') }}</label>
                                 <div class="pass-group">
                                     <input type="password" id="password" name="password" class="pass-input"
                                         autocomplete="new-password">
@@ -256,7 +257,7 @@
                             </div>
 
                             <div class="form-login">
-                                <label for="password_confirmation">Confirm password</label>
+                                <label for="password_confirmation">{{ __('Confirm password') }}</label>
                                 <div class="pass-group">
                                     <input type="password" id="password_confirmation" name="password_confirmation"
                                         class="pass-inputs" autocomplete="new-password">
@@ -269,20 +270,19 @@
                                 <div class="custom-control custom-checkbox justify-content-start">
                                     <label class="checkboxs ps-4 mb-0 pb-0 line-height-1">
                                         <input type="checkbox" id="terms" name="terms">
-                                        <span class="checkmarks"></span>I agree to the <a href="#" class="hover-a">Terms
-                                            &amp; Privacy</a>
+                                        <span class="checkmarks"></span>{{ __('I agree to the') }} <a href="#" class="hover-a">{{ __('Terms & Privacy') }}</a>
                                     </label>
                                 </div>
                             </div>
 
                             <span class="field-hint bad" data-for="terms">@error('terms'){{ $message }}@enderror</span>
                             <div class="form-login">
-                                <button type="submit" class="btn btn-login">Create account</button>
+                                <button type="submit" class="btn btn-login">{{ __('Create account') }}</button>
                                 <p class="form-status" id="form-status" aria-live="polite"></p>
                             </div>
 
                             <div class="signinform text-center">
-                                <h4>Already have an account? <a href="{{ url('/signin') }}" class="hover-a">Sign in</a>
+                                <h4>{{ __('Already have an account?') }} <a href="{{ url('/signin') }}" class="hover-a">{{ __('Sign in') }}</a>
                                 </h4>
                             </div>
 
@@ -324,11 +324,11 @@
             var status = $('form-status');
 
             var labels = [
-                'Use at least 8 characters.',
-                'Weak',
-                'Fair',
-                'Good',
-                'Strong'
+                __('Use at least 8 characters.'),
+                __('Weak'),
+                __('Fair'),
+                __('Good'),
+                __('Strong')
             ];
 
             // Stop if the registration form is not on this page.
@@ -403,8 +403,8 @@
                 var matches = confirmPassword.value === pass.value;
 
                 matchText.textContent = matches
-                    ? 'Passwords match.'
-                    : 'Passwords do not match.';
+                    ? __('Passwords match.')
+                    : __('Passwords do not match.');
 
                 matchText.className =
                     'field-hint ' + (matches ? 'ok' : 'bad');
@@ -444,7 +444,7 @@ if (phoneInput) {
 
                 // Validate full name.
                 if (!name || !name.value.trim()) {
-                    setError('name', 'Enter your full name.');
+                    setError('name', __('Enter your full name.'));
                     valid = false;
                 } else {
                     setError('name', '');
@@ -455,7 +455,7 @@ if (phoneInput) {
                   var phoneValue = phone ? phone.value.trim() : '';
 
   if (!/^03\d{9}$/.test(phoneValue)) {
-      setError('phone', 'Phone number must be 11 digits and start with 03 (e.g. 03001234567).');
+      setError('phone', __('Phone number must be 11 digits and start with 03 (e.g. 03001234567).'));
       valid = false;
   } else {
       setError('phone', '');
@@ -470,10 +470,10 @@ if (phoneInput) {
                     'yahooo.com', 'yaho.com', 'hotmial.com', 'hotmal.com', 'outlok.com'];
 
                 if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailValue)) {
-                    setError('email', 'Enter a valid email address.');
+                    setError('email', __('Enter a valid email address.'));
                     valid = false;
                 } else if (typoDomains.indexOf(emailDomain) !== -1) {
-                    setError('email', 'This email domain looks misspelled. Please check it and try again.');
+                    setError('email', __('This email domain looks misspelled. Please check it and try again.'));
                     valid = false;
                 } else {
                     setError('email', '');
@@ -484,7 +484,7 @@ if (phoneInput) {
                 var strength = updateStrength();
 
                 if (!pass || pass.value.length < 8 || strength < 2) {
-                    setError('password', 'Use at least 8 characters with letters and numbers.');
+                    setError('password', __('Use at least 8 characters with letters and numbers.'));
                     valid = false;
                 } else {
                     setError('password', '');
@@ -495,7 +495,7 @@ if (phoneInput) {
                 // Validate password confirmation.
                 if (!checkMatch()) {
                     if (confirmPassword && !confirmPassword.value && matchText) {
-                        matchText.textContent = 'Confirm your password.';
+                        matchText.textContent = __('Confirm your password.');
                         matchText.className = 'field-hint bad';
                     }
 
@@ -506,7 +506,7 @@ if (phoneInput) {
                 if (!terms || !terms.checked) {
                     if (status) {
                         status.textContent =
-                            'Please accept the Terms & Privacy.';
+                            __('Please accept the Terms & Privacy.');
                         status.className = 'form-status bad';
                     }
 

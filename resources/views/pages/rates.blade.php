@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', "Today's Rates")
+@section('title', __('Today\'s Rates'))
 
 @push('styles')
 <style>
@@ -21,7 +21,7 @@
 		@if(session('status'))
 		<div class="alert alert-success alert-dismissible fade show" role="alert">
 			{{ session('status') }}
-			<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+			<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('Close') }}"></button>
 		</div>
 		@endif
 		@if($errors->any())
@@ -30,60 +30,60 @@
 
 		<div class="page-header">
 			<div class="page-title">
-				<h4>Today's Rates</h4>
-				<h6>Change the rates of many products at once (flour, sugar, ghee ...)</h6>
+				<h4>{{ __('Today\'s Rates') }}</h4>
+				<h6>{{ __('Change the rates of many products at once (flour, sugar, ghee ...)') }}</h6>
 			</div>
 			<div class="page-btn d-flex gap-2">
-				<a href="{{ route('rates.print', request()->only(['category_id', 'q'])) }}" target="_blank" class="btn btn-outline-primary">Print rate list</a>
-				<a href="{{ route('rates.history') }}" class="btn btn-outline-secondary">Rate history</a>
+				<a href="{{ route('rates.print', request()->only(['category_id', 'q'])) }}" target="_blank" class="btn btn-outline-primary">{{ __('Print rate list') }}</a>
+				<a href="{{ route('rates.history') }}" class="btn btn-outline-secondary">{{ __('Rate history') }}</a>
 			</div>
 		</div>
 
 		@if($counterPc)
-		<div class="alert alert-info">Rates are changed on the office PC. This counter PC can only view them.</div>
+		<div class="alert alert-info">{{ __('Rates are changed on the office PC. This counter PC can only view them.') }}</div>
 		@endif
 
 		<div class="card"><div class="card-body">
 			<form method="GET" action="{{ route('rates') }}" class="row g-2 align-items-end">
 				<div class="col-sm-4">
-					<label class="form-label">Category</label>
+					<label class="form-label">{{ __('Category') }}</label>
 					<select name="category_id" class="form-select">
-						<option value="">All categories</option>
+						<option value="">{{ __('All categories') }}</option>
 						@include('partials.category-options', ['selected' => $filters['category_id']])
 					</select>
 				</div>
 				<div class="col-sm-5">
-					<label class="form-label">Search</label>
-					<input type="text" name="q" class="form-control" data-scan-search value="{{ $filters['q'] }}" placeholder="Name, SKU or scan a barcode">
+					<label class="form-label">{{ __('Search') }}</label>
+					<input type="text" name="q" class="form-control" data-scan-search value="{{ $filters['q'] }}" placeholder="{{ __('Name, SKU or scan a barcode') }}">
 				</div>
 				<div class="col-sm-3">
-					<button type="submit" class="btn btn-primary w-100">Show</button>
+					<button type="submit" class="btn btn-primary w-100">{{ __('Show') }}</button>
 				</div>
 			</form>
 		</div></div>
 
 		@if($canEdit && $products->isNotEmpty())
 		<div class="card"><div class="card-body">
-			<h6 class="mb-2">Change all the products below together</h6>
+			<h6 class="mb-2">{{ __('Change all the products below together') }}</h6>
 			<div class="row g-2 align-items-end">
 				<div class="col-sm-3">
 					<select id="rt-bulk-col" class="form-select">
-						<option value="selling">Selling rate</option>
-						<option value="purchase">Purchase rate</option>
+						<option value="selling">{{ __('Selling rate') }}</option>
+						<option value="purchase">{{ __('Purchase rate') }}</option>
 					</select>
 				</div>
 				<div class="col-sm-3">
 					<select id="rt-bulk-way" class="form-select">
-						<option value="add">Increase by Rs</option>
-						<option value="sub">Decrease by Rs</option>
-						<option value="addp">Increase by %</option>
-						<option value="subp">Decrease by %</option>
+						<option value="add">{{ __('Increase by Rs') }}</option>
+						<option value="sub">{{ __('Decrease by Rs') }}</option>
+						<option value="addp">{{ __('Increase by %') }}</option>
+						<option value="subp">{{ __('Decrease by %') }}</option>
 					</select>
 				</div>
 				<div class="col-sm-3"><input type="number" step="0.01" min="0" id="rt-bulk-amount" class="form-control" placeholder="e.g. 10"></div>
-				<div class="col-sm-3"><button type="button" id="rt-bulk-apply" class="btn btn-outline-primary w-100">Fill in</button></div>
+				<div class="col-sm-3"><button type="button" id="rt-bulk-apply" class="btn btn-outline-primary w-100">{{ __('Fill in') }}</button></div>
 			</div>
-			<span class="field-note">This only fills the boxes below. Nothing changes until you press <strong>Save rates</strong>.</span>
+			<span class="field-note">{!! __('This only fills the boxes below. Nothing changes until you press <strong>Save rates</strong>.') !!}</span>
 		</div></div>
 		@endif
 
@@ -92,8 +92,8 @@
 			<div class="card"><div class="card-body">
 				<div class="table-responsive"><table class="table">
 					<thead><tr>
-						<th>Product</th><th>Category</th><th class="text-end">In stock</th>
-						<th class="text-end">Purchase rate</th><th class="text-end">Selling rate</th><th class="text-end">Margin</th>
+						<th>{{ __('Product') }}</th><th>{{ __('Category') }}</th><th class="text-end">{{ __('In stock') }}</th>
+						<th class="text-end">{{ __('Purchase rate') }}</th><th class="text-end">{{ __('Selling rate') }}</th><th class="text-end">{{ __('Margin') }}</th>
 					</tr></thead>
 					<tbody>
 					@forelse($products as $p)
@@ -103,7 +103,7 @@
 						@endphp
 						<tr class="rt-row">
 							<td>
-								{{ $p->name }} @if($changedToday->has($p->id))<span class="rt-today">changed today</span>@endif
+								{{ $p->name }} @if($changedToday->has($p->id))<span class="rt-today">{{ __('changed today') }}</span>@endif
 								@if($p->sku)<span class="rt-sub">{{ $p->sku }}</span>@endif
 							</td>
 							<td>{{ $p->categoryLabel() }}</td>
@@ -119,16 +119,16 @@
 							<td class="text-end rt-margin {{ $sp < (float) $p->purchase_price ? 'neg' : '' }}">{{ $sp > 0 ? number_format(($sp - (float) $p->purchase_price) / $sp * 100, 1) . '%' : '-' }}</td>
 						</tr>
 					@empty
-						<tr><td colspan="6" class="text-center text-muted">No products match.</td></tr>
+						<tr><td colspan="6" class="text-center text-muted">{{ __('No products match.') }}</td></tr>
 					@endforelse
 					</tbody>
 				</table></div>
 				@if($canEdit && $products->isNotEmpty())
 				<div class="rt-bar d-flex justify-content-between align-items-center">
-					<span id="rt-count" class="text-muted">No rate changed yet.</span>
+					<span id="rt-count" class="text-muted">{{ __('No rate changed yet.') }}</span>
 					<div class="d-flex gap-2">
-						<button type="button" id="rt-reset" class="btn btn-outline-secondary">Undo changes</button>
-						<button type="submit" class="btn btn-primary">Save rates</button>
+						<button type="button" id="rt-reset" class="btn btn-outline-secondary">{{ __('Undo changes') }}</button>
+						<button type="submit" class="btn btn-primary">{{ __('Save rates') }}</button>
 					</div>
 				</div>
 				@endif
@@ -136,14 +136,14 @@
 		</form>
 
 		<div class="card"><div class="card-body">
-			<div class="d-flex justify-content-between mb-2"><h5 class="mb-0">Latest rate changes</h5><a href="{{ route('rates.history') }}">See all</a></div>
+			<div class="d-flex justify-content-between mb-2"><h5 class="mb-0">{{ __('Latest rate changes') }}</h5><a href="{{ route('rates.history') }}">{{ __('See all') }}</a></div>
 			<div class="table-responsive"><table class="table">
-				<thead><tr><th>When</th><th>Product</th><th class="text-end">Purchase rate</th><th class="text-end">Selling rate</th><th>From</th><th>By</th></tr></thead>
+				<thead><tr><th>{{ __('When') }}</th><th>{{ __('Product') }}</th><th class="text-end">{{ __('Purchase rate') }}</th><th class="text-end">{{ __('Selling rate') }}</th><th>{{ __('From') }}</th><th>{{ __('By') }}</th></tr></thead>
 				<tbody>
 				@forelse($history as $h)
 					@include('partials.rate-change-row', ['h' => $h])
 				@empty
-					<tr><td colspan="6" class="text-center text-muted">No rate has been changed yet.</td></tr>
+					<tr><td colspan="6" class="text-center text-muted">{{ __('No rate has been changed yet.') }}</td></tr>
 				@endforelse
 				</tbody>
 			</table></div>
@@ -178,7 +178,7 @@
 			m.classList.toggle('neg', sp < pp);
 		});
 		dirty = changed > 0;
-		if (count) count.textContent = changed === 0 ? 'No rate changed yet.' : (changed === 1 ? '1 product changed: press Save rates.' : changed + ' products changed: press Save rates.');
+		if (count) count.textContent = changed === 0 ? __('No rate changed yet.') : (changed === 1 ? __('1 product changed: press Save rates.') : __(':count products changed: press Save rates.', { count: changed }));
 	};
 
 	document.addEventListener('input', (e) => { if (e.target.classList.contains('rt-input')) refresh(); });
@@ -188,7 +188,7 @@
 		const col = document.getElementById('rt-bulk-col').value;
 		const way = document.getElementById('rt-bulk-way').value;
 		const amt = num(document.getElementById('rt-bulk-amount').value);
-		if (amt <= 0) { posAlert('Enter an amount above 0.'); return; }
+		if (amt <= 0) { posAlert(__('Enter an amount above 0.')); return; }
 		rows.forEach(r => {
 			const i = r.querySelector(col === 'selling' ? '.rt-selling' : '.rt-purchase');
 			let v = num(i.value);
@@ -217,7 +217,7 @@
 		if (!rows.some(r => !r.querySelector('.rt-input').disabled)) {
 			e.preventDefault();
 			rows.forEach(r => r.querySelectorAll('.rt-input').forEach(i => { i.disabled = false; }));
-			posAlert('No rate was changed.');
+			posAlert(__('No rate was changed.'));
 		}
 	});
 
@@ -226,7 +226,7 @@
 		const link = e.target.closest('a[href]');
 		if (!dirty || !link || e.defaultPrevented || e.ctrlKey || link.target === '_blank' || /^(#|javascript:)/.test(link.getAttribute('href'))) return;
 		e.preventDefault();
-		if (await posConfirm('Leave without saving? The rates you changed will be lost.', { ok: 'Leave' })) { dirty = false; location.href = link.href; }
+		if (await posConfirm(__('Leave without saving? The rates you changed will be lost.'), { ok: __('Leave') })) { dirty = false; location.href = link.href; }
 	});
 	refresh();
 })();

@@ -126,13 +126,13 @@ class MoneyAccount extends Model
             ? array_filter($names, fn (string $k) => str_starts_with($k, self::OWN_METHOD), ARRAY_FILTER_USE_KEY)
             : self::payable();
 
-        return array_replace($fixed, array_intersect_key($names, $fixed)) + $own;
+        return array_replace(array_map('__', $fixed), array_intersect_key($names, $fixed)) + $own;
     }
 
     /** @param array<string, string> $fixed */
     public static function nameOf(?string $method, array $fixed): string
     {
-        return self::methodNames()[$method] ?? $fixed[$method] ?? ucfirst((string) $method);
+        return self::methodNames()[$method] ?? __($fixed[$method] ?? ucfirst((string) $method));
     }
 
     /** True for the account that holds physical cash: its movements are part of the cash drawer. */

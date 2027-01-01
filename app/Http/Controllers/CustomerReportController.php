@@ -38,7 +38,7 @@ class CustomerReportController extends Controller
                     $r['customer']->phone,
                     Cents::plain($r['balance']),
                     $r['limit'] === null ? '' : Cents::plain($r['limit']),
-                    $r['over'] ? 'Yes' : 'No',
+                    $r['over'] ? __('Yes') : __('No'),
                     $r['last_paid']?->format('Y-m-d') ?? '',
                 ];
             }
@@ -46,7 +46,7 @@ class CustomerReportController extends Controller
 
         return CsvResponse::download(
             'outstanding-credit-'.now()->format('Ymd'),
-            ['Rank', 'Customer', 'Phone', 'Outstanding balance', 'Credit limit', 'Over limit', 'Last payment'],
+            [__('Rank'), __('Customer'), __('Phone'), __('Outstanding balance'), __('Credit limit'), __('Over limit'), __('Last payment')],
             $rows,
         );
     }
@@ -73,7 +73,7 @@ class CustomerReportController extends Controller
             }
 
             yield array_merge(
-                ['TOTAL', ''],
+                [__('TOTAL'), ''],
                 array_map([Cents::class, 'plain'], array_map(fn ($l) => $data['totals'][$l], array_keys(CustomerReportService::BUCKETS))),
                 [Cents::plain($data['totals']['balance']), ''],
             );
@@ -81,7 +81,7 @@ class CustomerReportController extends Controller
 
         return CsvResponse::download(
             'debt-aging-'.$asOf->format('Ymd'),
-            array_merge(['Customer', 'Phone'], array_map(fn ($l) => $l.' days', array_keys(CustomerReportService::BUCKETS)), ['Total outstanding', 'Oldest debt (days)']),
+            array_merge([__('Customer'), __('Phone')], array_map(fn ($l) => __(':value days', ['value' => $l]), array_keys(CustomerReportService::BUCKETS)), [__('Total outstanding'), __('Oldest debt (days)')]),
             $rows,
         );
     }
@@ -107,7 +107,7 @@ class CustomerReportController extends Controller
                 yield [
                     $e->entry_date->format('Y-m-d'),
                     $e->entry_date->format('H:i'),
-                    $l['kind'] === 'payment' ? 'Payment' : 'Cancelled payment',
+                    $l['kind'] === 'payment' ? __('Payment') : __('Cancelled payment'),
                     $l['receipt'],
                     $e->customer?->name,
                     $e->customer?->phone,
@@ -122,7 +122,7 @@ class CustomerReportController extends Controller
 
         return CsvResponse::download(
             'collections-'.$from->format('Ymd').'-'.$to->format('Ymd'),
-            ['Date', 'Time', 'Type', 'Receipt no', 'Customer', 'Phone', 'Method', 'Amount', 'Entered by'],
+            [__('Date'), __('Time'), __('Type'), __('Receipt no'), __('Customer'), __('Phone'), __('Method'), __('Amount'), __('Entered by')],
             $rows,
         );
     }

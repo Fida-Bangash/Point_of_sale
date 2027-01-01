@@ -2,15 +2,15 @@
 @php
     $u = auth()->user();
     $tabs = [
-        ['/company-report', 'Company Report', 'company-report'],
-        ['/sales-report', 'Sales', 'sales-report'],
-        ['/purchase-report', 'Purchases', 'purchase-report'],
-        ['/inventory-report', 'Stock', 'inventory-report'],
-        ['/profit-and-loss', 'Profit & Loss', 'profit-and-loss'],
-        ['/ledger', 'Ledger', 'ledger'],
-        ['/expense-report', 'Expenses', 'expense-report'],
-        ['/tax-reports', 'Tax', 'tax-reports'],
-        ['/purchase-order-report', 'Purchase Orders', 'purchase-order-report'],
+        ['/company-report', __('Company Report'), 'company-report'],
+        ['/sales-report', __('Sales'), 'sales-report'],
+        ['/purchase-report', __('Purchases'), 'purchase-report'],
+        ['/inventory-report', __('Stock'), 'inventory-report'],
+        ['/profit-and-loss', __('Profit & Loss'), 'profit-and-loss'],
+        ['/ledger', __('Ledger'), 'ledger'],
+        ['/expense-report', __('Expenses'), 'expense-report'],
+        ['/tax-reports', __('Tax'), 'tax-reports'],
+        ['/purchase-order-report', __('Purchase Orders'), 'purchase-order-report'],
     ];
 @endphp
 <div class="rp-tabs d-print-none">

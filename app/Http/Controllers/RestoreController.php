@@ -20,9 +20,9 @@ class RestoreController extends Controller
         abort_if(User::exists(), 403);
 
         $d = $r->validate([
-            'url'       => ['nullable', 'url'],
-            'email'     => ['required', 'email'],
-            'password'  => ['required', 'string'],
+            'url' => ['nullable', 'url'],
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string'],
             'device_id' => ['nullable', 'integer'],
         ]);
 
@@ -39,10 +39,10 @@ class RestoreController extends Controller
         if ($res['status'] === 'choose') {
             return back()
                 ->with('devices', $res['devices'])
-                ->with('status', 'More than one PC uses this account. Choose the one to restore and enter your password again.')
+                ->with('status', __('More than one PC uses this account. Choose the one to restore and enter your password again.'))
                 ->onlyInput('email', 'url');
         }
 
-        return redirect()->route('signin')->with('status', 'Data restored. Sign in with your old email and password.');
+        return redirect()->route('signin')->with('status', __('Data restored. Sign in with your old email and password.'));
     }
 }

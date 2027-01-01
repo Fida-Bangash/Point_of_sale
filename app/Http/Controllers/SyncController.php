@@ -14,12 +14,12 @@ class SyncController extends Controller
     {
         return view('pages.sync', [
             'pending' => DB::table('sync_queue')->where('tries', '<', 10)->count(),
-            'failed'  => DB::table('sync_queue')->where('tries', '>=', 10)->count(),
-            'last'    => SyncService::get('last_sync_at'),
-            'url'     => SyncService::get('sync_url'),
-            'pull'    => SyncService::pullStatus(),
-            'role'    => DeviceIdentity::role(),
-            'code'    => DeviceIdentity::code(),
+            'failed' => DB::table('sync_queue')->where('tries', '>=', 10)->count(),
+            'last' => SyncService::get('last_sync_at'),
+            'url' => SyncService::get('sync_url'),
+            'pull' => SyncService::pullStatus(),
+            'role' => DeviceIdentity::role(),
+            'code' => DeviceIdentity::code(),
         ]);
     }
 
@@ -28,7 +28,7 @@ class SyncController extends Controller
         $d = $r->validate(['url' => ['required', 'url'], 'token' => ['required', 'string']]);
         $s->saveSettings($d['url'], $d['token']);
 
-        return back()->with('status', 'Sync settings saved.');
+        return back()->with('status', __('Sync settings saved.'));
     }
 
     public function run(SyncService $s)

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $order ? 'Change order' : 'New purchase order')
+@section('title', $order ? __('Change order') : __('New purchase order'))
 
 @push('styles')
 <style>
@@ -29,10 +29,10 @@
 
 		<div class="page-header">
 			<div class="page-title">
-				<h4>{{ $order ? 'Change order ' . $order->order_no : 'New purchase order' }}</h4>
-				<h6>What you are asking the supplier to bring. Stock does not change until the goods arrive.</h6>
+				<h4>{{ $order ? __('Change order :order_no', ['order_no' => $order->order_no]) : __('New purchase order') }}</h4>
+				<h6>{{ __('What you are asking the supplier to bring. Stock does not change until the goods arrive.') }}</h6>
 			</div>
-			<div class="page-btn"><a href="{{ route('purchase-orders') }}" class="btn btn-outline-secondary">All orders</a></div>
+			<div class="page-btn"><a href="{{ route('purchase-orders') }}" class="btn btn-outline-secondary">{{ __('All orders') }}</a></div>
 		</div>
 
 		<form method="POST" action="{{ $order ? route('purchase-orders.update', $order) : route('purchase-orders.store') }}" id="po-form">
@@ -41,20 +41,20 @@
 
 			<div class="card"><div class="card-body"><div class="row g-3">
 				<div class="col-md-5">
-					<label class="form-label">Supplier <span class="text-danger">*</span></label>
+					<label class="form-label">{{ __('Supplier') }} <span class="text-danger">*</span></label>
 					<select name="supplier_id" class="form-select" required>
-						<option value="">Choose supplier</option>
+						<option value="">{{ __('Choose supplier') }}</option>
 						@foreach($suppliers as $s)
 						<option value="{{ $s->id }}" @selected((int) old('supplier_id', $supplierId) === $s->id)>{{ $s->name }}{{ $s->company ? ' - ' . $s->company : '' }}</option>
 						@endforeach
 					</select>
 				</div>
 				<div class="col-md-3">
-					<label class="form-label">Expected on</label>
+					<label class="form-label">{{ __('Expected on') }}</label>
 					<input type="date" name="expected_on" class="form-control" min="{{ now()->toDateString() }}" value="{{ old('expected_on', $order?->expected_on?->toDateString()) }}">
 				</div>
 				<div class="col-md-4">
-					<label class="form-label">Note for the supplier</label>
+					<label class="form-label">{{ __('Note for the supplier') }}</label>
 					<input type="text" name="note" maxlength="500" class="form-control" value="{{ old('note', $order?->note) }}">
 				</div>
 			</div></div></div>
@@ -62,34 +62,34 @@
 			<div class="row g-3">
 				<div class="{{ $requests->isNotEmpty() ? 'col-lg-8' : 'col-12' }}">
 					<div class="card"><div class="card-body">
-						<label class="form-label">Add product</label>
+						<label class="form-label">{{ __('Add product') }}</label>
 						<select id="po-picker" class="form-select">
-							<option value="">Scan a barcode, or search by name or SKU</option>
+							<option value="">{{ __('Scan a barcode, or search by name or SKU') }}</option>
 							@foreach($catalog as $p)
 							<option value="{{ $p['id'] }}">{{ $p['name'] }}{{ $p['code'] ? ' (' . $p['code'] . ')' : '' }}</option>
 							@endforeach
 						</select>
 
 						<div class="table-responsive mt-3"><table class="table po-table">
-							<thead><tr><th>Product</th><th style="width:120px">Quantity</th><th style="width:140px">Rate</th><th class="text-end">Amount</th><th></th></tr></thead>
-							<tbody id="po-rows"><tr id="po-empty"><td colspan="5" class="text-center text-muted">No products yet. Pick one above.</td></tr></tbody>
-							<tfoot><tr><th colspan="3" class="text-end">Estimate</th><th class="text-end" id="po-total">{{ $symbol }} 0.00</th><th></th></tr></tfoot>
+							<thead><tr><th>{{ __('Product') }}</th><th style="width:120px">{{ __('Quantity') }}</th><th style="width:140px">{{ __('Rate') }}</th><th class="text-end">{{ __('Amount') }}</th><th></th></tr></thead>
+							<tbody id="po-rows"><tr id="po-empty"><td colspan="5" class="text-center text-muted">{{ __('No products yet. Pick one above.') }}</td></tr></tbody>
+							<tfoot><tr><th colspan="3" class="text-end">{{ __('Estimate') }}</th><th class="text-end" id="po-total">{{ $symbol }} 0.00</th><th></th></tr></tfoot>
 						</table></div>
-						<small class="text-muted">The rate is your expected rate. The real rate is written when the goods arrive.</small>
+						<small class="text-muted">{{ __('The rate is your expected rate. The real rate is written when the goods arrive.') }}</small>
 					</div></div>
 				</div>
 
 				@if($requests->isNotEmpty())
 				<div class="col-lg-4">
 					<div class="card"><div class="card-body">
-						<h6 class="mb-2">Staff requests</h6>
-						<p class="text-muted small">Tick the ones this order covers. They will show "Ordered" to the staff.</p>
+						<h6 class="mb-2">{{ __('Staff requests') }}</h6>
+						<p class="text-muted small">{{ __('Tick the ones this order covers. They will show "Ordered" to the staff.') }}</p>
 						@foreach($requests as $r)
 						<label class="po-req">
 							<input type="checkbox" name="request_ids[]" value="{{ $r->id }}" class="form-check-input mt-1 po-req-box" data-product="{{ $r->product_id }}" data-qty="{{ (float) $r->quantity }}" @checked(in_array($r->id, $picked, true))>
 							<span><b>{{ $r->product_name }}</b>{{ $r->quantity ? ' × ' . \App\Models\Product::trimNumber($r->quantity) : '' }}
-								<small>{{ $r->user?->name ?? 'Someone' }} · {{ $r->requested_at->diffForHumans() }}{{ $r->note ? ' · ' . $r->note : '' }}</small>
-								@unless($r->product_id)<small class="text-danger">Not a product yet: add it on the Products page first.</small>@endunless
+								<small>{{ $r->user?->name ?? __('Someone') }} · {{ $r->requested_at->diffForHumans() }}{{ $r->note ? ' · ' . $r->note : '' }}</small>
+								@unless($r->product_id)<small class="text-danger">{{ __('Not a product yet: add it on the Products page first.') }}</small>@endunless
 							</span>
 						</label>
 						@endforeach
@@ -99,7 +99,7 @@
 			</div>
 
 			<div class="text-end mb-4">
-				<button type="submit" class="btn btn-primary px-5" @disabled($suppliers->isEmpty())>{{ $order ? 'Save changes' : 'Save order' }}</button>
+				<button type="submit" class="btn btn-primary px-5" @disabled($suppliers->isEmpty())>{{ $order ? __('Save changes') : __('Save order') }}</button>
 			</div>
 		</form>
 	</div>
@@ -139,7 +139,7 @@
 		const tr = document.createElement('tr');
 		tr.dataset.product = p.id;
 		tr.innerHTML =
-			'<td class="po-name">' + esc(p.name) + '<small class="' + (p.qty <= p.alert ? 'po-low' : '') + '">In stock: ' + p.qty + ' · alert at ' + p.alert + '</small>' +
+			'<td class="po-name">' + esc(p.name) + '<small class="' + (p.qty <= p.alert ? 'po-low' : '') + '">' + esc(__('In stock: :qty', { qty: p.qty })) + ' · ' + esc(__('alert at :qty', { qty: p.alert })) + '</small>' +
 				'<input type="hidden" name="items[' + i + '][product_id]" value="' + p.id + '"></td>' +
 			'<td><input type="number" step="0.001" min="0.001" required class="form-control po-qty" name="items[' + i + '][quantity]" value="' + esc(v.quantity ?? 1) + '"></td>' +
 			'<td><input type="number" step="0.01" min="0" class="form-control po-cost" name="items[' + i + '][unit_cost]" value="' + esc(v.unit_cost ?? p.cost) + '"></td>' +
@@ -171,7 +171,7 @@
 	document.getElementById('po-form').addEventListener('submit', e => {
 		if (!rows.querySelector('tr[data-product]')) {
 			e.preventDefault();
-			posAlert('Add at least one product to the order.');
+			posAlert(__('Add at least one product to the order.'));
 		}
 	});
 

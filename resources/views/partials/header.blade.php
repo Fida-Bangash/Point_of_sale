@@ -24,7 +24,7 @@
 			</a>
 
 			{{-- On a narrow window the menu below is hidden, and Back with it --}}
-			<button type="button" class="pp-back-small" data-back hidden title="Back to the page before" aria-label="Back"><i data-feather="arrow-left"></i></button>
+			<button type="button" class="pp-back-small" data-back hidden title="{{ __('Back to the page before') }}" aria-label="{{ __('Back') }}"><i data-feather="arrow-left"></i></button>
 
 			<!-- Header Menu -->
 			<ul class="nav user-menu">
@@ -40,28 +40,28 @@
 						<form action="#" class="dropdown">
 							<div class="searchinputs dropdown-toggle" id="dropdownMenuClickable"
 								data-bs-toggle="dropdown" data-bs-auto-close="false">
-								<input type="text" placeholder="Search">
+								<input type="text" placeholder="{{ __('Search') }}">
 								<div class="search-addon">
 									<span><i data-feather="x-circle" class="feather-14"></i></span>
 								</div>
 							</div>
 							<div class="dropdown-menu search-dropdown" aria-labelledby="dropdownMenuClickable">
 								<div class="search-info">
-									<h6><span><i data-feather="search" class="feather-16"></i></span>Recent Searches
+									<h6><span><i data-feather="search" class="feather-16"></i></span>{{ __('Recent Searches') }}
 									</h6>
 									<ul class="search-tags">
-										<li><a href="javascript:void(0);">Products</a></li>
-										<li><a href="javascript:void(0);">Sales</a></li>
-										<li><a href="javascript:void(0);">Applications</a></li>
+										<li><a href="javascript:void(0);">{{ __('Products') }}</a></li>
+										<li><a href="javascript:void(0);">{{ __('Sales') }}</a></li>
+										<li><a href="javascript:void(0);">{{ __('Applications') }}</a></li>
 									</ul>
 								</div>
 								<div class="search-info">
-									<h6><span><i data-feather="help-circle" class="feather-16"></i></span>Help</h6>
-									<p>How to Change Product Volume from 0 to 200 on Inventory management</p>
-									<p>Change Product Name</p>
+									<h6><span><i data-feather="help-circle" class="feather-16"></i></span>{{ __('Help') }}</h6>
+									<p>{{ __('How to Change Product Volume from 0 to 200 on Inventory management') }}</p>
+									<p>{{ __('Change Product Name') }}</p>
 								</div>
 								<div class="search-info">
-									<h6><span><i data-feather="user" class="feather-16"></i></span>Customers</h6>
+									<h6><span><i data-feather="user" class="feather-16"></i></span>{{ __('Customers') }}</h6>
 									<ul class="customers">
 										<li>
 											<a href="javascript:void(0);">Aron Varu<img src="{{ asset('assets/img/profiles/avator1.jpg') }}" alt="" class="img-fluid"></a>
@@ -120,7 +120,7 @@
 				</li>
 				<!-- Messages -->
 				<li class="nav-item nav-item-box">
-					<a href="{{ route('messages') }}" title="Messages" aria-label="Messages">
+					<a href="{{ route('messages') }}" title="{{ __('Messages') }}" aria-label="{{ __('Messages') }}">
 						<i data-feather="mail"></i>
 						<span class="badge rounded-pill" id="badge-messages" @if(! $unreadMessages) hidden @endif>{{ $unreadMessages > 99 ? '99+' : $unreadMessages }}</span>
 					</a>
@@ -128,17 +128,17 @@
 				<!-- Notifications -->
 				@php $unreadNotifications = count(array_filter($notifications, fn ($n) => $n['unread'])); @endphp
 				<li class="nav-item dropdown nav-item-box">
-					<a href="#" role="button" class="dropdown-toggle nav-link" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" title="Notifications" aria-label="Notifications">
+					<a href="#" role="button" class="dropdown-toggle nav-link" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" title="{{ __('Notifications') }}" aria-label="{{ __('Notifications') }}">
 						<i data-feather="bell"></i>
 						<span class="badge rounded-pill" id="badge-notifications" @if(! $unreadNotifications) hidden @endif>{{ $unreadNotifications > 99 ? '99+' : $unreadNotifications }}</span>
 					</a>
 					<div class="dropdown-menu dropdown-menu-end notifications" id="noti-menu">
 						<div class="topnav-dropdown-header">
-							<span class="notification-title">Notifications</span>
-							<button type="button" class="clear-noti" id="noti-read-all" @if(! $unreadNotifications) hidden @endif>Mark all as read</button>
+							<span class="notification-title">{{ __('Notifications') }}</span>
+							<button type="button" class="clear-noti" id="noti-read-all" @if(! $unreadNotifications) hidden @endif>{{ __('Mark all as read') }}</button>
 						</div>
 						<div class="noti-content"><ul class="notification-list" id="noti-list">@include('partials.notification-list', ['items' => array_slice($notifications, 0, 8)])</ul></div>
-						<div class="topnav-dropdown-footer"><a href="{{ route('notifications') }}">View all notifications</a></div>
+						<div class="topnav-dropdown-footer"><a href="{{ route('notifications') }}">{{ __('View all notifications') }}</a></div>
 					</div>
 				</li>
 				<script>
@@ -165,9 +165,10 @@
 				</script>
 				<!-- /Notifications -->
 
+				@include('partials.language-menu')
 				@include('partials.theme-panel')
 				<li class="nav-item nav-item-box">
-					<a href="#" role="button" title="Lock screen" aria-label="Lock screen" onclick="event.preventDefault(); document.getElementById('pin-lock-form').submit();"><i data-feather="lock"></i></a>
+					<a href="#" role="button" title="{{ __('Lock screen') }}" aria-label="{{ __('Lock screen') }}" onclick="event.preventDefault(); document.getElementById('pin-lock-form').submit();"><i data-feather="lock"></i></a>
 				</li>
 				<li class="nav-item nav-item-box">
 					<a href="{{ url('/profile') }}"><i data-feather="settings"></i></a>
@@ -195,14 +196,14 @@
 								</div>
 							</div>
 							<hr class="m-0">
-							<a class="dropdown-item" href="{{ url('/profile') }}"> <i class="me-2" data-feather="user"></i> My Profile</a>
-							<a class="dropdown-item" href="{{ url('/profile') }}"><i class="me-2" data-feather="settings"></i>Settings</a>
+							<a class="dropdown-item" href="{{ url('/profile') }}"> <i class="me-2" data-feather="user"></i> {{ __('My Profile') }}</a>
+							<a class="dropdown-item" href="{{ url('/profile') }}"><i class="me-2" data-feather="settings"></i>{{ __('Settings') }}</a>
 							@if (auth()->user()->role !== 'super_admin')
-							<a class="dropdown-item" href="{{ route('pin.manage') }}"><i class="me-2" data-feather="key"></i>PIN Settings</a>
+							<a class="dropdown-item" href="{{ route('pin.manage') }}"><i class="me-2" data-feather="key"></i>{{ __('PIN Settings') }}</a>
 							@endif
 							<hr class="m-0">
 							  <a class="dropdown-item logout pb-0" href="#"
-     							onclick="event.preventDefault(); document.getElementById('logout-form').submit();">...Logout</a>
+     							onclick="event.preventDefault(); document.getElementById('logout-form').submit();">...{{ __('Logout') }}</a>
 						</div>
 					</div>
 				</li>
@@ -213,16 +214,16 @@
 			<div class="dropdown mobile-user-menu">
 				<a href="javascript:void(0);" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa fa-ellipsis-v"></i></a>
 				<div class="dropdown-menu dropdown-menu-right">
-					<a class="dropdown-item" href="{{ route('messages') }}">Messages</a>
-					<a class="dropdown-item" href="{{ route('notifications') }}">Notifications</a>
-					<a class="dropdown-item" href="{{ url('/profile') }}">My Profile</a>
-					<a class="dropdown-item" href="{{ url('/profile') }}">Settings</a>
+					<a class="dropdown-item" href="{{ route('messages') }}">{{ __('Messages') }}</a>
+					<a class="dropdown-item" href="{{ route('notifications') }}">{{ __('Notifications') }}</a>
+					<a class="dropdown-item" href="{{ url('/profile') }}">{{ __('My Profile') }}</a>
+					<a class="dropdown-item" href="{{ url('/profile') }}">{{ __('Settings') }}</a>
 					@if (auth()->user()->role !== 'super_admin')
-					<a class="dropdown-item" href="{{ route('pin.manage') }}">PIN Settings</a>
+					<a class="dropdown-item" href="{{ route('pin.manage') }}">{{ __('PIN Settings') }}</a>
 					@endif
-					<a class="dropdown-item" href="#" onclick="event.preventDefault(); document.getElementById('pin-lock-form').submit();">Lock screen</a>
+					<a class="dropdown-item" href="#" onclick="event.preventDefault(); document.getElementById('pin-lock-form').submit();">{{ __('Lock screen') }}</a>
 					<a class="dropdown-item logout pb-0" href="#"
-     					onclick="event.preventDefault(); document.getElementById('logout-form').submit();">...Logout</a>
+     					onclick="event.preventDefault(); document.getElementById('logout-form').submit();">...{{ __('Logout') }}</a>
 				</div>
 			</div>
 			<!-- /Mobile Menu -->

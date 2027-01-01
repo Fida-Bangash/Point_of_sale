@@ -32,8 +32,8 @@ class AccountController extends Controller
                 ->latest('entry_date')->latest('id')->limit(15)->get(),
             'categories' => ExpenseCategory::query()->active()->orderBy('name')->pluck('name'),
             'counterPc' => DeviceIdentity::isCounter(),
-            'types' => MoneyAccount::TYPES,
-            'methods' => MoneyAccount::METHODS,
+            'types' => array_map('__', MoneyAccount::TYPES),
+            'methods' => array_map('__', MoneyAccount::METHODS),
         ]);
     }
 
@@ -61,13 +61,13 @@ class AccountController extends Controller
     public function store(Request $request)
     {
         // Sales use the account as their payment method, so every PC must know it: a counter PC does not upload accounts
-        abort_if(DeviceIdentity::isCounter(), 403, 'Accounts are added on the office PC.');
+        abort_if(DeviceIdentity::isCounter(), 403, __('Accounts are added on the office PC.'));
 
         $data = $request->validate($this->accountRules());
 
         $this->accounts->save($this->accountData($request, $data));
 
-        return redirect()->route('accounts')->with('success', 'Account added.');
+        return redirect()->route('accounts')->with('success', __('Account added.'));
     }
 
     public function update(Request $request, MoneyAccount $moneyAccount)
@@ -76,7 +76,7 @@ class AccountController extends Controller
 
         $this->accounts->save($this->accountData($request, $data), $moneyAccount);
 
-        return redirect()->route('accounts')->with('success', 'Account updated.');
+        return redirect()->route('accounts')->with('success', __('Account updated.'));
     }
 
     public function transfer(Request $request)
@@ -96,7 +96,7 @@ class AccountController extends Controller
             $request->user()?->id,
         );
 
-        return redirect()->route('accounts')->with('success', 'Transfer recorded.');
+        return redirect()->route('accounts')->with('success', __('Transfer recorded.'));
     }
 
     public function expense(Request $request)
@@ -116,7 +116,7 @@ class AccountController extends Controller
             $request->user()?->id,
         );
 
-        return redirect()->route('accounts')->with('success', 'Expense recorded.');
+        return redirect()->route('accounts')->with('success', __('Expense recorded.'));
     }
 
     public function adjust(Request $request, MoneyAccount $moneyAccount)
@@ -128,7 +128,7 @@ class AccountController extends Controller
 
         $this->accounts->adjust($moneyAccount, $data['amount'], $data['reason'], $request->user()?->id);
 
-        return redirect()->route('accounts.show', $moneyAccount)->with('success', 'Correction recorded.');
+        return redirect()->route('accounts.show', $moneyAccount)->with('success', __('Correction recorded.'));
     }
 
     private function accountRules(?MoneyAccount $account = null): array

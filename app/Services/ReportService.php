@@ -141,7 +141,7 @@ class ReportService
                 'name' => (string) $name, 'qty' => round((float) $g->sum('qty'), 3), 'amount' => $this->m($g->sum('amount')),
                 // Only when the category sold something from a sub category; the rest is "Other"
                 'subs' => $g->whereNotNull('sub_name')->isEmpty() ? collect() : $g->map(fn ($r) => (object) [
-                    'name' => $r->sub_name ?? 'Other', 'qty' => round((float) $r->qty, 3), 'amount' => $this->m($r->amount),
+                    'name' => $r->sub_name ?? __('Other'), 'qty' => round((float) $r->qty, 3), 'amount' => $this->m($r->amount),
                 ])->values(),
             ])
             ->sortByDesc('amount')->values();
@@ -235,9 +235,9 @@ class ReportService
             $date = Carbon::parse($d);
             [$key, $first, $last, $label] = match ($period) {
                 'week' => [$date->copy()->startOfWeek()->toDateString(), $date->copy()->startOfWeek(), $date->copy()->endOfWeek(),
-                    $date->copy()->startOfWeek()->format('d M').' – '.$date->copy()->endOfWeek()->format('d M Y')],
-                'month' => [$date->format('Y-m'), $date->copy()->startOfMonth(), $date->copy()->endOfMonth(), $date->format('F Y')],
-                default => [$d, $date, $date, $date->format('D d M Y')],
+                    $date->copy()->startOfWeek()->translatedFormat('d M').' – '.$date->copy()->endOfWeek()->translatedFormat('d M Y')],
+                'month' => [$date->format('Y-m'), $date->copy()->startOfMonth(), $date->copy()->endOfMonth(), $date->translatedFormat('F Y')],
+                default => [$d, $date, $date, $date->translatedFormat('D d M Y')],
             };
 
             $buckets[$key]['label'] = $label;

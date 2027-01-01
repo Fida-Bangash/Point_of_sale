@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Products')
+@section('title', __('Products'))
 
 @push('styles')
 <link rel="stylesheet" href="{{ asset('assets/css/dataTables.bootstrap5.min.css') }}">
@@ -246,7 +246,7 @@ $low = $products->filter(fn ($p) => $p->isLowStock())->count();
 		<div class="alert alert-success alert-dismissible fade show page-alert" role="alert">
 			<i data-feather="check-circle"></i>
 			<span>{{ session('status') }}</span>
-			<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+			<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('Close') }}"></button>
 		</div>
 		@endif
 
@@ -254,31 +254,31 @@ $low = $products->filter(fn ($p) => $p->isLowStock())->count();
 		<div class="alert alert-danger alert-dismissible fade show page-alert" role="alert">
 			<i data-feather="alert-circle"></i>
 			<span>{{ session('error') }}</span>
-			<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+			<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('Close') }}"></button>
 		</div>
 		@endif
 
 		<div class="page-header">
 			<div class="add-item d-flex">
 				<div class="page-title">
-					<h4>Products</h4>
-					<h6>Manage your products and stock levels</h6>
+					<h4>{{ __('Products') }}</h4>
+					<h6>{{ __('Manage your products and stock levels') }}</h6>
 				</div>
 			</div>
 			<ul class="table-top-head">
 				<li>
 					<a href="{{ url('/product-list') }}" data-bs-toggle="tooltip" data-bs-placement="top"
-						title="Refresh"><i data-feather="rotate-ccw" class="feather-rotate-ccw"></i></a>
+						title="{{ __('Refresh') }}"><i data-feather="rotate-ccw" class="feather-rotate-ccw"></i></a>
 				</li>
 				<li>
 					<a href="javascript:void(0);" onclick="window.print()" data-bs-toggle="tooltip"
-						data-bs-placement="top" title="Print"><i data-feather="printer"
+						data-bs-placement="top" title="{{ __('Print') }}"><i data-feather="printer"
 							class="feather-rotate-ccw"></i></a>
 				</li>
 			</ul>
 			<div class="page-btn">
 				<a href="{{ url('/add-product') }}" class="btn btn-added">
-					<i data-feather="plus-circle" class="me-2"></i>Add New Product
+					<i data-feather="plus-circle" class="me-2"></i>{{ __('Add New Product') }}
 				</a>
 			</div>
 		</div>
@@ -290,7 +290,7 @@ $low = $products->filter(fn ($p) => $p->isLowStock())->count();
 					<div class="stat-icon stat-total"><i data-feather="package"></i></div>
 					<div>
 						<h3>{{ $total }}</h3>
-						<p>Total products</p>
+						<p>{{ __('Total products') }}</p>
 					</div>
 				</div>
 			</div>
@@ -299,7 +299,7 @@ $low = $products->filter(fn ($p) => $p->isLowStock())->count();
 					<div class="stat-icon stat-active"><i data-feather="check-circle"></i></div>
 					<div>
 						<h3>{{ $active }}</h3>
-						<p>Active</p>
+						<p>{{ __('Active') }}</p>
 					</div>
 				</div>
 			</div>
@@ -308,7 +308,7 @@ $low = $products->filter(fn ($p) => $p->isLowStock())->count();
 					<div class="stat-icon stat-inactive"><i data-feather="alert-triangle"></i></div>
 					<div>
 						<h3>{{ $low }}</h3>
-						<p>Low stock</p>
+						<p>{{ __('Low stock') }}</p>
 					</div>
 				</div>
 			</div>
@@ -329,14 +329,14 @@ $low = $products->filter(fn ($p) => $p->isLowStock())->count();
 					<table class="table datanew">
 						<thead>
 							<tr>
-								<th>Product</th>
-								<th>Category</th>
-								<th>Brand</th>
-								<th>Cost</th>
-								<th>Price</th>
-								<th>Stock</th>
-								<th>Status</th>
-								<th class="no-sort text-center">Action</th>
+								<th>{{ __('Product') }}</th>
+								<th>{{ __('Category') }}</th>
+								<th>{{ __('Brand') }}</th>
+								<th>{{ __('Cost') }}</th>
+								<th>{{ __('Price') }}</th>
+								<th>{{ __('Stock') }}</th>
+								<th>{{ __('Status') }}</th>
+								<th class="no-sort text-center">{{ __('Action') }}</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -362,21 +362,21 @@ $low = $products->filter(fn ($p) => $p->isLowStock())->count();
 								<td data-order="{{ $product->quantity }}">
 									<span class="{{ $product->isLowStock() ? 'stock-low' : 'stock-ok' }}">{{ $product->qty() }}</span><span class="stock-unit">{{ $product->unit->short_name }}</span>
 									@if($product->isLowStock())
-									<div class="sku-text">Low stock (alert at {{ $product->alertQty() }})</div>
+									<div class="sku-text">{{ __('Low stock (alert at :alert_qty)', ['alert_qty' => $product->alertQty()]) }}</div>
 									@endif
 								</td>
 								<td>
 									@if($product->is_active)
-									<span class="badge badge-linesuccess">Active</span>
+									<span class="badge badge-linesuccess">{{ __('Active') }}</span>
 									@else
-									<span class="badge badge-linedanger">Inactive</span>
+									<span class="badge badge-linedanger">{{ __('Inactive') }}</span>
 									@endif
 								</td>
 								<td class="action-table-data text-center">
 									<div class="edit-delete-action cat-actions">
-										<a href="{{ url('/product-details/'.$product->id) }}" title="View"><i data-feather="eye" class="feather-eye"></i></a>
-										<a href="{{ url('/edit-product/'.$product->id) }}" title="Edit product"><i data-feather="edit" class="feather-edit"></i></a>
-										<a data-bs-toggle="modal" data-bs-target="#delete-product" title="Delete product"
+										<a href="{{ url('/product-details/'.$product->id) }}" title="{{ __('View') }}"><i data-feather="eye" class="feather-eye"></i></a>
+										<a href="{{ url('/edit-product/'.$product->id) }}" title="{{ __('Edit product') }}"><i data-feather="edit" class="feather-edit"></i></a>
+										<a data-bs-toggle="modal" data-bs-target="#delete-product" title="{{ __('Delete product') }}"
 											data-prod-delete data-id="{{ $product->id }}" data-name="{{ $product->name }}">
 											<i data-feather="trash-2" class="feather-trash-2"></i>
 										</a>
@@ -401,9 +401,9 @@ $low = $products->filter(fn ($p) => $p->isLowStock())->count();
 				<div class="content">
 					<div class="modal-header border-0 custom-modal-header">
 						<div class="page-title">
-							<h4>Delete Product</h4>
+							<h4>{{ __('Delete Product') }}</h4>
 						</div>
-						<button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+						<button type="button" class="close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}">
 							<span aria-hidden="true">&times;</span>
 						</button>
 					</div>
@@ -414,14 +414,12 @@ $low = $products->filter(fn ($p) => $p->isLowStock())->count();
 
 							<div class="delete-body">
 								<div class="delete-icon"><i data-feather="trash-2"></i></div>
-								<h5>Delete this product?</h5>
-								<p><strong id="delete-prod-name">Product</strong> will be removed for good. This cannot
-									be undone.</p>
+								<h5>{{ __('Delete this product?') }}</h5>
+								<p><strong id="delete-prod-name">{{ __('Product') }}</strong> {{ __('will be removed for good. This cannot be undone.') }}</p>
 							</div>
 							<div class="modal-footer-btn justify-content-center">
-								<button type="button" class="btn btn-cancel me-2" data-bs-dismiss="modal">Keep
-									product</button>
-								<button type="submit" class="btn btn-delete-confirm">Delete product</button>
+								<button type="button" class="btn btn-cancel me-2" data-bs-dismiss="modal">{{ __('Keep product') }}</button>
+								<button type="submit" class="btn btn-delete-confirm">{{ __('Delete product') }}</button>
 							</div>
 						</form>
 					</div>
@@ -447,17 +445,17 @@ $low = $products->filter(fn ($p) => $p->isLowStock())->count();
 			p = await (await fetch(@json(route('products.by-code')) + '?' + new URLSearchParams({ code: code }), { headers: { 'Accept': 'application/json' } })).json();
 		} catch (e) {
 			BarcodeScan.beep(false);
-			BarcodeScan.say('Could not look up the barcode. Scan it again.', false);
+			BarcodeScan.say(__('Could not look up the barcode. Scan it again.'), false);
 			return;
 		}
 		BarcodeScan.beep(!!(p && p.id));
 		if (p && p.id) { location.href = p.url; return; }
 		@if(! \App\Support\DeviceIdentity::isCounter() && auth()->user()->can('products.manage'))
-		if (await posConfirm('No product has the barcode ' + code + ' yet.', { title: 'Add it as a new product?', danger: false, ok: 'Add product' })) {
+		if (await posConfirm(__('No product has the barcode :code yet.', { code: code }), { title: __('Add it as a new product?'), danger: false, ok: __('Add product') })) {
 			location.href = @json(route('add-product')) + '?' + new URLSearchParams({ barcode: code });
 		}
 		@else
-		BarcodeScan.say('No product has the barcode ' + code + '.', false);
+		BarcodeScan.say(__('No product has the barcode :code.', { code: code }), false);
 		@endif
 	});
 </script>

@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="en" data-ui-mode="{{ \App\Support\DarkTheme::mode() }}" data-ui-accent="{{ \App\Support\DarkTheme::accent() }}">
+<html lang="{{ \App\Support\Language::html() }}" data-ui-mode="{{ \App\Support\DarkTheme::mode() }}" data-ui-accent="{{ \App\Support\DarkTheme::accent() }}">
 
 <head>
+    @include('partials.language')
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -156,10 +157,10 @@
             var t = document.createElement('div');
             t.style.fontWeight = '700';
             t.textContent = p.download > 0 && p.upload > 0
-                ? 'Some data could not sync (' + p.download + ' to download, ' + p.upload + ' to upload).'
+                ? __('Some data could not sync (:download to download, :upload to upload).', { download: p.download, upload: p.upload })
                 : (p.download > 0
-                    ? p.download + ' item(s) from the shop could not be saved on this computer (new product / category).'
-                    : p.upload + ' item(s) could not be uploaded to the server.');
+                    ? __(':count item(s) from the shop could not be saved on this computer (new product / category).', { count: p.download })
+                    : __(':count item(s) could not be uploaded to the server.', { count: p.upload }));
             bar.appendChild(t);
             if (p.errors && p.errors.length) {
                 var d = document.createElement('div');
@@ -169,15 +170,15 @@
             }
             var b = document.createElement('button');
             b.type = 'button';
-            b.textContent = 'Retry now';
+            b.textContent = __('Retry now');
             b.style.cssText = 'margin-top:8px;border:0;border-radius:8px;padding:6px 14px;font-weight:700;color:#fff;background: #8a6420;cursor:pointer';
             b.onclick = async function () {
-                b.disabled = true; b.textContent = 'Retrying...';
+                b.disabled = true; b.textContent = __('Retrying...');
                 try {
                     await window.runSync('{{ route('sync.retry') }}');
                 } catch (e) {}
                 checkProblems();
-                if (bar && bar.parentNode) { b.disabled = false; b.textContent = 'Retry now'; }
+                if (bar && bar.parentNode) { b.disabled = false; b.textContent = __('Retry now'); }
             };
             bar.appendChild(b);
         }

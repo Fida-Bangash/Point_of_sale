@@ -247,7 +247,7 @@ class SyncService
                 }
 
                 // Reached, but it cannot work right now: that is not "no internet"
-                return ['status' => 'error', 'message' => 'The server has a problem (HTTP '.$e->response->status().'). Your data is safe and will upload later.'];
+                return ['status' => 'error', 'message' => __('The server has a problem (HTTP :status). Your data is safe and will upload later.', ['status' => $e->response->status()])];
             } catch (\Throwable) {
                 return ['status' => 'offline']; // no net/server: quietly go back
             }
@@ -435,7 +435,7 @@ class SyncService
      */
     public function pull(?\Closure $client = null, int $maxPages = 20): int
     {
-        $client ??= $this->client() ?? throw new \RuntimeException('Sync is not set up in this app.');
+        $client ??= $this->client() ?? throw new \RuntimeException(__('Sync is not set up in this app.'));
 
         $images = [];
         $applied = $this->retryDeferred($images, $client);
@@ -761,7 +761,7 @@ class SyncService
         $url = rtrim((string) (self::get('sync_url') ?: config('sync.url')), '/');
         $key = config('sync.enroll_key');
         if (! $url || ! $key) {
-            throw new \RuntimeException('Server URL is not configured in this app.');
+            throw new \RuntimeException(__('Server URL is not configured in this app.'));
         }
 
         // Was a request sent before? It may be approved by now.
@@ -793,11 +793,11 @@ class SyncService
                     'device_id' => $deviceId,
                 ], fn ($v) => $v !== null));
         } catch (\Throwable) {
-            throw new \RuntimeException('Cannot reach the server. Check your internet connection and try again.');
+            throw new \RuntimeException(__('Cannot reach the server. Check your internet connection and try again.'));
         }
 
         if (! $res->successful()) {
-            throw new \RuntimeException($res->json('message') ?: 'Restore failed (HTTP '.$res->status().').');
+            throw new \RuntimeException($res->json('message') ?: __('Restore failed (HTTP :status).', ['status' => $res->status()]));
         }
 
         if ($res->json('status') === 'choose') {
@@ -806,7 +806,7 @@ class SyncService
 
         $token = $res->json('token');
         if (! $token) {
-            throw new \RuntimeException('The server did not return a token.');
+            throw new \RuntimeException(__('The server did not return a token.'));
         }
 
         self::put('sync_url', $url);
@@ -814,7 +814,7 @@ class SyncService
 
         // The server keeps the request pending until an administrator approves it
         if ($res->json('status') === 'pending') {
-            throw new \RuntimeException('The request has been sent. Press Restore again after an administrator approves it.');
+            throw new \RuntimeException(__('The request has been sent. Press Restore again after an administrator approves it.'));
         }
 
         $this->restore();
@@ -824,7 +824,7 @@ class SyncService
 
     public function restore(): void
     {
-        $client = $this->client() ?? throw new \RuntimeException('Server URL or token is missing.');
+        $client = $this->client() ?? throw new \RuntimeException(__('Server URL or token is missing.'));
         $images = [];
 
         // All or nothing: if it breaks halfway nothing is saved, and it can be tried again

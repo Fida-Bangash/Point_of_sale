@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Product;
 use App\Models\Purchase;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseReturn;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\LazyCollection;
 
 /**
  * Four everyday books of the shop:
@@ -37,8 +39,8 @@ class OperationsReportService
     // ================================================================== invoices
 
     public const INVOICE_STATUSES = [
-        'paid'     => 'Paid in full',
-        'credit'   => 'On credit',
+        'paid' => 'Paid in full',
+        'credit' => 'On credit',
         'returned' => 'Returned / partly returned',
     ];
 
@@ -50,7 +52,7 @@ class OperationsReportService
         return Sale::query()
             ->whereBetween('sold_at', [$start, $end])
             ->when($f['q'] !== '', function (Builder $q) use ($f) {
-                $like = '%' . $f['q'] . '%';
+                $like = '%'.$f['q'].'%';
                 $q->where(fn (Builder $w) => $w->where('invoice_no', 'like', $like)->orWhere('customer_name', 'like', $like));
             })
             ->when($f['payment_method'], fn (Builder $q, $m) => $q->where('payment_method', $m))
@@ -69,7 +71,7 @@ class OperationsReportService
     }
 
     /** Every invoice of the filter, oldest first (for the CSV file). */
-    public function invoicesForExport(array $f): \Illuminate\Support\LazyCollection
+    public function invoicesForExport(array $f): LazyCollection
     {
         return $this->invoiceQuery($f)
             ->with(['user:id,name'])
@@ -84,19 +86,19 @@ class OperationsReportService
 
         $row = Sale::query()->whereIn('id', $ids)->selectRaw(
             'COUNT(*) AS bills, COALESCE(SUM(total), 0) AS total, COALESCE(SUM(paid - change_amount), 0) AS received,'
-            . ' COALESCE(SUM(credit_amount), 0) AS credit, SUM(CASE WHEN credit_amount > 0 THEN 1 ELSE 0 END) AS credit_bills'
+            .' COALESCE(SUM(credit_amount), 0) AS credit, SUM(CASE WHEN credit_amount > 0 THEN 1 ELSE 0 END) AS credit_bills'
         )->first();
 
         $returned = (float) SaleReturn::query()->whereIn('sale_id', $ids)->sum('refund_total');
 
         return [
-            'bills'        => (int) $row->bills,
-            'total'        => $this->m($row->total),
-            'received'     => $this->m($row->received),
-            'credit'       => $this->m($row->credit),
+            'bills' => (int) $row->bills,
+            'total' => $this->m($row->total),
+            'received' => $this->m($row->received),
+            'credit' => $this->m($row->credit),
             'credit_bills' => (int) $row->credit_bills,
-            'returned'     => $this->m($returned),
-            'net'          => $this->m((float) $row->total - $returned),
+            'returned' => $this->m($returned),
+            'net' => $this->m((float) $row->total - $returned),
         ];
     }
 
@@ -104,12 +106,11 @@ class OperationsReportService
     public function invoiceState(Sale $sale): array
     {
         return match (true) {
-            $sale->status === Sale::STATUS_RETURNED           => ['Returned', 'bg-danger'],
-            $sale->status === Sale::STATUS_PARTIALLY_RETURNED => ['Partly returned', 'bg-warning'],
-            (float) $sale->credit_amount > 0 && round((float) $sale->paid - (float) $sale->change_amount, 2) > 0
-                                                              => ['Part on credit', 'bg-info'],
-            (float) $sale->credit_amount > 0                  => ['On credit', 'bg-info'],
-            default                                           => ['Paid', 'bg-success'],
+            $sale->status === Sale::STATUS_RETURNED => [__('Returned'), 'bg-danger'],
+            $sale->status === Sale::STATUS_PARTIALLY_RETURNED => [__('Partly returned'), 'bg-warning'],
+            (float) $sale->credit_amount > 0 && round((float) $sale->paid - (float) $sale->change_amount, 2) > 0 => [__('Part on credit'), 'bg-info'],
+            (float) $sale->credit_amount > 0 => [__('On credit'), 'bg-info'],
+            default => [__('Paid'), 'bg-success'],
         };
     }
 
@@ -119,7 +120,7 @@ class OperationsReportService
      * Tax by day (or by month): what the bills charged, the share given back on returns, and the net.
      * A return gives back tax in proportion: refund × (bill tax ÷ bill total).
      *
-     * @param array{from:string, to:string, group:string} $f
+     * @param  array{from:string, to:string, group:string}  $f
      */
     public function taxByPeriod(array $f): Collection
     {
@@ -138,24 +139,24 @@ class OperationsReportService
             ->where('sales.tax_amount', '>', 0)
             ->where('sales.total', '>', 0)
             ->selectRaw('DATE(sale_returns.returned_at) AS d, COUNT(*) AS returns,'
-                . ' SUM(sale_returns.refund_total * sales.tax_amount / sales.total) AS tax')
+                .' SUM(sale_returns.refund_total * sales.tax_amount / sales.total) AS tax')
             ->groupByRaw('DATE(sale_returns.returned_at)')
             ->get()->keyBy('d');
 
         $monthly = $f['group'] === 'month';
-        $rows    = [];
+        $rows = [];
 
         foreach ($sales->keys()->merge($returns->keys())->unique() as $day) {
             $key = $monthly ? substr((string) $day, 0, 7) : (string) $day;
-            $r   = $rows[$key] ?? ['period' => $key, 'bills' => 0, 'total' => 0.0, 'tax' => 0.0, 'returns' => 0, 'tax_back' => 0.0];
+            $r = $rows[$key] ?? ['period' => $key, 'bills' => 0, 'total' => 0.0, 'tax' => 0.0, 'returns' => 0, 'tax_back' => 0.0];
 
             if ($s = $sales->get($day)) {
                 $r['bills'] += (int) $s->bills;
                 $r['total'] += (float) $s->total;
-                $r['tax']   += (float) $s->tax;
+                $r['tax'] += (float) $s->tax;
             }
             if ($b = $returns->get($day)) {
-                $r['returns']  += (int) $b->returns;
+                $r['returns'] += (int) $b->returns;
                 $r['tax_back'] += (float) $b->tax;
             }
 
@@ -165,15 +166,15 @@ class OperationsReportService
         ksort($rows);
 
         return collect(array_values($rows))->map(fn (array $r) => (object) [
-            'period'   => $r['period'],
-            'label'    => $monthly ? Carbon::parse($r['period'] . '-01')->format('M Y') : Carbon::parse($r['period'])->format('d M Y, D'),
-            'bills'    => $r['bills'],
-            'taxable'  => $this->m($r['total'] - $r['tax']),
-            'total'    => $this->m($r['total']),
-            'tax'      => $this->m($r['tax']),
-            'returns'  => $r['returns'],
+            'period' => $r['period'],
+            'label' => $monthly ? Carbon::parse($r['period'].'-01')->translatedFormat('M Y') : Carbon::parse($r['period'])->translatedFormat('d M Y, D'),
+            'bills' => $r['bills'],
+            'taxable' => $this->m($r['total'] - $r['tax']),
+            'total' => $this->m($r['total']),
+            'tax' => $this->m($r['tax']),
+            'returns' => $r['returns'],
             'tax_back' => $this->m($r['tax_back']),
-            'net'      => $this->m($r['tax'] - $r['tax_back']),
+            'net' => $this->m($r['tax'] - $r['tax_back']),
         ]);
     }
 
@@ -190,11 +191,11 @@ class OperationsReportService
             ->orderByDesc('tax')
             ->get()
             ->map(fn ($r) => (object) [
-                'label'   => trim(($r->tax_name ?: 'Tax') . ' ' . \App\Models\Product::trimNumber($r->tax_rate) . '%'),
-                'mode'    => $r->tax_mode === 'inclusive' ? 'Included in the price' : 'Added on top',
-                'bills'   => (int) $r->bills,
+                'label' => trim(__($r->tax_name ?: 'Tax').' '.Product::trimNumber($r->tax_rate).'%'),
+                'mode' => $r->tax_mode === 'inclusive' ? __('Included in the price') : __('Added on top'),
+                'bills' => (int) $r->bills,
                 'taxable' => $this->m((float) $r->total - (float) $r->tax),
-                'tax'     => $this->m($r->tax),
+                'tax' => $this->m($r->tax),
             ]);
     }
 
@@ -203,17 +204,17 @@ class OperationsReportService
         [$start, $end] = $this->range($f['from'], $f['to']);
 
         return [
-            'bills'      => (int) $periods->sum('bills'),
-            'all_bills'  => Sale::query()->whereBetween('sold_at', [$start, $end])->count(),
-            'taxable'    => $this->m($periods->sum('taxable')),
-            'tax'        => $this->m($periods->sum('tax')),
-            'tax_back'   => $this->m($periods->sum('tax_back')),
-            'net'        => $this->m($periods->sum('net')),
+            'bills' => (int) $periods->sum('bills'),
+            'all_bills' => Sale::query()->whereBetween('sold_at', [$start, $end])->count(),
+            'taxable' => $this->m($periods->sum('taxable')),
+            'tax' => $this->m($periods->sum('tax')),
+            'tax_back' => $this->m($periods->sum('tax_back')),
+            'net' => $this->m($periods->sum('net')),
         ];
     }
 
     /** Taxed bills of the period, for the CSV file. */
-    public function taxedSales(array $f): \Illuminate\Support\LazyCollection
+    public function taxedSales(array $f): LazyCollection
     {
         [$start, $end] = $this->range($f['from'], $f['to']);
 
@@ -250,23 +251,23 @@ class OperationsReportService
             ->orderByDesc('ordered_at')->orderByDesc('id')
             ->get()
             ->map(function (PurchaseOrder $o) use ($today) {
-                $ordered  = (float) $o->items->sum(fn ($i) => (float) $i->quantity);
+                $ordered = (float) $o->items->sum(fn ($i) => (float) $i->quantity);
                 $received = (float) $o->items->sum(fn ($i) => min((float) $i->received_quantity, (float) $i->quantity));
-                $value    = (float) $o->items->sum(fn ($i) => (float) $i->quantity * (float) $i->unit_cost);
-                $got      = (float) $o->items->sum(fn ($i) => min((float) $i->received_quantity, (float) $i->quantity) * (float) $i->unit_cost);
-                $open     = in_array($o->status, [PurchaseOrder::OPEN, PurchaseOrder::PARTIAL], true);
+                $value = (float) $o->items->sum(fn ($i) => (float) $i->quantity * (float) $i->unit_cost);
+                $got = (float) $o->items->sum(fn ($i) => min((float) $i->received_quantity, (float) $i->quantity) * (float) $i->unit_cost);
+                $open = in_array($o->status, [PurchaseOrder::OPEN, PurchaseOrder::PARTIAL], true);
 
                 return (object) [
-                    'order'    => $o,
-                    'lines'    => $o->items->count(),
-                    'ordered'  => round($ordered, 3),
+                    'order' => $o,
+                    'lines' => $o->items->count(),
+                    'ordered' => round($ordered, 3),
                     'received' => round($received, 3),
-                    'percent'  => $ordered > 0 ? (int) floor($received / $ordered * 100) : 0,
-                    'value'    => $this->m($value),
-                    'got'      => $this->m($got),
-                    'pending'  => $open ? $this->m($value - $got) : 0.0,
-                    'late'     => $open && $o->expected_on && $o->expected_on->lt($today),
-                    'days_late'=> $open && $o->expected_on && $o->expected_on->lt($today) ? (int) $o->expected_on->diffInDays($today) : 0,
+                    'percent' => $ordered > 0 ? (int) floor($received / $ordered * 100) : 0,
+                    'value' => $this->m($value),
+                    'got' => $this->m($got),
+                    'pending' => $open ? $this->m($value - $got) : 0.0,
+                    'late' => $open && $o->expected_on && $o->expected_on->lt($today),
+                    'days_late' => $open && $o->expected_on && $o->expected_on->lt($today) ? (int) $o->expected_on->diffInDays($today) : 0,
                 ];
             });
     }
@@ -276,14 +277,14 @@ class OperationsReportService
         $open = $orders->filter(fn ($r) => in_array($r->order->status, [PurchaseOrder::OPEN, PurchaseOrder::PARTIAL], true));
 
         return [
-            'orders'    => $orders->count(),
-            'open'      => $open->count(),
-            'late'      => $orders->where('late', true)->count(),
-            'received'  => $orders->filter(fn ($r) => $r->order->status === PurchaseOrder::RECEIVED)->count(),
+            'orders' => $orders->count(),
+            'open' => $open->count(),
+            'late' => $orders->where('late', true)->count(),
+            'received' => $orders->filter(fn ($r) => $r->order->status === PurchaseOrder::RECEIVED)->count(),
             'cancelled' => $orders->filter(fn ($r) => $r->order->status === PurchaseOrder::CANCELLED)->count(),
-            'value'     => $this->m($orders->reject(fn ($r) => $r->order->status === PurchaseOrder::CANCELLED)->sum('value')),
-            'got'       => $this->m($orders->sum('got')),
-            'pending'   => $this->m($orders->sum('pending')),
+            'value' => $this->m($orders->reject(fn ($r) => $r->order->status === PurchaseOrder::CANCELLED)->sum('value')),
+            'got' => $this->m($orders->sum('got')),
+            'pending' => $this->m($orders->sum('pending')),
             'fill_rate' => ($q = $orders->reject(fn ($r) => $r->order->status === PurchaseOrder::CANCELLED)->sum('ordered')) > 0
                 ? (int) floor($orders->reject(fn ($r) => $r->order->status === PurchaseOrder::CANCELLED)->sum('received') / $q * 100) : null,
         ];
@@ -298,17 +299,17 @@ class OperationsReportService
             ->whereIn('purchase_order_id', $ids)
             ->whereColumn('received_quantity', '<', 'quantity')
             ->selectRaw('product_id, product_name, SUM(quantity - received_quantity) AS qty,'
-                . ' SUM((quantity - received_quantity) * unit_cost) AS value, COUNT(DISTINCT purchase_order_id) AS orders')
+                .' SUM((quantity - received_quantity) * unit_cost) AS value, COUNT(DISTINCT purchase_order_id) AS orders')
             ->groupBy('product_id', 'product_name')
             ->orderByDesc('value')
             ->limit(50)
             ->get()
             ->map(fn ($r) => (object) [
                 'product_id' => $r->product_id,
-                'name'       => $r->product_name,
-                'qty'        => round((float) $r->qty, 3),
-                'value'      => $this->m($r->value),
-                'orders'     => (int) $r->orders,
+                'name' => $r->product_name,
+                'qty' => round((float) $r->qty, 3),
+                'value' => $this->m($r->value),
+                'orders' => (int) $r->orders,
             ]);
     }
 
@@ -318,10 +319,10 @@ class OperationsReportService
         return $orders->reject(fn ($r) => $r->order->status === PurchaseOrder::CANCELLED)
             ->groupBy(fn ($r) => $r->order->supplier_id)
             ->map(fn (Collection $g) => (object) [
-                'name'    => $g->first()->order->supplier?->name ?? '—',
-                'orders'  => $g->count(),
-                'value'   => $this->m($g->sum('value')),
-                'got'     => $this->m($g->sum('got')),
+                'name' => $g->first()->order->supplier?->name ?? '—',
+                'orders' => $g->count(),
+                'value' => $this->m($g->sum('value')),
+                'got' => $this->m($g->sum('got')),
                 'percent' => ($q = $g->sum('ordered')) > 0 ? (int) floor($g->sum('received') / $q * 100) : 0,
             ])
             ->sortByDesc('value')->values();
@@ -379,19 +380,19 @@ class OperationsReportService
     {
         $rows = $this->movementQuery($f)
             ->selectRaw('type, COUNT(*) AS n, SUM(CASE WHEN quantity > 0 THEN quantity ELSE 0 END) AS qty_in,'
-                . ' SUM(CASE WHEN quantity < 0 THEN -quantity ELSE 0 END) AS qty_out')
+                .' SUM(CASE WHEN quantity < 0 THEN -quantity ELSE 0 END) AS qty_out')
             ->groupBy('type')->get();
 
         return [
-            'count'   => (int) $rows->sum('n'),
-            'in'      => round((float) $rows->sum('qty_in'), 3),
-            'out'     => round((float) $rows->sum('qty_out'), 3),
+            'count' => (int) $rows->sum('n'),
+            'in' => round((float) $rows->sum('qty_in'), 3),
+            'out' => round((float) $rows->sum('qty_out'), 3),
             'by_type' => $rows->map(fn ($r) => (object) [
-                'type'  => $r->type,
-                'label' => StockMovement::TYPE_LABELS[$r->type] ?? ucfirst(str_replace('_', ' ', (string) $r->type)),
-                'n'     => (int) $r->n,
-                'in'    => round((float) $r->qty_in, 3),
-                'out'   => round((float) $r->qty_out, 3),
+                'type' => $r->type,
+                'label' => __(StockMovement::TYPE_LABELS[$r->type] ?? ucfirst(str_replace('_', ' ', (string) $r->type))),
+                'n' => (int) $r->n,
+                'in' => round((float) $r->qty_in, 3),
+                'out' => round((float) $r->qty_out, 3),
             ])->sortByDesc('n')->values(),
         ];
     }
@@ -402,7 +403,7 @@ class OperationsReportService
         [$start, $end] = $this->range($f['from'], $f['to']);
 
         $sinceStart = (float) StockMovement::query()->where('product_id', $productId)->where('moved_at', '>=', $start)->sum('quantity');
-        $afterEnd   = (float) StockMovement::query()->where('product_id', $productId)->where('moved_at', '>', $end)->sum('quantity');
+        $afterEnd = (float) StockMovement::query()->where('product_id', $productId)->where('moved_at', '>', $end)->sum('quantity');
 
         return [
             'opening' => round($current - $sinceStart, 3),
@@ -411,7 +412,7 @@ class OperationsReportService
     }
 
     /** Every movement of the filter, oldest first (for the CSV file). */
-    public function movementsForExport(array $f): \Illuminate\Support\LazyCollection
+    public function movementsForExport(array $f): LazyCollection
     {
         return $this->movementQuery($f)
             ->with(['product:id,name,sku', 'user:id,name'])
@@ -424,10 +425,10 @@ class OperationsReportService
     {
         $uuids = fn (string $type) => $rows->where('ref_type', $type)->pluck('ref_uuid')->filter()->unique()->values();
 
-        $sales     = Sale::query()->whereIn('uuid', $uuids(StockMovement::SALE))->get(['id', 'uuid', 'invoice_no'])->keyBy('uuid');
-        $returns   = SaleReturn::query()->whereIn('uuid', $uuids(StockMovement::RETURN))->get(['id', 'uuid', 'return_no'])->keyBy('uuid');
+        $sales = Sale::query()->whereIn('uuid', $uuids(StockMovement::SALE))->get(['id', 'uuid', 'invoice_no'])->keyBy('uuid');
+        $returns = SaleReturn::query()->whereIn('uuid', $uuids(StockMovement::RETURN))->get(['id', 'uuid', 'return_no'])->keyBy('uuid');
         $purchases = Purchase::query()->whereIn('uuid', $uuids(StockMovement::PURCHASE))->get(['id', 'uuid', 'purchase_no'])->keyBy('uuid');
-        $pReturns  = PurchaseReturn::query()->whereIn('uuid', $uuids(StockMovement::PURCHASE_RETURN))->get(['id', 'uuid', 'return_no', 'purchase_id'])->keyBy('uuid');
+        $pReturns = PurchaseReturn::query()->whereIn('uuid', $uuids(StockMovement::PURCHASE_RETURN))->get(['id', 'uuid', 'return_no', 'purchase_id'])->keyBy('uuid');
 
         foreach ($rows as $m) {
             [$m->ref_label, $m->ref_url] = match ($m->ref_type) {

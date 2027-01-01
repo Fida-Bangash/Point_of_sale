@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Cloud Sync')
+@section('title', __('Cloud Sync'))
 
 @push('styles')
 <style>
@@ -162,8 +162,8 @@
 
 		<div class="page-header">
 			<div class="page-title">
-				<h4>Cloud Sync</h4>
-				<h6>Back up your sales and products to the server</h6>
+				<h4>{{ __('Cloud Sync') }}</h4>
+				<h6>{{ __('Back up your sales and products to the server') }}</h6>
 			</div>
 		</div>
 
@@ -176,23 +176,23 @@
 				</div>
 				<div>
 					<h4>
-						@if (! $connected) Not connected
-						@elseif ($allSafe) All data is backed up
-						@else Some data is waiting
+						@if (! $connected) {{ __('Not connected') }}
+						@elseif ($allSafe) {{ __('All data is backed up') }}
+						@else {{ __('Some data is waiting') }}
 						@endif
 					</h4>
 					<p>
 						@if (! $connected)
-							Cloud sync is not set up in this app.
+							{{ __('Cloud sync is not set up in this app.') }}
 						@elseif ($allSafe)
-							Everything is safely stored on the server.
+							{{ __('Everything is safely stored on the server.') }}
 						@else
-							It will upload automatically, or press Sync Now.
+							{{ __('It will upload automatically, or press Sync Now.') }}
 						@endif
 					</p>
 					<span class="sy-pill {{ $state === 'ok' ? 'sy-ok' : ($state === 'bad' ? 'sy-bad' : '') }}">
 						<i class="sy-dot"></i>
-						{{ ! $connected ? 'Not connected' : ($allSafe ? 'Up to date' : 'Pending upload') }}
+						{{ ! $connected ? __('Not connected') : ($allSafe ? __('Up to date') : __('Pending upload')) }}
 					</span>
 				</div>
 			</div>
@@ -204,7 +204,7 @@
 						<polyline points="1 20 1 14 7 14" />
 						<path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
 					</svg>
-					<span id="sy-btn-text">Sync Now</span>
+					<span id="sy-btn-text">{{ __('Sync Now') }}</span>
 				</button>
 			@endif
 		</div>
@@ -213,8 +213,8 @@
 
 		@if ($connected && $role === 'office')
 			<div class="sy-card" style="padding:14px 20px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
-				<span style="font-size:13px">Some products or categories are missing on the other computers? Upload the whole catalogue again.</span>
-				<button type="button" class="sy-btn" id="syncRequeue" style="padding:8px 20px;font-size:14px">Re-upload products</button>
+				<span style="font-size:13px">{{ __('Some products or categories are missing on the other computers? Upload the whole catalogue again.') }}</span>
+				<button type="button" class="sy-btn" id="syncRequeue" style="padding:8px 20px;font-size:14px">{{ __('Re-upload products') }}</button>
 			</div>
 		@endif
 
@@ -223,19 +223,19 @@
 				<div class="sy-ico o">
 					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 16 12 12 8 16" /><line x1="12" y1="12" x2="12" y2="21" /><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3" /></svg>
 				</div>
-				<div><small>Waiting to upload</small><b>{{ $pending }}</b></div>
+				<div><small>{{ __('Waiting to upload') }}</small><b>{{ $pending }}</b></div>
 			</div>
 			<div class="sy-card sy-stat">
 				<div class="sy-ico r">
 					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></svg>
 				</div>
-				<div><small>Failed</small><b class="{{ $failed > 0 ? 'bad' : '' }}">{{ $failed }}</b></div>
+				<div><small>{{ __('Failed') }}</small><b class="{{ $failed > 0 ? 'bad' : '' }}">{{ $failed }}</b></div>
 			</div>
 			<div class="sy-card sy-stat">
 				<div class="sy-ico g">
 					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
 				</div>
-				<div><small>Last sync</small><b class="sm">{{ $last ?? 'Never' }}</b></div>
+				<div><small>{{ __('Last sync') }}</small><b class="sm">{{ $last ?? __('Never') }}</b></div>
 			</div>
 		</div>
 
@@ -244,37 +244,37 @@
 				<div class="sy-ico o">
 					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2" /><line x1="8" y1="21" x2="16" y2="21" /><line x1="12" y1="17" x2="12" y2="21" /></svg>
 				</div>
-				<div><small>This computer</small><b class="sm">{{ $role === 'counter' ? 'Counter (cashier)' : 'Office' }}{{ $code ? ' / PC ' . $code : '' }}</b></div>
+				<div><small>{{ __('This computer') }}</small><b class="sm">{{ $role === 'counter' ? __('Counter (cashier)') : __('Office') }}{{ $code ? ' ' . __('/ PC :code', ['code' => $code]) : '' }}</b></div>
 			</div>
 			<div class="sy-card sy-stat">
 				<div class="sy-ico g">
 					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="8 17 12 21 16 17" /><line x1="12" y1="9" x2="12" y2="21" /><path d="M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29" /></svg>
 				</div>
-				<div><small>Last download</small><b class="sm">{{ $pull['last_pull'] ?? 'Never' }}</b></div>
+				<div><small>{{ __('Last download') }}</small><b class="sm">{{ $pull['last_pull'] ?? __('Never') }}</b></div>
 			</div>
 			<div class="sy-card sy-stat">
 				<div class="sy-ico r">
 					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
 				</div>
-				<div><small>Waiting for other data</small><b class="{{ $pull['stuck'] > 0 ? 'bad' : '' }}">{{ $pull['waiting'] + $pull['stuck'] }}</b></div>
+				<div><small>{{ __('Waiting for other data') }}</small><b class="{{ $pull['stuck'] > 0 ? 'bad' : '' }}">{{ $pull['waiting'] + $pull['stuck'] }}</b></div>
 			</div>
 		</div>
 
 		@if (! empty($pull['errors']))
 			<div class="sy-card sy-note" style="display:block">
-				<b style="color:#b91c1c">Data from the shop that could not be saved on this computer</b>
+				<b style="color:#b91c1c">{{ __('Data from the shop that could not be saved on this computer') }}</b>
 				<ul style="margin:8px 0 12px;padding-left:18px;font-size:13px">
 					@foreach ($pull['errors'] as $e)
-						<li><b>{{ $e['table'] }}</b> (tried {{ $e['tries'] }}x): {{ \Illuminate\Support\Str::limit((string) $e['error'], 200) }}</li>
+						<li>{!! __('<b>:value</b> (tried :value2x)', ['value' => e($e['table']), 'value2' => e($e['tries'])]) !!}: {{ \Illuminate\Support\Str::limit((string) $e['error'], 200) }}</li>
 					@endforeach
 				</ul>
-				<button type="button" class="sy-btn" id="syncRetry" style="padding:8px 20px;font-size:14px">Retry stuck items</button>
+				<button type="button" class="sy-btn" id="syncRetry" style="padding:8px 20px;font-size:14px">{{ __('Retry stuck items') }}</button>
 			</div>
 		@endif
 
 		<div class="sy-card sy-note">
 			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" y1="16" x2="12" y2="12" /><line x1="12" y1="8" x2="12.01" y2="8" /></svg>
-			<span>Sync runs by itself whenever the internet is on. If you are offline your sales are kept safely and uploaded later.</span>
+			<span>{{ __('Sync runs by itself whenever the internet is on. If you are offline your sales are kept safely and uploaded later.') }}</span>
 		</div>
 
 	</div>
@@ -288,7 +288,7 @@
 		if (!again) return;
 		again.addEventListener('click', async function () {
 			again.disabled = true;
-			again.textContent = 'Uploading...';
+			again.textContent = __('Uploading...');
 			try {
 				await window.runSync('{{ route('sync.requeue') }}');
 			} catch (e) {}
@@ -300,7 +300,7 @@
 		if (retry) {
 			retry.addEventListener('click', async function () {
 				retry.disabled = true;
-				retry.textContent = 'Retrying...';
+				retry.textContent = __('Retrying...');
 				try {
 					await window.runSync('{{ route('sync.retry') }}');
 				} catch (e) {}
@@ -317,19 +317,19 @@
 
 		var MESSAGES = {
 			ok: ['success', function (d) {
-				if (d.pull_error) return 'Uploaded, but the latest changes from the shop could not be downloaded: ' + d.pull_error;
+				if (d.pull_error) return __('Uploaded, but the latest changes from the shop could not be downloaded: :error', { error: d.pull_error });
 				var parts = [];
-				if (d.sent) parts.push(d.sent + ' uploaded');
-				if (d.received) parts.push(d.received + ' received from the shop\'s other computers');
-				var pictures = d.pictures ? ' ' + d.pictures + ' product picture(s) are still uploading in the background.' : '';
-				return (parts.length ? 'Sync complete: ' + parts.join(', ') + '.' : 'Everything is already up to date.') + pictures;
+				if (d.sent) parts.push(__(':count uploaded', { count: d.sent }));
+				if (d.received) parts.push(__(':count received from the shop\'s other computers', { count: d.received }));
+				var pictures = d.pictures ? ' ' + __(':count product picture(s) are still uploading in the background.', { count: d.pictures }) : '';
+				return (parts.length ? __('Sync complete: :list.', { list: parts.join(', ') }) : __('Everything is already up to date.')) + pictures;
 			}],
-			started: ['info', function () { return 'Still syncing in the background. You can carry on working.'; }],
-			busy: ['warning', function () { return 'A sync is already running. Please check again in a minute.'; }],
-			offline: ['warning', function () { return 'No internet or the server is not reachable. Your data is safe and will upload later.'; }],
-			not_approved: ['warning', function () { return 'This computer is waiting for approval from the administrator.'; }],
-			not_configured: ['danger', function () { return 'Cloud sync is not set up in this app.'; }],
-			error: ['danger', function (d) { return 'Sync failed: ' + (d.message || 'unknown error'); }]
+			started: ['info', function () { return __('Still syncing in the background. You can carry on working.'); }],
+			busy: ['warning', function () { return __('A sync is already running. Please check again in a minute.'); }],
+			offline: ['warning', function () { return __('No internet or the server is not reachable. Your data is safe and will upload later.'); }],
+			not_approved: ['warning', function () { return __('This computer is waiting for approval from the administrator.'); }],
+			not_configured: ['danger', function () { return __('Cloud sync is not set up in this app.'); }],
+			error: ['danger', function (d) { return __('Sync failed: :error', { error: d.message || __('unknown error') }); }]
 		};
 
 		function show(kind, text) {
@@ -342,19 +342,19 @@
 
 		btn.addEventListener('click', async function () {
 			btn.disabled = true;
-			label.textContent = 'Syncing...';
+			label.textContent = __('Syncing...');
 			cloud.classList.add('sy-spin');
-			show('info', 'Syncing, please wait...');
+			show('info', __('Syncing, please wait...'));
 			try {
 				var d = await window.runSync();
 				var m = MESSAGES[d.status] || ['info', function () { return JSON.stringify(d); }];
 				show(m[0], m[1](d));
 				if (d.status === 'ok') setTimeout(function () { location.reload(); }, 1500);
 			} catch (e) {
-				show('danger', 'Error: ' + e.message);
+				show('danger', __('Error: :error', { error: e.message }));
 			}
 			cloud.classList.remove('sy-spin');
-			label.textContent = 'Sync Now';
+			label.textContent = __('Sync Now');
 			btn.disabled = false;
 		});
 	})();

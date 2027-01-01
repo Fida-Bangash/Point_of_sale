@@ -16,11 +16,11 @@ class SubcategoryController extends Controller
 
         return view('pages.sub-categories', [
             'categories' => Category::query()->orderBy('name')->get(['id', 'name', 'is_active']),
-            'list'       => Subcategory::query()->with('category:id,name')->withCount('products')
+            'list' => Subcategory::query()->with('category:id,name')->withCount('products')
                 ->when($f['category'] ?? null, fn ($q, $id) => $q->where('category_id', $id))
-                ->get()->sortBy(fn (Subcategory $s) => mb_strtolower($s->category->name . '|' . $s->name))->values(),
-            'category'   => isset($f['category']) ? (int) $f['category'] : null,
-            'editing'    => isset($f['edit']) ? Subcategory::find($f['edit']) : null,
+                ->get()->sortBy(fn (Subcategory $s) => mb_strtolower($s->category->name.'|'.$s->name))->values(),
+            'category' => isset($f['category']) ? (int) $f['category'] : null,
+            'editing' => isset($f['edit']) ? Subcategory::find($f['edit']) : null,
         ]);
     }
 
@@ -55,10 +55,10 @@ class SubcategoryController extends Controller
     public function destroy(Subcategory $subcategory)
     {
         if ($count = $subcategory->products()->count()) {
-            return back()->with('error', "Cannot delete \"{$subcategory->name}\": {$count} product(s) use it. Change those products first, or switch it off.");
+            return back()->with('error', __('Cannot delete ":subcategory": :count product(s) use it. Change those products first, or switch it off.', ['subcategory' => $subcategory->name, 'count' => $count]));
         }
         if ($count = $subcategory->ruleCount()) {
-            return back()->with('error', "Cannot delete \"{$subcategory->name}\": {$count} offer(s), timed price(s) or scheme(s) use it. Change those first.");
+            return back()->with('error', __('Cannot delete ":subcategory": :count offer(s), timed price(s) or scheme(s) use it. Change those first.', ['subcategory' => $subcategory->name, 'count' => $count]));
         }
 
         $subcategory->delete();
@@ -72,14 +72,14 @@ class SubcategoryController extends Controller
 
         $data = $request->validate([
             'category_id' => ['required', 'integer', 'exists:categories,id'],
-            'name'        => ['required', 'string', 'max:255', function ($attribute, $value, $fail) use ($request, $current) {
+            'name' => ['required', 'string', 'max:255', function ($attribute, $value, $fail) use ($request, $current) {
                 $taken = Subcategory::query()->where('category_id', (int) $request->category_id)
                     ->whereRaw('LOWER(name) = ?', [mb_strtolower($value)])->when($current, fn ($q) => $q->whereKeyNot($current->id))->exists();
                 if ($taken) {
-                    $fail("This category already has a sub category named \"{$value}\".");
+                    $fail(__('This category already has a sub category named ":value".', ['value' => $value]));
                 }
             }],
-        ], ['category_id.required' => 'Choose the category.', 'name.required' => 'Enter the sub category name.']);
+        ], ['category_id.required' => __('Choose the category.'), 'name.required' => __('Enter the sub category name.')]);
 
         return $data + ['is_active' => $request->boolean('is_active')];
     }

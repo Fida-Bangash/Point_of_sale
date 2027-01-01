@@ -17,17 +17,21 @@ class Quotation extends Model
 {
     use Syncable;
 
-    public const STATUS_DRAFT     = 'draft';
-    public const STATUS_SENT      = 'sent';
-    public const STATUS_ACCEPTED  = 'accepted';
-    public const STATUS_REJECTED  = 'rejected';
+    public const STATUS_DRAFT = 'draft';
+
+    public const STATUS_SENT = 'sent';
+
+    public const STATUS_ACCEPTED = 'accepted';
+
+    public const STATUS_REJECTED = 'rejected';
+
     public const STATUS_CONVERTED = 'converted';
 
     public const STATUSES = [
-        self::STATUS_DRAFT     => 'Draft',
-        self::STATUS_SENT      => 'Sent',
-        self::STATUS_ACCEPTED  => 'Accepted',
-        self::STATUS_REJECTED  => 'Rejected',
+        self::STATUS_DRAFT => 'Draft',
+        self::STATUS_SENT => 'Sent',
+        self::STATUS_ACCEPTED => 'Accepted',
+        self::STATUS_REJECTED => 'Rejected',
         self::STATUS_CONVERTED => 'Converted',
     ];
 
@@ -49,20 +53,20 @@ class Quotation extends Model
     public function syncRelations(): array
     {
         return [
-            'user_id'     => [User::class, 'user_uuid'],
+            'user_id' => [User::class, 'user_uuid'],
             'customer_id' => [Customer::class, 'customer_uuid'],
-            'sale_id'     => [Sale::class, 'sale_uuid'],
+            'sale_id' => [Sale::class, 'sale_uuid'],
         ];
     }
 
     protected function casts(): array
     {
         return [
-            'subtotal'     => 'decimal:2',
-            'discount'     => 'decimal:2',
-            'total'        => 'decimal:2',
-            'valid_until'  => 'date',
-            'quoted_at'    => 'datetime',
+            'subtotal' => 'decimal:2',
+            'discount' => 'decimal:2',
+            'total' => 'decimal:2',
+            'valid_until' => 'date',
+            'quoted_at' => 'datetime',
             'converted_at' => 'datetime',
         ];
     }
@@ -114,20 +118,20 @@ class Quotation extends Model
     public function statusLabel(): string
     {
         return $this->displayStatus() === 'expired'
-            ? 'Expired'
-            : (self::STATUSES[$this->status] ?? ucfirst($this->status));
+            ? __('Expired')
+            : __(self::STATUSES[$this->status] ?? ucfirst($this->status));
     }
 
     /** Bootstrap badge colour for the status */
     public function statusBadgeClass(): string
     {
         return match ($this->displayStatus()) {
-            self::STATUS_SENT      => 'bg-info',
-            self::STATUS_ACCEPTED  => 'bg-primary',
+            self::STATUS_SENT => 'bg-info',
+            self::STATUS_ACCEPTED => 'bg-primary',
             self::STATUS_CONVERTED => 'bg-success',
-            self::STATUS_REJECTED  => 'bg-danger',
-            'expired'              => 'bg-warning',
-            default                => 'bg-secondary',
+            self::STATUS_REJECTED => 'bg-danger',
+            'expired' => 'bg-warning',
+            default => 'bg-secondary',
         };
     }
 }

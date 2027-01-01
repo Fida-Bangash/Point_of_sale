@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\Subcategory;
 use App\Models\Unit;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -38,11 +39,11 @@ class ProductController extends Controller
             $product->update(['sku' => 'SKU-'.str_pad((string) $product->id, 6, '0', STR_PAD_LEFT)]);
         }
 
-        return redirect()->route('product-list')->with('status', 'Product created successfully.');
+        return redirect()->route('product-list')->with('status', __('Product created successfully.'));
     }
 
     /** JSON for a scan on the product pages: which product has this code? */
-    public function byCode(Request $request): \Illuminate\Http\JsonResponse
+    public function byCode(Request $request): JsonResponse
     {
         $product = Product::findByCode(is_string($c = $request->query('code')) ? $c : null);
 
@@ -70,7 +71,7 @@ class ProductController extends Controller
 
         $product->update($data);
 
-        return redirect()->route('product-list')->with('status', 'Product updated successfully.');
+        return redirect()->route('product-list')->with('status', __('Product updated successfully.'));
     }
 
     public function destroy(Product $product)
@@ -81,7 +82,7 @@ class ProductController extends Controller
 
         $product->delete();
 
-        return redirect()->route('product-list')->with('status', 'Product deleted successfully.');
+        return redirect()->route('product-list')->with('status', __('Product deleted successfully.'));
     }
 
     private function rules(?Product $product = null): array
@@ -90,22 +91,22 @@ class ProductController extends Controller
         $stock = ['required', 'numeric', 'min:0', 'max:999999999'];
 
         return [
-            'name'           => ['required', 'string', 'max:255'],
-            'sku'            => ['nullable', 'string', 'max:100', Rule::unique('products', 'sku')->ignore($product?->id)],
-            'barcode'        => ['nullable', 'string', 'max:100', Rule::unique('products', 'barcode')->ignore($product?->id)],
-            'category_id'    => ['required', 'integer', 'exists:categories,id'],
+            'name' => ['required', 'string', 'max:255'],
+            'sku' => ['nullable', 'string', 'max:100', Rule::unique('products', 'sku')->ignore($product?->id)],
+            'barcode' => ['nullable', 'string', 'max:100', Rule::unique('products', 'barcode')->ignore($product?->id)],
+            'category_id' => ['required', 'integer', 'exists:categories,id'],
             // Only a sub category of the chosen category
             'subcategory_id' => ['nullable', 'integer', Rule::exists('subcategories', 'id')->where('category_id', (int) request('category_id'))],
-            'brand_id'       => ['nullable', 'integer', 'exists:brands,id'],
-            'unit_id'        => ['required', 'integer', 'exists:units,id'],
+            'brand_id' => ['nullable', 'integer', 'exists:brands,id'],
+            'unit_id' => ['required', 'integer', 'exists:units,id'],
             'purchase_price' => $money,
-            'selling_price'  => $money,
-            'quantity'       => $stock,
+            'selling_price' => $money,
+            'quantity' => $stock,
             'alert_quantity' => $stock,
-            'description'    => ['nullable', 'string', 'max:2000'],
-            'image'          => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'remove_image'   => ['nullable', 'boolean'],
-            'is_active'      => ['required', 'boolean'],
+            'description' => ['nullable', 'string', 'max:2000'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'remove_image' => ['nullable', 'boolean'],
+            'is_active' => ['required', 'boolean'],
         ];
     }
 
@@ -115,8 +116,8 @@ class ProductController extends Controller
         $barcode = trim((string) $request->barcode);
 
         $request->merge([
-            'name'    => trim((string) $request->name),
-            'sku'     => $sku === '' ? null : strtoupper($sku),
+            'name' => trim((string) $request->name),
+            'sku' => $sku === '' ? null : strtoupper($sku),
             'barcode' => $barcode === '' ? null : $barcode,
         ]);
     }
@@ -153,8 +154,8 @@ class ProductController extends Controller
             'categories' => $pick(Category::class, $product?->category_id),
             'subcategories' => $pick(Subcategory::class, $product?->subcategory_id)->groupBy('category_id')
                 ->map(fn ($g) => $g->map(fn ($s) => ['id' => $s->id, 'name' => $s->name])->values()),
-            'brands'     => $pick(Brand::class, $product?->brand_id),
-            'units'      => $pick(Unit::class, $product?->unit_id),
+            'brands' => $pick(Brand::class, $product?->brand_id),
+            'units' => $pick(Unit::class, $product?->unit_id),
         ];
     }
 }

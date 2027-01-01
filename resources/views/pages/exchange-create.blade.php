@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Exchange ' . $sale->invoice_no)
+@section('title', __('Exchange :invoice_no', ['invoice_no' => $sale->invoice_no]))
 
 @section('content')
 @php
@@ -16,11 +16,11 @@
 	<div class="content">
 		<div class="page-header">
 			<div class="page-title">
-				<h4>Exchange</h4>
-				<h6>Invoice {{ $sale->invoice_no }} &middot; {{ $sale->sold_at?->format('d M Y, h:i A') }} &middot; {{ $sale->customer_name ?: 'Walk-in' }}</h6>
+				<h4>{{ __('Exchange') }}</h4>
+				<h6>{{ __('Invoice :invoice_no · :sold_at · :customer_name', ['invoice_no' => $sale->invoice_no, 'sold_at' => $sale->sold_at?->translatedFormat('d M Y, h:i A'), 'customer_name' => $sale->customer_name ?: __('Walk-in')]) }}</h6>
 			</div>
 			<div class="page-btn">
-				<a href="{{ route('sales-list') }}" class="btn btn-secondary">Back to sales</a>
+				<a href="{{ route('sales-list') }}" class="btn btn-secondary">{{ __('Back to sales') }}</a>
 			</div>
 		</div>
 
@@ -42,18 +42,18 @@
 				<div class="col-lg-6">
 					<div class="card">
 						<div class="card-body">
-							<h5 class="mb-1">1. Goods coming back</h5>
-							<p class="text-muted">Quantity the customer returns. Untick <strong>Restock</strong> for damaged goods.</p>
+							<h5 class="mb-1">{{ __('1. Goods coming back') }}</h5>
+							<p class="text-muted">{!! __('Quantity the customer returns. Untick <strong>Restock</strong> for damaged goods.') !!}</p>
 
 							<div class="table-responsive">
 								<table class="table">
 									<thead>
 										<tr>
-											<th>Product</th>
-											<th class="text-end">Can return</th>
-											<th style="width:110px">Return qty</th>
-											<th class="text-center">Restock</th>
-											<th class="text-end">Value</th>
+											<th>{{ __('Product') }}</th>
+											<th class="text-end">{{ __('Can return') }}</th>
+											<th style="width:110px">{{ __('Return qty') }}</th>
+											<th class="text-center">{{ __('Restock') }}</th>
+											<th class="text-end">{{ __('Value') }}</th>
 										</tr>
 									</thead>
 									<tbody>
@@ -75,7 +75,7 @@
 														value="{{ old('return_items.' . $i . '.quantity') }}"
 														min="0" max="{{ $s['available'] }}" step="0.001" placeholder="0">
 												@else
-													<span class="text-muted">Returned</span>
+													<span class="text-muted">{{ __('Returned') }}</span>
 												@endif
 											</td>
 											<td class="text-center">
@@ -99,26 +99,26 @@
 				<div class="col-lg-6">
 					<div class="card">
 						<div class="card-body">
-							<h5 class="mb-1">2. New goods</h5>
-							<p class="text-muted">Search by name, SKU or barcode and click a product to add it.</p>
+							<h5 class="mb-1">{{ __('2. New goods') }}</h5>
+							<p class="text-muted">{{ __('Search by name, SKU or barcode and click a product to add it.') }}</p>
 
 							<input type="text" id="ex-search" class="form-control" autocomplete="off"
-								placeholder="Search product or scan barcode, then press Enter">
+								placeholder="{{ __('Search product or scan barcode, then press Enter') }}">
 							<div id="ex-results" class="list-group mt-1" style="max-height:220px;overflow:auto"></div>
 
 							<div class="table-responsive mt-3">
 								<table class="table">
 									<thead>
 										<tr>
-											<th>Product</th>
-											<th class="text-end">Price</th>
-											<th style="width:110px">Qty</th>
-											<th class="text-end">Total</th>
+											<th>{{ __('Product') }}</th>
+											<th class="text-end">{{ __('Price') }}</th>
+											<th style="width:110px">{{ __('Qty') }}</th>
+											<th class="text-end">{{ __('Total') }}</th>
 											<th></th>
 										</tr>
 									</thead>
 									<tbody id="ex-cart">
-										<tr id="ex-cart-empty"><td colspan="5" class="text-center text-muted">No new items yet.</td></tr>
+										<tr id="ex-cart-empty"><td colspan="5" class="text-center text-muted">{{ __('No new items yet.') }}</td></tr>
 									</tbody>
 								</table>
 							</div>
@@ -130,33 +130,31 @@
 			{{-- 3. Difference and payment --}}
 			<div class="card">
 				<div class="card-body">
-					<h5 class="mb-3">3. Difference</h5>
+					<h5 class="mb-3">{{ __('3. Difference') }}</h5>
 
 					<div class="row g-3">
 						<div class="col-md-6">
 							<table class="table table-borderless mb-0">
-								<tr><td>Value of goods coming back</td><td class="text-end" id="ex-returned">{{ $shop->money(0) }}</td></tr>
-								<tr><td>New goods (subtotal)</td><td class="text-end" id="ex-subtotal">{{ $shop->money(0) }}</td></tr>
+								<tr><td>{{ __('Value of goods coming back') }}</td><td class="text-end" id="ex-returned">{{ $shop->money(0) }}</td></tr>
+								<tr><td>{{ __('New goods (subtotal)') }}</td><td class="text-end" id="ex-subtotal">{{ $shop->money(0) }}</td></tr>
 								<tr>
-									<td>Discount on new goods</td>
+									<td>{{ __('Discount on new goods') }}</td>
 									<td class="text-end" style="width:160px">
 										<input type="number" name="discount" id="ex-discount" class="form-control text-end"
 											min="0" step="0.01" value="{{ old('discount') }}" placeholder="0">
 									</td>
 								</tr>
-								<tr><td>New goods (total)</td><td class="text-end" id="ex-total">{{ $shop->money(0) }}</td></tr>
-								<tr class="fw-bold"><td id="ex-result-label">Even exchange</td><td class="text-end" id="ex-result">{{ $shop->money(0) }}</td></tr>
+								<tr><td>{{ __('New goods (total)') }}</td><td class="text-end" id="ex-total">{{ $shop->money(0) }}</td></tr>
+								<tr class="fw-bold"><td id="ex-result-label">{{ __('Even exchange') }}</td><td class="text-end" id="ex-result">{{ $shop->money(0) }}</td></tr>
 							</table>
 							@if($shop->tax()[2] !== 'off' || \App\Models\DiscountRule::query()->running()->exists())
-							<p class="text-muted small mb-0">Running offers{{ $shop->tax()[2] !== 'off' ? ' and ' . $shop->tax()[0] . ' ' . (float) $shop->tax()[1] . '%' : '' }}
-								are worked out when you save, so the final amount can differ from this preview.
-								Leave "Paid" empty to take the exact amount.</p>
+							<p class="text-muted small mb-0">{{ __('Running offers:tax are worked out when you save, so the final amount can differ from this preview. Leave "Paid" empty to take the exact amount.', ['tax' => $shop->tax()[2] !== 'off' ? ' ' . __('and :tax :tax2%', ['tax' => $shop->tax()[0], 'tax2' => (float) $shop->tax()[1]]) : '']) }}</p>
 							@endif
 						</div>
 
 						<div class="col-md-6">
 							<div class="mb-3">
-								<label class="form-label" for="payment_method">Payment / refund method</label>
+								<label class="form-label" for="payment_method">{{ __('Payment / refund method') }}</label>
 								<select name="payment_method" id="payment_method" class="form-select">
 									@foreach($methods as $key => $label)
 									<option value="{{ $key }}" @selected(old('payment_method', $sale->payment_method) === $key)>{{ $label }}</option>
@@ -164,43 +162,43 @@
 								</select>
 							</div>
 							<div class="mb-3 d-none" id="ex-paid-group">
-								<label class="form-label" for="paid">Amount received from customer</label>
+								<label class="form-label" for="paid">{{ __('Amount received from customer') }}</label>
 								<input type="number" name="paid" id="paid" class="form-control" min="0" step="0.01"
-									value="{{ old('paid') }}" placeholder="Leave empty if the exact amount was paid">
+									value="{{ old('paid') }}" placeholder="{{ __('Leave empty if the exact amount was paid') }}">
 								@if($customer)
-								<div class="form-text">If he pays less, the rest is added to {{ $customer->name }}'s account.</div>
+								<div class="form-text">{{ __('If he pays less, the rest is added to :customer\'s account.', ['customer' => $customer->name]) }}</div>
 								@if(in_array(auth()->user()->role, ['admin', 'manager'], true))
 								<div class="form-check mt-1">
 									<input class="form-check-input" type="checkbox" name="override_credit_limit" id="override_credit_limit" value="1" @checked(old('override_credit_limit'))>
-									<label class="form-check-label" for="override_credit_limit">Allow even if it passes his credit limit</label>
+									<label class="form-check-label" for="override_credit_limit">{{ __('Allow even if it passes his credit limit') }}</label>
 								</div>
 								@endif
 								@endif
 							</div>
 							@if($customer)
 							<div class="mb-3 d-none" id="ex-refundto-group">
-								<label class="form-label" for="refund_to">Pay the difference back as</label>
+								<label class="form-label" for="refund_to">{{ __('Pay the difference back as') }}</label>
 								<select name="refund_to" id="refund_to" class="form-select">
-									<option value="cash" @selected(old('refund_to', 'cash') === 'cash')>Cash / selected method</option>
-									<option value="ledger" @selected(old('refund_to') === 'ledger')>Credit to customer account</option>
+									<option value="cash" @selected(old('refund_to', 'cash') === 'cash')>{{ __('Cash / selected method') }}</option>
+									<option value="ledger" @selected(old('refund_to') === 'ledger')>{{ __('Credit to customer account') }}</option>
 								</select>
-								<div class="form-text">If this bill was bought on credit, the unpaid part always goes to his account.</div>
+								<div class="form-text">{{ __('If this bill was bought on credit, the unpaid part always goes to his account.') }}</div>
 							</div>
 							@endif
 							<div class="mb-3">
-								<label class="form-label" for="reason">Reason</label>
+								<label class="form-label" for="reason">{{ __('Reason') }}</label>
 								<input type="text" name="reason" id="reason" class="form-control" maxlength="255"
-									value="{{ old('reason') }}" placeholder="e.g. Wrong size, customer changed mind">
+									value="{{ old('reason') }}" placeholder="{{ __('e.g. Wrong size, customer changed mind') }}">
 							</div>
 							<div>
-								<label class="form-label" for="note">Note (optional)</label>
+								<label class="form-label" for="note">{{ __('Note (optional)') }}</label>
 								<input type="text" name="note" id="note" class="form-control" maxlength="500" value="{{ old('note') }}">
 							</div>
 						</div>
 					</div>
 
 					<div class="mt-3 text-end">
-						<button type="submit" class="btn btn-danger">Confirm exchange</button>
+						<button type="submit" class="btn btn-danger">{{ __('Confirm exchange') }}</button>
 					</div>
 				</div>
 			</div>
@@ -311,19 +309,19 @@
 				if (pickSingle && list.length === 1) { addToCart(list[0]); return; }
 
 				list.slice(0, 8).forEach(function (p) {
-					var label = p.name + '  |  ' + money(p.price) + '  |  stock ' + p.stock;
+					var label = p.name + '  |  ' + money(p.price) + '  |  ' + __('stock :count', { count: p.stock });
 					var btn = el('button', { type: 'button', 'class': 'list-group-item list-group-item-action' }, label);
 					btn.addEventListener('click', function () { addToCart(p); });
 					results.appendChild(btn);
 				});
 
 				if (!list.length) {
-					results.appendChild(el('div', { 'class': 'list-group-item text-muted' }, 'No product found.'));
+					results.appendChild(el('div', { 'class': 'list-group-item text-muted' }, __('No product found.')));
 				}
 			})
 			.catch(function () {
 				results.innerHTML = '';
-				results.appendChild(el('div', { 'class': 'list-group-item text-danger' }, 'Search failed. Try again.'));
+				results.appendChild(el('div', { 'class': 'list-group-item text-danger' }, __('Search failed. Try again.')));
 			});
 	}
 
@@ -336,10 +334,10 @@
 				.then(function (list) {
 					var ok = list.length === 1;
 					BarcodeScan.beep(ok);
-					BarcodeScan.say(ok ? list[0].name : 'No product has the barcode ' + code + '.', ok);
+					BarcodeScan.say(ok ? list[0].name : __('No product has the barcode :code.', { code: code }), ok);
 					if (ok) { addToCart(list[0]); }
 				})
-				.catch(function () { BarcodeScan.beep(false); BarcodeScan.say('Could not look up the barcode. Scan it again.', false); });
+				.catch(function () { BarcodeScan.beep(false); BarcodeScan.say(__('Could not look up the barcode. Scan it again.'), false); });
 		});
 	});
 
@@ -395,13 +393,13 @@
 		var result = document.getElementById('ex-result');
 
 		if (due > 0) {
-			label.textContent  = 'Customer pays';
+			label.textContent  = __('Customer pays');
 			result.textContent = money(due);
 		} else if (refund > 0) {
-			label.textContent  = 'Refund to customer';
+			label.textContent  = __('Refund to customer');
 			result.textContent = money(refund);
 		} else {
-			label.textContent  = 'Even exchange, nothing to pay';
+			label.textContent  = __('Even exchange, nothing to pay');
 			result.textContent = money(0);
 		}
 

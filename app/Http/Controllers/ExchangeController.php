@@ -42,7 +42,7 @@ class ExchangeController extends Controller
     {
         if ($sale->status === Sale::STATUS_RETURNED) {
             return redirect()->route('sales-list')
-                ->withErrors(['sale' => "Sale {$sale->invoice_no} has already been fully returned."]);
+                ->withErrors(['sale' => __('Sale :invoice_no has already been fully returned.', ['invoice_no' => $sale->invoice_no])]);
         }
 
         return view('pages.exchange-create', [
@@ -82,7 +82,7 @@ class ExchangeController extends Controller
 
         return redirect()
             ->route('exchanges.receipt', $exchange)
-            ->with('status', "Exchange {$exchange->exchange_no} saved. Stock and payment updated.");
+            ->with('status', __('Exchange :exchange_no saved. Stock and payment updated.', ['exchange_no' => $exchange->exchange_no]));
     }
 
     /** Printable exchange slip: ?size=a4 for A4, default is 80mm thermal */

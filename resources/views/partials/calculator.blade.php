@@ -4,7 +4,7 @@
     <a href="javascript:void(0);"
        data-bs-toggle="modal"
        data-bs-target="#calculator"
-       title="Calculator"
+       title="{{ __('Calculator') }}"
        class="calc-trigger">
         <i class="fas fa-calculator"></i>
     </a>
@@ -20,13 +20,13 @@
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h5 class="mb-0 text-white" id="calc-title">
                     <i class="fas fa-calculator me-2 calc-gold"></i>
-                    Calculator
+                    {{ __('Calculator') }}
                 </h5>
 
                 <button type="button"
                         class="btn-close btn-close-white"
                         data-bs-dismiss="modal"
-                        aria-label="Close">
+                        aria-label="{{ __('Close') }}">
                 </button>
             </div>
 
@@ -35,7 +35,7 @@
                    class="calc-display"
                    value="0"
                    readonly
-                   aria-label="Calculator display">
+                   aria-label="{{ __('Calculator display') }}">
 
             <div class="calc-grid">
                 @foreach (['C', '⌫', '%', '÷', '7', '8', '9', '×', '4', '5', '6', '−', '1', '2', '3', '+', '00', '0', '.', '='] as $key)
@@ -173,7 +173,7 @@
 
     const format = number => {
         if (!Number.isFinite(number)) {
-            return 'Error';
+            return __('Error');
         }
 
         if (Object.is(number, -0)) {
@@ -315,7 +315,7 @@
             fresh = true;
 
         } catch {
-            current = 'Error';
+            current = __('Error');
             expression = '';
             lastOperator = null;
             lastOperand = null;
@@ -331,7 +331,7 @@
             return;
         }
 
-        if (current === 'Error') {
+        if (current === __('Error')) {
             reset();
         }
 

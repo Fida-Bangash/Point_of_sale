@@ -46,7 +46,7 @@ class SaleReturnController extends Controller
     {
         if ($sale->status === Sale::STATUS_RETURNED) {
             return redirect()->route('sales-list')
-                ->withErrors(['sale' => "Sale {$sale->invoice_no} has already been fully returned."]);
+                ->withErrors(['sale' => __('Sale :invoice_no has already been fully returned.', ['invoice_no' => $sale->invoice_no])]);
         }
 
         $sale->load('user:id,name');
@@ -81,7 +81,7 @@ class SaleReturnController extends Controller
 
         return redirect()
             ->route('sales-returns.receipt', $return)
-            ->with('status', "Return {$return->return_no} saved. Stock updated and refund recorded.");
+            ->with('status', __('Return :return_no saved. Stock updated and refund recorded.', ['return_no' => $return->return_no]));
     }
 
     /** Printable refund slip: ?size=a4 for A4, default is 80mm thermal */

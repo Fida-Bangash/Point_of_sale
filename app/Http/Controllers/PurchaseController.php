@@ -86,7 +86,7 @@ class PurchaseController extends Controller
         $data = $this->validated($request);
 
         if ((float) ($data['paid'] ?? 0) > 0 && ! $request->user()->can('suppliers.pay')) {
-            throw ValidationException::withMessages(['paid' => 'You may not pay suppliers. Save the purchase with nothing paid.']);
+            throw ValidationException::withMessages(['paid' => __('You may not pay suppliers. Save the purchase with nothing paid.')]);
         }
 
         $order = ! empty($data['purchase_order_id']) ? PurchaseOrder::query()->findOrFail((int) $data['purchase_order_id']) : null;
@@ -101,9 +101,9 @@ class PurchaseController extends Controller
             return $purchase;
         });
 
-        $note = $order ? ' Order '.$order->order_no.' is '.strtolower($order->fresh()->statusLabel()).'.' : '';
+        $note = $order ? ' '.__('Order :order_no is :status_label.', ['order_no' => $order->order_no, 'status_label' => strtolower($order->fresh()->statusLabel())]) : '';
 
-        return redirect()->route('purchases.show', $purchase)->with('status', 'Purchase '.$purchase->purchase_no.' saved. Stock and rates are updated.'.$note);
+        return redirect()->route('purchases.show', $purchase)->with('status', __('Purchase :purchase_no saved. Stock and rates are updated.', ['purchase_no' => $purchase->purchase_no]).$note);
     }
 
     /** The filled-in form. Saving it writes a corrected purchase in place of this one. */
@@ -139,12 +139,12 @@ class PurchaseController extends Controller
     public function update(Request $request, Purchase $purchase)
     {
         $data = $this->validated($request);
-        $reason = $request->validate(['reason' => ['required', 'string', 'max:200']], ['reason.required' => 'Write what was wrong.'])['reason'];
+        $reason = $request->validate(['reason' => ['required', 'string', 'max:200']], ['reason.required' => __('Write what was wrong.')])['reason'];
 
         // Without the right to pay suppliers the money of the purchase stays exactly as it is
         if (! $request->user()->can('suppliers.pay')) {
             if ((float) $purchase->paid > 0 && (int) $data['supplier_id'] !== (int) $purchase->supplier_id) {
-                throw ValidationException::withMessages(['supplier_id' => 'Money was paid with this purchase, so you may not move it to another supplier.']);
+                throw ValidationException::withMessages(['supplier_id' => __('Money was paid with this purchase, so you may not move it to another supplier.')]);
             }
             $data['paid'] = $purchase->paid;
             $data['money_account_id'] = $purchase->money_account_id;
@@ -153,21 +153,21 @@ class PurchaseController extends Controller
         $new = $this->purchases->amend($purchase, $data, $reason, $request->user()->id);
 
         return redirect()->route('purchases.show', $new)->with('status',
-            'Purchase corrected. It is now '.$new->purchase_no.'. Stock, the supplier\'s account and the money are updated.');
+            __('Purchase corrected. It is now :purchase_no. Stock, the supplier\'s account and the money are updated.', ['purchase_no' => $new->purchase_no]));
     }
 
     public function cancel(Request $request, Purchase $purchase)
     {
-        $reason = $request->validate(['reason' => ['required', 'string', 'max:200']], ['reason.required' => 'Write why it is cancelled.'])['reason'];
+        $reason = $request->validate(['reason' => ['required', 'string', 'max:200']], ['reason.required' => __('Write why it is cancelled.')])['reason'];
 
         if ((float) $purchase->paid > 0 && ! $request->user()->can('suppliers.pay')) {
-            throw ValidationException::withMessages(['purchase' => 'Money was paid with this purchase, and you may not take money back from suppliers.']);
+            throw ValidationException::withMessages(['purchase' => __('Money was paid with this purchase, and you may not take money back from suppliers.')]);
         }
 
         $this->purchases->cancel($purchase, $reason, $request->user()->id);
 
         return redirect()->route('purchases.show', $purchase)->with('status',
-            'Purchase '.$purchase->purchase_no.' is cancelled. Its stock and money were taken back.');
+            __('Purchase :purchase_no is cancelled. Its stock and money were taken back.', ['purchase_no' => $purchase->purchase_no]));
     }
 
     /** The wrong versions of a corrected purchase, newest first, each with what the correction changed. */
@@ -204,8 +204,8 @@ class PurchaseController extends Controller
             'items.*.expiry_date' => ['nullable', 'date_format:Y-m-d'],
             'purchase_order_id' => ['nullable', 'integer'],
         ], [
-            'supplier_id.required' => 'Choose the supplier.',
-            'items.required' => 'Add at least one product to the purchase.',
+            'supplier_id.required' => __('Choose the supplier.'),
+            'items.required' => __('Add at least one product to the purchase.'),
         ]);
     }
 
@@ -235,12 +235,12 @@ class PurchaseController extends Controller
             'reason' => ['required', Rule::in(array_keys(PurchaseReturn::REASONS))],
             'note' => ['nullable', 'string', 'max:500'],
         ], [
-            'reason.required' => 'Choose why the goods are going back.',
-            'reason.in' => 'Choose why the goods are going back.',
+            'reason.required' => __('Choose why the goods are going back.'),
+            'reason.in' => __('Choose why the goods are going back.'),
         ]);
 
         if ((float) ($data['refund'] ?? 0) > 0 && ! $request->user()->can('suppliers.pay')) {
-            throw ValidationException::withMessages(['refund' => 'You may not take money from suppliers. Leave "money received back" empty.']);
+            throw ValidationException::withMessages(['refund' => __('You may not take money from suppliers. Leave "money received back" empty.')]);
         }
 
         $return = $this->purchases->returnGoods(
@@ -253,7 +253,7 @@ class PurchaseController extends Controller
             $data['reason'],
         );
 
-        return back()->with('status', 'Return '.$return->return_no.' saved. Stock and the supplier\'s account are updated.');
+        return back()->with('status', __('Return :return_no saved. Stock and the supplier\'s account are updated.', ['return_no' => $return->return_no]));
     }
 
     private function canManage(Request $request): bool

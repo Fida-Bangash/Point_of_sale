@@ -33,10 +33,10 @@ class NoteChequeService
         $amount = round((float) ($data['amount'] ?? 0), 2);
         $reason = trim((string) ($data['reason'] ?? ''));
         if ($amount <= 0) {
-            throw ValidationException::withMessages(['amount' => 'Enter an amount greater than zero.']);
+            throw ValidationException::withMessages(['amount' => __('Enter an amount greater than zero.')]);
         }
         if ($reason === '') {
-            throw ValidationException::withMessages(['reason' => 'Write why the note is issued.']);
+            throw ValidationException::withMessages(['reason' => __('Write why the note is issued.')]);
         }
 
         $date = ! empty($data['note_date']) ? Carbon::parse($data['note_date'])->setTimeFrom(now()) : now();
@@ -46,10 +46,10 @@ class NoteChequeService
             $supplier = $data['party'] === 'supplier' ? Supplier::query()->find((int) ($data['supplier_id'] ?? 0)) : null;
 
             if ($data['party'] === 'customer' && ! $customer) {
-                throw ValidationException::withMessages(['customer_id' => 'Choose the customer.']);
+                throw ValidationException::withMessages(['customer_id' => __('Choose the customer.')]);
             }
             if ($data['party'] === 'supplier' && ! $supplier) {
-                throw ValidationException::withMessages(['supplier_id' => 'Choose the supplier.']);
+                throw ValidationException::withMessages(['supplier_id' => __('Choose the supplier.')]);
             }
 
             $note = AccountNote::create([
@@ -100,19 +100,19 @@ class NoteChequeService
         $supplier = $party === 'supplier' ? Supplier::query()->find((int) ($data['supplier_id'] ?? 0)) : null;
 
         if ($party === 'customer' && ! $customer) {
-            throw ValidationException::withMessages(['customer_id' => 'Choose the customer who gave the cheque.']);
+            throw ValidationException::withMessages(['customer_id' => __('Choose the customer who gave the cheque.')]);
         }
         if ($party === 'supplier' && ! $supplier) {
-            throw ValidationException::withMessages(['supplier_id' => 'Choose the supplier the cheque is for.']);
+            throw ValidationException::withMessages(['supplier_id' => __('Choose the supplier the cheque is for.')]);
         }
         if ($party === 'other' && trim((string) ($data['party_name'] ?? '')) === '') {
-            throw ValidationException::withMessages(['party_name' => 'Write who the cheque is from / to.']);
+            throw ValidationException::withMessages(['party_name' => __('Write who the cheque is from / to.')]);
         }
         if ($party === 'customer' && $data['direction'] !== 'in') {
-            throw ValidationException::withMessages(['direction' => 'A customer cheque is one you receive.']);
+            throw ValidationException::withMessages(['direction' => __('A customer cheque is one you receive.')]);
         }
         if ($party === 'supplier' && $data['direction'] !== 'out') {
-            throw ValidationException::withMessages(['direction' => 'A supplier cheque is one you issue.']);
+            throw ValidationException::withMessages(['direction' => __('A supplier cheque is one you issue.')]);
         }
 
         return Cheque::create([
@@ -145,13 +145,13 @@ class NoteChequeService
             $cheque = Cheque::query()->lockForUpdate()->findOrFail($cheque->id);
 
             if (! $cheque->isOpen()) {
-                throw ValidationException::withMessages(['status' => 'This cheque is already '.strtolower($cheque->statusLabel()).'.']);
+                throw ValidationException::withMessages(['status' => __('This cheque is already :status_label.', ['status_label' => strtolower($cheque->statusLabel())])]);
             }
             if (! in_array($status, [Cheque::DEPOSITED, Cheque::CLEARED, Cheque::BOUNCED, Cheque::CANCELLED], true)) {
-                throw ValidationException::withMessages(['status' => 'Choose what happened to the cheque.']);
+                throw ValidationException::withMessages(['status' => __('Choose what happened to the cheque.')]);
             }
             if ($status === Cheque::DEPOSITED && $cheque->direction !== 'in') {
-                throw ValidationException::withMessages(['status' => 'Only a cheque you received is deposited.']);
+                throw ValidationException::withMessages(['status' => __('Only a cheque you received is deposited.')]);
             }
 
             $accountId ??= $cheque->money_account_id;
@@ -168,7 +168,7 @@ class NoteChequeService
                 } else {
                     $account = MoneyAccount::query()->find((int) $accountId);
                     if (! $account) {
-                        throw ValidationException::withMessages(['money_account_id' => 'Choose the bank account of the cheque.']);
+                        throw ValidationException::withMessages(['money_account_id' => __('Choose the bank account of the cheque.')]);
                     }
 
                     $posted = $cheque->party === 'supplier'
@@ -196,7 +196,7 @@ class NoteChequeService
     public function assertOffice(): void
     {
         if (DeviceIdentity::isCounter()) {
-            throw ValidationException::withMessages(['amount' => 'This is done on the office PC.']);
+            throw ValidationException::withMessages(['amount' => __('This is done on the office PC.')]);
         }
     }
 

@@ -49,16 +49,16 @@ class StockController extends Controller
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, array_merge(
-                ['Product', 'SKU', 'Category', 'Unit', 'In stock', 'Alert at', 'Status'],
-                $f['inactive'] ? ['Active / Inactive'] : [],
-                $showValue ? ['Purchase rate', 'Stock value (cost)', 'Selling rate', 'Value at selling price'] : [],
+                [__('Product'), 'SKU', __('Category'), __('Unit'), __('In stock'), __('Alert at'), __('Status')],
+                $f['inactive'] ? [__('Active / Inactive')] : [],
+                $showValue ? [__('Purchase rate'), __('Stock value (cost)'), __('Selling rate'), __('Value at selling price')] : [],
             ));
 
             foreach ($rows as $r) {
                 fputcsv($out, array_merge(
                     [$r->product->name, $r->product->sku, $r->product->categoryLabel(), $r->product->unit?->short_name,
                         $r->product->qty(), $r->product->alertQty(), $r->statusLabel],
-                    $f['inactive'] ? [$r->product->is_active ? 'Active' : 'Inactive'] : [],
+                    $f['inactive'] ? [$r->product->is_active ? __('Active') : __('Inactive')] : [],
                     $showValue ? [
                         number_format((float) $r->product->purchase_price, 2, '.', ''), number_format($r->cost, 2, '.', ''),
                         number_format((float) $r->product->selling_price, 2, '.', ''), number_format($r->retail, 2, '.', ''),
@@ -111,7 +111,7 @@ class StockController extends Controller
                 return (object) [
                     'product' => $p,
                     'status' => $status,
-                    'statusLabel' => ['in' => 'In stock', 'low' => 'Low', 'out' => 'Out of stock'][$status],
+                    'statusLabel' => ['in' => __('In stock'), 'low' => __('Low'), 'out' => __('Out of stock')][$status],
                     'cost' => round($qty * (float) $p->purchase_price, 2),
                     'retail' => round($qty * (float) $p->selling_price, 2),
                 ];
@@ -221,16 +221,15 @@ class StockController extends Controller
             'reason' => ['required', Rule::in(array_keys(StockAdjustment::REASONS))],
             'note' => ['nullable', 'string', 'max:500'],
         ], [
-            'product_id.required' => 'Choose the product.',
-            'reason.required' => 'Choose why the stock is changing.',
-            'reason.in' => 'Choose why the stock is changing.',
-            'quantity.required' => 'Enter the quantity.',
+            'product_id.required' => __('Choose the product.'),
+            'reason.required' => __('Choose why the stock is changing.'),
+            'reason.in' => __('Choose why the stock is changing.'),
+            'quantity.required' => __('Enter the quantity.'),
         ]);
 
         $adj = $stock->adjust((int) $data['product_id'], $data['mode'], $data['quantity'], $data['reason'], $data['note'] ?? null, $request->user()->id);
 
         return redirect()->route('stock-adjustment')->with('status',
-            $adj->adjustment_no.' saved: '.$adj->product_name.' '.((float) $adj->quantity > 0 ? '+' : '').Product::trimNumber($adj->quantity)
-            .'. Stock is now '.Product::trimNumber($adj->product?->quantity).'.');
+            ((float) $adj->quantity > 0 ? __(':adjustment_no saved: :product_name +:quantity. Stock is now :quantity2.', ['adjustment_no' => $adj->adjustment_no, 'product_name' => $adj->product_name, 'quantity' => Product::trimNumber($adj->quantity), 'quantity2' => Product::trimNumber($adj->product?->quantity)]) : __(':adjustment_no saved: :product_name :quantity. Stock is now :quantity2.', ['adjustment_no' => $adj->adjustment_no, 'product_name' => $adj->product_name, 'quantity' => Product::trimNumber($adj->quantity), 'quantity2' => Product::trimNumber($adj->product?->quantity)])));
     }
 }

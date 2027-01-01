@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Discounts')
+@section('title', __('Discounts'))
 
 @push('styles')
 <style>
@@ -26,136 +26,134 @@
 		@if(session('status'))
 		<div class="alert alert-success alert-dismissible fade show" role="alert">
 			{{ session('status') }}
-			<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+			<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('Close') }}"></button>
 		</div>
 		@endif
 		@if($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
 
 		<div class="page-header">
 			<div class="page-title">
-				<h4>Discounts</h4>
-				<h6>Offers the POS gives by itself, and regular customers' own discount</h6>
+				<h4>{{ __('Discounts') }}</h4>
+				<h6>{{ __('Offers the POS gives by itself, and regular customers\' own discount') }}</h6>
 			</div>
 		</div>
 
 		<div class="alert alert-light border small mb-3">
-			<b>How a bill is worked out:</b> 1. each line gets its best running offer (offers never add up on one line),
-			2. a registered customer's own discount % comes off what is left, 3. the cashier's extra discount, 4. tax.
-			Quotations keep their agreed prices: no offers are added when one becomes a bill.
+			{!! __('<b>How a bill is worked out:</b> 1. each line gets its best running offer (offers never add up on one line), 2. a registered customer\'s own discount % comes off what is left, 3. the cashier\'s extra discount, 4. tax. Quotations keep their agreed prices: no offers are added when one becomes a bill.') !!}
 		</div>
 
 		@if($counterPc)
-		<div class="alert alert-info">Offers are made on the office PC. This counter PC receives them through sync and only shows them here.</div>
+		<div class="alert alert-info">{{ __('Offers are made on the office PC. This counter PC receives them through sync and only shows them here.') }}</div>
 		@else
 		<div class="card"><div class="card-body">
-			<h5 class="mb-3">{{ $rule ? 'Edit offer' : 'New offer' }}</h5>
+			<h5 class="mb-3">{{ $rule ? __('Edit offer') : __('New offer') }}</h5>
 			<form method="POST" action="{{ $rule ? route('discounts.update', $rule) : route('discounts.store') }}" id="dc-form">
 				@csrf
 				@if($rule) @method('PUT') @endif
 				<div class="row g-3">
 					<div class="col-lg-4">
-						<label class="form-label">Offer name <span class="text-danger">*</span></label>
-						<input type="text" name="name" maxlength="100" class="form-control" required value="{{ old('name', $rule?->name) }}" placeholder="e.g. Ramzan offer">
+						<label class="form-label">{{ __('Offer name') }} <span class="text-danger">*</span></label>
+						<input type="text" name="name" maxlength="100" class="form-control" required value="{{ old('name', $rule?->name) }}" placeholder="{{ __('e.g. Ramzan offer') }}">
 					</div>
 					<div class="col-lg-2">
-						<label class="form-label">Discount</label>
+						<label class="form-label">{{ __('Discount') }}</label>
 						<select name="type" id="dc-type" class="form-select">
-							<option value="percent" @selected($type === 'percent')>% of the price</option>
-							<option value="amount" @selected($type === 'amount')>Rs off each unit</option>
+							<option value="percent" @selected($type === 'percent')>{{ __('% of the price') }}</option>
+							<option value="amount" @selected($type === 'amount')>{{ __('Rs off each unit') }}</option>
 						</select>
 					</div>
 					<div class="col-lg-2">
-						<label class="form-label" id="dc-value-label">Value <span class="text-danger">*</span></label>
+						<label class="form-label" id="dc-value-label">{{ __('Value') }} <span class="text-danger">*</span></label>
 						<input type="number" name="value" min="0.01" step="0.01" class="form-control" required value="{{ old('value', $rule ? (float) $rule->value : '') }}">
 					</div>
 					<div class="col-lg-4">
-						<label class="form-label">On</label>
+						<label class="form-label">{{ __('Applies to') }}</label>
 						<select name="scope" id="dc-scope" class="form-select">
-							@foreach(\App\Models\DiscountRule::SCOPES as $k => $label)
+							@foreach(array_map('__', \App\Models\DiscountRule::SCOPES) as $k => $label)
 							<option value="{{ $k }}" @selected($scope === $k)>{{ $label }}</option>
 							@endforeach
 						</select>
 					</div>
 					<div class="col-lg-4" id="dc-cat-box">
-						<label class="form-label">Category <span class="text-danger">*</span></label>
+						<label class="form-label">{{ __('Category') }} <span class="text-danger">*</span></label>
 						<select name="category_id" class="form-select">
-							<option value="">Choose a category</option>
+							<option value="">{{ __('Choose a category') }}</option>
 							@include('partials.category-options', ['selected' => old('scope') ? (old('subcategory_id') ? 's' . old('subcategory_id') : old('category_id')) : $rule?->categoryChoice()])
 						</select>
 					</div>
 					<div class="col-lg-4" id="dc-prod-box">
-						<label class="form-label">Product <span class="text-danger">*</span></label>
+						<label class="form-label">{{ __('Product') }} <span class="text-danger">*</span></label>
 						<select name="product_id" id="dc-product" class="form-select">
-							<option value="">Choose a product</option>
+							<option value="">{{ __('Choose a product') }}</option>
 							@foreach($products as $p)
 							<option value="{{ $p->id }}" @selected((int) old('product_id', $rule?->product_id) === $p->id)>{{ $p->name }}{{ $p->sku ? ' (' . $p->sku . ')' : '' }}</option>
 							@endforeach
 						</select>
 					</div>
 					<div class="col-lg-2">
-						<label class="form-label">From quantity</label>
-						<input type="number" name="min_quantity" min="0" step="0.001" class="form-control" value="{{ old('min_quantity', $rule && (float) $rule->min_quantity > 0 ? $num($rule->min_quantity) : '') }}" placeholder="Any">
+						<label class="form-label">{{ __('From quantity') }}</label>
+						<input type="number" name="min_quantity" min="0" step="0.001" class="form-control" value="{{ old('min_quantity', $rule && (float) $rule->min_quantity > 0 ? $num($rule->min_quantity) : '') }}" placeholder="{{ __('Any') }}">
 					</div>
 					<div class="col-lg-2">
-						<label class="form-label">First day</label>
+						<label class="form-label">{{ __('First day') }}</label>
 						<input type="date" name="starts_on" class="form-control" value="{{ old('starts_on', $rule?->starts_on?->toDateString()) }}">
 					</div>
 					<div class="col-lg-2">
-						<label class="form-label">Last day</label>
+						<label class="form-label">{{ __('Last day') }}</label>
 						<input type="date" name="ends_on" class="form-control" value="{{ old('ends_on', $rule?->ends_on?->toDateString()) }}">
 					</div>
 					<div class="col-lg-2 d-flex align-items-end">
 						<div class="form-check mb-2">
 							<input type="hidden" name="is_active" value="0">
 							<input class="form-check-input" type="checkbox" name="is_active" value="1" id="dc-active" @checked(old('is_active', $rule ? (int) $rule->is_active : 1))>
-							<label class="form-check-label" for="dc-active">Switched on</label>
+							<label class="form-check-label" for="dc-active">{{ __('Switched on') }}</label>
 						</div>
 					</div>
 					<div class="col-lg-2 d-flex align-items-end gap-2">
-						<button type="submit" class="btn btn-primary w-100">{{ $rule ? 'Update' : 'Save offer' }}</button>
-						@if($rule)<a href="{{ route('discounts') }}" class="btn btn-light">Cancel</a>@endif
+						<button type="submit" class="btn btn-primary w-100">{{ $rule ? __('Update') : __('Save offer') }}</button>
+						@if($rule)<a href="{{ route('discounts') }}" class="btn btn-light">{{ __('Cancel') }}</a>@endif
 					</div>
 				</div>
-				<small class="text-muted d-block mt-2">Leave the days empty for an offer with no end. "From quantity" e.g. 5 means the line must have at least 5.</small>
+				<small class="text-muted d-block mt-2">{{ __('Leave the days empty for an offer with no end. "From quantity" e.g. 5 means the line must have at least 5.') }}</small>
 			</form>
 		</div></div>
 		@endif
 
 		<div class="card"><div class="card-body">
-			<h5 class="mb-3">Offers</h5>
+			<h5 class="mb-3">{{ __('Offers') }}</h5>
 			<div class="table-responsive">
 				<table class="table mb-0">
-					<thead><tr><th>Offer</th><th>Discount</th><th>On</th><th>From qty</th><th>Days</th><th>Status</th>@unless($counterPc)<th class="text-end">Actions</th>@endunless</tr></thead>
+					<thead><tr><th>{{ __('Offer') }}</th><th>{{ __('Discount') }}</th><th>{{ __('Applies to') }}</th><th>{{ __('From qty') }}</th><th>{{ __('Days') }}</th><th>{{ __('Status') }}</th>@unless($counterPc)<th class="text-end">{{ __('Actions') }}</th>@endunless</tr></thead>
 					<tbody>
 					@forelse($rules as $r)
 						@php
-							$state = ! $r->is_active ? ['off', 'Switched off']
-								: ($r->starts_on && $r->starts_on->gt($today) ? ['wait', 'Starts ' . $r->starts_on->format('d M')]
-								: ($r->ends_on && $r->ends_on->lt($today) ? ['off', 'Ended'] : ['on', 'Running']));
+							$state = ! $r->is_active ? ['off', __('Switched off')]
+								: ($r->starts_on && $r->starts_on->gt($today) ? ['wait', __('Starts :starts_on', ['starts_on' => $r->starts_on->translatedFormat('d M')])]
+								: ($r->ends_on && $r->ends_on->lt($today) ? ['off', __('Ended')] : ['on', __('Running')]));
 						@endphp
 						<tr>
 							<td><b>{{ $r->name }}</b></td>
 							<td>{{ $r->label() }}</td>
 							<td>
-								@if($r->scope === 'category'){{ $r->categoryLabel('Deleted category') }}<span class="dc-sub">category</span>
-								@elseif($r->scope === 'product'){{ $r->product?->name ?? 'Deleted product' }}<span class="dc-sub">product</span>
-								@else Every product @endif
+								@if($r->scope === 'category'){{ $r->categoryLabel(__('Deleted category')) }}<span class="dc-sub">{{ __('category') }}</span>
+								@elseif($r->scope === 'product'){{ $r->product?->name ?? __('Deleted product') }}<span class="dc-sub">{{ __('product') }}</span>
+								@else {{ __('Every product') }} @endif
 							</td>
-							<td>{{ (float) $r->min_quantity > 0 ? $num($r->min_quantity) : 'Any' }}</td>
-							<td>{{ $r->starts_on?->format('d M Y') ?? 'Any day' }} – {{ $r->ends_on?->format('d M Y') ?? 'no end' }}</td>
+							<td>{{ (float) $r->min_quantity > 0 ? $num($r->min_quantity) : __('Any') }}</td>
+							<td>{{ $r->starts_on?->translatedFormat('d M Y') ?? __('Any day') }} – {{ $r->ends_on?->translatedFormat('d M Y') ?? __('no end') }}</td>
 							<td><span class="dc-pill dc-{{ $state[0] }}">{{ $state[1] }}</span></td>
 							@unless($counterPc)
 							<td class="text-end text-nowrap">
-								<a href="{{ route('discounts', ['edit' => $r->id]) }}" class="btn btn-sm btn-light">Edit</a>
+								<a href="{{ route('discounts', ['edit' => $r->id]) }}" class="btn btn-sm btn-light">{{ __('Edit') }}</a>
 								<form method="POST" action="{{ route('discounts.toggle', $r) }}" class="d-inline">@csrf
-									<button class="btn btn-sm btn-light">{{ $r->is_active ? 'Switch off' : 'Switch on' }}</button></form>
-								<form method="POST" action="{{ route('discounts.destroy', $r) }}" class="d-inline" data-confirm="Delete this offer? Old bills keep their discount.">@csrf @method('DELETE')
-									<button class="btn btn-sm btn-outline-danger">Delete</button></form>
+									<button class="btn btn-sm btn-light">{{ $r->is_active ? __('Switch off') : __('Switch on') }}</button></form>
+								<form method="POST" action="{{ route('discounts.destroy', $r) }}" class="d-inline" data-confirm="{{ __('Delete this offer? Old bills keep their discount.') }}">@csrf @method('DELETE')
+									<button class="btn btn-sm btn-outline-danger">{{ __('Delete') }}</button></form>
 							</td>
 							@endunless
 						</tr>
 					@empty
-						<tr><td colspan="7" class="text-center text-muted py-4">No offers yet.</td></tr>
+						<tr><td colspan="7" class="text-center text-muted py-4">{{ __('No offers yet.') }}</td></tr>
 					@endforelse
 					</tbody>
 				</table>
@@ -163,48 +161,48 @@
 		</div></div>
 
 		<div class="card"><div class="card-body">
-			<h5 class="mb-1">Customer discounts</h5>
-			<p class="text-muted small">A regular customer gets this % off every bill when the cashier selects them on the POS.</p>
+			<h5 class="mb-1">{{ __('Customer discounts') }}</h5>
+			<p class="text-muted small">{{ __('A regular customer gets this % off every bill when the cashier selects them on the POS.') }}</p>
 			@unless($counterPc)
 			<form method="POST" action="{{ route('discounts.customer') }}" class="row g-2 align-items-end mb-3" id="dc-customer-form">
 				@csrf
 				<div class="col-md-5">
-					<label class="form-label">Customer</label>
+					<label class="form-label">{{ __('Customer') }}</label>
 					<select name="customer_id" id="dc-customer" class="form-select" required>
-						<option value="">Choose a customer</option>
+						<option value="">{{ __('Choose a customer') }}</option>
 						@foreach($allCustomers as $c)
 						<option value="{{ $c->id }}" data-pct="{{ (float) $c->discount_percent }}">{{ $c->name }} · {{ $c->phone }}</option>
 						@endforeach
 					</select>
 				</div>
 				<div class="col-md-2">
-					<label class="form-label">Discount %</label>
+					<label class="form-label">{{ __('Discount %') }}</label>
 					<input type="number" name="discount_percent" id="dc-customer-pct" min="0" max="100" step="0.01" class="form-control" required>
 				</div>
 				<div class="col-md-3 d-flex gap-2">
-					<button type="submit" class="btn btn-primary flex-fill" id="dc-customer-save">Save</button>
-					<button type="button" class="btn btn-light" id="dc-customer-cancel" hidden>Cancel</button>
+					<button type="submit" class="btn btn-primary flex-fill" id="dc-customer-save">{{ __('Save') }}</button>
+					<button type="button" class="btn btn-light" id="dc-customer-cancel" hidden>{{ __('Cancel') }}</button>
 				</div>
 			</form>
 			@endunless
 			<div class="table-responsive">
 				<table class="table mb-0">
-					<thead><tr><th>Customer</th><th>Phone</th><th>Discount</th>@unless($counterPc)<th class="text-end">Actions</th>@endunless</tr></thead>
+					<thead><tr><th>{{ __('Customer') }}</th><th>{{ __('Phone') }}</th><th>{{ __('Discount') }}</th>@unless($counterPc)<th class="text-end">{{ __('Actions') }}</th>@endunless</tr></thead>
 					<tbody>
 					@forelse($customers as $c)
 						<tr>
-							<td>{{ $c->name }}</td><td>{{ $c->phone }}</td><td><span class="dc-pill dc-on">{{ $c->discountText() }} off</span></td>
+							<td>{{ $c->name }}</td><td>{{ $c->phone }}</td><td><span class="dc-pill dc-on">{{ __(':discount_text off', ['discount_text' => $c->discountText()]) }}</span></td>
 							@unless($counterPc)
 							<td class="text-end text-nowrap">
-								<button type="button" class="btn btn-sm btn-light dc-customer-edit" data-id="{{ $c->id }}">Edit</button>
-								<form method="POST" action="{{ route('discounts.customer') }}" class="d-inline" data-confirm="Remove the discount of {{ $c->name }}? The customer and old bills stay as they are.">@csrf
+								<button type="button" class="btn btn-sm btn-light dc-customer-edit" data-id="{{ $c->id }}">{{ __('Edit') }}</button>
+								<form method="POST" action="{{ route('discounts.customer') }}" class="d-inline" data-confirm="{{ __('Remove the discount of :name? The customer and old bills stay as they are.', ['name' => $c->name]) }}">@csrf
 									<input type="hidden" name="customer_id" value="{{ $c->id }}"><input type="hidden" name="discount_percent" value="0">
-									<button class="btn btn-sm btn-outline-danger">Delete</button></form>
+									<button class="btn btn-sm btn-outline-danger">{{ __('Delete') }}</button></form>
 							</td>
 							@endunless
 						</tr>
 					@empty
-						<tr><td colspan="4" class="text-center text-muted py-4">No customer has a discount yet.</td></tr>
+						<tr><td colspan="4" class="text-center text-muted py-4">{{ __('No customer has a discount yet.') }}</td></tr>
 					@endforelse
 					</tbody>
 				</table>
@@ -224,7 +222,7 @@
 		if (!scope) return;
 		document.getElementById('dc-cat-box').style.display = scope.value === 'category' ? '' : 'none';
 		document.getElementById('dc-prod-box').style.display = scope.value === 'product' ? '' : 'none';
-		document.getElementById('dc-value-label').firstChild.textContent = type.value === 'percent' ? 'Value (%) ' : 'Rs off each ';
+		document.getElementById('dc-value-label').firstChild.textContent = type.value === 'percent' ? __('Value (%)') + ' ' : __('Rs off each') + ' ';
 	}
 	if (scope) { scope.addEventListener('change', show); type.addEventListener('change', show); show(); }
 
@@ -246,7 +244,7 @@
 		cust.dispatchEvent(new Event('change', { bubbles: true }));
 		if (window.jQuery && jQuery.fn.select2) jQuery(cust).trigger('change');
 		fill();
-		document.getElementById('dc-customer-save').textContent = id ? 'Update' : 'Save';
+		document.getElementById('dc-customer-save').textContent = id ? __('Update') : __('Save');
 		cancel.hidden = !id;
 	}
 	document.querySelectorAll('.dc-customer-edit').forEach(b => b.addEventListener('click', () => {

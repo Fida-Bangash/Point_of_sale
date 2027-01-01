@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Credit / Debit Notes')
+@section('title', __('Credit / Debit Notes'))
 
 @push('styles')
 <style>
@@ -53,8 +53,8 @@
 
 		<div class="page-header">
 			<div class="page-title">
-				<h4>Credit / Debit Notes</h4>
-				<h6>Change an account balance without goods or money: a price difference, short supply, a goodwill allowance, a missed charge</h6>
+				<h4>{{ __('Credit / Debit Notes') }}</h4>
+				<h6>{{ __('Change an account balance without goods or money: a price difference, short supply, a goodwill allowance, a missed charge') }}</h6>
 			</div>
 		</div>
 
@@ -63,16 +63,16 @@
 			<form method="POST" action="{{ route('account-notes.store') }}" id="nt-form">
 				@csrf
 				<div class="nt-top">
-					<h5 class="mb-0">Issue a note</h5>
-					<div class="nt-switch" role="radiogroup" aria-label="For">
-						@foreach(['customer' => 'Customer', 'supplier' => 'Supplier'] as $k => $l)
+					<h5 class="mb-0">{{ __('Issue a note') }}</h5>
+					<div class="nt-switch" role="radiogroup" aria-label="{{ __('For') }}">
+						@foreach(['customer' => __('Customer'), 'supplier' => __('Supplier')] as $k => $l)
 						<label><input type="radio" name="party" value="{{ $k }}" @checked($party === $k)><span>{{ $l }}</span></label>
 						@endforeach
 					</div>
 				</div>
 
-				<div class="nt-kinds" role="radiogroup" aria-label="Note">
-					@foreach(['credit' => 'Credit note', 'debit' => 'Debit note'] as $k => $l)
+				<div class="nt-kinds" role="radiogroup" aria-label="{{ __('Note') }}">
+					@foreach(['credit' => __('Credit note'), 'debit' => __('Debit note')] as $k => $l)
 					<label class="nt-kind {{ $k }}">
 						<input type="radio" name="kind" value="{{ $k }}" @checked($kind === $k)>
 						<span class="nt-kind-box">
@@ -85,20 +85,20 @@
 				</div>
 
 				<div class="row g-3">
-					<div class="col-lg-5 col-md-6" data-party="customer"><label class="form-label">Customer <span class="text-danger">*</span></label>
-						<select name="customer_id" class="form-select"><option value="">Choose…</option>
+					<div class="col-lg-5 col-md-6" data-party="customer"><label class="form-label">{{ __('Customer') }} <span class="text-danger">*</span></label>
+						<select name="customer_id" class="form-select"><option value="">{{ __('Choose…') }}</option>
 							@foreach($customers as $c)<option value="{{ $c->id }}" @selected((int) old('customer_id', $prefill['customer_id'] ?? 0) === $c->id)>{{ $c->name }}{{ $c->phone ? ' · ' . $c->phone : '' }}</option>@endforeach
 						</select></div>
-					<div class="col-lg-5 col-md-6" data-party="supplier"><label class="form-label">Supplier <span class="text-danger">*</span></label>
-						<select name="supplier_id" class="form-select"><option value="">Choose…</option>
+					<div class="col-lg-5 col-md-6" data-party="supplier"><label class="form-label">{{ __('Supplier') }} <span class="text-danger">*</span></label>
+						<select name="supplier_id" class="form-select"><option value="">{{ __('Choose…') }}</option>
 							@foreach($suppliers as $s)<option value="{{ $s->id }}" @selected((int) old('supplier_id', $prefill['supplier_id'] ?? 0) === $s->id)>{{ $s->name }}</option>@endforeach
 						</select></div>
-					<div class="col-lg-3 col-md-6"><label class="form-label">Amount <span class="text-danger">*</span></label>
+					<div class="col-lg-3 col-md-6"><label class="form-label">{{ __('Amount') }} <span class="text-danger">*</span></label>
 						<div class="nt-amount"><span>{{ $symbol }}</span><input type="number" step="0.01" min="0.01" name="amount" class="form-control" required value="{{ old('amount') }}" placeholder="0.00"></div></div>
-					<div class="col-lg-2 col-md-6"><label class="form-label">Date</label><input type="date" name="note_date" class="form-control" max="{{ now()->toDateString() }}" value="{{ old('note_date', now()->toDateString()) }}"></div>
-					<div class="col-lg-2 col-md-6"><label class="form-label">Bill / invoice no</label><input type="text" name="reference" maxlength="60" class="form-control" value="{{ old('reference') }}" placeholder="Optional"></div>
-					<div class="col-lg-9"><label class="form-label">Reason <span class="text-danger">*</span></label><input type="text" name="reason" maxlength="500" class="form-control" required value="{{ old('reason') }}" placeholder="e.g. rate difference on bill 1234"></div>
-					<div class="col-lg-3 d-flex align-items-end"><button class="btn btn-primary w-100" id="nt-submit">Issue note</button></div>
+					<div class="col-lg-2 col-md-6"><label class="form-label">{{ __('Date') }}</label><input type="date" name="note_date" class="form-control" max="{{ now()->toDateString() }}" value="{{ old('note_date', now()->toDateString()) }}"></div>
+					<div class="col-lg-2 col-md-6"><label class="form-label">{{ __('Bill / invoice no') }}</label><input type="text" name="reference" maxlength="60" class="form-control" value="{{ old('reference') }}" placeholder="{{ __('Optional') }}"></div>
+					<div class="col-lg-9"><label class="form-label">{{ __('Reason') }} <span class="text-danger">*</span></label><input type="text" name="reason" maxlength="500" class="form-control" required value="{{ old('reason') }}" placeholder="{{ __('e.g. rate difference on bill 1234') }}"></div>
+					<div class="col-lg-3 d-flex align-items-end"><button class="btn btn-primary w-100" id="nt-submit">{{ __('Issue note') }}</button></div>
 				</div>
 			</form>
 		</div></div>
@@ -106,34 +106,34 @@
 
 		<div class="card"><div class="card-body">
 			<div class="nt-filters"><div>
-				@foreach(['' => 'All', 'customer' => 'Customers', 'supplier' => 'Suppliers'] as $k => $l)
+				@foreach(['' => __('All'), 'customer' => __('Customers'), 'supplier' => __('Suppliers')] as $k => $l)
 				<a href="{{ route('account-notes', array_filter(['party' => $k, 'kind' => $filters['kind'] ?? null])) }}" class="btn btn-sm {{ ($filters['party'] ?? '') === $k ? 'btn-primary' : 'btn-outline-primary' }}">{{ $l }}</a>
 				@endforeach
 				</div><div>
-				@foreach(['' => 'Both', 'credit' => 'Credit notes', 'debit' => 'Debit notes'] as $k => $l)
+				@foreach(['' => __('Both'), 'credit' => __('Credit notes'), 'debit' => __('Debit notes')] as $k => $l)
 				<a href="{{ route('account-notes', array_filter(['party' => $filters['party'] ?? null, 'kind' => $k])) }}" class="btn btn-sm {{ ($filters['kind'] ?? '') === $k ? 'btn-primary' : 'btn-outline-primary' }}">{{ $l }}</a>
 				@endforeach
 			</div></div>
 			<div class="table-responsive"><table class="table">
-				<thead><tr><th>Date</th><th>Note</th><th>For</th><th>Reason</th><th>Effect</th><th class="text-end">Amount</th><th></th></tr></thead>
+				<thead><tr><th>{{ __('Date') }}</th><th>{{ __('Note') }}</th><th>{{ __('For') }}</th><th>{{ __('Reason') }}</th><th>{{ __('Effect') }}</th><th class="text-end">{{ __('Amount') }}</th><th></th></tr></thead>
 				<tbody>
 				@forelse($notes as $n)
 					<tr>
-						<td class="text-nowrap">{{ $n->note_date->format('d M Y') }}</td>
-						<td><span class="nt-tag {{ $n->kind }}">{{ $n->kind === 'credit' ? 'Credit note' : 'Debit note' }}</span><small class="d-block text-muted mt-1">{{ $n->note_no }}</small></td>
-						<td><b>{{ $n->partyName() }}</b><small class="d-block text-muted">{{ ucfirst($n->party) }}</small></td>
-						<td>{{ $n->reason }}@if($n->reference)<small class="d-block text-muted">Bill {{ $n->reference }}</small>@endif</td>
+						<td class="text-nowrap">{{ $n->note_date->translatedFormat('d M Y') }}</td>
+						<td><span class="nt-tag {{ $n->kind }}">{{ $n->kind === 'credit' ? __('Credit note') : __('Debit note') }}</span><small class="d-block text-muted mt-1">{{ $n->note_no }}</small></td>
+						<td><b>{{ $n->partyName() }}</b><small class="d-block text-muted">{{ __(ucfirst($n->party)) }}</small></td>
+						<td>{{ $n->reason }}@if($n->reference)<small class="d-block text-muted">{{ __('Bill :reference', ['reference' => $n->reference]) }}</small>@endif</td>
 						<td>{{ $n->effectText() }}</td>
 						<td class="text-end text-nowrap fw-bold">{{ $money($n->amount) }}</td>
-						<td><a href="{{ route('account-notes.show', $n) }}" class="btn btn-sm btn-outline-primary">Open</a></td>
+						<td><a href="{{ route('account-notes.show', $n) }}" class="btn btn-sm btn-outline-primary">{{ __('View') }}</a></td>
 					</tr>
 				@empty
-					<tr><td colspan="7" class="text-center text-muted py-4">No notes yet.</td></tr>
+					<tr><td colspan="7" class="text-center text-muted py-4">{{ __('No notes yet.') }}</td></tr>
 				@endforelse
 				</tbody>
 			</table></div>
 			{{ $notes->links() }}
-			<small class="d-block mt-2 text-muted">A note cannot be changed. To undo one, issue the opposite note for the same amount.</small>
+			<small class="d-block mt-2 text-muted">{{ __('A note cannot be changed. To undo one, issue the opposite note for the same amount.') }}</small>
 		</div></div>
 	</div>
 </div>
@@ -146,12 +146,12 @@
 	if (!form) return;
 	const text = {
 		customer: {
-			credit: ['The customer owes less', 'Price reduced, damaged item kept, goodwill'],
-			debit: ['The customer owes more', 'A charge that was missed on a bill'],
+			credit: [__('The customer owes less'), __('Price reduced, damaged item kept, goodwill')],
+			debit: [__('The customer owes more'), __('A charge that was missed on a bill')],
 		},
 		supplier: {
-			debit: ['You owe the supplier less', 'Short supply, rate difference'],
-			credit: ['You owe the supplier more', 'A charge the supplier missed on a bill'],
+			debit: [__('You owe the supplier less'), __('Short supply, rate difference')],
+			credit: [__('You owe the supplier more'), __('A charge the supplier missed on a bill')],
 		},
 	};
 	const show = () => {
@@ -159,7 +159,7 @@
 		form.querySelectorAll('[data-party]').forEach(el => { el.style.display = el.dataset.party === party ? '' : 'none'; });
 		form.querySelectorAll('[data-effect]').forEach(el => { el.textContent = text[party][el.dataset.effect][0]; });
 		form.querySelectorAll('[data-example]').forEach(el => { el.textContent = text[party][el.dataset.example][1]; });
-		document.getElementById('nt-submit').textContent = kind === 'credit' ? 'Issue credit note' : 'Issue debit note';
+		document.getElementById('nt-submit').textContent = kind === 'credit' ? __('Issue credit note') : __('Issue debit note');
 	};
 	form.addEventListener('change', show);
 	show();

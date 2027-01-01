@@ -45,7 +45,7 @@ class PinController extends Controller
 
     public function unlock(Request $request)
     {
-        $data  = $request->validate(['pin' => ['required', 'digits_between:4,6']]);
+        $data = $request->validate(['pin' => ['required', 'digits_between:4,6']]);
         $owner = $this->owner($request);
 
         if (! $owner) {
@@ -53,23 +53,23 @@ class PinController extends Controller
         }
 
         // Counted per PC, not per person: a wrong PIN belongs to nobody
-        $key = 'pin:' . $owner->id;
+        $key = 'pin:'.$owner->id;
 
         if (RateLimiter::tooManyAttempts($key, 5)) {
-            return back()->withErrors(['pin' => 'Too many attempts. Try again in ' . RateLimiter::availableIn($key) . ' seconds.']);
+            return back()->withErrors(['pin' => __('Too many attempts. Try again in :seconds seconds.', ['seconds' => RateLimiter::availableIn($key)])]);
         }
 
         $matches = $this->matching($this->unlockUsers($request), $data['pin']);
 
         if ($matches->count() > 1) {
-            return back()->withErrors(['pin' => 'More than one person has this PIN. Sign in with email and set a new one.']);
+            return back()->withErrors(['pin' => __('More than one person has this PIN. Sign in with email and set a new one.')]);
         }
 
         if (! $user = $matches->first()) {
             RateLimiter::hit($key, 300);
             ActivityLogger::record('pin_failed', 'user', $owner->uuid, $owner->name, user: $owner);
 
-            return back()->withErrors(['pin' => 'Incorrect PIN.']);
+            return back()->withErrors(['pin' => __('Incorrect PIN.')]);
         }
 
         // Only the PC's own account clears the count, so nobody can use their own PIN to get more guesses
@@ -98,7 +98,7 @@ class PinController extends Controller
         if (! $request->user()->canLockScreen()) {
             return $request->user()->isSuperAdmin()
                 ? back()
-                : redirect()->route('pin.manage')->withErrors(['pin' => 'Set your PIN first, then you can lock the screen.']);
+                : redirect()->route('pin.manage')->withErrors(['pin' => __('Set your PIN first, then you can lock the screen.')]);
         }
 
         $request->session()->put('pin_locked', true);
@@ -128,13 +128,13 @@ class PinController extends Controller
         abort_unless($actor->is($user) || $actor->role === 'admin', 403);
 
         $data = $request->validate([
-            'pin'      => ['nullable', 'confirmed', new QuickPin],
+            'pin' => ['nullable', 'confirmed', new QuickPin],
             'password' => ['required', 'current_password'],
         ]);
 
         // The lock screen knows people by their PIN only, so no two may have the same one
         if (filled($data['pin'] ?? null) && $this->matching(User::canUsePin()->whereKeyNot($user->id), $data['pin'])->isNotEmpty()) {
-            return back()->withErrors(['pin' => 'This PIN cannot be used. Please choose a different one.']);
+            return back()->withErrors(['pin' => __('This PIN cannot be used. Please choose a different one.')]);
         }
 
         try {
@@ -143,7 +143,7 @@ class PinController extends Controller
             return back()->withErrors(['pin' => $e->getMessage()]);
         }
 
-        return back()->with('status', "PIN updated for {$user->name}.");
+        return back()->with('status', __('PIN updated for :user.', ['user' => $user->name]));
     }
 
     /** The account this PC belongs to: the last one that signed in here with email and password. */

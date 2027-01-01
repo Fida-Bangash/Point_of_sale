@@ -16,7 +16,7 @@ class ApplyTheme
 
         // Only pages of the main layout carry this mark: receipts, print pages and sign-in are left alone
         if (DarkTheme::mode() !== 'dark' || ! $response instanceof Response
-            || ! str_contains((string) $response->getContent(), '<html lang="en" data-ui-mode="dark"')) {
+            || ! preg_match('/<html lang="[\w-]+" data-ui-mode="dark"/', substr((string) $response->getContent(), 0, 300))) {
             return $response;
         }
 
@@ -24,16 +24,16 @@ class ApplyTheme
 
         foreach (DarkTheme::SHEETS as $sheet) {
             $html = preg_replace_callback(
-                '~<link\b[^>]*href="[^"]*/assets/' . preg_quote($sheet, '~') . '[^"]*"[^>]*>~',
+                '~<link\b[^>]*href="[^"]*/assets/'.preg_quote($sheet, '~').'[^"]*"[^>]*>~',
                 fn ($m) => str_replace('<link', '<link media="print"', $m[0])
-                    . str_replace(['<link', $sheet], ['<link media="screen"', DarkTheme::darkPath($sheet)], $m[0]),
+                    .str_replace(['<link', $sheet], ['<link media="screen"', DarkTheme::darkPath($sheet)], $m[0]),
                 $html
             ) ?? $html;
         }
 
         $html = preg_replace_callback(
             '~<style>(.*?)</style>~s',
-            fn ($m) => '<style media="print">' . $m[1] . '</style><style media="screen">' . DarkTheme::css($m[1]) . '</style>',
+            fn ($m) => '<style media="print">'.$m[1].'</style><style media="screen">'.DarkTheme::css($m[1]).'</style>',
             $html
         ) ?? $html;
 

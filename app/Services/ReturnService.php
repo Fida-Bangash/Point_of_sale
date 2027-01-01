@@ -54,7 +54,7 @@ class ReturnService
 
             if ($requested->isEmpty()) {
                 throw ValidationException::withMessages([
-                    'items' => 'Enter a quantity for at least one item to return.',
+                    'items' => __('Enter a quantity for at least one item to return.'),
                 ]);
             }
 
@@ -65,7 +65,7 @@ class ReturnService
 
                 if (! $state) {
                     throw ValidationException::withMessages([
-                        'items' => 'One of the selected items does not belong to this sale.',
+                        'items' => __('One of the selected items does not belong to this sale.'),
                     ]);
                 }
 
@@ -75,7 +75,7 @@ class ReturnService
                 if ($req['qty'] > $state['available'] + 0.0005) {
                     throw ValidationException::withMessages([
                         'items' => sprintf(
-                            '"%s": only %s left to return (sold %s, already returned %s).',
+                            __('"%s": only %s left to return (sold %s, already returned %s).'),
                             $item->product_name,
                             Product::trimNumber($state['available']),
                             Product::trimNumber($state['sold']),
@@ -245,7 +245,7 @@ class ReturnService
 
         if ($ledger > 0 && $sale->customer_id === null) {
             throw ValidationException::withMessages([
-                'refund_method' => 'This sale has no registered customer, so the refund cannot go to a customer account. Refund it in cash instead.',
+                'refund_method' => __('This sale has no registered customer, so the refund cannot go to a customer account. Refund it in cash instead.'),
             ]);
         }
 
@@ -314,7 +314,7 @@ class ReturnService
     {
         if ($sale->status === Sale::STATUS_RETURNED) {
             throw ValidationException::withMessages([
-                'items' => 'This sale has already been fully returned.',
+                'items' => __('This sale has already been fully returned.'),
             ]);
         }
 
@@ -322,7 +322,7 @@ class ReturnService
 
         if ($days > 0 && $sale->sold_at && $sale->sold_at->lt(now()->subDays($days))) {
             throw ValidationException::withMessages([
-                'items' => "Returns are only accepted within {$days} days of the sale.",
+                'items' => __('Returns are only accepted within :days days of the sale.', ['days' => $days]),
             ]);
         }
     }

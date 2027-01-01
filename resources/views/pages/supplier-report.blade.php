@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Supplier Report')
+@section('title', __('Supplier Report'))
 
 @push('styles')
 <style>
@@ -14,18 +14,18 @@
 
 @section('content')
 @php
-    $from = \Illuminate\Support\Carbon::parse($filters['from'])->format('d M Y');
-    $to   = \Illuminate\Support\Carbon::parse($filters['to'])->format('d M Y');
+    $from = \Illuminate\Support\Carbon::parse($filters['from'])->translatedFormat('d M Y');
+    $to   = \Illuminate\Support\Carbon::parse($filters['to'])->translatedFormat('d M Y');
 @endphp
 <div class="page-wrapper"><div class="content">
     <div class="page-header">
         <div class="page-title">
-            <h4>Supplier Report</h4>
-            <h6>What you owe every supplier today, and what moved from {{ $from }} to {{ $to }}</h6>
+            <h4>{{ __('Supplier Report') }}</h4>
+            <h6>{{ __('What you owe every supplier today, and what moved from :from to :to', ['from' => $from, 'to' => $to]) }}</h6>
         </div>
         <div class="page-btn d-flex gap-2 d-print-none">
-            <a href="{{ route('supplier-report.csv', ['from' => $filters['from'], 'to' => $filters['to']]) }}" class="btn btn-outline-secondary">Export CSV</a>
-            <button type="button" class="btn btn-outline-primary" onclick="window.print()">Print</button>
+            <a href="{{ route('supplier-report.csv', ['from' => $filters['from'], 'to' => $filters['to']]) }}" class="btn btn-outline-secondary">{{ __('Export CSV') }}</a>
+            <button type="button" class="btn btn-outline-primary" onclick="window.print()">{{ __('Print') }}</button>
         </div>
     </div>
 
@@ -33,29 +33,29 @@
         <form class="row g-2">
             <div class="col-md-4"><input type="date" name="from" value="{{ $filters['from'] }}" class="form-control"></div>
             <div class="col-md-4"><input type="date" name="to" value="{{ $filters['to'] }}" class="form-control"></div>
-            <div class="col-md-4 d-grid"><button class="btn btn-primary">Show</button></div>
+            <div class="col-md-4 d-grid"><button class="btn btn-primary">{{ __('Show') }}</button></div>
         </form>
         @if($errors->any())<div class="text-danger mt-2">{{ $errors->first() }}</div>@endif
     </div></div>
 
     <div class="row g-3 mb-3">
-        <div class="col-md-4"><div class="sr-stat"><h3 class="sr-owe">{{ $shop->money($owed) }}</h3><p>You owe suppliers (today)</p></div></div>
-        <div class="col-md-4"><div class="sr-stat"><h3 class="sr-adv">{{ $shop->money($advance) }}</h3><p>Advance paid to suppliers</p></div></div>
-        <div class="col-md-4"><div class="sr-stat"><h3>{{ $rows->filter(fn ($r) => $r->balance > 0)->count() }} / {{ $rows->count() }}</h3><p>Suppliers you owe</p></div></div>
+        <div class="col-md-4"><div class="sr-stat"><h3 class="sr-owe">{{ $shop->money($owed) }}</h3><p>{{ __('You owe suppliers (today)') }}</p></div></div>
+        <div class="col-md-4"><div class="sr-stat"><h3 class="sr-adv">{{ $shop->money($advance) }}</h3><p>{{ __('Advance paid to suppliers') }}</p></div></div>
+        <div class="col-md-4"><div class="sr-stat"><h3>{{ $rows->filter(fn ($r) => $r->balance > 0)->count() }} / {{ $rows->count() }}</h3><p>{{ __('Suppliers you owe') }}</p></div></div>
     </div>
 
     <div class="card"><div class="card-body">
         <div class="table-responsive"><table class="table">
             <thead><tr>
-                <th>Supplier</th><th class="text-end">Purchases</th><th class="text-end">Payments</th><th class="text-end">Returns</th>
-                <th class="text-end">Refunds</th><th class="text-end">Balance today</th><th>Last purchase</th><th>Last payment</th>
+                <th>{{ __('Supplier') }}</th><th class="text-end">{{ __('Purchases') }}</th><th class="text-end">{{ __('Payments') }}</th><th class="text-end">{{ __('Returns') }}</th>
+                <th class="text-end">{{ __('Refunds') }}</th><th class="text-end">{{ __('Balance today') }}</th><th>{{ __('Last purchase') }}</th><th>{{ __('Last payment') }}</th>
             </tr></thead>
             <tbody>
             @forelse ($rows as $r)
                 <tr>
                     <td>
                         <a href="{{ route('suppliers.ledger', $r->supplier) }}">{{ $r->supplier->name }}</a>
-                        @unless($r->supplier->is_active)<span class="badge badge-linedanger ms-1">Inactive</span>@endunless
+                        @unless($r->supplier->is_active)<span class="badge badge-linedanger ms-1">{{ __('Inactive') }}</span>@endunless
                         @if($r->supplier->phone)<small class="d-block text-muted">{{ $r->supplier->phone }}</small>@endif
                     </td>
                     <td class="text-end">{{ $shop->money($r->purchases) }}</td>
@@ -63,17 +63,17 @@
                     <td class="text-end">{{ $shop->money($r->returns) }}</td>
                     <td class="text-end">{{ $shop->money($r->refunds) }}</td>
                     <td class="text-end {{ $r->balance > 0 ? 'sr-owe' : ($r->balance < 0 ? 'sr-adv' : '') }}">
-                        {{ $shop->money(abs($r->balance)) }}{{ $r->balance < 0 ? ' advance' : '' }}
+                        {{ $shop->money(abs($r->balance)) }}{{ $r->balance < 0 ? ' ' . __('advance') : '' }}
                     </td>
-                    <td>{{ $r->last_bought?->format('d M Y') ?? '-' }}</td>
-                    <td>{{ $r->last_paid?->format('d M Y') ?? '-' }}</td>
+                    <td>{{ $r->last_bought?->translatedFormat('d M Y') ?? '-' }}</td>
+                    <td>{{ $r->last_paid?->translatedFormat('d M Y') ?? '-' }}</td>
                 </tr>
             @empty
-                <tr><td colspan="8" class="text-center text-muted">No suppliers yet.</td></tr>
+                <tr><td colspan="8" class="text-center text-muted">{{ __('No suppliers yet.') }}</td></tr>
             @endforelse
             </tbody>
         </table></div>
-        <small class="text-muted">Purchases, payments, returns and refunds are for the dates chosen. "Balance today" is the whole account, whatever the dates.</small>
+        <small class="text-muted">{{ __('Purchases, payments, returns and refunds are for the dates chosen. "Balance today" is the whole account, whatever the dates.') }}</small>
     </div></div>
 </div></div>
 @endsection

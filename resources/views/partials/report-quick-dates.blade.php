@@ -4,11 +4,11 @@
     $today = now();
 @endphp
 <div class="rp-quick mt-2">
-    <span class="text-muted small me-1">Quick:</span>
-    <a href="{{ $q($today->toDateString(), $today->toDateString()) }}">Today</a>
-    <a href="{{ $q($today->copy()->subDay()->toDateString(), $today->copy()->subDay()->toDateString()) }}">Yesterday</a>
-    <a href="{{ $q($today->copy()->startOfWeek()->toDateString(), $today->toDateString()) }}">This week</a>
-    <a href="{{ $q($today->copy()->startOfMonth()->toDateString(), $today->toDateString()) }}">This month</a>
-    <a href="{{ $q($today->copy()->subMonthNoOverflow()->startOfMonth()->toDateString(), $today->copy()->subMonthNoOverflow()->endOfMonth()->toDateString()) }}">Last month</a>
-    <a href="{{ $q($today->copy()->startOfYear()->toDateString(), $today->toDateString()) }}">This year</a>
+    <span class="text-muted small me-1">{{ __('Quick') }}:</span>
+    <a href="{{ $q($today->toDateString(), $today->toDateString()) }}">{{ __('Today') }}</a>
+    <a href="{{ $q($today->copy()->subDay()->toDateString(), $today->copy()->subDay()->toDateString()) }}">{{ __('Yesterday') }}</a>
+    <a href="{{ $q($today->copy()->startOfWeek()->toDateString(), $today->toDateString()) }}">{{ __('This week') }}</a>
+    <a href="{{ $q($today->copy()->startOfMonth()->toDateString(), $today->toDateString()) }}">{{ __('This month') }}</a>
+    <a href="{{ $q($today->copy()->subMonthNoOverflow()->startOfMonth()->toDateString(), $today->copy()->subMonthNoOverflow()->endOfMonth()->toDateString()) }}">{{ __('Last month') }}</a>
+    <a href="{{ $q($today->copy()->startOfYear()->toDateString(), $today->toDateString()) }}">{{ __('This year') }}</a>
 </div>

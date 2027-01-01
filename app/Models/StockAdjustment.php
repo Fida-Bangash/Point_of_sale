@@ -21,36 +21,38 @@ class StockAdjustment extends Model
     /** Matches 'stock_adjustments' in the server's sync.append_only. */
     public const APPEND_ONLY = true;
 
-    public const OUT  = 'out';    // the reason only takes stock out
-    public const IN   = 'in';     // the reason only adds stock
+    public const OUT = 'out';    // the reason only takes stock out
+
+    public const IN = 'in';     // the reason only adds stock
+
     public const BOTH = 'both';
 
     /** reason => [label, which way it may move the stock] */
     public const REASONS = [
         'damaged' => ['Damaged / broken', self::OUT],
         'expired' => ['Expired', self::OUT],
-        'lost'    => ['Lost / stolen', self::OUT],
+        'lost' => ['Lost / stolen', self::OUT],
         'own_use' => ['Used in the shop / own use', self::OUT],
-        'count'   => ['Stock count correction', self::BOTH],
-        'found'   => ['Found / extra stock', self::IN],
-        'other'   => ['Other', self::BOTH],
+        'count' => ['Stock count correction', self::BOTH],
+        'found' => ['Found / extra stock', self::IN],
+        'other' => ['Other', self::BOTH],
     ];
 
     public static function reasonLabels(): array
     {
-        return array_map(fn ($r) => $r[0], self::REASONS);
+        return array_map(fn ($r) => __($r[0]), self::REASONS);
     }
 
     public function reasonLabel(): string
     {
-        return self::REASONS[$this->reason][0] ?? self::REASONS['other'][0];
+        return __(self::REASONS[$this->reason][0] ?? self::REASONS['other'][0]);
     }
 
     public function syncRelations(): array
     {
         return [
             'product_id' => [Product::class, 'product_uuid'],
-            'user_id'    => [User::class, 'user_uuid'],
+            'user_id' => [User::class, 'user_uuid'],
         ];
     }
 
@@ -77,6 +79,13 @@ class StockAdjustment extends Model
         ];
     }
 
-    public function product(): BelongsTo { return $this->belongsTo(Product::class); }
-    public function user(): BelongsTo { return $this->belongsTo(User::class); }
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(Product::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 }

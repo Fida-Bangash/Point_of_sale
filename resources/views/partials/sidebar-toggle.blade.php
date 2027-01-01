@@ -37,7 +37,7 @@
     var btn = document.getElementById('toggle_btn');
     function labelArrow() {
         if (btn) {
-            var t = body.classList.contains('mini-sidebar') ? 'Open the menu' : 'Collapse the menu';
+            var t = body.classList.contains('mini-sidebar') ? __('Open the menu') : __('Collapse the menu');
             btn.setAttribute('title', t);
             btn.setAttribute('aria-label', t);
         }

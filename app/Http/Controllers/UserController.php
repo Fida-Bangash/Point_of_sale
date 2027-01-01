@@ -25,13 +25,13 @@ class UserController extends Controller
             'users' => User::orderBy('name')->get(),
             'lastLogin' => $last(['login']),
             'lastChange' => $last([]),
-            'roleHelp' => config('permissions.role_help', []),
+            'roleHelp' => array_map('__', config('permissions.role_help', [])),
         ]);
     }
 
     public function store(Request $request, ServerAccounts $accounts)
     {
-        abort_if($request->user()->isSuperAdmin(), 403, 'The Super Admin manages shops from the Shops page.');
+        abort_if($request->user()->isSuperAdmin(), 403, __('The Super Admin manages shops from the Shops page.'));
         $request->merge(['email' => strtolower(trim((string) $request->email))]);
 
         $data = $request->validate([
@@ -51,12 +51,12 @@ class UserController extends Controller
 
         ActivityLogger::record('created', 'user', $created->uuid, $created->name, ['role' => [null, $created->role]]);
 
-        return back()->with('status', 'User created successfully.');
+        return back()->with('status', __('User created successfully.'));
     }
 
     public function update(Request $request, User $user, ServerAccounts $accounts)
     {
-        abort_if($request->user()->isSuperAdmin(), 403, 'The Super Admin manages shops from the Shops page.');
+        abort_if($request->user()->isSuperAdmin(), 403, __('The Super Admin manages shops from the Shops page.'));
         abort_if($user->isSuperAdmin() && ! $request->user()->isSuperAdmin(), 403);
 
         $request->merge(['email' => strtolower(trim((string) $request->email))]);
@@ -72,7 +72,7 @@ class UserController extends Controller
         ]);
 
         if ($user->is($request->user()) && ($data['role'] !== $user->role || ! $data['is_active'])) {
-            return back()->withErrors(['role' => 'You cannot change your own role or deactivate your own account.']);
+            return back()->withErrors(['role' => __('You cannot change your own role or deactivate your own account.')]);
         }
 
         $before = $user->only('name', 'email', 'phone', 'role', 'is_active');
@@ -107,6 +107,6 @@ class UserController extends Controller
             ActivityLogger::record('updated', 'user', $user->uuid, $data['name'], $changes);
         }
 
-        return back()->with('status', 'User updated successfully.');
+        return back()->with('status', __('User updated successfully.'));
     }
 }

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Suppliers')
+@section('title', __('Suppliers'))
 
 @push('styles')
 <link rel="stylesheet" href="{{ asset('assets/css/dataTables.bootstrap5.min.css') }}">
@@ -41,7 +41,7 @@
 		<div class="alert alert-success alert-dismissible fade show page-alert" role="alert">
 			<i data-feather="check-circle"></i>
 			<span>{{ session('status') }}</span>
-			<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+			<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('Close') }}"></button>
 		</div>
 		@endif
 
@@ -52,48 +52,48 @@
 		<div class="page-header">
 			<div class="add-item d-flex">
 				<div class="page-title">
-					<h4>Suppliers</h4>
-					<h6>Who you buy stock from, and how much you owe them</h6>
+					<h4>{{ __('Suppliers') }}</h4>
+					<h6>{{ __('Who you buy stock from, and how much you owe them') }}</h6>
 				</div>
 			</div>
 			<ul class="table-top-head">
 				<li>
-					<a href="{{ route('suppliers') }}" data-bs-toggle="tooltip" data-bs-placement="top" title="Refresh"><i data-feather="rotate-ccw" class="feather-rotate-ccw"></i></a>
+					<a href="{{ route('suppliers') }}" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ __('Refresh') }}"><i data-feather="rotate-ccw" class="feather-rotate-ccw"></i></a>
 				</li>
 				<li>
-					<a href="javascript:void(0);" onclick="window.print()" data-bs-toggle="tooltip" data-bs-placement="top" title="Print"><i data-feather="printer" class="feather-rotate-ccw"></i></a>
+					<a href="javascript:void(0);" onclick="window.print()" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ __('Print') }}"><i data-feather="printer" class="feather-rotate-ccw"></i></a>
 				</li>
 			</ul>
 			@if($canManage)
 			<div class="page-btn">
 				<a href="#" class="btn btn-added" data-bs-toggle="modal" data-bs-target="#add-supplier">
-					<i data-feather="plus-circle" class="me-2"></i>Add New Supplier
+					<i data-feather="plus-circle" class="me-2"></i>{{ __('Add New Supplier') }}
 				</a>
 			</div>
 			@endif
 		</div>
 
 		@if($counterPc)
-		<div class="alert alert-info">Suppliers are added and edited on the office PC. This counter PC only shows them.</div>
+		<div class="alert alert-info">{{ __('Suppliers are added and edited on the office PC. This counter PC only shows them.') }}</div>
 		@endif
 
 		<div class="row g-3 mb-4">
 			<div class="col-xl-4 col-sm-6">
 				<div class="sup-stat">
 					<div class="stat-icon stat-total"><i data-feather="truck"></i></div>
-					<div><h3>{{ $suppliers->count() }}</h3><p>Total suppliers</p></div>
+					<div><h3>{{ $suppliers->count() }}</h3><p>{{ __('Total suppliers') }}</p></div>
 				</div>
 			</div>
 			<div class="col-xl-4 col-sm-6">
 				<div class="sup-stat">
 					<div class="stat-icon stat-owed"><i data-feather="trending-down"></i></div>
-					<div><h3>{{ $symbol }} {{ number_format($totalOwed, 2) }}</h3><p>Total you owe suppliers</p></div>
+					<div><h3>{{ $symbol }} {{ number_format($totalOwed, 2) }}</h3><p>{{ __('Total you owe suppliers') }}</p></div>
 				</div>
 			</div>
 			<div class="col-xl-4 col-sm-6">
 				<div class="sup-stat">
 					<div class="stat-icon stat-clear"><i data-feather="check-circle"></i></div>
-					<div><h3>{{ $owed->count() }}</h3><p>Suppliers you owe</p></div>
+					<div><h3>{{ $owed->count() }}</h3><p>{{ __('Suppliers you owe') }}</p></div>
 				</div>
 			</div>
 		</div>
@@ -112,12 +112,12 @@
 					<table class="table datanew" data-order='[]'>
 						<thead>
 							<tr>
-								<th>Supplier</th>
-								<th>Phone</th>
-								<th>City</th>
-								<th>You owe</th>
-								<th>Status</th>
-								<th class="no-sort text-center">Action</th>
+								<th>{{ __('Supplier') }}</th>
+								<th>{{ __('Phone') }}</th>
+								<th>{{ __('City') }}</th>
+								<th>{{ __('You owe') }}</th>
+								<th>{{ __('Status') }}</th>
+								<th class="no-sort text-center">{{ __('Action') }}</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -133,28 +133,28 @@
 								<td data-order="{{ $balance }}">
 									@if($balance > 0)
 										<span class="bal-owe">{{ $symbol }} {{ number_format($balance, 2) }}</span>
-										<span class="sup-sub">to pay</span>
+										<span class="sup-sub">{{ __('to pay') }}</span>
 									@elseif($balance < 0)
 										<span class="bal-advance">{{ $symbol }} {{ number_format(abs($balance), 2) }}</span>
-										<span class="sup-sub">advance paid</span>
+										<span class="sup-sub">{{ __('advance paid') }}</span>
 									@else
 										<span class="text-muted">{{ $symbol }} 0.00</span>
 									@endif
 								</td>
 								<td>
 									@if($supplier->is_active)
-										<span class="badge badge-linesuccess">Active</span>
+										<span class="badge badge-linesuccess">{{ __('Active') }}</span>
 									@else
-										<span class="badge badge-linedanger">Inactive</span>
+										<span class="badge badge-linedanger">{{ __('Inactive') }}</span>
 									@endif
 								</td>
 								<td class="action-table-data text-center">
 									<div class="edit-delete-action">
-										<a href="{{ route('suppliers.ledger', $supplier) }}" class="me-2 p-2" title="Ledger">
+										<a href="{{ route('suppliers.ledger', $supplier) }}" class="me-2 p-2" title="{{ __('Ledger') }}">
 											<i data-feather="file-text" class="feather-file-text"></i>
 										</a>
 										@if($canManage)
-										<a data-bs-toggle="modal" data-bs-target="#edit-supplier" title="Edit supplier" class="p-2"
+										<a data-bs-toggle="modal" data-bs-target="#edit-supplier" title="{{ __('Edit supplier') }}" class="p-2"
 											data-supplier-edit data-id="{{ $supplier->id }}"
 											data-name="{{ $supplier->name }}" data-company="{{ $supplier->company }}"
 											data-phone="{{ $supplier->phone }}" data-email="{{ $supplier->email }}"
@@ -184,8 +184,8 @@
 			<div class="page-wrapper-new p-0">
 				<div class="content">
 					<div class="modal-header border-0 custom-modal-header">
-						<div class="page-title"><h4>Add Supplier</h4></div>
-						<button type="button" class="close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+						<div class="page-title"><h4>{{ __('Add Supplier') }}</h4></div>
+						<button type="button" class="close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"><span aria-hidden="true">&times;</span></button>
 					</div>
 					<div class="modal-body custom-modal-body">
 
@@ -202,71 +202,71 @@
 							<div class="row">
 								<div class="col-lg-6">
 									<div class="input-blocks">
-										<label>Name <span class="required-star">*</span></label>
+										<label>{{ __('Name') }} <span class="required-star">*</span></label>
 										<input type="text" name="name" class="form-control" maxlength="255" required
 											value="{{ $addOld ? old('name') : '' }}">
 									</div>
 								</div>
 								<div class="col-lg-6">
 									<div class="input-blocks">
-										<label>Company</label>
+										<label>{{ __('Company') }}</label>
 										<input type="text" name="company" class="form-control" maxlength="255"
 											value="{{ $addOld ? old('company') : '' }}">
 									</div>
 								</div>
 								<div class="col-lg-6">
 									<div class="input-blocks">
-										<label>Phone</label>
+										<label>{{ __('Phone') }}</label>
 										<input type="text" name="phone" class="form-control" inputmode="tel" maxlength="20"
 											placeholder="03001234567" value="{{ $addOld ? old('phone') : '' }}">
 									</div>
 								</div>
 								<div class="col-lg-6">
 									<div class="input-blocks">
-										<label>Email</label>
+										<label>{{ __('Email') }}</label>
 										<input type="email" name="email" class="form-control" maxlength="255"
 											value="{{ $addOld ? old('email') : '' }}">
 									</div>
 								</div>
 								<div class="col-lg-6">
 									<div class="input-blocks">
-										<label>City</label>
+										<label>{{ __('City') }}</label>
 										<input type="text" name="city" class="form-control" maxlength="100" value="{{ $addOld ? old('city') : '' }}">
 									</div>
 								</div>
 								<div class="col-lg-6">
 									<div class="input-blocks">
-										<label>Address</label>
+										<label>{{ __('Address') }}</label>
 										<input type="text" name="address" class="form-control" maxlength="500" value="{{ $addOld ? old('address') : '' }}">
 									</div>
 								</div>
 								<div class="col-lg-6">
 									<div class="input-blocks">
-										<label>Opening balance ({{ $symbol }})</label>
+										<label>{{ __('Opening balance (:value)', ['value' => $symbol]) }}</label>
 										<input type="number" name="opening_balance" class="form-control" min="0" step="0.01"
 											placeholder="0.00" value="{{ $addOld ? old('opening_balance') : '' }}">
-										<span class="field-note">What you already owe this supplier from your old records.</span>
+										<span class="field-note">{{ __('What you already owe this supplier from your old records.') }}</span>
 									</div>
 								</div>
 								<div class="col-lg-6">
 									<div class="input-blocks">
-										<label>Status</label>
+										<label>{{ __('Status') }}</label>
 										<select class="select" name="is_active">
-											<option value="1" @selected(! $addOld || old('is_active') === '1')>Active</option>
-											<option value="0" @selected($addOld && old('is_active') === '0')>Inactive</option>
+											<option value="1" @selected(! $addOld || old('is_active') === '1')>{{ __('Active') }}</option>
+											<option value="0" @selected($addOld && old('is_active') === '0')>{{ __('Inactive') }}</option>
 										</select>
 									</div>
 								</div>
 								<div class="col-lg-12">
 									<div class="input-blocks">
-										<label>Notes</label>
+										<label>{{ __('Notes') }}</label>
 										<input type="text" name="notes" class="form-control" maxlength="500" value="{{ $addOld ? old('notes') : '' }}">
 									</div>
 								</div>
 							</div>
 							<div class="modal-footer-btn">
-								<button type="button" class="btn btn-cancel me-2" data-bs-dismiss="modal">Cancel</button>
-								<button type="submit" class="btn btn-submit">Add supplier</button>
+								<button type="button" class="btn btn-cancel me-2" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+								<button type="submit" class="btn btn-submit">{{ __('Add supplier') }}</button>
 							</div>
 						</form>
 					</div>
@@ -283,8 +283,8 @@
 			<div class="page-wrapper-new p-0">
 				<div class="content">
 					<div class="modal-header border-0 custom-modal-header">
-						<div class="page-title"><h4>Edit Supplier</h4></div>
-						<button type="button" class="close" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+						<div class="page-title"><h4>{{ __('Edit Supplier') }}</h4></div>
+						<button type="button" class="close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"><span aria-hidden="true">&times;</span></button>
 					</div>
 					<div class="modal-body custom-modal-body">
 
@@ -303,60 +303,60 @@
 							<div class="row">
 								<div class="col-lg-6">
 									<div class="input-blocks">
-										<label>Name <span class="required-star">*</span></label>
+										<label>{{ __('Name') }} <span class="required-star">*</span></label>
 										<input type="text" name="name" id="edit-supplier-name" class="form-control" maxlength="255" required>
 									</div>
 								</div>
 								<div class="col-lg-6">
 									<div class="input-blocks">
-										<label>Company</label>
+										<label>{{ __('Company') }}</label>
 										<input type="text" name="company" id="edit-supplier-company" class="form-control" maxlength="255">
 									</div>
 								</div>
 								<div class="col-lg-6">
 									<div class="input-blocks">
-										<label>Phone</label>
+										<label>{{ __('Phone') }}</label>
 										<input type="text" name="phone" id="edit-supplier-phone" class="form-control" inputmode="tel" maxlength="20" placeholder="03001234567">
 									</div>
 								</div>
 								<div class="col-lg-6">
 									<div class="input-blocks">
-										<label>Email</label>
+										<label>{{ __('Email') }}</label>
 										<input type="email" name="email" id="edit-supplier-email" class="form-control" maxlength="255">
 									</div>
 								</div>
 								<div class="col-lg-6">
 									<div class="input-blocks">
-										<label>City</label>
+										<label>{{ __('City') }}</label>
 										<input type="text" name="city" id="edit-supplier-city" class="form-control" maxlength="100">
 									</div>
 								</div>
 								<div class="col-lg-6">
 									<div class="input-blocks">
-										<label>Address</label>
+										<label>{{ __('Address') }}</label>
 										<input type="text" name="address" id="edit-supplier-address" class="form-control" maxlength="500">
 									</div>
 								</div>
 								<div class="col-lg-6">
 									<div class="input-blocks">
-										<label>Status</label>
+										<label>{{ __('Status') }}</label>
 										<select class="select" name="is_active" id="edit-supplier-status">
-											<option value="1">Active</option>
-											<option value="0">Inactive</option>
+											<option value="1">{{ __('Active') }}</option>
+											<option value="0">{{ __('Inactive') }}</option>
 										</select>
-										<span class="field-note">The balance is not changed here; it only moves through the ledger.</span>
+										<span class="field-note">{{ __('The balance is not changed here; it only moves through the ledger.') }}</span>
 									</div>
 								</div>
 								<div class="col-lg-12">
 									<div class="input-blocks">
-										<label>Notes</label>
+										<label>{{ __('Notes') }}</label>
 										<input type="text" name="notes" id="edit-supplier-notes" class="form-control" maxlength="500">
 									</div>
 								</div>
 							</div>
 							<div class="modal-footer-btn">
-								<button type="button" class="btn btn-cancel me-2" data-bs-dismiss="modal">Cancel</button>
-								<button type="submit" class="btn btn-submit">Save changes</button>
+								<button type="button" class="btn btn-cancel me-2" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+								<button type="submit" class="btn btn-submit">{{ __('Save changes') }}</button>
 							</div>
 						</form>
 					</div>

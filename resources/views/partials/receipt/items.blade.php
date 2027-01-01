@@ -4,9 +4,9 @@
 		<table class="b-items">
 			<thead>
 				@if($wide)
-				<tr><th>#</th><th>Item</th><th class="b-num">Qty</th><th class="b-num">{{ $rateLabel ?? 'Rate' }}</th><th class="b-num">Amount</th></tr>
+				<tr><th>#</th><th>{{ __('Item') }}</th><th class="b-num">{{ __('Qty') }}</th><th class="b-num">{{ $rateLabel ?? __('Rate') }}</th><th class="b-num">{{ __('Amount') }}</th></tr>
 				@else
-				<tr><th>Item</th><th class="b-num">Amount</th></tr>
+				<tr><th>{{ __('Item') }}</th><th class="b-num">{{ __('Amount') }}</th></tr>
 				@endif
 			</thead>
 			<tbody>

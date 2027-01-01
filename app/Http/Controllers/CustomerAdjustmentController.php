@@ -21,19 +21,19 @@ class CustomerAdjustmentController extends Controller
 
         $data = $request->validate([
             'direction' => ['required', Rule::in(['increase', 'decrease'])],
-            'amount'    => ['required', 'numeric', 'gt:0', 'max:9999999999.99', 'regex:/^\d+(\.\d{1,2})?$/'],
-            'reason'    => ['required', 'string', 'min:3', 'max:400'],
+            'amount' => ['required', 'numeric', 'gt:0', 'max:9999999999.99', 'regex:/^\d+(\.\d{1,2})?$/'],
+            'reason' => ['required', 'string', 'min:3', 'max:400'],
         ], [
-            'amount.regex' => 'The amount can have at most 2 decimal places.',
+            'amount.regex' => __('The amount can have at most 2 decimal places.'),
         ]);
 
         $ledger->adjust(
             $customer,
-            ($data['direction'] === 'increase' ? '' : '-') . $data['amount'],
+            ($data['direction'] === 'increase' ? '' : '-').$data['amount'],
             trim($data['reason']),
             $request->user()->id,
         );
 
-        return back()->with('status', 'Balance adjusted. The change is recorded in the ledger.');
+        return back()->with('status', __('Balance adjusted. The change is recorded in the ledger.'));
     }
 }

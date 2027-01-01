@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Low Stock')
+@section('title', __('Low Stock'))
 
 @push('styles')
 <style>
@@ -20,29 +20,29 @@
 
 		<div class="page-header">
 			<div class="page-title">
-				<h4>Low Stock</h4>
-				<h6>Products at or under their alert quantity: order these</h6>
+				<h4>{{ __('Low Stock') }}</h4>
+				<h6>{{ __('Products at or under their alert quantity: order these') }}</h6>
 			</div>
 			@if($canBuy)
 			<div class="page-btn">
-				<a href="{{ route('purchases.create') }}" class="btn btn-added"><i data-feather="plus-circle" class="me-2"></i>New purchase</a>
+				<a href="{{ route('purchases.create') }}" class="btn btn-added"><i data-feather="plus-circle" class="me-2"></i>{{ __('New purchase') }}</a>
 			</div>
 			@endif
 		</div>
 
 		@if($products->isEmpty())
-		<div class="alert alert-success" data-stay>All products are above their alert quantity. Nothing to order right now.</div>
+		<div class="alert alert-success" data-stay>{{ __('All products are above their alert quantity. Nothing to order right now.') }}</div>
 		@else
 		<div class="alert alert-warning">
-			<strong>{{ $products->count() }}</strong> {{ $products->count() === 1 ? 'product is' : 'products are' }} low on stock{!! $out ? ', <strong>' . (int) $out . '</strong> of them out of stock' : '' !!}.
+			{!! (int) $products->count() === 1 ? __('<strong>1</strong> product is low on stock') : __('<strong>:count</strong> products are low on stock', ['count' => (int) $products->count()]) !!}{!! (int) $out > 0 ? ', ' . __('<strong>:count</strong> of them out of stock', ['count' => (int) $out]) : '' !!}.
 		</div>
 		@endif
 
 		<div class="card"><div class="card-body">
 			<div class="table-responsive"><table class="table">
 				<thead><tr>
-					<th>Product</th><th>Category</th><th class="text-end">In stock</th><th class="text-end">Alert at</th><th class="text-end">Short by</th>
-					<th>Last bought from</th><th></th>
+					<th>{{ __('Product') }}</th><th>{{ __('Category') }}</th><th class="text-end">{{ __('In stock') }}</th><th class="text-end">{{ __('Alert at') }}</th><th class="text-end">{{ __('Short by') }}</th>
+					<th>{{ __('Last bought from') }}</th><th></th>
 				</tr></thead>
 				<tbody>
 				@forelse($products as $p)
@@ -54,32 +54,32 @@
 					<tr>
 						<td>{{ $p->name }}@if($p->sku)<span class="ls-sub">{{ $p->sku }}</span>@endif</td>
 						<td>{{ $p->categoryLabel() }}</td>
-						<td class="text-end">{{ $p->qty() }} {{ $p->unit?->short_name }} <span class="ls-badge {{ $isOut ? 'out' : 'low' }}">{{ $isOut ? 'Out' : 'Low' }}</span></td>
+						<td class="text-end">{{ $p->qty() }} {{ $p->unit?->short_name }} <span class="ls-badge {{ $isOut ? 'out' : 'low' }}">{{ $isOut ? __('Out') : __('Low') }}</span></td>
 						<td class="text-end">{{ $p->alertQty() }}</td>
 						<td class="text-end">{{ \App\Models\Product::trimNumber($short) }}</td>
 						<td>
 							@if($l)
 								{{ $l->supplier_name ?: '-' }}
-								<span class="ls-sub">{{ $shop->money($l->unit_cost) }} on {{ \Illuminate\Support\Carbon::parse($l->purchased_at)->format('d M Y') }}</span>
+								<span class="ls-sub">{{ __(':unit_cost on :purchased_at', ['unit_cost' => $shop->money($l->unit_cost), 'purchased_at' => \Illuminate\Support\Carbon::parse($l->purchased_at)->translatedFormat('d M Y')]) }}</span>
 							@else
-								<span class="text-muted">Never bought</span>
+								<span class="text-muted">{{ __('Never bought') }}</span>
 							@endif
 						</td>
 						<td class="text-nowrap">
 							@if($canBuy)
-							<a href="{{ route('purchases.create', $l ? ['supplier_id' => $l->supplier_id] : []) }}" class="btn btn-sm btn-outline-primary">Buy</a>
+							<a href="{{ route('purchases.create', $l ? ['supplier_id' => $l->supplier_id] : []) }}" class="btn btn-sm btn-outline-primary">{{ __('Buy') }}</a>
 							@endif
 							@if($canEdit)
-							<a href="{{ route('products.edit', $p) }}" class="btn btn-sm btn-outline-secondary" title="Change the alert quantity">Alert level</a>
+							<a href="{{ route('products.edit', $p) }}" class="btn btn-sm btn-outline-secondary" title="{{ __('Change the alert quantity') }}">{{ __('Alert level') }}</a>
 							@endif
 						</td>
 					</tr>
 				@empty
-					<tr><td colspan="7" class="text-center text-muted">No product is low on stock.</td></tr>
+					<tr><td colspan="7" class="text-center text-muted">{{ __('No product is low on stock.') }}</td></tr>
 				@endforelse
 				</tbody>
 			</table></div>
-			<small class="text-muted">Each product's alert quantity is set on its product page. Out-of-stock products are listed first.</small>
+			<small class="text-muted">{{ __('Each product\'s alert quantity is set on its product page. Out-of-stock products are listed first.') }}</small>
 		</div></div>
 
 	</div>

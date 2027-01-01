@@ -101,13 +101,13 @@ class Sale extends Model
     /** Every method that can be chosen at the checkout (the normal ones plus "credit"). */
     public static function checkoutMethods(): array
     {
-        return self::paymentMethods() + [self::CREDIT_METHOD => 'Credit'];
+        return self::paymentMethods() + [self::CREDIT_METHOD => __('Credit')];
     }
 
     /** For reports: also the banks and wallets that are switched off now. */
     public static function reportMethods(): array
     {
-        return MoneyAccount::withAccounts(self::PAYMENT_METHODS, alsoOff: true) + [self::CREDIT_METHOD => 'Credit'];
+        return MoneyAccount::withAccounts(self::PAYMENT_METHODS, alsoOff: true) + [self::CREDIT_METHOD => __('Credit')];
     }
 
     public static function methodName(?string $method): string
@@ -118,7 +118,7 @@ class Sale extends Model
     /** "GST 18%" */
     public function taxLabel(): string
     {
-        return trim(($this->tax_name ?: 'Tax').' '.rtrim(rtrim(number_format((float) $this->tax_rate, 2, '.', ''), '0'), '.').'%');
+        return trim(__($this->tax_name ?: 'Tax').' '.rtrim(rtrim(number_format((float) $this->tax_rate, 2, '.', ''), '0'), '.').'%');
     }
 
     public function customer(): BelongsTo
@@ -156,9 +156,9 @@ class Sale extends Model
     public function statusLabel(): string
     {
         return match ($this->status) {
-            self::STATUS_RETURNED => 'Returned',
-            self::STATUS_PARTIALLY_RETURNED => 'Partly returned',
-            default => 'Completed',
+            self::STATUS_RETURNED => __('Returned'),
+            self::STATUS_PARTIALLY_RETURNED => __('Partly returned'),
+            default => __('Completed'),
         };
     }
 
@@ -201,7 +201,7 @@ class Sale extends Model
     public function paymentLabel(): string
     {
         if ($this->hasCredit() && $this->payment_method !== self::CREDIT_METHOD) {
-            return $this->methodLabel().' + Credit';
+            return __(':method_label + Credit', ['method_label' => $this->methodLabel()]);
         }
 
         return $this->methodLabel();

@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ \App\Support\Language::html() }}">
 <head>
+    @include('partials.language')
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
-    <title>Unlock - {{ config('pos.brand') }}</title>
+    <title>{{ __('Unlock - :config', ['config' => config('pos.brand')]) }}</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('assets/img/smartbiz/brand-icon.svg') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/plugins/fontawesome/css/fontawesome.min.css') }}">
@@ -21,11 +22,11 @@
             <form method="POST" action="{{ route('pin.unlock') }}" id="pin-form">
                 @csrf
                 <span class="pin-lock-icon" aria-hidden="true"><i class="fas fa-lock"></i></span>
-                <h1>Enter your PIN</h1>
+                <h1>{{ __('Enter your PIN') }}</h1>
 
                 <div class="pin-entry {{ $errors->any() ? 'is-error' : '' }}">
                     <input type="password" name="pin" id="pin" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6"
-                           autocomplete="off" aria-label="PIN, 4 to 6 digits" aria-describedby="pin-message" required autofocus>
+                           autocomplete="off" aria-label="{{ __('PIN, 4 to 6 digits') }}" aria-describedby="pin-message" required autofocus>
                     <div class="pin-dots" aria-hidden="true">
                         @for ($i = 0; $i < 6; $i++)
                             <span @class(['is-extra' => $i >= 4])></span>
@@ -38,23 +39,24 @@
                     @foreach (range(1, 9) as $digit)
                         <button type="button" data-digit="{{ $digit }}">{{ $digit }}</button>
                     @endforeach
-                    <button type="button" class="is-tool" data-clear>Clear</button>
+                    <button type="button" class="is-tool" data-clear>{{ __('Clear') }}</button>
                     <button type="button" data-digit="0">0</button>
-                    <button type="button" class="is-tool" data-back aria-label="Delete last digit"><i class="fas fa-backspace"></i></button>
+                    <button type="button" class="is-tool" data-back aria-label="{{ __('Delete last digit') }}"><i class="fas fa-backspace"></i></button>
                 </div>
 
-                <button type="submit" class="pin-submit"><i class="fas fa-lock-open"></i> Unlock</button>
+                <button type="submit" class="pin-submit"><i class="fas fa-lock-open"></i> {{ __('Unlock') }}</button>
             </form>
         </div>
 
         @auth
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
-                <button class="pin-alt">Sign in with email</button>
+                <button class="pin-alt">{{ __('Sign in with email') }}</button>
             </form>
         @else
-            <a href="{{ route('signin') }}" class="pin-alt">Sign in with email</a>
+            <a href="{{ route('signin') }}" class="pin-alt">{{ __('Sign in with email') }}</a>
         @endauth
+        @include('partials.language-menu', ['plain' => true])
     </main>
 
     <script>

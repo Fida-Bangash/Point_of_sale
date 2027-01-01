@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Purchase Returns')
+@section('title', __('Purchase Returns'))
 
 @push('styles')
 <style>
@@ -29,63 +29,63 @@
 
 		<div class="page-header">
 			<div class="page-title">
-				<h4>Purchase Returns</h4>
-				<h6>Goods sent back to suppliers: damaged, extra, wrong or expired</h6>
+				<h4>{{ __('Purchase Returns') }}</h4>
+				<h6>{{ __('Goods sent back to suppliers: damaged, extra, wrong or expired') }}</h6>
 			</div>
 		</div>
 
-		<div class="alert alert-light border">To return goods, open the purchase they came on (Purchases → Open) and press <strong>Return goods</strong>.</div>
+		<div class="alert alert-light border">{!! __('To return goods, open the purchase they came on (Purchases → Open) and press <strong>Return goods</strong>.') !!}</div>
 
 		<div class="card"><div class="card-body">
 			<form method="GET" action="{{ route('purchase-returns') }}" class="row g-2 align-items-end">
 				<div class="col-sm-2">
-					<label class="form-label">From</label>
+					<label class="form-label">{{ __('From') }}</label>
 					<input type="date" name="from" class="form-control" value="{{ $filters['from'] }}">
 				</div>
 				<div class="col-sm-2">
-					<label class="form-label">To</label>
+					<label class="form-label">{{ __('To') }}</label>
 					<input type="date" name="to" class="form-control" value="{{ $filters['to'] }}">
 				</div>
 				<div class="col-sm-3">
-					<label class="form-label">Supplier</label>
+					<label class="form-label">{{ __('Supplier') }}</label>
 					<select name="supplier_id" class="form-select">
-						<option value="">All suppliers</option>
+						<option value="">{{ __('All suppliers') }}</option>
 						@foreach($suppliers as $s)
 						<option value="{{ $s->id }}" @selected((int) $filters['supplier_id'] === $s->id)>{{ $s->name }}</option>
 						@endforeach
 					</select>
 				</div>
 				<div class="col-sm-3">
-					<label class="form-label">Reason</label>
+					<label class="form-label">{{ __('Reason') }}</label>
 					<select name="reason" class="form-select">
-						<option value="">All reasons</option>
-						@foreach(\App\Models\PurchaseReturn::REASONS as $key => $label)
+						<option value="">{{ __('All reasons') }}</option>
+						@foreach(array_map('__', \App\Models\PurchaseReturn::REASONS) as $key => $label)
 						<option value="{{ $key }}" @selected($filters['reason'] === $key)>{{ $label }}</option>
 						@endforeach
 					</select>
 				</div>
 				<div class="col-sm-2">
-					<button type="submit" class="btn btn-primary w-100">Show</button>
+					<button type="submit" class="btn btn-primary w-100">{{ __('Show') }}</button>
 				</div>
 			</form>
 			@if($errors->any())<div class="text-danger mt-2">{{ $errors->first() }}</div>@endif
 		</div></div>
 
 		<div class="row g-3 mb-3">
-			<div class="col-md-4"><div class="pr-stat"><h3>{{ $returns->count() }}</h3><p>Returns</p></div></div>
-			<div class="col-md-4"><div class="pr-stat"><h3>{{ $money($total) }}</h3><p>Value of goods sent back (off the account)</p></div></div>
-			<div class="col-md-4"><div class="pr-stat"><h3>{{ $money($refunds) }}</h3><p>Money received back</p></div></div>
+			<div class="col-md-4"><div class="pr-stat"><h3>{{ $returns->count() }}</h3><p>{{ __('Returns') }}</p></div></div>
+			<div class="col-md-4"><div class="pr-stat"><h3>{{ $money($total) }}</h3><p>{{ __('Value of goods sent back (off the account)') }}</p></div></div>
+			<div class="col-md-4"><div class="pr-stat"><h3>{{ $money($refunds) }}</h3><p>{{ __('Money received back') }}</p></div></div>
 		</div>
 
 		@if($byReason->isNotEmpty())
 		<div class="card"><div class="card-body">
-			<h5 class="mb-3">By reason</h5>
+			<h5 class="mb-3">{{ __('By reason') }}</h5>
 			<div class="row g-2">
-				@foreach(\App\Models\PurchaseReturn::REASONS as $key => $label)
+				@foreach(array_map('__', \App\Models\PurchaseReturn::REASONS) as $key => $label)
 					@continue(! $byReason->has($key))
 					<div class="col-md">
 						<span class="pr-reason {{ $key }}">{{ $label }}</span>
-						<div class="mt-1"><strong>{{ $money($byReason[$key]['total']) }}</strong> <span class="text-muted">· {{ $byReason[$key]['count'] }} {{ $byReason[$key]['count'] === 1 ? 'return' : 'returns' }}</span></div>
+						<div class="mt-1"><strong>{{ $money($byReason[$key]['total']) }}</strong> <span class="text-muted">· {{ $byReason[$key]['count'] === 1 ? __('1 return') : __(':count returns', ['count' => $byReason[$key]['count']]) }}</span></div>
 					</div>
 				@endforeach
 			</div>
@@ -95,34 +95,34 @@
 		<div class="card"><div class="card-body">
 			<div class="table-responsive"><table class="table">
 				<thead><tr>
-					<th>Date</th><th>Return</th><th>Supplier</th><th>Reason</th><th>Items</th>
-					<th class="text-end">Value</th><th class="text-end">Money back</th><th>By</th><th></th>
+					<th>{{ __('Date') }}</th><th>{{ __('Return') }}</th><th>{{ __('Supplier') }}</th><th>{{ __('Reason') }}</th><th>{{ __('Items') }}</th>
+					<th class="text-end">{{ __('Value') }}</th><th class="text-end">{{ __('Money back') }}</th><th>{{ __('By') }}</th><th></th>
 				</tr></thead>
 				<tbody>
 				@forelse($returns as $r)
 					<tr>
-						<td>{{ $r->returned_at->format('d M Y, h:i A') }}</td>
+						<td>{{ $r->returned_at->translatedFormat('d M Y, h:i A') }}</td>
 						<td>
 							{{ $r->return_no }}
-							@if($r->purchase)<span class="pr-sub">From {{ $r->purchase->purchase_no }}@if($r->purchase->bill_no), bill {{ $r->purchase->bill_no }}@endif</span>@endif
+							@if($r->purchase)<span class="pr-sub">{{ __('From :purchase_no', ['purchase_no' => $r->purchase->purchase_no]) }}@if($r->purchase->bill_no), {{ __('bill :bill_no', ['bill_no' => $r->purchase->bill_no]) }}@endif</span>@endif
 						</td>
 						<td>{{ $r->supplier?->name ?: '-' }}</td>
 						<td>
 							<span class="pr-reason {{ $r->reason }}">{{ $r->reasonLabel() }}</span>
-							@if($r->note)<span class="pr-sub">{{ $r->note }}</span>@endif
+							@if($r->note)<span class="pr-sub">{{ \App\Support\Language::note($r->note) }}</span>@endif
 						</td>
 						<td>{{ $r->items->map(fn ($i) => $i->product_name . ' × ' . $qty($i->quantity))->implode(', ') }}</td>
 						<td class="text-end">{{ $money($r->total) }}</td>
 						<td class="text-end">{{ (float) $r->refund > 0 ? $money($r->refund) . ' (' . ($r->account?->name ?? '-') . ')' : '-' }}</td>
 						<td>{{ $r->user?->name ?: '-' }}</td>
-						<td>@if($r->purchase)<a href="{{ route('purchases.show', $r->purchase_id) }}" class="btn btn-sm btn-outline-primary">Open purchase</a>@endif</td>
+						<td>@if($r->purchase)<a href="{{ route('purchases.show', $r->purchase_id) }}" class="btn btn-sm btn-outline-primary">{{ __('Open purchase') }}</a>@endif</td>
 					</tr>
 				@empty
-					<tr><td colspan="9" class="text-center text-muted">No goods were returned in these dates.</td></tr>
+					<tr><td colspan="9" class="text-center text-muted">{{ __('No goods were returned in these dates.') }}</td></tr>
 				@endforelse
 				</tbody>
 			</table></div>
-			<small class="text-muted">The value of returned goods comes off what you owe the supplier. Money back went into the account shown.</small>
+			<small class="text-muted">{{ __('The value of returned goods comes off what you owe the supplier. Money back went into the account shown.') }}</small>
 		</div></div>
 
 	</div>

@@ -24,19 +24,24 @@ class StockMovement extends Model
         applyFromServer as protected applyRow;
     }
 
-    public const OPENING    = 'opening';      // stock that existed when the product was added
-    public const SALE       = 'sale';
-    public const RETURN     = 'return';
+    public const OPENING = 'opening';      // stock that existed when the product was added
+
+    public const SALE = 'sale';
+
+    public const RETURN = 'return';
+
     public const ADJUSTMENT = 'adjustment';   // restock or a manual correction
-    public const PURCHASE   = 'purchase';     // + bought from a supplier
+
+    public const PURCHASE = 'purchase';     // + bought from a supplier
+
     public const PURCHASE_RETURN = 'purchase_return';   // - sent back to the supplier
 
     public const TYPE_LABELS = [
-        self::OPENING    => 'Opening stock',
-        self::SALE       => 'Sale',
-        self::RETURN     => 'Return',
+        self::OPENING => 'Opening stock',
+        self::SALE => 'Sale',
+        self::RETURN => 'Return',
         self::ADJUSTMENT => 'Stock change',
-        self::PURCHASE   => 'Purchase',
+        self::PURCHASE => 'Purchase',
         self::PURCHASE_RETURN => 'Returned to supplier',
     ];
 
@@ -49,7 +54,7 @@ class StockMovement extends Model
     {
         return [
             'product_id' => [Product::class, 'product_uuid'],
-            'user_id'    => [User::class, 'user_uuid'],
+            'user_id' => [User::class, 'user_uuid'],
         ];
     }
 
@@ -77,17 +82,17 @@ class StockMovement extends Model
     ): self {
         return static::create([
             'product_id' => $product->id,
-            'user_id'    => auth()->id(),
-            'type'       => $type,
-            'quantity'   => round($quantity, 3),
-            'ref_type'   => match (true) {
+            'user_id' => auth()->id(),
+            'type' => $type,
+            'quantity' => round($quantity, 3),
+            'ref_type' => match (true) {
                 in_array($type, [self::SALE, self::RETURN, self::PURCHASE, self::PURCHASE_RETURN], true) => $type,
-                $type === self::ADJUSTMENT && $refUuid !== null                                     => 'stock_adjustment',
-                default                                                                               => null,
+                $type === self::ADJUSTMENT && $refUuid !== null => 'stock_adjustment',
+                default => null,
             },
-            'ref_uuid'   => $refUuid,
-            'note'       => $note,
-            'moved_at'   => now(),
+            'ref_uuid' => $refUuid,
+            'note' => $note,
+            'moved_at' => now(),
         ]);
     }
 
@@ -112,14 +117,14 @@ class StockMovement extends Model
 
             // A plain query on purpose: no model events, so this does not create a second movement.
             DB::table('products')->where('id', $product->id)->update([
-                'quantity' => DB::raw('ROUND(quantity + ' . number_format((float) $row['quantity'], 3, '.', '') . ', 3)'),
+                'quantity' => DB::raw('ROUND(quantity + '.number_format((float) $row['quantity'], 3, '.', '').', 3)'),
             ]);
         });
     }
 
     public function typeLabel(): string
     {
-        return self::TYPE_LABELS[$this->type] ?? ucfirst((string) $this->type);
+        return __(self::TYPE_LABELS[$this->type] ?? ucfirst((string) $this->type));
     }
 
     public function product(): BelongsTo

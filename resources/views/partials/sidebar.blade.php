@@ -4,14 +4,13 @@
 		<div id="sidebar-menu" class="sidebar-menu">
 			<ul>
 				<li class="submenu-open">
-					<h6 class="submenu-hdr">Main</h6>
+					<h6 class="submenu-hdr">{{ __('Main') }}</h6>
 					<ul>
 						<li class="submenu">
-							<a href="javascript:void(0);"><i data-feather="grid"></i><span>Dashboard</span><span
+							<a href="javascript:void(0);"><i data-feather="grid"></i><span>{{ __('Dashboard') }}</span><span
 									class="menu-arrow"></span></a>
 							<ul>
-								<li><a href="{{ url('/') }}" class="{{ request()->is('/') ? 'active' : '' }}">Admin
-										Dashboard</a></li>
+								<li><a href="{{ url('/') }}" class="{{ request()->is('/') ? 'active' : '' }}">{{ __('Admin Dashboard') }}</a></li>
 							</ul>
 						</li>
 						<!-- <li class="submenu">
@@ -23,114 +22,114 @@
 				</li>
 				@if(auth()->user()->canAnyPath(['/product-list', '/add-product', '/expired-products', '/low-stocks', '/category-list', '/brand-list', '/units', '/barcode', '/qrcode']))
 				<li class="submenu-open">
-					<h6 class="submenu-hdr">Inventory</h6>
+					<h6 class="submenu-hdr">{{ __('Inventory') }}</h6>
 					<ul>
 						@can('products.view')
 						<li><a href="{{ url('/product-list') }}"
 								class="{{ request()->is('product-list') ? 'active' : '' }}"><i
-									data-feather="box"></i><span>Products</span></a></li>
+									data-feather="box"></i><span>{{ __('Products') }}</span></a></li>
 						@endcan
 						@can('products.manage')
 						<li><a href="{{ url('/add-product') }}"
 								class="{{ request()->is('add-product') ? 'active' : '' }}"><i
-									data-feather="plus-square"></i><span>Create Product</span></a></li>
+									data-feather="plus-square"></i><span>{{ __('Create Product') }}</span></a></li>
 						@endcan
 						@can('inventory.view')
 						<li><a href="{{ url('/expired-products') }}"
 								class="{{ request()->is('expired-products') ? 'active' : '' }}"><i
-									data-feather="codesandbox"></i><span>Expired Products</span></a></li>
+									data-feather="codesandbox"></i><span>{{ __('Expired Products') }}</span></a></li>
 						@endcan
 						@can('inventory.view')
 						<li><a href="{{ url('/low-stocks') }}"
 								class="{{ request()->is('low-stocks') ? 'active' : '' }}"><i
-									data-feather="trending-down"></i><span>Low Stocks</span></a></li>
+									data-feather="trending-down"></i><span>{{ __('Low Stocks') }}</span></a></li>
 						@endcan
 						@can('catalog.manage')
 						<li><a href="{{ url('/category-list') }}"
 								class="{{ request()->is('category-list') ? 'active' : '' }}"><i
-									data-feather="codepen"></i><span>Category</span></a></li>
+									data-feather="codepen"></i><span>{{ __('Category') }}</span></a></li>
 						<li><a href="{{ url('/sub-categories') }}"
 								class="{{ request()->is('sub-categories') ? 'active' : '' }}"><i
-									data-feather="git-branch"></i><span>Sub Category</span></a></li>
+									data-feather="git-branch"></i><span>{{ __('Sub Category') }}</span></a></li>
 						@endcan
 						@can('catalog.manage')
 						<li><a href="{{ url('/brand-list') }}"
 								class="{{ request()->is('brand-list') ? 'active' : '' }}"><i
-									data-feather="tag"></i><span>Brands</span></a></li>
+									data-feather="tag"></i><span>{{ __('Brands') }}</span></a></li>
 						@endcan
 						@can('catalog.manage')
 						<li><a href="{{ url('/units') }}" class="{{ request()->is('units') ? 'active' : '' }}"><i
-									data-feather="speaker"></i><span>Units</span></a></li>
+									data-feather="speaker"></i><span>{{ __('Units') }}</span></a></li>
 						@endcan
 						@can('inventory.view')
 						<li><a href="{{ url('/barcode') }}" class="{{ request()->is('barcode') ? 'active' : '' }}"><i
-									data-feather="align-justify"></i><span>Print Barcode</span></a></li>
+									data-feather="align-justify"></i><span>{{ __('Print Barcode') }}</span></a></li>
 						@endcan
 						@can('inventory.view')
 						<li><a href="{{ url('/qrcode') }}" class="{{ request()->is('qrcode') ? 'active' : '' }}"><i
-									data-feather="maximize"></i><span>Print QR Code</span></a></li>
+									data-feather="maximize"></i><span>{{ __('Print QR Code') }}</span></a></li>
 						@endcan
 					</ul>
 				</li>
 				@endif
 				@if(auth()->user()->canAnyPath(['/manage-stocks', '/stock-adjustment']))
 				<li class="submenu-open">
-					<h6 class="submenu-hdr">Stock</h6>
+					<h6 class="submenu-hdr">{{ __('Stock') }}</h6>
 					<ul>
 						@can('inventory.view')
 						<li><a href="{{ url('/manage-stocks') }}"
 								class="{{ request()->is('manage-stocks') ? 'active' : '' }}"><i
-									data-feather="package"></i><span>Manage Stock</span></a></li>
+									data-feather="package"></i><span>{{ __('Manage Stock') }}</span></a></li>
 						@endcan
 						@can('inventory.view')
 						<li><a href="{{ url('/stock-adjustment') }}"
 								class="{{ request()->is('stock-adjustment') ? 'active' : '' }}"><i
-									data-feather="clipboard"></i><span>Stock Adjustment</span></a></li>
+									data-feather="clipboard"></i><span>{{ __('Stock Adjustment') }}</span></a></li>
 						@endcan
 					</ul>
 				</li>
 				@endif
 				@if(auth()->user()->canAnyPath(['/sales-list', '/invoice-report', '/sales-returns', '/quotation-list', '/pos', '/cash-drawer','/cash-history']))
 				<li class="submenu-open">
-					<h6 class="submenu-hdr">Sales</h6>
+					<h6 class="submenu-hdr">{{ __('Sales') }}</h6>
 					<ul>
 						@can('sales.view')
 						<li><a href="{{ url('/sales-list') }}"
 								class="{{ request()->is('sales-list') ? 'active' : '' }}"><i
-									data-feather="shopping-cart"></i><span>Sales</span></a></li>
+									data-feather="shopping-cart"></i><span>{{ __('Sales') }}</span></a></li>
 						@endcan
 						@can('held.view_all')
 						<li><a href="{{ url('/held-bills') }}"
 								class="{{ request()->is('held-bills') ? 'active' : '' }}"><i
-									data-feather="pause-circle"></i><span>Held Bills</span></a></li>
+									data-feather="pause-circle"></i><span>{{ __('Held Bills') }}</span></a></li>
 						@endcan
 						@if(auth()->user()->canAnyPath(['/invoice-report']))
 						@can('reports.view')
 						<li><a href="{{ url('/invoice-report') }}"
 								class="{{ request()->is('invoice-report') ? 'active' : '' }}"><i
-									data-feather="file-text"></i><span>Invoices</span></a></li>
+									data-feather="file-text"></i><span>{{ __('Invoices') }}</span></a></li>
 						@endcan
 						@endif
 						@can('sales.return')
 						<li><a href="{{ url('/sales-returns') }}"
 								class="{{ request()->is('sales-returns') ? 'active' : '' }}"><i
-									data-feather="copy"></i><span>Sales Return</span></a></li>
+									data-feather="copy"></i><span>{{ __('Sales Return') }}</span></a></li>
 						@endcan
 						@can('sales.view')
 						<li><a href="{{ url('/quotation-list') }}"
 								class="{{ request()->is('quotation-list') ? 'active' : '' }}"><i
-									data-feather="save"></i><span>Quotation</span></a></li>
+									data-feather="save"></i><span>{{ __('Quotation') }}</span></a></li>
 						@endcan
 						@can('pos.use')
 						<li><a href="{{ url('/pos') }}" class="{{ request()->is('pos') ? 'active' : '' }}"><i
-									data-feather="hard-drive"></i><span>POS</span></a></li>
+									data-feather="hard-drive"></i><span>{{ __('POS') }}</span></a></li>
 						@endcan
 						@can('cash.operate')
 <li>
     <a href="{{ url('/cash-drawer') }}"
        class="{{ request()->is('cash-drawer') ? 'active' : '' }}">
         <i data-feather="dollar-sign"></i>
-        <span>Cash Drawer</span>
+        <span>{{ __('Cash Drawer') }}</span>
     </a>
 </li>
 @endcan
@@ -140,7 +139,7 @@
     <a href="{{ url('/cash-history') }}"
        class="{{ request()->is('cash-history') ? 'active' : '' }}">
         <i data-feather="clipboard"></i>
-        <span>Day Close History</span>
+        <span>{{ __('Day Close History') }}</span>
     </a>
 </li>
 @endcan
@@ -149,7 +148,7 @@
 <li>
     <a href="{{ url('/accounts') }}"
        class="{{ request()->is('accounts*') ? 'active' : '' }}">
-        <span>Accounts</span>
+        <span>{{ __('Accounts') }}</span>
     </a>
 </li>
 @endcan
@@ -158,42 +157,41 @@
 				@endif
 				@if(auth()->user()->canAnyPath(['/purchase-list', '/purchase-order-report', '/purchase-returns']))
 				<li class="submenu-open">
-					<h6 class="submenu-hdr">Purchases</h6>
+					<h6 class="submenu-hdr">{{ __('Purchases') }}</h6>
 					<ul>
 						@can('inventory.view')
 						<li><a href="{{ url('/purchase-list') }}"
 								class="{{ request()->is('purchase-list') ? 'active' : '' }}"><i
-									data-feather="shopping-bag"></i><span>Purchases</span></a></li>
+									data-feather="shopping-bag"></i><span>{{ __('Purchases') }}</span></a></li>
 						@endcan
 						@can('reports.view')
 						<li><a href="{{ url('/purchase-order-report') }}"
 								class="{{ request()->is('purchase-order-report') ? 'active' : '' }}"><i
-									data-feather="file-minus"></i><span>Purchase Order</span></a></li>
+									data-feather="file-minus"></i><span>{{ __('Purchase Order') }}</span></a></li>
 						@endcan
 						@can('inventory.view')
 						<li><a href="{{ url('/purchase-returns') }}"
 								class="{{ request()->is('purchase-returns') ? 'active' : '' }}"><i
-									data-feather="refresh-cw"></i><span>Purchase Return</span></a></li>
+									data-feather="refresh-cw"></i><span>{{ __('Purchase Return') }}</span></a></li>
 						@endcan
 					</ul>
 				</li>
 				@endif
 				@if(auth()->user()->canAnyPath(['/expense-list', '/expense-category']))
 				<li class="submenu-open">
-					<h6 class="submenu-hdr">Finance & Accounts</h6>
+					<h6 class="submenu-hdr">{{ __('Finance & Accounts') }}</h6>
 					<ul>
 						<li class="submenu">
-							<a href="javascript:void(0);"><i data-feather="file-text"></i><span>Expenses</span><span
+							<a href="javascript:void(0);"><i data-feather="file-text"></i><span>{{ __('Expenses') }}</span><span
 									class="menu-arrow"></span></a>
 							<ul>
 								@can('expenses.view')
 								<li><a href="{{ url('/expense-list') }}"
-										class="{{ request()->is('expense-list') ? 'active' : '' }}">Expenses</a></li>
+										class="{{ request()->is('expense-list') ? 'active' : '' }}">{{ __('Expenses') }}</a></li>
 								@endcan
 								@can('expenses.view')
 								<li><a href="{{ url('/expense-category') }}"
-										class="{{ request()->is('expense-category') ? 'active' : '' }}">Expense
-										Category</a></li>
+										class="{{ request()->is('expense-category') ? 'active' : '' }}">{{ __('Expense Category') }}</a></li>
 								@endcan
 							</ul>
 						</li>
@@ -201,168 +199,168 @@
 				</li>
 				@endif
 				<li class="submenu-open">
-					<h6 class="submenu-hdr">Peoples</h6>
+					<h6 class="submenu-hdr">{{ __('Peoples') }}</h6>
 					<ul>
 						@if(auth()->user()->canAnyPath(['/customers']))
 						@can('customers.view')
 						<li><a href="{{ url('/customers') }}"
 								class="{{ request()->is('customers') ? 'active' : '' }}"><i
-									data-feather="user"></i><span>Customers</span></a></li>
+									data-feather="user"></i><span>{{ __('Customers') }}</span></a></li>
 						@endcan
 						@endif
 						@if(auth()->user()->canAnyPath(['/suppliers']))
 						@can('inventory.view')
 						<li><a href="{{ url('/suppliers') }}"
 								class="{{ request()->is('suppliers') ? 'active' : '' }}"><i
-									data-feather="users"></i><span>Suppliers</span></a></li>
+									data-feather="users"></i><span>{{ __('Suppliers') }}</span></a></li>
 						@endcan
 						@endif
 					</ul>
 				</li>
 				@if(auth()->user()->canAnyPath(['/sales-report', '/purchase-report', '/inventory-report', '/invoice-report', '/supplier-report', '/customer-report', '/expense-report', '/tax-reports', '/profit-and-loss']))
 				<li class="submenu-open">
-					<h6 class="submenu-hdr">Reports</h6>
+					<h6 class="submenu-hdr">{{ __('Reports') }}</h6>
 					<ul>
 						@can('reports.view')
 						<li><a href="{{ url('/sales-report') }}"
 								class="{{ request()->is('sales-report') ? 'active' : '' }}"><i
-									data-feather="bar-chart-2"></i><span>Sales Report</span></a></li>
+									data-feather="bar-chart-2"></i><span>{{ __('Sales Report') }}</span></a></li>
 						@endcan
 						@can('reports.view')
 						<li><a href="{{ url('/purchase-report') }}"
 								class="{{ request()->is('purchase-report') ? 'active' : '' }}"><i
-									data-feather="pie-chart"></i><span>Purchase report</span></a></li>
+									data-feather="pie-chart"></i><span>{{ __('Purchase report') }}</span></a></li>
 						@endcan
 						@can('reports.view')
 						<li><a href="{{ url('/inventory-report') }}"
 								class="{{ request()->is('inventory-report') ? 'active' : '' }}"><i
-									data-feather="inbox"></i><span>Inventory Report</span></a></li>
+									data-feather="inbox"></i><span>{{ __('Inventory Report') }}</span></a></li>
 						@endcan
 						@can('reports.view')
 						<li><a href="{{ url('/invoice-report') }}"
 								class="{{ request()->is('invoice-report') ? 'active' : '' }}"><i
-									data-feather="file"></i><span>Invoice Report</span></a></li>
+									data-feather="file"></i><span>{{ __('Invoice Report') }}</span></a></li>
 						@endcan
 						@can('reports.view')
 						<li><a href="{{ url('/supplier-report') }}"
 								class="{{ request()->is('supplier-report') ? 'active' : '' }}"><i
-									data-feather="user-check"></i><span>Supplier Report</span></a></li>
+									data-feather="user-check"></i><span>{{ __('Supplier Report') }}</span></a></li>
 						@endcan
 						@can('customers.reports')
 						<li><a href="{{ url('/customer-report') }}"
 								class="{{ request()->is('customer-report') ? 'active' : '' }}"><i
-									data-feather="user"></i><span>Customer Report</span></a></li>
+									data-feather="user"></i><span>{{ __('Customer Report') }}</span></a></li>
 						@endcan
 						@can('reports.view')
 						<li><a href="{{ url('/expense-report') }}"
 								class="{{ request()->is('expense-report') ? 'active' : '' }}"><i
-									data-feather="file"></i><span>Expense Report</span></a></li>
+									data-feather="file"></i><span>{{ __('Expense Report') }}</span></a></li>
 						@endcan
 						@can('reports.view')
 						<li><a href="{{ url('/tax-reports') }}"
 								class="{{ request()->is('tax-reports') ? 'active' : '' }}"><i
-									data-feather="database"></i><span>Tax Report</span></a></li>
+									data-feather="database"></i><span>{{ __('Tax Report') }}</span></a></li>
 						@endcan
 						@can('reports.view')
 						<li><a href="{{ url('/profit-and-loss') }}"
 								class="{{ request()->is('profit-and-loss') ? 'active' : '' }}"><i
-									data-feather="pie-chart"></i><span>Profit & Loss</span></a></li>
+									data-feather="pie-chart"></i><span>{{ __('Profit & Loss') }}</span></a></li>
 						@endcan
 					</ul>
 				</li>
 				@endif
 				@if(auth()->user()->canAnyPath(['/users', '/roles-permissions','/shops']))
 				<li class="submenu-open">
-					<h6 class="submenu-hdr">User Management</h6>
+					<h6 class="submenu-hdr">{{ __('User Management') }}</h6>
 					<ul>
 						@can('users.manage')
 						<li><a href="{{ url('/users') }}" class="{{ request()->is('users') ? 'active' : '' }}"><i
-									data-feather="user-check"></i><span>Users</span></a></li>
+									data-feather="user-check"></i><span>{{ __('Users') }}</span></a></li>
 						@endcan
 						@can('roles.manage')
 						<li><a href="{{ url('/roles-permissions') }}"
 								class="{{ request()->is('roles-permissions') ? 'active' : '' }}"><i
-									data-feather="shield"></i><span>Roles & Permissions</span></a></li>
+									data-feather="shield"></i><span>{{ __('Roles & Permissions') }}</span></a></li>
 						@endcan
 						@can('shops.manage')
 <li><a href="{{ url('/shops') }}" class="{{ request()->is('shops') ? 'active' : '' }}"><i
-            data-feather="briefcase"></i><span>Shops</span></a></li>
+            data-feather="briefcase"></i><span>{{ __('Shops') }}</span></a></li>
 @endcan
 					</ul>
 				</li>
 				@endif
 
 				<li class="submenu-open">
-					<h6 class="submenu-hdr">Account</h6>
+					<h6 class="submenu-hdr">{{ __('Account') }}</h6>
 					<ul>
 						<li><a href="{{ url('/profile') }}" class="{{ request()->is('profile') ? 'active' : '' }}"><i
-									data-feather="user"></i><span>Profile</span></a></li>
+									data-feather="user"></i><span>{{ __('Profile') }}</span></a></li>
 					</ul>
 				</li>
 				@if(auth()->user()->canAnyPath(['/company-settings', '/invoice-settings', '/printer-settings', '/tax-rates', '/backup', '/sync', '/updates']))
 				<li class="submenu-open">
-					<h6 class="submenu-hdr">Settings</h6>
+					<h6 class="submenu-hdr">{{ __('Settings') }}</h6>
 					<ul>
 						<li class="submenu">
-							<a href="javascript:void(0);"><i data-feather="globe"></i><span>Website Settings</span><span
+							<a href="javascript:void(0);"><i data-feather="globe"></i><span>{{ __('Website Settings') }}</span><span
 									class="menu-arrow"></span></a>
 							<ul>
 								@can('settings.manage')
 								<li><a href="{{ url('/company-settings') }}"
-										class="{{ request()->is('company-settings') ? 'active' : '' }}">Company Settings
+										class="{{ request()->is('company-settings') ? 'active' : '' }}">{{ __('Company Settings') }}
 									</a></li>
 								@endcan
 							</ul>
 						</li>
 						<li class="submenu">
 							<a href="javascript:void(0);"><i data-feather="smartphone"></i>
-								<span>App Settings</span><span class="menu-arrow"></span>
+								<span>{{ __('App Settings') }}</span><span class="menu-arrow"></span>
 							</a>
 							<ul>
 								@can('settings.manage')
 								<li><a href="{{ url('/invoice-settings') }}"
-										class="{{ request()->is('invoice-settings') ? 'active' : '' }}">Invoice</a></li>
+										class="{{ request()->is('invoice-settings') ? 'active' : '' }}">{{ __('Invoice') }}</a></li>
 								@endcan
 								@can('settings.manage')
 								<li><a href="{{ url('/printer-settings') }}"
-										class="{{ request()->is('printer-settings') ? 'active' : '' }}">Printer</a></li>
+										class="{{ request()->is('printer-settings') ? 'active' : '' }}">{{ __('Printer') }}</a></li>
 								@endcan
 							</ul>
 						</li>
 						<li class="submenu">
 							<a href="javascript:void(0);"><i data-feather="dollar-sign"></i>
-								<span>Settings</span><span class="menu-arrow"></span>
+								<span>{{ __('Settings') }}</span><span class="menu-arrow"></span>
 							</a>
 							<ul>
 								@can('settings.manage')
 								<li><a href="{{ url('/tax-rates') }}"
-										class="{{ request()->is('tax-rates') ? 'active' : '' }}">Tax Rates</a></li>
+										class="{{ request()->is('tax-rates') ? 'active' : '' }}">{{ __('Tax Rates') }}</a></li>
 								@endcan
 							</ul>
 						</li>
 						<li class="submenu">
 							<a href="javascript:void(0);"><i data-feather="hexagon"></i>
-								<span>Other Settings</span><span class="menu-arrow"></span>
+								<span>{{ __('Other Settings') }}</span><span class="menu-arrow"></span>
 							</a>
 							<ul>
 								@can('backup.manage')
 								<li><a href="{{ url('/backup') }}" 
-									class="{{ request()->is('backup') ? 'active' : '' }}">Backup</a></li>
+									class="{{ request()->is('backup') ? 'active' : '' }}">{{ __('Backup') }}</a></li>
 								@endcan
 									@can('sync.manage')
 									<li><a href="{{ url('/sync') }}"
-    class="{{ request()->is('sync') ? 'active' : '' }}">Cloud Sync</a></li>
+    class="{{ request()->is('sync') ? 'active' : '' }}">{{ __('Cloud Sync') }}</a></li>
 									@endcan
 									@can('updates.manage')
 									<li><a href="{{ url('/updates') }}"
-										class="{{ request()->is('updates') ? 'active' : '' }}">Updates</a></li>
+										class="{{ request()->is('updates') ? 'active' : '' }}">{{ __('Updates') }}</a></li>
 									@endcan
 							</ul>
 						</li>
 						<li>
 							<a href="#"
 								onclick="event.preventDefault(); document.getElementById('logout-form').submit();"><i
-									data-feather="log-out"></i><span>Logout</span> </a>
+									data-feather="log-out"></i><span>{{ __('Logout') }}</span> </a>
 						</li>
 					</ul>
 				</li>
@@ -516,10 +514,9 @@
 			<div class="tab-content tab-content-four pt-2">
 				<ul class="tab-pane active" id="home" aria-labelledby="home-tab">
 					<li class="submenu">
-						<a href="javascript:void(0);"><span>Dashboard</span> <span class="menu-arrow"></span></a>
+						<a href="javascript:void(0);"><span>{{ __('Dashboard') }}</span> <span class="menu-arrow"></span></a>
 						<ul>
-							<li><a href="{{ url('/') }}" class="{{ request()->is('/') ? 'active' : '' }}">Admin
-									Dashboard</a></li>
+							<li><a href="{{ url('/') }}" class="{{ request()->is('/') ? 'active' : '' }}">{{ __('Admin Dashboard') }}</a></li>
 						</ul>
 					</li>
 				</ul>
@@ -527,43 +524,41 @@
 				<ul class="tab-pane" id="product" aria-labelledby="messages-tab">
 					@can('products.view')
 					<li><a href="{{ url('/product-list') }}"
-							class="{{ request()->is('product-list') ? 'active' : '' }}"><span>Products</span></a></li>
+							class="{{ request()->is('product-list') ? 'active' : '' }}"><span>{{ __('Products') }}</span></a></li>
 					@endcan
 					@can('products.manage')
 					<li><a href="{{ url('/add-product') }}"
-							class="{{ request()->is('add-product') ? 'active' : '' }}"><span>Create Product</span></a>
+							class="{{ request()->is('add-product') ? 'active' : '' }}"><span>{{ __('Create Product') }}</span></a>
 					</li>
 					@endcan
 					@can('inventory.view')
 					<li><a href="{{ url('/expired-products') }}"
-							class="{{ request()->is('expired-products') ? 'active' : '' }}"><span>Expired
-								Products</span></a></li>
+							class="{{ request()->is('expired-products') ? 'active' : '' }}"><span>{{ __('Expired Products') }}</span></a></li>
 					@endcan
 					@can('inventory.view')
 					<li><a href="{{ url('/low-stocks') }}"
-							class="{{ request()->is('low-stocks') ? 'active' : '' }}"><span>Low Stocks</span></a></li>
+							class="{{ request()->is('low-stocks') ? 'active' : '' }}"><span>{{ __('Low Stocks') }}</span></a></li>
 					@endcan
 					@can('catalog.manage')
 					<li><a href="{{ url('/category-list') }}"
-							class="{{ request()->is('category-list') ? 'active' : '' }}"><span>Category</span></a></li>
+							class="{{ request()->is('category-list') ? 'active' : '' }}"><span>{{ __('Category') }}</span></a></li>
 					<li><a href="{{ url('/sub-categories') }}"
-							class="{{ request()->is('sub-categories') ? 'active' : '' }}"><span>Sub Category</span></a></li>
+							class="{{ request()->is('sub-categories') ? 'active' : '' }}"><span>{{ __('Sub Category') }}</span></a></li>
 					@endcan
 					@can('catalog.manage')
 					<li><a href="{{ url('/brand-list') }}"
-							class="{{ request()->is('brand-list') ? 'active' : '' }}"><span>Brands</span></a></li>
+							class="{{ request()->is('brand-list') ? 'active' : '' }}"><span>{{ __('Brands') }}</span></a></li>
 					@endcan
 					@can('catalog.manage')
 					<li><a href="{{ url('/units') }}"
-							class="{{ request()->is('units') ? 'active' : '' }}"><span>Units</span></a></li>
+							class="{{ request()->is('units') ? 'active' : '' }}"><span>{{ __('Units') }}</span></a></li>
 					@endcan
 					@can('inventory.view')
 					<li><a href="{{ url('/barcode') }}"
-							class="{{ request()->is('barcode') ? 'active' : '' }}"><span>Print Barcode</span></a></li>
+							class="{{ request()->is('barcode') ? 'active' : '' }}"><span>{{ __('Print Barcode') }}</span></a></li>
 					@endcan
 					@can('inventory.view')
-					<li><a href="{{ url('/qrcode') }}" class="{{ request()->is('qrcode') ? 'active' : '' }}"><span>Print
-								QR Code</span></a></li>
+					<li><a href="{{ url('/qrcode') }}" class="{{ request()->is('qrcode') ? 'active' : '' }}"><span>{{ __('Print QR Code') }}</span></a></li>
 					@endcan
 				</ul>
 				@endif
@@ -571,33 +566,33 @@
 				<ul class="tab-pane" id="sales" aria-labelledby="profile-tab">
 					@can('sales.view')
 					<li><a href="{{ url('/sales-list') }}"
-							class="{{ request()->is('sales-list') ? 'active' : '' }}"><span>Sales</span></a></li>
+							class="{{ request()->is('sales-list') ? 'active' : '' }}"><span>{{ __('Sales') }}</span></a></li>
 					@endcan
 					@if(auth()->user()->canAnyPath(['/invoice-report']))
 					@can('reports.view')
 					<li><a href="{{ url('/invoice-report') }}"
-							class="{{ request()->is('invoice-report') ? 'active' : '' }}"><span>Invoices</span></a></li>
+							class="{{ request()->is('invoice-report') ? 'active' : '' }}"><span>{{ __('Invoices') }}</span></a></li>
 					@endcan
 					@endif
 					@can('sales.return')
 					<li><a href="{{ url('/sales-returns') }}"
-							class="{{ request()->is('sales-returns') ? 'active' : '' }}"><span>Sales Return</span></a>
+							class="{{ request()->is('sales-returns') ? 'active' : '' }}"><span>{{ __('Sales Return') }}</span></a>
 					</li>
 					@endcan
 					@can('sales.view')
 					<li><a href="{{ url('/quotation-list') }}"
-							class="{{ request()->is('quotation-list') ? 'active' : '' }}"><span>Quotation</span></a>
+							class="{{ request()->is('quotation-list') ? 'active' : '' }}"><span>{{ __('Quotation') }}</span></a>
 					</li>
 					@endcan
 					@can('pos.use')
 					<li><a href="{{ url('/pos') }}"
-							class="{{ request()->is('pos') ? 'active' : '' }}"><span>POS</span></a></li>
+							class="{{ request()->is('pos') ? 'active' : '' }}"><span>{{ __('POS') }}</span></a></li>
 					@endcan
 					@can('cash.operate')
 <li>
     <a href="{{ url('/cash-drawer') }}"
        class="{{ request()->is('cash-drawer') ? 'active' : '' }}">
-        <span>Cash Drawer</span>
+        <span>{{ __('Cash Drawer') }}</span>
     </a>
 </li>
 @endcan
@@ -606,7 +601,7 @@
 <li>
     <a href="{{ url('/cash-history') }}"
        class="{{ request()->is('cash-history') ? 'active' : '' }}">
-        <span>Day Close History</span>
+        <span>{{ __('Day Close History') }}</span>
     </a>
 </li>
 @endcan
@@ -616,39 +611,36 @@
 				<ul class="tab-pane" id="purchase" aria-labelledby="report-tab">
 					@can('inventory.view')
 					<li><a href="{{ url('/purchase-list') }}"
-							class="{{ request()->is('purchase-list') ? 'active' : '' }}"><span>Purchases</span></a></li>
+							class="{{ request()->is('purchase-list') ? 'active' : '' }}"><span>{{ __('Purchases') }}</span></a></li>
 					@endcan
 					@can('reports.view')
 					<li><a href="{{ url('/purchase-order-report') }}"
-							class="{{ request()->is('purchase-order-report') ? 'active' : '' }}"><span>Purchase
-								Order</span></a></li>
+							class="{{ request()->is('purchase-order-report') ? 'active' : '' }}"><span>{{ __('Purchase Order') }}</span></a></li>
 					@endcan
 					@can('inventory.view')
 					<li><a href="{{ url('/purchase-returns') }}"
-							class="{{ request()->is('purchase-returns') ? 'active' : '' }}"><span>Purchase
-								Return</span></a></li>
+							class="{{ request()->is('purchase-returns') ? 'active' : '' }}"><span>{{ __('Purchase Return') }}</span></a></li>
 					@endcan
 					@can('inventory.view')
 					<li><a href="{{ url('/manage-stocks') }}"
-							class="{{ request()->is('manage-stocks') ? 'active' : '' }}"><span>Manage Stock</span></a>
+							class="{{ request()->is('manage-stocks') ? 'active' : '' }}"><span>{{ __('Manage Stock') }}</span></a>
 					</li>
 					@endcan
 					@can('inventory.view')
 					<li><a href="{{ url('/stock-adjustment') }}"
-							class="{{ request()->is('stock-adjustment') ? 'active' : '' }}"><span>Stock
-								Adjustment</span></a></li>
+							class="{{ request()->is('stock-adjustment') ? 'active' : '' }}"><span>{{ __('Stock Adjustment') }}</span></a></li>
 					@endcan
 					@if(auth()->user()->canAnyPath(['/expense-list', '/expense-category']))
 					<li class="submenu">
-						<a href="javascript:void(0);"><span>Expenses</span><span class="menu-arrow"></span></a>
+						<a href="javascript:void(0);"><span>{{ __('Expenses') }}</span><span class="menu-arrow"></span></a>
 						<ul>
 							@can('expenses.view')
 							<li><a href="{{ url('/expense-list') }}"
-									class="{{ request()->is('expense-list') ? 'active' : '' }}">Expenses</a></li>
+									class="{{ request()->is('expense-list') ? 'active' : '' }}">{{ __('Expenses') }}</a></li>
 							@endcan
 							@can('expenses.view')
 							<li><a href="{{ url('/expense-category') }}"
-									class="{{ request()->is('expense-category') ? 'active' : '' }}">Expense Category</a>
+									class="{{ request()->is('expense-category') ? 'active' : '' }}">{{ __('Expense Category') }}</a>
 							</li>
 							@endcan
 						</ul>
@@ -662,13 +654,13 @@
 					@if(auth()->user()->canAnyPath(['/customers']))
 					@can('customers.view')
 					<li><a href="{{ url('/customers') }}"
-							class="{{ request()->is('customers') ? 'active' : '' }}"><span>Customers</span></a></li>
+							class="{{ request()->is('customers') ? 'active' : '' }}"><span>{{ __('Customers') }}</span></a></li>
 					@endcan
 					@endif
 					@if(auth()->user()->canAnyPath(['/suppliers']))
 					@can('inventory.view')
 					<li><a href="{{ url('/suppliers') }}"
-							class="{{ request()->is('suppliers') ? 'active' : '' }}"><span>Suppliers</span></a></li>
+							class="{{ request()->is('suppliers') ? 'active' : '' }}"><span>{{ __('Suppliers') }}</span></a></li>
 					@endcan
 					@endif
 
@@ -677,47 +669,40 @@
 				<ul class="tab-pane" id="report" aria-labelledby="set-tab3">
 					@can('reports.view')
 					<li><a href="{{ url('/sales-report') }}"
-							class="{{ request()->is('sales-report') ? 'active' : '' }}"><span>Sales Report</span></a>
+							class="{{ request()->is('sales-report') ? 'active' : '' }}"><span>{{ __('Sales Report') }}</span></a>
 					</li>
 					@endcan
 					@can('reports.view')
 					<li><a href="{{ url('/purchase-report') }}"
-							class="{{ request()->is('purchase-report') ? 'active' : '' }}"><span>Purchase
-								report</span></a></li>
+							class="{{ request()->is('purchase-report') ? 'active' : '' }}"><span>{{ __('Purchase report') }}</span></a></li>
 					@endcan
 					@can('reports.view')
 					<li><a href="{{ url('/inventory-report') }}"
-							class="{{ request()->is('inventory-report') ? 'active' : '' }}"><span>Inventory
-								Report</span></a></li>
+							class="{{ request()->is('inventory-report') ? 'active' : '' }}"><span>{{ __('Inventory Report') }}</span></a></li>
 					@endcan
 					@can('reports.view')
 					<li><a href="{{ url('/invoice-report') }}"
-							class="{{ request()->is('invoice-report') ? 'active' : '' }}"><span>Invoice
-								Report</span></a></li>
+							class="{{ request()->is('invoice-report') ? 'active' : '' }}"><span>{{ __('Invoice Report') }}</span></a></li>
 					@endcan
 					@can('reports.view')
 					<li><a href="{{ url('/supplier-report') }}"
-							class="{{ request()->is('supplier-report') ? 'active' : '' }}"><span>Supplier
-								Report</span></a></li>
+							class="{{ request()->is('supplier-report') ? 'active' : '' }}"><span>{{ __('Supplier Report') }}</span></a></li>
 					@endcan
 					@can('customers.reports')
 					<li><a href="{{ url('/customer-report') }}"
-							class="{{ request()->is('customer-report') ? 'active' : '' }}"><span>Customer
-								Report</span></a></li>
+							class="{{ request()->is('customer-report') ? 'active' : '' }}"><span>{{ __('Customer Report') }}</span></a></li>
 					@endcan
 					@can('reports.view')
 					<li><a href="{{ url('/expense-report') }}"
-							class="{{ request()->is('expense-report') ? 'active' : '' }}"><span>Expense
-								Report</span></a></li>
+							class="{{ request()->is('expense-report') ? 'active' : '' }}"><span>{{ __('Expense Report') }}</span></a></li>
 					@endcan
 					@can('reports.view')
 					<li><a href="{{ url('/tax-reports') }}"
-							class="{{ request()->is('tax-reports') ? 'active' : '' }}"><span>Tax Report</span></a></li>
+							class="{{ request()->is('tax-reports') ? 'active' : '' }}"><span>{{ __('Tax Report') }}</span></a></li>
 					@endcan
 					@can('reports.view')
 					<li><a href="{{ url('/profit-and-loss') }}"
-							class="{{ request()->is('profit-and-loss') ? 'active' : '' }}"><span>Profit &
-								Loss</span></a></li>
+							class="{{ request()->is('profit-and-loss') ? 'active' : '' }}"><span>{{ __('Profit & Loss') }}</span></a></li>
 					@endcan
 				</ul>
 				@endif
@@ -725,12 +710,11 @@
 				<ul class="tab-pane" id="permission" aria-labelledby="set-tab4">
 					@can('users.manage')
 					<li><a href="{{ url('/users') }}"
-							class="{{ request()->is('users') ? 'active' : '' }}"><span>Users</span></a></li>
+							class="{{ request()->is('users') ? 'active' : '' }}"><span>{{ __('Users') }}</span></a></li>
 					@endcan
 					@can('roles.manage')
 					<li><a href="{{ url('/roles-permissions') }}"
-							class="{{ request()->is('roles-permissions') ? 'active' : '' }}"><span>Roles &
-								Permissions</span></a></li>
+							class="{{ request()->is('roles-permissions') ? 'active' : '' }}"><span>{{ __('Roles & Permissions') }}</span></a></li>
 					@endcan
 
 				</ul>
@@ -738,59 +722,59 @@
 				@if(auth()->user()->canAnyPath(['/company-settings', '/invoice-settings', '/printer-settings', '/tax-rates', '/backup', '/sync', '/updates']))
 				<ul class="tab-pane" id="settings" aria-labelledby="set-tab6">
 					<li class="submenu">
-						<a href="javascript:void(0);"><span>Website Settings</span><span class="menu-arrow"></span></a>
+						<a href="javascript:void(0);"><span>{{ __('Website Settings') }}</span><span class="menu-arrow"></span></a>
 						<ul>
 							@can('settings.manage')
 							<li><a href="{{ url('/company-settings') }}"
-									class="{{ request()->is('company-settings') ? 'active' : '' }}">Company Settings
+									class="{{ request()->is('company-settings') ? 'active' : '' }}">{{ __('Company Settings') }}
 								</a></li>
 							@endcan
 						</ul>
 					</li>
 					<li class="submenu">
-						<a href="javascript:void(0);"><span>App Settings</span><span class="menu-arrow"></span></a>
+						<a href="javascript:void(0);"><span>{{ __('App Settings') }}</span><span class="menu-arrow"></span></a>
 						<ul>
 							@can('settings.manage')
 							<li><a href="{{ url('/invoice-settings') }}"
-									class="{{ request()->is('invoice-settings') ? 'active' : '' }}">Invoice</a></li>
+									class="{{ request()->is('invoice-settings') ? 'active' : '' }}">{{ __('Invoice') }}</a></li>
 							@endcan
 							@can('settings.manage')
 							<li><a href="{{ url('/printer-settings') }}"
-									class="{{ request()->is('printer-settings') ? 'active' : '' }}">Printer</a></li>
+									class="{{ request()->is('printer-settings') ? 'active' : '' }}">{{ __('Printer') }}</a></li>
 							@endcan
 						</ul>
 					</li>
 					<li class="submenu">
-						<a href="javascript:void(0);"><span>Financial Settings</span><span
+						<a href="javascript:void(0);"><span>{{ __('Financial Settings') }}</span><span
 								class="menu-arrow"></span></a>
 						<ul>
 							@can('settings.manage')
 							<li><a href="{{ url('/tax-rates') }}"
-									class="{{ request()->is('tax-rates') ? 'active' : '' }}">Tax Rates</a></li>
+									class="{{ request()->is('tax-rates') ? 'active' : '' }}">{{ __('Tax Rates') }}</a></li>
 							@endcan
 						</ul>
 					</li>
 					<li class="submenu">
-						<a href="javascript:void(0);"><span>Other Settings</span><span class="menu-arrow"></span></a>
+						<a href="javascript:void(0);"><span>{{ __('Other Settings') }}</span><span class="menu-arrow"></span></a>
 						<ul>
 									@can('backup.manage')
 									<li><a href="{{ url('/backup') }}"
-										class="{{ request()->is('backup') ? 'active' : '' }}">Backup</a></li>
+										class="{{ request()->is('backup') ? 'active' : '' }}">{{ __('Backup') }}</a></li>
 									@endcan
 										@can('sync.manage')
 										<li><a href="{{ url('/sync') }}"
-    class="{{ request()->is('sync') ? 'active' : '' }}">Cloud Sync</a></li>
+    class="{{ request()->is('sync') ? 'active' : '' }}">{{ __('Cloud Sync') }}</a></li>
 										@endcan
 										@can('updates.manage')
 										<li><a href="{{ url('/updates') }}"
-											class="{{ request()->is('updates') ? 'active' : '' }}">Updates</a></li>
+											class="{{ request()->is('updates') ? 'active' : '' }}">{{ __('Updates') }}</a></li>
 										@endcan
 						</ul>
 					</li>
-					<li><a href="javascript:void(0);"><span>Documentation</span></a></li>
-					<li><a href="javascript:void(0);"><span>Changelog v2.0.3</span></a></li>
+					<li><a href="javascript:void(0);"><span>{{ __('Documentation') }}</span></a></li>
+					<li><a href="javascript:void(0);"><span>{{ __('Changelog v2.0.3') }}</span></a></li>
 					<li class="submenu">
-						<a href="javascript:void(0);"><span>Multi Level</span><span class="menu-arrow"></span></a>
+						<a href="javascript:void(0);"><span>{{ __('Multi Level') }}</span><span class="menu-arrow"></span></a>
 						<ul>
 							<li><a href="javascript:void(0);">Level 1.1</a></li>
 							<li class="submenu submenu-two"><a href="javascript:void(0);">Level 1.2<span
@@ -820,13 +804,12 @@
 		<ul class="nav">
 			<li class="submenu">
 				<a href="{{ url('/') }}" class="{{ request()->is('/') ? 'active' : '' }}"><i
-						data-feather="grid"></i><span> Main Menu</span> <span class="menu-arrow"></span></a>
+						data-feather="grid"></i><span> {{ __('Main Menu') }}</span> <span class="menu-arrow"></span></a>
 				<ul>
 					<li class="submenu">
-						<a href="javascript:void(0);"><span>Dashboard</span> <span class="menu-arrow"></span></a>
+						<a href="javascript:void(0);"><span>{{ __('Dashboard') }}</span> <span class="menu-arrow"></span></a>
 						<ul>
-							<li><a href="{{ url('/') }}" class="{{ request()->is('/') ? 'active' : '' }}">Admin
-									Dashboard</a></li>
+							<li><a href="{{ url('/') }}" class="{{ request()->is('/') ? 'active' : '' }}">{{ __('Admin Dashboard') }}</a></li>
 						</ul>
 					</li>
 				</ul>
@@ -834,48 +817,46 @@
 			@if(auth()->user()->canAnyPath(['/product-list', '/add-product', '/expired-products', '/low-stocks', '/category-list', '/brand-list', '/units', '/barcode', '/qrcode']))
 			<li class="submenu">
 				<a href="javascript:void(0);"><img src="{{ asset('assets/img/icons/product.svg') }}" alt="img"><span>
-						Inventory
+						{{ __('Inventory') }}
 					</span> <span class="menu-arrow"></span></a>
 				<ul>
 					@can('products.view')
 					<li><a href="{{ url('/product-list') }}"
-							class="{{ request()->is('product-list') ? 'active' : '' }}"><span>Products</span></a></li>
+							class="{{ request()->is('product-list') ? 'active' : '' }}"><span>{{ __('Products') }}</span></a></li>
 					@endcan
 					@can('products.manage')
 					<li><a href="{{ url('/add-product') }}"
-							class="{{ request()->is('add-product') ? 'active' : '' }}"><span>Create Product</span></a>
+							class="{{ request()->is('add-product') ? 'active' : '' }}"><span>{{ __('Create Product') }}</span></a>
 					</li>
 					@endcan
 					@can('inventory.view')
 					<li><a href="{{ url('/expired-products') }}"
-							class="{{ request()->is('expired-products') ? 'active' : '' }}"><span>Expired
-								Products</span></a></li>
+							class="{{ request()->is('expired-products') ? 'active' : '' }}"><span>{{ __('Expired Products') }}</span></a></li>
 					@endcan
 					@can('inventory.view')
 					<li><a href="{{ url('/low-stocks') }}"
-							class="{{ request()->is('low-stocks') ? 'active' : '' }}"><span>Low Stocks</span></a></li>
+							class="{{ request()->is('low-stocks') ? 'active' : '' }}"><span>{{ __('Low Stocks') }}</span></a></li>
 					@endcan
 					@can('catalog.manage')
 					<li><a href="{{ url('/category-list') }}"
-							class="{{ request()->is('category-list') ? 'active' : '' }}"><span>Category</span></a></li>
+							class="{{ request()->is('category-list') ? 'active' : '' }}"><span>{{ __('Category') }}</span></a></li>
 					<li><a href="{{ url('/sub-categories') }}"
-							class="{{ request()->is('sub-categories') ? 'active' : '' }}"><span>Sub Category</span></a></li>
+							class="{{ request()->is('sub-categories') ? 'active' : '' }}"><span>{{ __('Sub Category') }}</span></a></li>
 					@endcan
 					@can('catalog.manage')
 					<li><a href="{{ url('/brand-list') }}"
-							class="{{ request()->is('brand-list') ? 'active' : '' }}"><span>Brands</span></a></li>
+							class="{{ request()->is('brand-list') ? 'active' : '' }}"><span>{{ __('Brands') }}</span></a></li>
 					@endcan
 					@can('catalog.manage')
 					<li><a href="{{ url('/units') }}"
-							class="{{ request()->is('units') ? 'active' : '' }}"><span>Units</span></a></li>
+							class="{{ request()->is('units') ? 'active' : '' }}"><span>{{ __('Units') }}</span></a></li>
 					@endcan
 					@can('inventory.view')
 					<li><a href="{{ url('/barcode') }}"
-							class="{{ request()->is('barcode') ? 'active' : '' }}"><span>Print Barcode</span></a></li>
+							class="{{ request()->is('barcode') ? 'active' : '' }}"><span>{{ __('Print Barcode') }}</span></a></li>
 					@endcan
 					@can('inventory.view')
-					<li><a href="{{ url('/qrcode') }}" class="{{ request()->is('qrcode') ? 'active' : '' }}"><span>Print
-								QR Code</span></a></li>
+					<li><a href="{{ url('/qrcode') }}" class="{{ request()->is('qrcode') ? 'active' : '' }}"><span>{{ __('Print QR Code') }}</span></a></li>
 					@endcan
 				</ul>
 			</li>
@@ -883,43 +864,42 @@
 			@if(auth()->user()->canAnyPath(['/sales-list', '/invoice-report', '/sales-returns', '/quotation-list', '/pos', '/purchase-list', '/purchase-order-report', '/purchase-returns', '/manage-stocks', '/stock-adjustment', '/expense-list', '/expense-category','/cash-drawer','/cash-history']))
 			<li class="submenu">
 				<a href="javascript:void(0);"><img src="{{ asset('assets/img/icons/purchase1.svg') }}"
-						alt="img"><span>Sales &amp; Purchase</span> <span class="menu-arrow"></span></a>
+						alt="img"><span>{{ __('Sales & Purchase') }}</span> <span class="menu-arrow"></span></a>
 				<ul>
 					@if(auth()->user()->canAnyPath(['/sales-list', '/invoice-report', '/sales-returns', '/quotation-list', '/pos', '/cash-drawer', '/cash-history']))
 					<li class="submenu">
-						<a href="javascript:void(0);"><span>Sales</span><span class="menu-arrow"></span></a>
+						<a href="javascript:void(0);"><span>{{ __('Sales') }}</span><span class="menu-arrow"></span></a>
 						<ul>
 							@can('sales.view')
 							<li><a href="{{ url('/sales-list') }}"
-									class="{{ request()->is('sales-list') ? 'active' : '' }}"><span>Sales</span></a>
+									class="{{ request()->is('sales-list') ? 'active' : '' }}"><span>{{ __('Sales') }}</span></a>
 							</li>
 							@endcan
 							@if(auth()->user()->canAnyPath(['/invoice-report']))
 							@can('reports.view')
 							<li><a href="{{ url('/invoice-report') }}"
-									class="{{ request()->is('invoice-report') ? 'active' : '' }}"><span>Invoices</span></a>
+									class="{{ request()->is('invoice-report') ? 'active' : '' }}"><span>{{ __('Invoices') }}</span></a>
 							</li>
 							@endcan
 							@endif
 							@can('sales.return')
 							<li><a href="{{ url('/sales-returns') }}"
-									class="{{ request()->is('sales-returns') ? 'active' : '' }}"><span>Sales
-										Return</span></a></li>
+									class="{{ request()->is('sales-returns') ? 'active' : '' }}"><span>{{ __('Sales Return') }}</span></a></li>
 							@endcan
 							@can('sales.view')
 							<li><a href="{{ url('/quotation-list') }}"
-									class="{{ request()->is('quotation-list') ? 'active' : '' }}"><span>Quotation</span></a>
+									class="{{ request()->is('quotation-list') ? 'active' : '' }}"><span>{{ __('Quotation') }}</span></a>
 							</li>
 							@endcan
 							@can('pos.use')
 							<li><a href="{{ url('/pos') }}"
-									class="{{ request()->is('pos') ? 'active' : '' }}"><span>POS</span></a></li>
+									class="{{ request()->is('pos') ? 'active' : '' }}"><span>{{ __('POS') }}</span></a></li>
 							@endcan
 							@can('cash.operate')
 <li>
     <a href="{{ url('/cash-drawer') }}"
        class="{{ request()->is('cash-drawer') ? 'active' : '' }}">
-        <span>Cash Drawer</span>
+        <span>{{ __('Cash Drawer') }}</span>
     </a>
 </li>
 @endcan
@@ -928,7 +908,7 @@
 <li>
     <a href="{{ url('/cash-history') }}"
        class="{{ request()->is('cash-history') ? 'active' : '' }}">
-        <span>Day Close History</span>
+        <span>{{ __('Day Close History') }}</span>
     </a>
 </li>
 @endcan
@@ -937,47 +917,43 @@
 					@endif
 					@if(auth()->user()->canAnyPath(['/purchase-list', '/purchase-order-report', '/purchase-returns', '/manage-stocks', '/stock-adjustment']))
 					<li class="submenu">
-						<a href="javascript:void(0);"><span>Purchase</span><span class="menu-arrow"></span></a>
+						<a href="javascript:void(0);"><span>{{ __('Purchase') }}</span><span class="menu-arrow"></span></a>
 						<ul>
 							@can('inventory.view')
 							<li><a href="{{ url('/purchase-list') }}"
-									class="{{ request()->is('purchase-list') ? 'active' : '' }}"><span>Purchases</span></a>
+									class="{{ request()->is('purchase-list') ? 'active' : '' }}"><span>{{ __('Purchases') }}</span></a>
 							</li>
 							@endcan
 							@can('reports.view')
 							<li><a href="{{ url('/purchase-order-report') }}"
-									class="{{ request()->is('purchase-order-report') ? 'active' : '' }}"><span>Purchase
-										Order</span></a></li>
+									class="{{ request()->is('purchase-order-report') ? 'active' : '' }}"><span>{{ __('Purchase Order') }}</span></a></li>
 							@endcan
 							@can('inventory.view')
 							<li><a href="{{ url('/purchase-returns') }}"
-									class="{{ request()->is('purchase-returns') ? 'active' : '' }}"><span>Purchase
-										Return</span></a></li>
+									class="{{ request()->is('purchase-returns') ? 'active' : '' }}"><span>{{ __('Purchase Return') }}</span></a></li>
 							@endcan
 							@can('inventory.view')
 							<li><a href="{{ url('/manage-stocks') }}"
-									class="{{ request()->is('manage-stocks') ? 'active' : '' }}"><span>Manage
-										Stock</span></a></li>
+									class="{{ request()->is('manage-stocks') ? 'active' : '' }}"><span>{{ __('Manage Stock') }}</span></a></li>
 							@endcan
 							@can('inventory.view')
 							<li><a href="{{ url('/stock-adjustment') }}"
-									class="{{ request()->is('stock-adjustment') ? 'active' : '' }}"><span>Stock
-										Adjustment</span></a></li>
+									class="{{ request()->is('stock-adjustment') ? 'active' : '' }}"><span>{{ __('Stock Adjustment') }}</span></a></li>
 							@endcan
 						</ul>
 					</li>
 					@endif
 					@if(auth()->user()->canAnyPath(['/expense-list', '/expense-category']))
 					<li class="submenu">
-						<a href="javascript:void(0);"><span>Expenses</span><span class="menu-arrow"></span></a>
+						<a href="javascript:void(0);"><span>{{ __('Expenses') }}</span><span class="menu-arrow"></span></a>
 						<ul>
 							@can('expenses.view')
 							<li><a href="{{ url('/expense-list') }}"
-									class="{{ request()->is('expense-list') ? 'active' : '' }}">Expenses</a></li>
+									class="{{ request()->is('expense-list') ? 'active' : '' }}">{{ __('Expenses') }}</a></li>
 							@endcan
 							@can('expenses.view')
 							<li><a href="{{ url('/expense-category') }}"
-									class="{{ request()->is('expense-category') ? 'active' : '' }}">Expense Category</a>
+									class="{{ request()->is('expense-category') ? 'active' : '' }}">{{ __('Expense Category') }}</a>
 							</li>
 							@endcan
 						</ul>
@@ -988,23 +964,22 @@
 			@endif
 			@if(auth()->user()->canAnyPath(['/customers', '/suppliers', '/roles-permissions']))
 			<li class="submenu">
-				<a href="javascript:void(0);"><img src="{{ asset('assets/img/icons/users1.svg') }}" alt="img"><span>User
-						Management</span> <span class="menu-arrow"></span></a>
+				<a href="javascript:void(0);"><img src="{{ asset('assets/img/icons/users1.svg') }}" alt="img"><span>{{ __('User Management') }}</span> <span class="menu-arrow"></span></a>
 				<ul>
 					<li class="submenu">
-						<a href="javascript:void(0);"><span>People</span><span class="menu-arrow"></span></a>
+						<a href="javascript:void(0);"><span>{{ __('People') }}</span><span class="menu-arrow"></span></a>
 						<ul>
 							@if(auth()->user()->canAnyPath(['/customers']))
 							@can('customers.view')
 							<li><a href="{{ url('/customers') }}"
-									class="{{ request()->is('customers') ? 'active' : '' }}"><span>Customers</span></a>
+									class="{{ request()->is('customers') ? 'active' : '' }}"><span>{{ __('Customers') }}</span></a>
 							</li>
 							@endcan
 							@endif
 							@if(auth()->user()->canAnyPath(['/suppliers']))
 							@can('inventory.view')
 							<li><a href="{{ url('/suppliers') }}"
-									class="{{ request()->is('suppliers') ? 'active' : '' }}"><span>Suppliers</span></a>
+									class="{{ request()->is('suppliers') ? 'active' : '' }}"><span>{{ __('Suppliers') }}</span></a>
 							</li>
 							@endcan
 							@endif
@@ -1012,13 +987,12 @@
 					</li>
 					@if(auth()->user()->canAnyPath(['/roles-permissions']))
 					<li class="submenu">
-						<a href="javascript:void(0);"><span>Roles &amp; Permissions</span><span
+						<a href="javascript:void(0);"><span>{{ __('Roles & Permissions') }}</span><span
 								class="menu-arrow"></span></a>
 						<ul>
 							@can('roles.manage')
 							<li><a href="{{ url('/roles-permissions') }}"
-									class="{{ request()->is('roles-permissions') ? 'active' : '' }}"><span>Roles &
-										Permissions</span></a></li>
+									class="{{ request()->is('roles-permissions') ? 'active' : '' }}"><span>{{ __('Roles & Permissions') }}</span></a></li>
 							@endcan
 
 						</ul>
@@ -1028,61 +1002,54 @@
 			</li>
 			@endif
 			<li class="submenu">
-				<a href="javascript:void(0);"><i data-feather="user"></i><span>Profile</span> <span
+				<a href="javascript:void(0);"><i data-feather="user"></i><span>{{ __('Profile') }}</span> <span
 						class="menu-arrow"></span></a>
 				<ul>
 					<li><a href="{{ url('/profile') }}"
-							class="{{ request()->is('profile') ? 'active' : '' }}"><span>Profile</span></a></li>
+							class="{{ request()->is('profile') ? 'active' : '' }}"><span>{{ __('Profile') }}</span></a></li>
 				</ul>
 			</li>
 			@if(auth()->user()->canAnyPath(['/sales-report', '/purchase-report', '/inventory-report', '/invoice-report', '/supplier-report', '/customer-report', '/expense-report', '/tax-reports', '/profit-and-loss']))
 			<li class="submenu">
 				<a href="javascript:void(0);"><img src="{{ asset('assets/img/icons/printer.svg') }}"
-						alt="img"><span>Reports</span> <span class="menu-arrow"></span></a>
+						alt="img"><span>{{ __('Reports') }}</span> <span class="menu-arrow"></span></a>
 				<ul>
 					@can('reports.view')
 					<li><a href="{{ url('/sales-report') }}"
-							class="{{ request()->is('sales-report') ? 'active' : '' }}"><span>Sales Report</span></a>
+							class="{{ request()->is('sales-report') ? 'active' : '' }}"><span>{{ __('Sales Report') }}</span></a>
 					</li>
 					@endcan
 					@can('reports.view')
 					<li><a href="{{ url('/purchase-report') }}"
-							class="{{ request()->is('purchase-report') ? 'active' : '' }}"><span>Purchase
-								report</span></a></li>
+							class="{{ request()->is('purchase-report') ? 'active' : '' }}"><span>{{ __('Purchase report') }}</span></a></li>
 					@endcan
 					@can('reports.view')
 					<li><a href="{{ url('/inventory-report') }}"
-							class="{{ request()->is('inventory-report') ? 'active' : '' }}"><span>Inventory
-								Report</span></a></li>
+							class="{{ request()->is('inventory-report') ? 'active' : '' }}"><span>{{ __('Inventory Report') }}</span></a></li>
 					@endcan
 					@can('reports.view')
 					<li><a href="{{ url('/invoice-report') }}"
-							class="{{ request()->is('invoice-report') ? 'active' : '' }}"><span>Invoice
-								Report</span></a></li>
+							class="{{ request()->is('invoice-report') ? 'active' : '' }}"><span>{{ __('Invoice Report') }}</span></a></li>
 					@endcan
 					@can('reports.view')
 					<li><a href="{{ url('/supplier-report') }}"
-							class="{{ request()->is('supplier-report') ? 'active' : '' }}"><span>Supplier
-								Report</span></a></li>
+							class="{{ request()->is('supplier-report') ? 'active' : '' }}"><span>{{ __('Supplier Report') }}</span></a></li>
 					@endcan
 					@can('customers.reports')
 					<li><a href="{{ url('/customer-report') }}"
-							class="{{ request()->is('customer-report') ? 'active' : '' }}"><span>Customer
-								Report</span></a></li>
+							class="{{ request()->is('customer-report') ? 'active' : '' }}"><span>{{ __('Customer Report') }}</span></a></li>
 					@endcan
 					@can('reports.view')
 					<li><a href="{{ url('/expense-report') }}"
-							class="{{ request()->is('expense-report') ? 'active' : '' }}"><span>Expense
-								Report</span></a></li>
+							class="{{ request()->is('expense-report') ? 'active' : '' }}"><span>{{ __('Expense Report') }}</span></a></li>
 					@endcan
 					@can('reports.view')
 					<li><a href="{{ url('/tax-reports') }}"
-							class="{{ request()->is('tax-reports') ? 'active' : '' }}"><span>Tax Report</span></a></li>
+							class="{{ request()->is('tax-reports') ? 'active' : '' }}"><span>{{ __('Tax Report') }}</span></a></li>
 					@endcan
 					@can('reports.view')
 					<li><a href="{{ url('/profit-and-loss') }}"
-							class="{{ request()->is('profit-and-loss') ? 'active' : '' }}"><span>Profit &
-								Loss</span></a></li>
+							class="{{ request()->is('profit-and-loss') ? 'active' : '' }}"><span>{{ __('Profit & Loss') }}</span></a></li>
 					@endcan
 				</ul>
 			</li>
@@ -1090,62 +1057,62 @@
 			@if(auth()->user()->canAnyPath(['/company-settings', '/invoice-settings', '/printer-settings', '/tax-rates', '/backup', '/sync', '/updates']))
 			<li class="submenu">
 				<a href="javascript:void(0);"><img src="{{ asset('assets/img/icons/settings.svg') }}" alt="img"><span>
-						Settings</span> <span class="menu-arrow"></span></a>
+						{{ __('Settings') }}</span> <span class="menu-arrow"></span></a>
 				<ul>
 					<li class="submenu">
-						<a href="javascript:void(0);"><span>Website Settings</span><span class="menu-arrow"></span></a>
+						<a href="javascript:void(0);"><span>{{ __('Website Settings') }}</span><span class="menu-arrow"></span></a>
 						<ul>
 							@can('settings.manage')
 							<li><a href="{{ url('/company-settings') }}"
-									class="{{ request()->is('company-settings') ? 'active' : '' }}">Company Settings
+									class="{{ request()->is('company-settings') ? 'active' : '' }}">{{ __('Company Settings') }}
 								</a></li>
 							@endcan
 						</ul>
 					</li>
 					<li class="submenu">
-						<a href="javascript:void(0);"><span>App Settings</span><span class="menu-arrow"></span></a>
+						<a href="javascript:void(0);"><span>{{ __('App Settings') }}</span><span class="menu-arrow"></span></a>
 						<ul>
 							@can('settings.manage')
 							<li><a href="{{ url('/invoice-settings') }}"
-									class="{{ request()->is('invoice-settings') ? 'active' : '' }}">Invoice</a></li>
+									class="{{ request()->is('invoice-settings') ? 'active' : '' }}">{{ __('Invoice') }}</a></li>
 							@endcan
 							@can('settings.manage')
 							<li><a href="{{ url('/printer-settings') }}"
-									class="{{ request()->is('printer-settings') ? 'active' : '' }}">Printer</a></li>
+									class="{{ request()->is('printer-settings') ? 'active' : '' }}">{{ __('Printer') }}</a></li>
 							@endcan
 						</ul>
 					</li>
 					<li class="submenu">
-						<a href="javascript:void(0);"><span>Financial Settings</span><span
+						<a href="javascript:void(0);"><span>{{ __('Financial Settings') }}</span><span
 								class="menu-arrow"></span></a>
 						<ul>
 							@can('settings.manage')
 							<li><a href="{{ url('/tax-rates') }}"
-									class="{{ request()->is('tax-rates') ? 'active' : '' }}">Tax Rates</a></li>
+									class="{{ request()->is('tax-rates') ? 'active' : '' }}">{{ __('Tax Rates') }}</a></li>
 							@endcan
 						</ul>
 					</li>
 					<li class="submenu">
-						<a href="javascript:void(0);"><span>Other Settings</span><span class="menu-arrow"></span></a>
+						<a href="javascript:void(0);"><span>{{ __('Other Settings') }}</span><span class="menu-arrow"></span></a>
 						<ul>
 									@can('backup.manage')
 									<li><a href="{{ url('/backup') }}"
-										class="{{ request()->is('backup') ? 'active' : '' }}">Backup</a></li>
+										class="{{ request()->is('backup') ? 'active' : '' }}">{{ __('Backup') }}</a></li>
 									@endcan
 										@can('sync.manage')
 										<li><a href="{{ url('/sync') }}"
-    class="{{ request()->is('sync') ? 'active' : '' }}">Cloud Sync</a></li>
+    class="{{ request()->is('sync') ? 'active' : '' }}">{{ __('Cloud Sync') }}</a></li>
 										@endcan
 										@can('updates.manage')
 										<li><a href="{{ url('/updates') }}"
-											class="{{ request()->is('updates') ? 'active' : '' }}">Updates</a></li>
+											class="{{ request()->is('updates') ? 'active' : '' }}">{{ __('Updates') }}</a></li>
 										@endcan
 						</ul>
 					</li>
-					<li><a href="javascript:void(0);"><span>Documentation</span></a></li>
-					<li><a href="javascript:void(0);"><span>Changelog v2.0.3</span></a></li>
+					<li><a href="javascript:void(0);"><span>{{ __('Documentation') }}</span></a></li>
+					<li><a href="javascript:void(0);"><span>{{ __('Changelog v2.0.3') }}</span></a></li>
 					<li class="submenu">
-						<a href="javascript:void(0);"><span>Multi Level</span><span class="menu-arrow"></span></a>
+						<a href="javascript:void(0);"><span>{{ __('Multi Level') }}</span><span class="menu-arrow"></span></a>
 						<ul>
 							<li><a href="javascript:void(0);">Level 1.1</a></li>
 							<li class="submenu submenu-two"><a href="javascript:void(0);">Level 1.2<span

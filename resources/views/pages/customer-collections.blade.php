@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Collections')
+@section('title', __('Collections'))
 
 @push('styles')
 <style>
@@ -21,9 +21,9 @@
 @endphp
 <div class="page-wrapper"><div class="content">
 	<div class="page-header">
-		<div class="page-title"><h4>{{ $isToday ? "Today's collections" : 'Collections' }}</h4><h6>Payments received from customers</h6></div>
+		<div class="page-title"><h4>{{ $isToday ? __('Today\'s collections') : __('Collections') }}</h4><h6>{{ __('Payments received from customers') }}</h6></div>
 		<div class="page-btn">
-			<a href="{{ route('customer-report.collections.csv', ['from' => $from->format('Y-m-d'), 'to' => $to->format('Y-m-d')]) }}" class="btn btn-added"><i data-feather="download" class="me-2"></i>Export CSV</a>
+			<a href="{{ route('customer-report.collections.csv', ['from' => $from->format('Y-m-d'), 'to' => $to->format('Y-m-d')]) }}" class="btn btn-added"><i data-feather="download" class="me-2"></i>{{ __('Export CSV') }}</a>
 		</div>
 	</div>
 
@@ -32,19 +32,19 @@
 	@if($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
 
 	<form method="GET" class="d-flex flex-wrap align-items-center gap-2 mb-3">
-		<label class="mb-0">From</label>
+		<label class="mb-0">{{ __('From') }}</label>
 		<input type="date" name="from" value="{{ $from->format('Y-m-d') }}" max="{{ now()->format('Y-m-d') }}" class="form-control w-auto">
-		<label class="mb-0">To</label>
+		<label class="mb-0">{{ __('To') }}</label>
 		<input type="date" name="to" value="{{ $to->format('Y-m-d') }}" max="{{ now()->format('Y-m-d') }}" class="form-control w-auto">
-		<button class="btn btn-primary">Apply</button>
-		<a href="{{ route('customer-report.collections') }}" class="btn btn-secondary">Today</a>
+		<button class="btn btn-primary">{{ __('Apply') }}</button>
+		<a href="{{ route('customer-report.collections') }}" class="btn btn-secondary">{{ __('Today') }}</a>
 	</form>
 
 	<div class="row g-3 mb-3">
-		<div class="col-md-3 col-6"><div class="stat-card"><h4 class="bal-clear">{{ $m($net) }}</h4><p>Net collected</p></div></div>
-		<div class="col-md-3 col-6"><div class="stat-card"><h4>{{ $payments }}</h4><p>Payments from {{ $customers }} customer(s)</p></div></div>
-		<div class="col-md-3 col-6"><div class="stat-card"><h4>{{ $m($collected) }}</h4><p>Gross received</p></div></div>
-		<div class="col-md-3 col-6"><div class="stat-card"><h4 class="{{ $cancelled > 0 ? 'bal-owes' : '' }}">{{ $m($cancelled) }}</h4><p>Cancelled payments</p></div></div>
+		<div class="col-md-3 col-6"><div class="stat-card"><h4 class="bal-clear">{{ $m($net) }}</h4><p>{{ __('Net collected') }}</p></div></div>
+		<div class="col-md-3 col-6"><div class="stat-card"><h4>{{ $payments }}</h4><p>{{ __('Payments from :customers customer(s)', ['customers' => $customers]) }}</p></div></div>
+		<div class="col-md-3 col-6"><div class="stat-card"><h4>{{ $m($collected) }}</h4><p>{{ __('Gross received') }}</p></div></div>
+		<div class="col-md-3 col-6"><div class="stat-card"><h4 class="{{ $cancelled > 0 ? 'bal-owes' : '' }}">{{ $m($cancelled) }}</h4><p>{{ __('Cancelled payments') }}</p></div></div>
 	</div>
 
 	@if($by_method)
@@ -57,20 +57,20 @@
 
 	<div class="card"><div class="card-body"><div class="table-responsive">
 		<table class="table">
-			<thead><tr><th>Date</th><th>Receipt</th><th>Customer</th><th>Method</th><th class="text-end">Amount</th><th>By</th></tr></thead>
+			<thead><tr><th>{{ __('Date') }}</th><th>{{ __('Receipt') }}</th><th>{{ __('Customer') }}</th><th>{{ __('Method') }}</th><th class="text-end">{{ __('Amount') }}</th><th>{{ __('By') }}</th></tr></thead>
 			<tbody>
 			@forelse($lines as $l)
 				@php $e = $l['entry']; @endphp
 				<tr>
-					<td>{{ $e->entry_date->format('d M Y, h:i A') }}</td>
-					<td>{{ $l['receipt'] ?: '-' }} @if($l['kind'] === 'cancelled')<span class="badge badge-linedanger">Cancelled</span>@endif</td>
+					<td>{{ $e->entry_date->translatedFormat('d M Y, h:i A') }}</td>
+					<td>{{ $l['receipt'] ?: '-' }} @if($l['kind'] === 'cancelled')<span class="badge badge-linedanger">{{ __('Cancelled') }}</span>@endif</td>
 					<td>@if($e->customer)<a href="{{ route('customers.statement', $e->customer) }}">{{ $e->customer->name }}</a>@endif</td>
 					<td>{{ $methodName($l['method']) }}</td>
 					<td class="text-end {{ $l['cents'] < 0 ? 'bal-owes' : '' }}">{{ $m($l['cents']) }}</td>
 					<td>{{ $e->user?->name ?? '-' }}</td>
 				</tr>
 			@empty
-				<tr><td colspan="6" class="text-center text-muted py-4">No payments in this period.</td></tr>
+				<tr><td colspan="6" class="text-center text-muted py-4">{{ __('No payments in this period.') }}</td></tr>
 			@endforelse
 			</tbody>
 		</table>

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Import Products')
+@section('title', __('Import Products'))
 
 @push('styles')
 <style>
@@ -26,16 +26,16 @@
 
 		<div class="page-header">
 			<div class="page-title">
-				<h4>Import Products</h4>
-				<h6>Add or update many products from an Excel or CSV sheet</h6>
+				<h4>{{ __('Import Products') }}</h4>
+				<h6>{{ __('Add or update many products from an Excel or CSV sheet') }}</h6>
 			</div>
 			<div class="page-btn">
-				<a href="{{ route('products.import.template') }}" class="btn btn-outline-primary">Download template</a>
+				<a href="{{ route('products.import.template') }}" class="btn btn-outline-primary">{{ __('Download template') }}</a>
 			</div>
 		</div>
 
 		@if($counterPc)
-		<div class="alert alert-info">Products are imported on the office PC.</div>
+		<div class="alert alert-info">{{ __('Products are imported on the office PC.') }}</div>
 		@endif
 
 		@if(! $checked)
@@ -44,42 +44,42 @@
 			<form method="POST" action="{{ route('products.import.upload') }}" enctype="multipart/form-data" class="row g-3 align-items-end">
 				@csrf
 				<div class="col-md-8">
-					<label class="form-label">Excel (.xlsx) or CSV file</label>
+					<label class="form-label">{{ __('Excel (.xlsx) or CSV file') }}</label>
 					<input type="file" name="file" class="form-control" accept=".xlsx,.csv,text/csv" required @disabled($counterPc)>
 				</div>
 				<div class="col-md-4">
-					<button type="submit" class="btn btn-primary w-100" @disabled($counterPc)>Check the file</button>
+					<button type="submit" class="btn btn-primary w-100" @disabled($counterPc)>{{ __('Check the file') }}</button>
 				</div>
 			</form>
 			<hr>
-			<h6>How the sheet should look</h6>
+			<h6>{{ __('How the sheet should look') }}</h6>
 			<ul class="mb-0 im-help">
-				<li>The <strong>first row</strong> has the headings: <code>Name, SKU, Barcode, Category, Sub Category, Brand, Unit, Purchase Price, Selling Price, Quantity, Alert Quantity, Active</code>. Only <strong>Name</strong> is a must; a new product also needs a <strong>Selling Price</strong>.</li>
-				<li>A product already in the shop (same SKU, barcode or name) is <strong>updated</strong>: its details and rates change, its <strong>stock does not</strong>. To change stock, use Stock Adjustment.</li>
-				<li>For a new product, <strong>Quantity</strong> is its opening stock.</li>
-				<li>Categories, sub categories, brands and units that do not exist yet are added. A row without a category goes to "General".</li>
-				<li>Empty cells never wipe what is already saved.</li>
-				<li>Nothing is saved until you look at the check and press <strong>Import</strong>.</li>
+				<li>{!! __('The <strong>first row</strong> has the headings: <code>Name, SKU, Barcode, Category, Sub Category, Brand, Unit, Purchase Price, Selling Price, Quantity, Alert Quantity, Active</code>. Only <strong>Name</strong> is a must; a new product also needs a <strong>Selling Price</strong>.') !!}</li>
+				<li>{!! __('A product already in the shop (same SKU, barcode or name) is <strong>updated</strong>: its details and rates change, its <strong>stock does not</strong>. To change stock, use Stock Adjustment.') !!}</li>
+				<li>{!! __('For a new product, <strong>Quantity</strong> is its opening stock.') !!}</li>
+				<li>{{ __('Categories, sub categories, brands and units that do not exist yet are added. A row without a category goes to "General".') }}</li>
+				<li>{{ __('Empty cells never wipe what is already saved.') }}</li>
+				<li>{!! __('Nothing is saved until you look at the check and press <strong>Import</strong>.') !!}</li>
 			</ul>
 		</div></div>
 		@else
 		@php $c = $checked['counts']; @endphp
 		<div class="row g-3 mb-3">
-			<div class="col-md"><div class="im-stat"><h3 class="text-success">{{ $c['new'] }}</h3><p>New products</p></div></div>
-			<div class="col-md"><div class="im-stat"><h3 class="text-primary">{{ $c['update'] }}</h3><p>Will be updated</p></div></div>
-			<div class="col-md"><div class="im-stat"><h3 class="text-muted">{{ $c['same'] }}</h3><p>Already the same</p></div></div>
-			<div class="col-md"><div class="im-stat"><h3 class="text-danger">{{ $c['error'] }}</h3><p>With mistakes (skipped)</p></div></div>
+			<div class="col-md"><div class="im-stat"><h3 class="text-success">{{ $c['new'] }}</h3><p>{{ __('New products') }}</p></div></div>
+			<div class="col-md"><div class="im-stat"><h3 class="text-primary">{{ $c['update'] }}</h3><p>{{ __('Will be updated') }}</p></div></div>
+			<div class="col-md"><div class="im-stat"><h3 class="text-muted">{{ $c['same'] }}</h3><p>{{ __('Already the same') }}</p></div></div>
+			<div class="col-md"><div class="im-stat"><h3 class="text-danger">{{ $c['error'] }}</h3><p>{{ __('With mistakes (skipped)') }}</p></div></div>
 		</div>
 
 		<div class="card"><div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-2">
-			<span>File: <strong>{{ $fileName }}</strong>.
-				@if($c['error'] > 0) Rows with mistakes are skipped: fix them in the sheet and upload again, or import the rest now.@endif
+			<span>{!! __('File: <strong>:file_name</strong>.', ['file_name' => e($fileName)]) !!}
+				@if($c['error'] > 0) {{ __('Rows with mistakes are skipped: fix them in the sheet and upload again, or import the rest now.') }}@endif
 			</span>
 			<div class="d-flex gap-2">
-				<form method="POST" action="{{ route('products.import.cancel') }}">@csrf<button type="submit" class="btn btn-outline-secondary">Upload another file</button></form>
+				<form method="POST" action="{{ route('products.import.cancel') }}">@csrf<button type="submit" class="btn btn-outline-secondary">{{ __('Upload another file') }}</button></form>
 				@if($c['new'] + $c['update'] > 0)
 				<form method="POST" action="{{ route('products.import.apply') }}">@csrf
-					<button type="submit" class="btn btn-primary">Import {{ $c['new'] + $c['update'] }} {{ $c['new'] + $c['update'] === 1 ? 'product' : 'products' }}</button>
+					<button type="submit" class="btn btn-primary">{{ $c['new'] + $c['update'] === 1 ? __('Import :value product', ['value' => $c['new'] + $c['update']]) : __('Import :value products', ['value' => $c['new'] + $c['update']]) }}</button>
 				</form>
 				@endif
 			</div>
@@ -87,7 +87,7 @@
 
 		<div class="card"><div class="card-body">
 			<div class="table-responsive"><table class="table">
-				<thead><tr><th>Line</th><th>Name</th><th>Category / unit</th><th class="text-end">Purchase</th><th class="text-end">Selling</th><th class="text-end">Qty</th><th>What happens</th></tr></thead>
+				<thead><tr><th>{{ __('Line') }}</th><th>{{ __('Name') }}</th><th>{{ __('Category / unit') }}</th><th class="text-end">{{ __('Purchase') }}</th><th class="text-end">{{ __('Selling') }}</th><th class="text-end">{{ __('Qty') }}</th><th>{{ __('What happens') }}</th></tr></thead>
 				<tbody>
 				@foreach($checked['rows'] as $r)
 					@php $v = $r['values']; @endphp
@@ -99,11 +99,11 @@
 						<td class="text-end">{{ ($v['selling_price'] ?? '') ?: '-' }}</td>
 						<td class="text-end">{{ ($v['quantity'] ?? '') ?: '-' }}</td>
 						<td>
-							<span class="im-badge {{ $r['action'] }}">{{ ['new' => 'New', 'update' => 'Update', 'same' => 'No change', 'error' => 'Skipped'][$r['action']] }}</span>
+							<span class="im-badge {{ $r['action'] }}">{{ ['new' => __('New'), 'update' => __('Update'), 'same' => __('No change'), 'error' => __('Skipped')][$r['action']] }}</span>
 							@foreach($r['errors'] as $e)<span class="im-err">{{ $e }}</span>@endforeach
 							@if($r['action'] === 'update')
 								@foreach($r['changes'] as $ch)<span class="im-sub">{{ $ch }}</span>@endforeach
-								@if(($v['quantity'] ?? '') !== '')<span class="im-sub">Stock not changed (use Stock Adjustment)</span>@endif
+								@if(($v['quantity'] ?? '') !== '')<span class="im-sub">{{ __('Stock not changed (use Stock Adjustment)') }}</span>@endif
 							@endif
 						</td>
 					</tr>

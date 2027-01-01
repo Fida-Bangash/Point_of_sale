@@ -45,7 +45,7 @@ class CustomerController extends Controller
             $ledger->openingBalance($customer, $opening, $request->user()->id);
         });
 
-        return back()->with('status', 'Customer created successfully.');
+        return back()->with('status', __('Customer created successfully.'));
     }
 
     public function update(Request $request, Customer $customer)
@@ -57,7 +57,7 @@ class CustomerController extends Controller
         // The balance is never edited here. It only changes through the ledger.
         $customer->update($this->customerData($data, $request));
 
-        return back()->with('status', 'Customer updated successfully.');
+        return back()->with('status', __('Customer updated successfully.'));
     }
 
     /** Ledger page: every entry with a running balance, newest first. */
@@ -99,7 +99,7 @@ class CustomerController extends Controller
         abort_if(
             $balance <= 0,
             404,
-            'Nothing is pending for this customer.'
+            __('Nothing is pending for this customer.')
         );
 
         $number = $customer->whatsappNumber();
@@ -107,7 +107,7 @@ class CustomerController extends Controller
         abort_if(
             $number === null,
             422,
-            'This customer has no valid mobile number.'
+            __('This customer has no valid mobile number.')
         );
 
         $text = $customer->reminderText(
@@ -154,8 +154,8 @@ class CustomerController extends Controller
     private function messages(): array
     {
         return [
-            'phone.regex' => 'Phone number must be 11 digits and start with 03 (e.g. 03001234567).',
-            'phone.unique' => 'A customer with this phone number already exists.',
+            'phone.regex' => __('Phone number must be 11 digits and start with 03 (e.g. 03001234567).'),
+            'phone.unique' => __('A customer with this phone number already exists.'),
         ];
     }
 

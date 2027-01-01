@@ -51,7 +51,7 @@
 			b.hidden = !canGoBack && !close;
 			b.dataset.mode = close ? 'close' : 'back';
 			var label = b.querySelector('[data-back-label]');
-			if (label) label.textContent = close ? 'Close' : 'Back';
+			if (label) label.textContent = (window.__ || String)(close ? 'Close' : 'Back');
 		});
 	}
 

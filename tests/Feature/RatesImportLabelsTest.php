@@ -23,8 +23,11 @@ class RatesImportLabelsTest extends TestCase
     use RefreshDatabase;
 
     private Category $food;
+
     private Unit $unit;
+
     private Product $atta;
+
     private Product $cheeni;
 
     protected function setUp(): void
@@ -58,10 +61,10 @@ class RatesImportLabelsTest extends TestCase
     {
         $admin = $this->user('admin');
 
-        $this->actingAs($admin)->get(route('rates'))->assertOk()->assertSee("Today's Rates", false)->assertSee('Atta 10kg')->assertSee('Save rates');
+        $this->actingAs($admin)->get(route('rates'))->assertOk()->assertSee("Today's Rates")->assertSee('Atta 10kg')->assertSee('Save rates');
 
         $this->actingAs($admin)->post(route('rates.update'), ['rates' => [
-            $this->atta->id   => ['purchase_price' => '1200', 'selling_price' => '1300'],
+            $this->atta->id => ['purchase_price' => '1200', 'selling_price' => '1300'],
             $this->cheeni->id => ['purchase_price' => '140.00', 'selling_price' => '155.00'],   // unchanged
         ]])->assertSessionHasNoErrors()->assertSessionHas('status', '1 rate updated.');
 
@@ -142,12 +145,12 @@ class RatesImportLabelsTest extends TestCase
 
         $file = $this->csv(
             "Name,SKU,Barcode,Category,Brand,Unit,Purchase Price,Selling Price,Quantity,Alert Quantity,Active\n"
-            . "Ghee 1kg,,8964000000099,Oil & Ghee,Dalda,Packet,520,560,12,3,yes\n"   // new, with a new category, brand and unit
-            . "Atta 10kg,ATTA10,,,,,1180,1290,99,,\n"                                // existing: rates change, stock must not
-            . "Cheeni 1kg,,,,,,140,155,,,\n"                                         // existing, nothing changes
-            . ",,,,,,,10,,,\n"                                                       // no name
-            . "Daal Chana,,,,,,200,,5,,\n"                                           // new without a selling price
-            . "Ghee 1kg,,,,,,,600,,,\n"                                              // the same name twice
+            ."Ghee 1kg,,8964000000099,Oil & Ghee,Dalda,Packet,520,560,12,3,yes\n"   // new, with a new category, brand and unit
+            ."Atta 10kg,ATTA10,,,,,1180,1290,99,,\n"                                // existing: rates change, stock must not
+            ."Cheeni 1kg,,,,,,140,155,,,\n"                                         // existing, nothing changes
+            .",,,,,,,10,,,\n"                                                       // no name
+            ."Daal Chana,,,,,,200,,5,,\n"                                           // new without a selling price
+            ."Ghee 1kg,,,,,,,600,,,\n"                                              // the same name twice
         );
 
         $this->actingAs($admin)->post(route('products.import.upload'), ['file' => $file])
@@ -184,21 +187,21 @@ class RatesImportLabelsTest extends TestCase
     public function test_importing_an_excel_file(): void
     {
         $path = tempnam(sys_get_temp_dir(), 'xlsx');
-        $zip  = new ZipArchive();
+        $zip = new ZipArchive;
         $zip->open($path, ZipArchive::OVERWRITE);
         $zip->addFromString('xl/workbook.xml', '<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Products" sheetId="1" r:id="rId1"/></sheets></workbook>');
         $zip->addFromString('xl/_rels/workbook.xml.rels', '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>');
         $zip->addFromString('xl/sharedStrings.xml', '<?xml version="1.0"?><sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><si><t>Product Name</t></si><si><t>Sale Price</t></si><si><t>Qty</t></si><si><t>Chawal 5kg</t></si><si><r><t>Basmati</t></r><r><t> Sela</t></r></si><si><t>Category</t></si></sst>');
         // B is left empty on line 3 on purpose; the price on line 2 is a float as Excel stores it
         $zip->addFromString('xl/worksheets/sheet1.xml', '<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'
-            . '<row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c><c r="C1" t="s"><v>2</v></c><c r="D1" t="s"><v>5</v></c></row>'
-            . '<row r="2"><c r="A2" t="s"><v>3</v></c><c r="B2"><v>1499.9999999999998</v></c><c r="C2"><v>8</v></c><c r="D2" t="inlineStr"><is><t>Rice</t></is></c></row>'
-            . '<row r="3"><c r="A3" t="s"><v>4</v></c><c r="C3"><v>2</v></c></row>'
-            . '</sheetData></worksheet>');
+            .'<row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c><c r="C1" t="s"><v>2</v></c><c r="D1" t="s"><v>5</v></c></row>'
+            .'<row r="2"><c r="A2" t="s"><v>3</v></c><c r="B2"><v>1499.9999999999998</v></c><c r="C2"><v>8</v></c><c r="D2" t="inlineStr"><is><t>Rice</t></is></c></row>'
+            .'<row r="3"><c r="A3" t="s"><v>4</v></c><c r="C3"><v>2</v></c></row>'
+            .'</sheetData></worksheet>');
         $zip->close();
 
         $admin = $this->user('admin');
-        $file  = new UploadedFile($path, 'products.xlsx', null, null, true);
+        $file = new UploadedFile($path, 'products.xlsx', null, null, true);
 
         $this->actingAs($admin)->post(route('products.import.upload'), ['file' => $file])->assertSessionHasNoErrors();
         $this->actingAs($admin)->get(route('products.import'))->assertOk()
@@ -280,7 +283,7 @@ class RatesImportLabelsTest extends TestCase
     public function test_a_rate_change_arrives_from_the_office_pc(): void
     {
         $stamp = '2026-12-18 09:00:00';
-        $uuid  = (string) Str::uuid();
+        $uuid = (string) Str::uuid();
 
         PriceChange::applyFromServer([
             'uuid' => $uuid, 'product_uuid' => $this->atta->uuid, 'user_uuid' => null, 'product_name' => 'Atta 10kg',

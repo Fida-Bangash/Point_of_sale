@@ -241,12 +241,12 @@
 			<div class="add-item d-flex">
 				<div class="page-title">
 					<h4>{{ $product->name }}</h4>
-					<h6>Product details</h6>
+					<h6>{{ __('Product details') }}</h6>
 				</div>
 			</div>
 			<div class="page-btn d-flex gap-2">
-				<a href="{{ url('/product-list') }}" class="btn btn-secondary"><i data-feather="arrow-left" class="me-2"></i>Back</a>
-				<a href="{{ url('/edit-product/'.$product->id) }}" class="btn btn-added"><i data-feather="edit" class="me-2"></i>Edit</a>
+				<a href="{{ url('/product-list') }}" class="btn btn-secondary"><i data-feather="arrow-left" class="me-2"></i>{{ __('Back') }}</a>
+				<a href="{{ url('/edit-product/'.$product->id) }}" class="btn btn-added"><i data-feather="edit" class="me-2"></i>{{ __('Edit') }}</a>
 			</div>
 		</div>
 
@@ -262,33 +262,33 @@
 					</div>
 					<div class="col-lg-9">
 						<div class="row">
-							<div class="col-md-4"><div class="detail-label">SKU</div><div class="detail-value">{{ $product->sku }}</div></div>
-							<div class="col-md-4"><div class="detail-label">Barcode</div><div class="detail-value">{{ $product->barcode ?: '—' }}</div></div>
-							<div class="col-md-4"><div class="detail-label">Status</div>
+							<div class="col-md-4"><div class="detail-label">{{ __('SKU') }}</div><div class="detail-value">{{ $product->sku }}</div></div>
+							<div class="col-md-4"><div class="detail-label">{{ __('Barcode') }}</div><div class="detail-value">{{ $product->barcode ?: '—' }}</div></div>
+							<div class="col-md-4"><div class="detail-label">{{ __('Status') }}</div>
 								<div class="detail-value">
-									@if($product->is_active)<span class="badge badge-linesuccess">Active</span>@else<span class="badge badge-linedanger">Inactive</span>@endif
+									@if($product->is_active)<span class="badge badge-linesuccess">{{ __('Active') }}</span>@else<span class="badge badge-linedanger">{{ __('Inactive') }}</span>@endif
 								</div>
 							</div>
 
-							<div class="col-md-4"><div class="detail-label">Category</div><div class="detail-value">{{ $product->category->name }}</div></div>
-							<div class="col-md-4"><div class="detail-label">Sub category</div><div class="detail-value">{{ $product->subcategory?->name ?? '—' }}</div></div>
-							<div class="col-md-4"><div class="detail-label">Brand</div><div class="detail-value">{{ $product->brand?->name ?? '—' }}</div></div>
-							<div class="col-md-4"><div class="detail-label">Unit</div><div class="detail-value">{{ $product->unit->name }} ({{ $product->unit->short_name }})</div></div>
+							<div class="col-md-4"><div class="detail-label">{{ __('Category') }}</div><div class="detail-value">{{ $product->category->name }}</div></div>
+							<div class="col-md-4"><div class="detail-label">{{ __('Sub category') }}</div><div class="detail-value">{{ $product->subcategory?->name ?? '—' }}</div></div>
+							<div class="col-md-4"><div class="detail-label">{{ __('Brand') }}</div><div class="detail-value">{{ $product->brand?->name ?? '—' }}</div></div>
+							<div class="col-md-4"><div class="detail-label">{{ __('Unit') }}</div><div class="detail-value">{{ $product->unit->name }} ({{ $product->unit->short_name }})</div></div>
 
-							<div class="col-md-4"><div class="detail-label">Cost price</div><div class="detail-value">Rs {{ number_format((float) $product->purchase_price, 2) }}</div></div>
-							<div class="col-md-4"><div class="detail-label">Selling price</div><div class="detail-value">Rs {{ number_format((float) $product->selling_price, 2) }}</div></div>
-							<div class="col-md-4"><div class="detail-label">Profit per unit</div>
+							<div class="col-md-4"><div class="detail-label">{{ __('Cost price') }}</div><div class="detail-value">Rs {{ number_format((float) $product->purchase_price, 2) }}</div></div>
+							<div class="col-md-4"><div class="detail-label">{{ __('Selling price') }}</div><div class="detail-value">Rs {{ number_format((float) $product->selling_price, 2) }}</div></div>
+							<div class="col-md-4"><div class="detail-label">{{ __('Profit per unit') }}</div>
 								@php $profit = (float) $product->selling_price - (float) $product->purchase_price; @endphp
 								<div class="detail-value {{ $profit < 0 ? 'text-danger' : '' }}">Rs {{ number_format($profit, 2) }}</div>
 							</div>
 
-							<div class="col-md-4"><div class="detail-label">In stock</div>
+							<div class="col-md-4"><div class="detail-label">{{ __('In stock') }}</div>
 								<div class="detail-value {{ $product->isLowStock() ? 'stock-low' : '' }}">{{ $product->qty() }} {{ $product->unit->short_name }}</div>
 							</div>
-							<div class="col-md-4"><div class="detail-label">Low-stock alert at</div><div class="detail-value">{{ $product->alertQty() }} {{ $product->unit->short_name }}</div></div>
-							<div class="col-md-4"><div class="detail-label">Added on</div><div class="detail-value">{{ $product->created_at?->format('d M Y') }}</div></div>
+							<div class="col-md-4"><div class="detail-label">{{ __('Low-stock alert at') }}</div><div class="detail-value">{{ $product->alertQty() }} {{ $product->unit->short_name }}</div></div>
+							<div class="col-md-4"><div class="detail-label">{{ __('Added on') }}</div><div class="detail-value">{{ $product->created_at?->translatedFormat('d M Y') }}</div></div>
 
-							<div class="col-12"><div class="detail-label">Description</div><div class="detail-value" style="font-weight:400;">{{ $product->description ?: '—' }}</div></div>
+							<div class="col-12"><div class="detail-label">{{ __('Description') }}</div><div class="detail-value" style="font-weight:400;">{{ $product->description ?: '—' }}</div></div>
 						</div>
 					</div>
 				</div>

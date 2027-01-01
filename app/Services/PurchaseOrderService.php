@@ -63,7 +63,7 @@ class PurchaseOrderService
             $order = PurchaseOrder::query()->lockForUpdate()->findOrFail($order->id);
 
             if (! $order->isEditable()) {
-                throw ValidationException::withMessages(['order' => 'Goods have already arrived for this order (or it is closed), so it cannot be changed.']);
+                throw ValidationException::withMessages(['order' => __('Goods have already arrived for this order (or it is closed), so it cannot be changed.')]);
             }
 
             $supplier = $this->activeSupplier((int) $data['supplier_id']);
@@ -96,7 +96,7 @@ class PurchaseOrderService
             $order = PurchaseOrder::query()->lockForUpdate()->findOrFail($order->id);
 
             if (! $order->isOpen()) {
-                throw ValidationException::withMessages(['order' => 'This order is already closed.']);
+                throw ValidationException::withMessages(['order' => __('This order is already closed.')]);
             }
 
             $order->update(['status' => PurchaseOrder::CANCELLED, 'closed_at' => now()]);
@@ -121,10 +121,10 @@ class PurchaseOrderService
         $order = PurchaseOrder::query()->lockForUpdate()->findOrFail($order->id);
 
         if (! $order->isOpen()) {
-            throw ValidationException::withMessages(['purchase_order_id' => 'Order '.$order->order_no.' is already closed.']);
+            throw ValidationException::withMessages(['purchase_order_id' => __('Order :order_no is already closed.', ['order_no' => $order->order_no])]);
         }
         if ((int) $order->supplier_id !== (int) $purchase->supplier_id) {
-            throw ValidationException::withMessages(['supplier_id' => 'The goods of order '.$order->order_no.' come from '.$order->supplier?->name.'. Choose that supplier.']);
+            throw ValidationException::withMessages(['supplier_id' => __('The goods of order :order_no come from :supplier. Choose that supplier.', ['order_no' => $order->order_no, 'supplier' => $order->supplier?->name])]);
         }
 
         $lines = $order->items()->orderBy('id')->get();
@@ -177,12 +177,12 @@ class PurchaseOrderService
         $name = $product?->name ?? $this->clean($data['product_name'] ?? null, 255);
 
         if ($name === null) {
-            throw ValidationException::withMessages(['product_name' => 'Choose a product or write the name of what is needed.']);
+            throw ValidationException::withMessages(['product_name' => __('Choose a product or write the name of what is needed.')]);
         }
 
         $quantity = isset($data['quantity']) && $data['quantity'] !== '' ? round((float) $data['quantity'], 3) : null;
         if ($quantity !== null && $quantity <= 0) {
-            throw ValidationException::withMessages(['quantity' => 'The quantity must be more than 0 (or leave it empty).']);
+            throw ValidationException::withMessages(['quantity' => __('The quantity must be more than 0 (or leave it empty).')]);
         }
 
         // Asking twice for the same thing just updates the waiting request
@@ -213,7 +213,7 @@ class PurchaseOrderService
         $this->assertOfficePc();
 
         if ($request->status !== PurchaseRequest::PENDING) {
-            throw ValidationException::withMessages(['request' => 'Only a waiting request can be turned down.']);
+            throw ValidationException::withMessages(['request' => __('Only a waiting request can be turned down.')]);
         }
 
         $request->update([
@@ -314,7 +314,7 @@ class PurchaseOrderService
     public function assertOfficePc(): void
     {
         if (DeviceIdentity::isCounter()) {
-            throw ValidationException::withMessages(['order' => 'Purchase orders are made on the office PC, not on a counter PC.']);
+            throw ValidationException::withMessages(['order' => __('Purchase orders are made on the office PC, not on a counter PC.')]);
         }
     }
 
@@ -323,7 +323,7 @@ class PurchaseOrderService
         $supplier = Supplier::query()->find($id);
 
         if (! $supplier || ! $supplier->is_active) {
-            throw ValidationException::withMessages(['supplier_id' => 'Choose an active supplier.']);
+            throw ValidationException::withMessages(['supplier_id' => __('Choose an active supplier.')]);
         }
 
         return $supplier;
@@ -341,17 +341,17 @@ class PurchaseOrderService
 
             $product = Product::query()->find((int) $item['product_id']);
             if (! $product) {
-                throw ValidationException::withMessages(['items' => 'A product on the order no longer exists.']);
+                throw ValidationException::withMessages(['items' => __('A product on the order no longer exists.')]);
             }
 
             $quantity = round((float) ($item['quantity'] ?? 0), 3);
             if ($quantity <= 0) {
-                throw ValidationException::withMessages(['items' => 'The quantity of '.$product->name.' must be more than 0.']);
+                throw ValidationException::withMessages(['items' => __('The quantity of :product must be more than 0.', ['product' => $product->name])]);
             }
 
             $cost = isset($item['unit_cost']) && $item['unit_cost'] !== '' ? round((float) $item['unit_cost'], 2) : (float) $product->purchase_price;
             if ($cost < 0) {
-                throw ValidationException::withMessages(['items' => 'The rate of '.$product->name.' cannot be below 0.']);
+                throw ValidationException::withMessages(['items' => __('The rate of :product cannot be below 0.', ['product' => $product->name])]);
             }
 
             if (isset($rows[$product->id])) {
@@ -363,7 +363,7 @@ class PurchaseOrderService
         }
 
         if ($rows === []) {
-            throw ValidationException::withMessages(['items' => 'Add at least one product to the order.']);
+            throw ValidationException::withMessages(['items' => __('Add at least one product to the order.')]);
         }
 
         return array_values($rows);

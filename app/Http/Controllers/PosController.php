@@ -11,48 +11,50 @@ use App\Models\HeldBillRecord;
 use App\Models\Product;
 use App\Models\Sale;
 use App\Models\ShopSetting;
-use App\Services\SaleService;
 use App\Models\Subcategory;
 use App\Models\Unit;
+use App\Services\SaleService;
+use App\Services\TimedPriceService;
 use App\Support\DeviceIdentity;
-use Illuminate\Validation\ValidationException;
+use App\Support\PrinterSettings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class PosController extends Controller
 {
     public function index(Request $request)
     {
         return view('pages.pos', [
-            'shop'         => ShopSetting::current(),
-            'methods'      => Sale::checkoutMethods(),
-            'dayOpen'      => ! config('pos.require_open_day', true) || CashSession::shopIsOpen(),
+            'shop' => ShopSetting::current(),
+            'methods' => Sale::checkoutMethods(),
+            'dayOpen' => ! config('pos.require_open_day', true) || CashSession::shopIsOpen(),
             'canOverrideCreditLimit' => $this->canOverrideCreditLimit($request),
-            'categories'   => Category::where('is_active', true)->orderBy('name')
+            'categories' => Category::where('is_active', true)->orderBy('name')
                 ->with(['subcategories' => fn ($q) => $q->where('is_active', true)])->get(['id', 'name']),
             'canSeeMargin' => $this->canSeeMargin($request),
             // The POS shows the same discounts and tax the server will charge (SaleService::price)
-            'offers'       => DiscountRule::query()->running()->get()->map(fn (DiscountRule $r) => [
+            'offers' => DiscountRule::query()->running()->get()->map(fn (DiscountRule $r) => [
                 'id' => $r->id, 'name' => $r->name, 'type' => $r->type, 'value' => (float) $r->value, 'scope' => $r->scope,
                 'category_id' => $r->category_id, 'subcategory_id' => $r->subcategory_id, 'product_id' => $r->product_id, 'min_quantity' => (float) $r->min_quantity,
             ])->values(),
-            'tax'          => array_combine(['name', 'rate', 'mode'], ShopSetting::current()->tax()),
+            'tax' => array_combine(['name', 'rate', 'mode'], ShopSetting::current()->tax()),
             // An unknown barcode can be turned into a product here, by whoever may add products (never on a counter PC)
-            'scanAdd'      => ! DeviceIdentity::isCounter() && $request->user()->can('products.manage')
+            'scanAdd' => ! DeviceIdentity::isCounter() && $request->user()->can('products.manage')
                 ? ['categories' => Category::choices(), 'units' => Unit::query()->where('is_active', true)->orderBy('id')->get(['id', 'name', 'short_name'])] : null,
             // This PC's printer setting: print every receipt by itself, or only with "Instant print"
-            'autoPrint'    => \App\Support\PrinterSettings::all()['auto_print'] !== 'off',
+            'autoPrint' => PrinterSettings::all()['auto_print'] !== 'off',
         ]);
     }
 
     /** JSON for the POS screen: ?barcode= (exact), ?q= (search), ?category= (5, or s7 for a sub category) */
     public function products(Request $request): JsonResponse
     {
-        $barcode    = trim((string) $request->query('barcode', ''));
-        $q          = trim((string) $request->query('q', ''));
-        $margin     = $this->canSeeMargin($request);
+        $barcode = trim((string) $request->query('barcode', ''));
+        $q = trim((string) $request->query('q', ''));
+        $margin = $this->canSeeMargin($request);
 
         $query = Product::query()
             ->where('is_active', true)
@@ -69,7 +71,7 @@ class PosController extends Controller
             });
         }
 
-        $timed = app(\App\Services\TimedPriceService::class);
+        $timed = app(TimedPriceService::class);
 
         $products = $query
             ->orderByRaw('quantity <= 0')   // sold-out items go last
@@ -87,21 +89,21 @@ class PosController extends Controller
      */
     public function scan(Request $request): JsonResponse
     {
-        $code    = is_string($c = $request->query('code')) ? trim($c) : '';
+        $code = is_string($c = $request->query('code')) ? trim($c) : '';
         $product = Product::findByCode($code);
 
         if (! $product) {
             $receipt = $code !== '' && Sale::query()->where('invoice_no', $code)->exists();
 
             return response()->json([
-                'status'  => $receipt ? 'receipt' : 'unknown',
-                'message' => $receipt ? "{$code} is a receipt, not a product. Scan it on the Sales page to open that bill."
-                    : "No product has the barcode {$code}.",
+                'status' => $receipt ? 'receipt' : 'unknown',
+                'message' => $receipt ? __(':code is a receipt, not a product. Scan it on the Sales page to open that bill.', ['code' => $code])
+                    : __('No product has the barcode :code.', ['code' => $code]),
             ]);
         }
 
         if (! $product->is_active) {
-            return response()->json(['status' => 'inactive', 'message' => "\"{$product->name}\" is switched off, so it cannot be sold."]);
+            return response()->json(['status' => 'inactive', 'message' => __('":product" is switched off, so it cannot be sold.', ['product' => $product->name])]);
         }
 
         return response()->json($this->scanned($product, $request));
@@ -110,13 +112,13 @@ class PosController extends Controller
     /** Give a scanned, unknown barcode to a product that has none yet. */
     public function attachBarcode(Request $request): JsonResponse
     {
-        abort_if(DeviceIdentity::isCounter(), 403, 'Products are changed on the office PC.');
+        abort_if(DeviceIdentity::isCounter(), 403, __('Products are changed on the office PC.'));
 
-        $data    = $request->validate(['code' => $this->newCodeRule(), 'product_id' => ['required', 'integer', 'exists:products,id']]);
+        $data = $request->validate(['code' => $this->newCodeRule(), 'product_id' => ['required', 'integer', 'exists:products,id']]);
         $product = Product::query()->findOrFail($data['product_id']);
 
         if ($product->barcode !== null) {
-            throw ValidationException::withMessages(['product_id' => "\"{$product->name}\" already has the barcode {$product->barcode}. Change it on the product's page."]);
+            throw ValidationException::withMessages(['product_id' => __('":product" already has the barcode :barcode. Change it on the product\'s page.', ['product' => $product->name, 'barcode' => $product->barcode])]);
         }
 
         $product->update(['barcode' => trim($data['code'])]);
@@ -127,20 +129,20 @@ class PosController extends Controller
     /** A new product straight from a scan, with only what the shop needs to sell it. */
     public function quickProduct(Request $request): JsonResponse
     {
-        abort_if(DeviceIdentity::isCounter(), 403, 'Products are changed on the office PC.');
+        abort_if(DeviceIdentity::isCounter(), 403, __('Products are changed on the office PC.'));
 
         Subcategory::splitChoice($request);
         $request->merge(['name' => trim((string) $request->name)]);
 
         $data = $request->validate([
-            'code'           => $this->newCodeRule(),
-            'name'           => ['required', 'string', 'max:255'],
-            'category_id'    => ['required', 'integer', 'exists:categories,id'],
-            'unit_id'        => ['required', 'integer', 'exists:units,id'],
-            'selling_price'  => ['required', 'numeric', 'gt:0', 'max:9999999999'],
+            'code' => $this->newCodeRule(),
+            'name' => ['required', 'string', 'max:255'],
+            'category_id' => ['required', 'integer', 'exists:categories,id'],
+            'unit_id' => ['required', 'integer', 'exists:units,id'],
+            'selling_price' => ['required', 'numeric', 'gt:0', 'max:9999999999'],
             'purchase_price' => ['nullable', 'numeric', 'min:0', 'max:9999999999'],
-            'quantity'       => ['required', 'numeric', 'min:0', 'max:999999999'],
-        ], ['category_id.required' => 'Choose the category.', 'name.required' => 'Enter the product name.', 'quantity.required' => 'Enter how many are in stock.']);
+            'quantity' => ['required', 'numeric', 'min:0', 'max:999999999'],
+        ], ['category_id.required' => __('Choose the category.'), 'name.required' => __('Enter the product name.'), 'quantity.required' => __('Enter how many are in stock.')]);
 
         $product = DB::transaction(function () use ($data, $request) {
             $product = Product::create([
@@ -149,7 +151,7 @@ class PosController extends Controller
                 'selling_price' => $data['selling_price'], 'purchase_price' => $data['purchase_price'] ?? 0,
                 'quantity' => $data['quantity'], 'alert_quantity' => 5, 'is_active' => true,
             ]);
-            $product->update(['sku' => 'SKU-' . str_pad((string) $product->id, 6, '0', STR_PAD_LEFT)]);
+            $product->update(['sku' => 'SKU-'.str_pad((string) $product->id, 6, '0', STR_PAD_LEFT)]);
 
             return $product;
         });
@@ -162,9 +164,9 @@ class PosController extends Controller
         $product->refresh()->load(['unit:id,short_name', 'category:id,name', 'subcategory:id,name']);
 
         return [
-            'status'  => (float) $product->quantity > 0 ? 'found' : 'sold_out',
-            'message' => (float) $product->quantity > 0 ? null : "\"{$product->name}\" is sold out.",
-            'product' => $this->row($product, $this->canSeeMargin($request), app(\App\Services\TimedPriceService::class)),
+            'status' => (float) $product->quantity > 0 ? 'found' : 'sold_out',
+            'message' => (float) $product->quantity > 0 ? null : __('":product" is sold out.', ['product' => $product->name]),
+            'product' => $this->row($product, $this->canSeeMargin($request), app(TimedPriceService::class)),
         ];
     }
 
@@ -172,36 +174,36 @@ class PosController extends Controller
     {
         return ['required', 'string', 'max:100', function ($attribute, $value, $fail) {
             if ($taken = Product::findByCode($value)) {
-                $fail("\"{$taken->name}\" already uses this barcode.");
+                $fail(__('":taken" already uses this barcode.', ['taken' => $taken->name]));
             }
         }];
     }
 
     /** One product as the POS screen needs it. */
-    private function row(Product $p, bool $margin, \App\Services\TimedPriceService $timed): array
+    private function row(Product $p, bool $margin, TimedPriceService $timed): array
     {
         [$price, $rule] = $timed->priceFor($p);   // a timed rate, if one runs now
         $row = [
-            'id'       => $p->id,
-            'name'     => $p->name,
-            'sku'      => $p->sku,
-            'barcode'  => $p->barcode,
+            'id' => $p->id,
+            'name' => $p->name,
+            'sku' => $p->sku,
+            'barcode' => $p->barcode,
             'category' => $p->categoryLabel(''),
             'category_id' => $p->category_id,
             'subcategory_id' => $p->subcategory_id,
-            'price'    => $price,
+            'price' => $price,
             'base_price' => (float) $p->selling_price,
-            'timed'    => $rule?->name,
-            'stock'    => (float) $p->quantity,
-            'alert'    => (float) $p->alert_quantity,
-            'unit'     => $p->unit?->short_name,
-            'image'    => $p->imageUrl(),
+            'timed' => $rule?->name,
+            'stock' => (float) $p->quantity,
+            'alert' => (float) $p->alert_quantity,
+            'unit' => $p->unit?->short_name,
+            'image' => $p->imageUrl(),
         ];
 
         // Cost-based numbers are only sent to admin/manager
         if ($margin) {
             $profit = round((float) $p->selling_price - (float) $p->purchase_price, 2);
-            $row['profit']     = $profit;
+            $row['profit'] = $profit;
             $row['margin_pct'] = (float) $p->selling_price > 0
                 ? (int) round($profit / (float) $p->selling_price * 100)
                 : 0;
@@ -213,18 +215,18 @@ class PosController extends Controller
     public function checkout(Request $request, SaleService $sales): JsonResponse
     {
         $data = $request->validate([
-            'items'                => ['required', 'array', 'min:1', 'max:200'],
-            'items.*.product_id'   => ['required', 'integer', 'exists:products,id'],
-            'items.*.quantity'     => ['required', 'numeric', 'gt:0', 'max:99999'],
-            'discount'             => ['nullable', 'numeric', 'min:0'],
-            'paid'                 => ['required', 'numeric', 'min:0'],
-            'paid_exact'           => ['nullable', 'boolean'],
-            'payment_method'       => ['required', Rule::in(array_keys(Sale::checkoutMethods()))],
-            'customer_id'          => ['nullable', 'integer', 'exists:customers,id'],
-            'customer_name'        => ['nullable', 'string', 'max:255'],
+            'items' => ['required', 'array', 'min:1', 'max:200'],
+            'items.*.product_id' => ['required', 'integer', 'exists:products,id'],
+            'items.*.quantity' => ['required', 'numeric', 'gt:0', 'max:99999'],
+            'discount' => ['nullable', 'numeric', 'min:0'],
+            'paid' => ['required', 'numeric', 'min:0'],
+            'paid_exact' => ['nullable', 'boolean'],
+            'payment_method' => ['required', Rule::in(array_keys(Sale::checkoutMethods()))],
+            'customer_id' => ['nullable', 'integer', 'exists:customers,id'],
+            'customer_name' => ['nullable', 'string', 'max:255'],
             'override_credit_limit' => ['nullable', 'boolean'],
-            'note'                 => ['nullable', 'string', 'max:500'],
-            'held_uuid'            => ['nullable', 'uuid'],
+            'note' => ['nullable', 'string', 'max:500'],
+            'held_uuid' => ['nullable', 'uuid'],
         ]);
 
         $user = $request->user();
@@ -247,8 +249,8 @@ class PosController extends Controller
         });
 
         return response()->json([
-            'sale_id'     => $sale->id,
-            'invoice_no'  => $sale->invoice_no,
+            'sale_id' => $sale->id,
+            'invoice_no' => $sale->invoice_no,
             'receipt_url' => route('sales.receipt', $sale),
         ]);
     }
@@ -284,16 +286,16 @@ class PosController extends Controller
     public function storeCustomer(Request $request): JsonResponse
     {
         $request->merge([
-            'name'  => trim((string) $request->input('name')),
+            'name' => trim((string) $request->input('name')),
             'phone' => Customer::normalizePhone((string) $request->input('phone')),
         ]);
 
         $data = $request->validate([
-            'name'  => ['required', 'string', 'max:255'],
-            'phone' => ['required', 'regex:' . Customer::PHONE_REGEX, Rule::unique('customers', 'phone')],
+            'name' => ['required', 'string', 'max:255'],
+            'phone' => ['required', 'regex:'.Customer::PHONE_REGEX, Rule::unique('customers', 'phone')],
         ], [
-            'phone.regex'  => 'Phone number must be 11 digits and start with 03 (e.g. 03001234567).',
-            'phone.unique' => 'A customer with this phone number already exists.',
+            'phone.regex' => __('Phone number must be 11 digits and start with 03 (e.g. 03001234567).'),
+            'phone.unique' => __('A customer with this phone number already exists.'),
         ]);
 
         $customer = Customer::create($data + ['is_active' => true]);

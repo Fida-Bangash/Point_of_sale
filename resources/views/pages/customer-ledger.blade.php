@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Customer Ledger')
+@section('title', __('Customer Ledger'))
 
 @push('styles')
 <style>
@@ -23,22 +23,22 @@
 			<div class="add-item d-flex">
 				<div class="page-title">
 					<h4>{{ $customer->name }}</h4>
-					<h6>Customer ledger</h6>
+					<h6>{{ __('Customer ledger') }}</h6>
 				</div>
 			</div>
 			<div class="page-btn">
 				@can('customers.payment.create')
 				<a href="#" class="btn btn-added me-2" data-bs-toggle="modal" data-bs-target="#receive-payment">
-					<i data-feather="plus-circle" class="me-2"></i>Receive payment
+					<i data-feather="plus-circle" class="me-2"></i>{{ __('Receive payment') }}
 				</a>
 				@endcan
 				@can('customers.statement')
 				<a href="{{ route('customers.statement', $customer) }}" class="btn btn-secondary me-2">
-					<i data-feather="printer" class="me-2"></i>Statement
+					<i data-feather="printer" class="me-2"></i>{{ __('Statement') }}
 				</a>
 				@endcan
 				<a href="{{ route('customers') }}" class="btn btn-secondary">
-					<i data-feather="arrow-left" class="me-2"></i>Back to customers
+					<i data-feather="arrow-left" class="me-2"></i>{{ __('Back to customers') }}
 				</a>
 			</div>
 		</div>
@@ -55,41 +55,41 @@
 				<h5 class="{{ $balance > 0 ? 'bal-owes' : ($balance < 0 ? 'bal-clear' : '') }}">
 					{{ $symbol }} {{ number_format(abs($balance), 2) }}
 				</h5>
-				<p>{{ $balance > 0 ? 'Customer owes' : ($balance < 0 ? 'Advance (shop owes customer)' : 'Settled') }}</p>
+				<p>{{ $balance > 0 ? __('Customer owes') : ($balance < 0 ? __('Advance (shop owes customer)') : __('Settled')) }}</p>
 			</div>
 			<div>
 				<h5>{{ $customer->phone }}</h5>
-				<p>Phone</p>
+				<p>{{ __('Phone') }}</p>
 			</div>
 			<div>
-				<h5>{{ $customer->credit_limit !== null ? $symbol.' '.number_format((float) $customer->credit_limit, 2) : 'No limit' }}</h5>
-				<p>Credit limit</p>
+				<h5>{{ $customer->credit_limit !== null ? $symbol.' '.number_format((float) $customer->credit_limit, 2) : __('No limit') }}</h5>
+				<p>{{ __('Credit limit') }}</p>
 			</div>
 		</div>
 
 		@if($canAdjust)
 		<details class="card mb-3" @if($errors->has('direction') || $errors->has('reason') || old('_form') === 'adjust') open @endif>
-			<summary class="card-body py-2 fw-semibold" style="cursor:pointer">Adjust balance (admin / manager)</summary>
+			<summary class="card-body py-2 fw-semibold" style="cursor:pointer">{{ __('Adjust balance (admin / manager)') }}</summary>
 			<div class="card-body pt-0">
 				<form method="POST" action="{{ route('customers.adjustments.store', $customer) }}" class="row g-2 align-items-end">
 					@csrf
 					<input type="hidden" name="_form" value="adjust">
 					<div class="col-md-3">
-						<label class="form-label">Change</label>
+						<label class="form-label">{{ __('Change (difference)') }}</label>
 						<select name="direction" class="form-select" required>
-							<option value="increase" @selected(old('direction') === 'increase')>Customer owes MORE</option>
-							<option value="decrease" @selected(old('direction') === 'decrease')>Customer owes LESS</option>
+							<option value="increase" @selected(old('direction') === 'increase')>{{ __('Customer owes MORE') }}</option>
+							<option value="decrease" @selected(old('direction') === 'decrease')>{{ __('Customer owes LESS') }}</option>
 						</select>
 					</div>
 					<div class="col-md-2">
-						<label class="form-label">Amount ({{ $symbol }})</label>
+						<label class="form-label">{{ __('Amount (:value)', ['value' => $symbol]) }}</label>
 						<input type="number" name="amount" step="0.01" min="0.01" max="9999999999.99" class="form-control" value="{{ old('amount') }}" required>
 					</div>
 					<div class="col-md-5">
-						<label class="form-label">Reason (required)</label>
+						<label class="form-label">{{ __('Reason (required)') }}</label>
 						<input type="text" name="reason" maxlength="400" class="form-control" value="{{ old('reason') }}" required>
 					</div>
-					<div class="col-md-2"><button class="btn btn-warning w-100">Save adjustment</button></div>
+					<div class="col-md-2"><button class="btn btn-warning w-100">{{ __('Save adjustment') }}</button></div>
 				</form>
 			</div>
 		</details>
@@ -101,13 +101,13 @@
 					<table class="table">
 						<thead>
 							<tr>
-								<th>Date</th>
-								<th>Entry</th>
-								<th class="text-end">Credit (Dr)</th>
-								<th class="text-end">Payments received (Cr)</th>
-								<th class="text-end">Balance</th>
-								<th>By</th>
-								<th class="text-center">Action</th>
+								<th>{{ __('Date') }}</th>
+								<th>{{ __('Entry') }}</th>
+								<th class="text-end">{{ __('Credit (Dr)') }}</th>
+								<th class="text-end">{{ __('Payments received (Cr)') }}</th>
+								<th class="text-end">{{ __('Balance') }}</th>
+								<th>{{ __('By') }}</th>
+								<th class="text-center">{{ __('Action') }}</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -119,12 +119,12 @@
 								$cancelled = in_array($entry->id, $reversedIds, true);
 							@endphp
 							<tr>
-								<td>{{ $entry->entry_date->format('d M Y, h:i A') }}</td>
+								<td>{{ $entry->entry_date->translatedFormat('d M Y, h:i A') }}</td>
 								<td>
 									{{ $entry->typeLabel() }}
 									@if($isPayment)<span class="entry-note">{{ $entry->receipt_no }} &middot; {{ $entry->methodLabel() }}</span>@endif
-									@if($cancelled)<span class="badge badge-linedanger">Cancelled</span>@endif
-									@if($entry->note)<span class="entry-note">{{ $entry->note }}</span>@endif
+									@if($cancelled)<span class="badge badge-linedanger">{{ __('Cancelled') }}</span>@endif
+									@if($entry->note)<span class="entry-note">{{ \App\Support\Language::note($entry->note) }}</span>@endif
 								</td>
 								<td class="text-end">{{ $amount > 0 ? number_format($amount, 2) : '' }}</td>
 								<td class="text-end">{{ $amount < 0 ? number_format(abs($amount), 2) : '' }}</td>
@@ -135,12 +135,12 @@
 								<td class="text-center">
 									@if($isPayment)
 										@can('customers.payment.create')
-										<a href="{{ route('customers.payments.receipt', [$customer, $entry]) }}" class="me-2" title="Receipt" target="_blank">
+										<a href="{{ route('customers.payments.receipt', [$customer, $entry]) }}" class="me-2" title="{{ __('Receipt') }}" target="_blank">
 											<i data-feather="printer" class="feather-printer"></i>
 										</a>
 										@endcan
 										@if($canCancel && ! $cancelled)
-										<a href="#" title="Cancel payment" class="text-danger"
+										<a href="#" title="{{ __('Cancel payment') }}" class="text-danger"
 											data-bs-toggle="modal" data-bs-target="#cancel-payment"
 											data-cancel-payment
 											data-action="{{ route('customers.payments.cancel', [$customer, $entry]) }}"
@@ -153,7 +153,7 @@
 								</td>
 							</tr>
 							@empty
-							<tr><td colspan="7" class="text-center text-muted py-4">No entries yet.</td></tr>
+							<tr><td colspan="7" class="text-center text-muted py-4">{{ __('No entries yet.') }}</td></tr>
 							@endforelse
 						</tbody>
 					</table>
@@ -173,8 +173,8 @@
 				@csrf
 				<input type="hidden" name="_form" value="payment">
 				<div class="modal-header">
-					<h5 class="modal-title">Receive payment from {{ $customer->name }}</h5>
-					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+					<h5 class="modal-title">{{ __('Receive payment from :customer', ['customer' => $customer->name]) }}</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
 				</div>
 				<div class="modal-body">
 					@if($errors->any() && old('_form') === 'payment')
@@ -182,13 +182,13 @@
 					@endif
 
 					<p class="text-muted mb-3">
-						@if($balance > 0) Customer owes <strong>{{ $symbol }} {{ number_format($balance, 2) }}</strong>
-						@elseif($balance < 0) Customer has an advance of <strong>{{ $symbol }} {{ number_format(abs($balance), 2) }}</strong>
-						@else Balance is settled @endif
+						@if($balance > 0) {!! __('Customer owes <strong>:value :balance</strong>', ['value' => e($symbol), 'balance' => e(number_format($balance, 2))]) !!}
+						@elseif($balance < 0) {!! __('Customer has an advance of <strong>:value :balance</strong>', ['value' => e($symbol), 'balance' => e(number_format(abs($balance), 2))]) !!}
+						@else {{ __('Balance is settled') }} @endif
 					</p>
 
 					<div class="mb-3">
-						<label class="form-label" for="pay-amount">Amount ({{ $symbol }}) <span class="text-danger">*</span></label>
+						<label class="form-label" for="pay-amount">{{ __('Amount (:value)', ['value' => $symbol]) }} <span class="text-danger">*</span></label>
 						<input type="number" step="0.01" min="0.01" max="9999999999.99" class="form-control" id="pay-amount" name="amount" value="{{ old('amount') }}" required>
 					</div>
 
@@ -196,13 +196,13 @@
 						<div class="form-check">
 							<input class="form-check-input" type="checkbox" value="1" id="pay-advance" name="confirm_advance" @checked(old('confirm_advance'))>
 							<label class="form-check-label" for="pay-advance">
-								This is more than the customer owes. Keep the extra <strong id="pay-extra"></strong> as advance.
+								{{ __('This is more than the customer owes. Keep the extra') }} <strong id="pay-extra"></strong> {{ __('as advance.') }}
 							</label>
 						</div>
 					</div>
 
 					<div class="mb-3">
-						<label class="form-label" for="pay-method">Method <span class="text-danger">*</span></label>
+						<label class="form-label" for="pay-method">{{ __('Method') }} <span class="text-danger">*</span></label>
 						<select class="form-select" id="pay-method" name="payment_method" required>
 							@foreach($paymentMethods as $key => $label)
 								<option value="{{ $key }}" @selected(old('payment_method', 'cash') === $key)>{{ $label }}</option>
@@ -211,18 +211,18 @@
 					</div>
 
 					<div class="mb-3">
-						<label class="form-label" for="pay-date">Date</label>
+						<label class="form-label" for="pay-date">{{ __('Date') }}</label>
 						<input type="date" class="form-control" id="pay-date" name="payment_date" max="{{ now()->toDateString() }}" value="{{ old('payment_date', now()->toDateString()) }}">
 					</div>
 
 					<div class="mb-0">
-						<label class="form-label" for="pay-note">Note</label>
+						<label class="form-label" for="pay-note">{{ __('Note') }}</label>
 						<input type="text" class="form-control" id="pay-note" name="note" maxlength="500" value="{{ old('note') }}">
 					</div>
 				</div>
 				<div class="modal-footer">
-					<button type="button" class="btn btn-cancel me-2" data-bs-dismiss="modal">Cancel</button>
-					<button type="submit" class="btn btn-submit">Save &amp; print receipt</button>
+					<button type="button" class="btn btn-cancel me-2" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+					<button type="submit" class="btn btn-submit">{{ __('Save & print receipt') }}</button>
 				</div>
 			</form>
 		</div>
@@ -238,20 +238,19 @@
 			<form method="POST" action="#" id="cancel-form">
 				@csrf
 				<div class="modal-header">
-					<h5 class="modal-title">Cancel payment <span id="cancel-receipt"></span></h5>
-					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+					<h5 class="modal-title">{{ __('Cancel payment') }} <span id="cancel-receipt"></span></h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
 				</div>
 				<div class="modal-body">
 					<p class="text-muted">
-						{{ $symbol }} <strong id="cancel-amount"></strong> will be added back to the customer's balance.
-						The original entry stays in the ledger and a reversal entry is added.
+						{{ $symbol }} <strong id="cancel-amount"></strong> {{ __('will be added back to the customer\'s balance. The original entry stays in the ledger and a reversal entry is added.') }}
 					</p>
-					<label class="form-label" for="cancel-reason">Reason <span class="text-danger">*</span></label>
+					<label class="form-label" for="cancel-reason">{{ __('Reason') }} <span class="text-danger">*</span></label>
 					<input type="text" class="form-control" id="cancel-reason" name="reason" maxlength="400" required>
 				</div>
 				<div class="modal-footer">
-					<button type="button" class="btn btn-cancel me-2" data-bs-dismiss="modal">Keep payment</button>
-					<button type="submit" class="btn btn-danger">Cancel payment</button>
+					<button type="button" class="btn btn-cancel me-2" data-bs-dismiss="modal">{{ __('Keep payment') }}</button>
+					<button type="submit" class="btn btn-danger">{{ __('Cancel payment') }}</button>
 				</div>
 			</form>
 		</div>

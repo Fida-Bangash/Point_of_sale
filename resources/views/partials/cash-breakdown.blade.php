@@ -1,18 +1,18 @@
 {{-- Informational splits for a day report. They never change the expected cash. --}}
 @if (! empty($cashiers))
-    <h6 class="mt-4">By cashier (cash only)</h6>
+    <h6 class="mt-4">{{ __('By cashier (cash only)') }}</h6>
     <div class="table-responsive">
         <table class="table table-sm">
             <thead>
             <tr>
-                <th>Cashier</th>
-                <th class="text-end">Sales</th>
-                <th class="text-end">Payments received</th>
-                <th class="text-end">In</th>
-                <th class="text-end">Refunds</th>
-                <th class="text-end">Cancelled</th>
-                <th class="text-end">Out</th>
-                <th class="text-end">Net</th>
+                <th>{{ __('Cashier') }}</th>
+                <th class="text-end">{{ __('Sales') }}</th>
+                <th class="text-end">{{ __('Payments received') }}</th>
+                <th class="text-end">{{ __('In') }}</th>
+                <th class="text-end">{{ __('Refunds') }}</th>
+                <th class="text-end">{{ __('Cancelled') }}</th>
+                <th class="text-end">{{ __('Out') }}</th>
+                <th class="text-end">{{ __('Net') }}</th>
             </tr>
             </thead>
             <tbody>
@@ -34,23 +34,23 @@
 @endif
 
 @if (! empty($payments['sales']) || ! empty($payments['customer_payments']) || $payments['credit_given'] > 0)
-    <h6 class="mt-4">Not in the drawer (card, mobile wallet, bank, credit)</h6>
+    <h6 class="mt-4">{{ __('Not in the drawer (card, mobile wallet, bank, credit)') }}</h6>
     <table class="table table-sm">
         @foreach ($payments['sales'] as $p)
             <tr>
-                <td>{{ $p['label'] }} sales ({{ $p['bills'] }} bills)</td>
+                <td>{{ __(':value sales (:value2 bills)', ['value' => $p['label'], 'value2' => $p['bills']]) }}</td>
                 <td class="text-end">{{ $shop->money($p['received']) }}</td>
             </tr>
         @endforeach
         @foreach ($payments['customer_payments'] as $p)
             <tr>
-                <td>Payments received by {{ $p['label'] }}</td>
+                <td>{{ __('Payments received by :value', ['value' => $p['label']]) }}</td>
                 <td class="text-end">{{ $shop->money($p['received']) }}</td>
             </tr>
         @endforeach
         @if ($payments['credit_given'] > 0)
             <tr>
-                <td>Credit given</td>
+                <td>{{ __('Credit given') }}</td>
                 <td class="text-end">{{ $shop->money($payments['credit_given']) }}</td>
             </tr>
         @endif

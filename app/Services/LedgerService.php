@@ -57,7 +57,7 @@ class LedgerService
 
         if (! $customer->is_active) {
             throw ValidationException::withMessages([
-                'customer_id' => 'This customer is inactive and cannot take goods on credit.',
+                'customer_id' => __('This customer is inactive and cannot take goods on credit.'),
             ]);
         }
 
@@ -88,7 +88,7 @@ class LedgerService
         $amount = $this->positive($amount);
 
         if ($method !== null && ! array_key_exists($method, CustomerLedger::paymentMethods())) {
-            throw ValidationException::withMessages(['payment_method' => 'Choose a valid payment method.']);
+            throw ValidationException::withMessages(['payment_method' => __('Choose a valid payment method.')]);
         }
 
         // Cash handed over the counter must be counted in an open day.
@@ -140,11 +140,11 @@ class LedgerService
         $reason = trim($reason);
 
         if ($amount === 0.0) {
-            throw ValidationException::withMessages(['amount' => 'The adjustment amount cannot be zero.']);
+            throw ValidationException::withMessages(['amount' => __('The adjustment amount cannot be zero.')]);
         }
 
         if ($reason === '') {
-            throw ValidationException::withMessages(['note' => 'A reason is required for an adjustment.']);
+            throw ValidationException::withMessages(['note' => __('A reason is required for an adjustment.')]);
         }
 
         $this->assertInRange(abs($amount));
@@ -160,11 +160,11 @@ class LedgerService
             $entry = CustomerLedger::query()->lockForUpdate()->findOrFail($entry->getKey());
 
             if ($entry->type === CustomerLedger::TYPE_REVERSAL) {
-                throw ValidationException::withMessages(['entry' => 'A reversal cannot be reversed.']);
+                throw ValidationException::withMessages(['entry' => __('A reversal cannot be reversed.')]);
             }
 
             if ($entry->reversedBy()->exists()) {
-                throw ValidationException::withMessages(['entry' => 'This entry has already been reversed.']);
+                throw ValidationException::withMessages(['entry' => __('This entry has already been reversed.')]);
             }
 
             // Cancelling a cash payment gives the money back over the counter, so a day must be open.
@@ -244,7 +244,7 @@ class LedgerService
         $amount = $this->money($value);
 
         if ($amount <= 0) {
-            throw ValidationException::withMessages(['amount' => 'The amount must be greater than zero.']);
+            throw ValidationException::withMessages(['amount' => __('The amount must be greater than zero.')]);
         }
 
         $this->assertInRange($amount);
@@ -255,7 +255,7 @@ class LedgerService
     private function assertInRange(float $amount): void
     {
         if ($amount > self::MAX_AMOUNT) {
-            throw ValidationException::withMessages(['amount' => 'The amount is too large.']);
+            throw ValidationException::withMessages(['amount' => __('The amount is too large.')]);
         }
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\Syncable;
+use App\Support\Language;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
@@ -15,7 +16,6 @@ class ShopSetting extends Model
 {
     use Syncable;
 
-
     public const SYNC_COLUMNS = [
         'code', 'shop_name', 'phone', 'email', 'address', 'city', 'country',
         'tax_number', 'logo', 'currency_symbol', 'currency_code', 'receipt_footer',
@@ -24,17 +24,18 @@ class ShopSetting extends Model
 
     /** How the printed receipt looks. Stored as JSON text in `receipt_design` (synced to every PC). */
     public const RECEIPT_DESIGN = [
-        'title'          => '',          // e.g. "Cash Memo", printed under the shop details
-        'header_text'    => '',          // e.g. "Wholesale & Retail", under the shop name
-        'font_size'      => 'normal',    // small | normal | large
-        'font'           => 'sans',      // sans (clear and simple) | mono (typewriter)
-        'show_logo'      => true,
-        'show_address'   => true,
-        'show_phone'     => true,
+        'title' => '',          // e.g. "Cash Memo", printed under the shop details
+        'header_text' => '',          // e.g. "Wholesale & Retail", under the shop name
+        'font_size' => 'normal',    // small | normal | large
+        'font' => 'sans',      // sans (clear and simple) | mono (typewriter)
+        'language' => '',          // of the printed papers; empty = the language of the screen
+        'show_logo' => true,
+        'show_address' => true,
+        'show_phone' => true,
         'show_tax_number' => true,
-        'show_cashier'   => true,
-        'show_customer'  => true,
-        'show_barcode'   => true,        // the invoice number as a barcode, for quick returns
+        'show_cashier' => true,
+        'show_customer' => true,
+        'show_barcode' => true,        // the invoice number as a barcode, for quick returns
         'show_item_count' => true,
     ];
 
@@ -60,20 +61,24 @@ class ShopSetting extends Model
             $d[$k] = filter_var($d[$k], FILTER_VALIDATE_BOOL);
         }
 
-        $d['title']       = mb_substr(trim((string) $d['title']), 0, 40);
+        $d['title'] = mb_substr(trim((string) $d['title']), 0, 40);
         $d['header_text'] = mb_substr(trim((string) $d['header_text']), 0, 100);
-        $d['font_size']   = in_array($d['font_size'], ['small', 'normal', 'large'], true) ? $d['font_size'] : 'normal';
-        $d['font']        = in_array($d['font'], ['mono', 'sans'], true) ? $d['font'] : 'sans';
+        $d['font_size'] = in_array($d['font_size'], ['small', 'normal', 'large'], true) ? $d['font_size'] : 'normal';
+        $d['font'] = in_array($d['font'], ['mono', 'sans'], true) ? $d['font'] : 'sans';
+
+        $d['language'] = Language::valid((string) $d['language']) ? (string) $d['language'] : '';
 
         return $d;
     }
 
-    public const TAX_OFF       = 'off';
+    public const TAX_OFF = 'off';
+
     public const TAX_EXCLUSIVE = 'exclusive';   // added on top of the prices
+
     public const TAX_INCLUSIVE = 'inclusive';   // already inside the prices: only shown on the bill
 
     public const TAX_MODES = [
-        self::TAX_OFF       => 'No tax',
+        self::TAX_OFF => 'No tax',
         self::TAX_EXCLUSIVE => 'Added on top of the prices',
         self::TAX_INCLUSIVE => 'Already included in the prices',
     ];
@@ -95,14 +100,13 @@ class ShopSetting extends Model
     }
 
     public const DEFAULTS = [
-        'shop_name'       => 'My Shop',
-        'country'         => 'Pakistan',
+        'shop_name' => 'My Shop',
+        'country' => 'Pakistan',
         'currency_symbol' => 'Rs',
-        'currency_code'   => 'PKR',
-        'receipt_footer'  => 'Thank you for shopping with us!',
+        'currency_code' => 'PKR',
+        'receipt_footer' => 'Thank you for shopping with us!',
     ];
 
-   
     public static function current(): self
     {
         return static::query()->first() ?? static::create(self::DEFAULTS);
@@ -113,13 +117,11 @@ class ShopSetting extends Model
         return $this->logo ? route('media', ['path' => $this->logo]) : null;
     }
 
-
     public function money(float|int|string|null $amount): string
     {
-        return $this->currency_symbol . ' ' . number_format((float) $amount, 2);
+        return $this->currency_symbol.' '.number_format((float) $amount, 2);
     }
 
-  
     public function fullAddress(): string
     {
         return collect([$this->address, $this->city, $this->country])

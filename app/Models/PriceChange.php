@@ -23,22 +23,22 @@ class PriceChange extends Model
     public const APPEND_ONLY = true;
 
     public const SOURCES = [
-        'rates'    => "Today's rates",
+        'rates' => "Today's rates",
         'purchase' => 'Purchase',
-        'edit'     => 'Product edit',
-        'import'   => 'Import',
+        'edit' => 'Product edit',
+        'import' => 'Import',
     ];
 
     public function sourceLabel(): string
     {
-        return self::SOURCES[$this->source] ?? ucfirst((string) $this->source);
+        return __(self::SOURCES[$this->source] ?? ucfirst((string) $this->source));
     }
 
     public function syncRelations(): array
     {
         return [
             'product_id' => [Product::class, 'product_uuid'],
-            'user_id'    => [User::class, 'user_uuid'],
+            'user_id' => [User::class, 'user_uuid'],
         ];
     }
 
@@ -61,6 +61,13 @@ class PriceChange extends Model
         ];
     }
 
-    public function product(): BelongsTo { return $this->belongsTo(Product::class); }
-    public function user(): BelongsTo { return $this->belongsTo(User::class); }
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(Product::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 }

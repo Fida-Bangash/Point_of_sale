@@ -16,9 +16,7 @@ use Illuminate\Validation\ValidationException;
  */
 class CashSessionService
 {
-    public function __construct(private readonly CashSummaryService $summaries)
-    {
-    }
+    public function __construct(private readonly CashSummaryService $summaries) {}
 
     /** Start a day. Only one drawer can be open at a time. */
     public function open(float|int|string $openingCash, ?int $userId, ?string $note = null): CashSession
@@ -27,15 +25,15 @@ class CashSessionService
             return DB::transaction(function () use ($openingCash, $userId, $note) {
                 if (CashSession::query()->where('is_remote', false)->where('status', CashSession::STATUS_OPEN)->lockForUpdate()->exists()) {
                     throw ValidationException::withMessages([
-                        'opening_cash' => 'A day is already open. Close it before starting a new one.',
+                        'opening_cash' => __('A day is already open. Close it before starting a new one.'),
                     ]);
                 }
 
                 return CashSession::create([
-                    'opened_by'    => $userId,
-                    'opened_at'    => now(),
-                    'status'       => CashSession::STATUS_OPEN,
-                    'open_marker'  => 1,
+                    'opened_by' => $userId,
+                    'opened_at' => now(),
+                    'status' => CashSession::STATUS_OPEN,
+                    'open_marker' => 1,
                     'opening_cash' => round((float) $openingCash, 2),
                     'opening_note' => $note,
                 ]);
@@ -43,7 +41,7 @@ class CashSessionService
         } catch (UniqueConstraintViolationException) {
             // Two cashiers pressed "Open" at the same instant; the unique open_marker stopped the second.
             throw ValidationException::withMessages([
-                'opening_cash' => 'A day is already open. Close it before starting a new one.',
+                'opening_cash' => __('A day is already open. Close it before starting a new one.'),
             ]);
         }
     }
@@ -54,7 +52,7 @@ class CashSessionService
         $opener = CashSession::openElsewhere()->first()?->opener?->name;
 
         try {
-            return $this->open(0, $userId, 'Started by itself with the shop\'s day' . ($opener ? ' (opened by ' . $opener . ')' : '') . '.');
+            return $this->open(0, $userId, 'Started by itself with the shop\'s day'.($opener ? ' (opened by '.$opener.')' : '').'.');
         } catch (ValidationException $e) {
             // Another request on this PC opened the drawer at the same moment: use that one.
             return CashSession::current() ?? throw $e;
@@ -73,7 +71,7 @@ class CashSessionService
             $locked = CashSession::query()->lockForUpdate()->findOrFail($session->id);
 
             if (! $locked->isOpen()) {
-                throw ValidationException::withMessages(['amount' => 'This day is already closed.']);
+                throw ValidationException::withMessages(['amount' => __('This day is already closed.')]);
             }
 
             $amount = round((float) $amount, 2);
@@ -83,19 +81,18 @@ class CashSessionService
 
                 if (Cents::from($amount) > $expected) {
                     throw ValidationException::withMessages([
-                        'amount' => 'The drawer should only hold ' . number_format($expected / 100, 2)
-                            . ', so that much cannot be taken out.',
+                        'amount' => __('The drawer should only hold :expected, so that much cannot be taken out.', ['expected' => number_format($expected / 100, 2)]),
                     ]);
                 }
             }
 
             return CashMovement::create([
                 'cash_session_id' => $locked->id,
-                'user_id'         => $userId,
-                'type'            => $type,
-                'amount'          => $amount,
-                'reason'          => $reason,
-                'moved_at'        => now(),
+                'user_id' => $userId,
+                'type' => $type,
+                'amount' => $amount,
+                'reason' => $reason,
+                'moved_at' => now(),
             ]);
         });
     }
@@ -110,38 +107,37 @@ class CashSessionService
             $locked = CashSession::query()->lockForUpdate()->findOrFail($session->id);
 
             if (! $locked->isOpen()) {
-                throw ValidationException::withMessages(['counted_cash' => 'This day is already closed.']);
+                throw ValidationException::withMessages(['counted_cash' => __('This day is already closed.')]);
             }
 
             $closedAt = now();
-            $summary  = $this->summaries->forSession($locked, $closedAt);
+            $summary = $this->summaries->forSession($locked, $closedAt);
 
-            $countedCents  = Cents::from($counted);
+            $countedCents = Cents::from($counted);
             $expectedCents = Cents::from($summary['expected']);
-            $diffCents     = $countedCents - $expectedCents;
+            $diffCents = $countedCents - $expectedCents;
 
             if ($diffCents !== 0 && blank($note)) {
                 throw ValidationException::withMessages([
-                    'closing_note' => 'The drawer is ' . ($diffCents < 0 ? 'short' : 'over') . ' by '
-                        . number_format(abs($diffCents) / 100, 2) . '. Please write a note explaining it.',
+                    'closing_note' => ($diffCents < 0 ? __('The drawer is short by :diff_cents. Please write a note explaining it.', ['diff_cents' => number_format(abs($diffCents) / 100, 2)]) : __('The drawer is over by :diff_cents. Please write a note explaining it.', ['diff_cents' => number_format(abs($diffCents) / 100, 2)])),
                 ]);
             }
 
             $locked->update([
-                'status'            => CashSession::STATUS_CLOSED,
-                'open_marker'       => null,
-                'closed_by'         => $userId,
-                'closed_at'         => $closedAt,
-                'cash_sales'        => $summary['cash_sales'],
+                'status' => CashSession::STATUS_CLOSED,
+                'open_marker' => null,
+                'closed_by' => $userId,
+                'closed_at' => $closedAt,
+                'cash_sales' => $summary['cash_sales'],
                 'customer_payments' => $summary['customer_payments'],
                 'payments_reversed' => $summary['payments_reversed'],
-                'cash_refunds'      => $summary['cash_refunds'],
-                'cash_in'           => $summary['cash_in'],
-                'cash_out'          => $summary['cash_out'],
-                'expected_cash'     => $summary['expected'],
-                'counted_cash'      => round($countedCents / 100, 2),
-                'difference'        => round($diffCents / 100, 2),
-                'closing_note'      => $note,
+                'cash_refunds' => $summary['cash_refunds'],
+                'cash_in' => $summary['cash_in'],
+                'cash_out' => $summary['cash_out'],
+                'expected_cash' => $summary['expected'],
+                'counted_cash' => round($countedCents / 100, 2),
+                'difference' => round($diffCents / 100, 2),
+                'closing_note' => $note,
             ]);
 
             return $locked->refresh();
@@ -164,28 +160,28 @@ class CashSessionService
 
             if ($locked->isOpen()) {
                 throw ValidationException::withMessages([
-                    'amount' => 'This day is still open. Close it first, or record a cash in / out entry.',
+                    'amount' => __('This day is still open. Close it first, or record a cash in / out entry.'),
                 ]);
             }
 
             $cents = Cents::from($amount);
 
             if ($cents === 0) {
-                throw ValidationException::withMessages(['amount' => 'A correction cannot be zero.']);
+                throw ValidationException::withMessages(['amount' => __('A correction cannot be zero.')]);
             }
 
             $reason = trim($reason);
 
             if ($reason === '') {
-                throw ValidationException::withMessages(['reason' => 'Please explain the correction.']);
+                throw ValidationException::withMessages(['reason' => __('Please explain the correction.')]);
             }
 
             return CashAdjustment::create([
                 'cash_session_id' => $locked->id,
-                'user_id'         => $userId,
-                'amount'          => round($cents / 100, 2),
-                'reason'          => $reason,
-                'adjusted_at'     => now(),
+                'user_id' => $userId,
+                'amount' => round($cents / 100, 2),
+                'reason' => $reason,
+                'adjusted_at' => now(),
             ]);
         });
     }

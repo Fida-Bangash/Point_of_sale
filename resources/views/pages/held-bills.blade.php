@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Held Bills')
+@section('title', __('Held Bills'))
 
 @push('styles')
 <style>
@@ -21,31 +21,31 @@
 @section('content')
 @php
     $qty  = fn ($n) => rtrim(rtrim(number_format((float) $n, 3, '.', ','), '0'), '.');
-    $when = fn ($d) => $d->isToday() ? 'Today, ' . $d->format('h:i A') : $d->format('d M Y, h:i A');
+    $when = fn ($d) => $d->isToday() ? __('Today, :value', ['value' => $d->format('h:i A')]) : $d->translatedFormat('d M Y, h:i A');
 @endphp
 <div class="page-wrapper"><div class="content">
     <div class="page-header">
         <div class="page-title">
-            <h4>Held Bills</h4>
-            <h6>{{ $openCount }} on hold now, {{ $shop->money($openTotal) }} in total</h6>
+            <h4>{{ __('Held Bills') }}</h4>
+            <h6>{{ __(':open_count on hold now, :open_total in total', ['open_count' => $openCount, 'open_total' => $shop->money($openTotal)]) }}</h6>
         </div>
     </div>
 
     <div class="card"><div class="card-body">
-        <nav class="hb-tabs mb-3" aria-label="Held bills">
-            @foreach(\App\Models\HeldBillRecord::STATUSES + ['all' => 'All'] as $key => $label)
+        <nav class="hb-tabs mb-3" aria-label="{{ __('Held bills') }}">
+            @foreach(array_map('__', \App\Models\HeldBillRecord::STATUSES) + ['all' => __('All')] as $key => $label)
                 <a href="{{ route('held-bills', array_filter(['status' => $key, 'user_id' => $filters['user_id'] ?? null, 'q' => $filters['q'] ?? null])) }}"
                    class="{{ $status === $key ? 'active' : '' }}" @if($status === $key) aria-current="page" @endif>{{ $label }}</a>
             @endforeach
         </nav>
         <form class="row g-2">
             <input type="hidden" name="status" value="{{ $status }}">
-            <div class="col-md-3"><select name="user_id" class="form-select" aria-label="Held by">
-                <option value="">Everyone</option>
+            <div class="col-md-3"><select name="user_id" class="form-select" aria-label="{{ __('Held by') }}">
+                <option value="">{{ __('Everyone') }}</option>
                 @foreach($users as $u)<option value="{{ $u->id }}" @selected((int) ($filters['user_id'] ?? 0) === $u->id)>{{ $u->name }}</option>@endforeach
             </select></div>
-            <div class="col-md-5"><input type="text" name="q" value="{{ $filters['q'] ?? '' }}" class="form-control" placeholder="Search customer or invoice"></div>
-            <div class="col-md-2"><button class="btn btn-primary w-100">Show</button></div>
+            <div class="col-md-5"><input type="text" name="q" value="{{ $filters['q'] ?? '' }}" class="form-control" placeholder="{{ __('Search customer or invoice') }}"></div>
+            <div class="col-md-2"><button class="btn btn-primary w-100">{{ __('Show') }}</button></div>
         </form>
         @if($errors->any())<div class="text-danger mt-2">{{ $errors->first() }}</div>@endif
     </div></div>
@@ -53,42 +53,42 @@
     <div class="card"><div class="card-body">
         <div class="table-responsive">
             <table class="table mb-0">
-                <thead><tr><th>Held by</th><th>Customer and items</th><th class="text-end">Total</th><th>Held</th><th>Status</th></tr></thead>
+                <thead><tr><th>{{ __('Held by') }}</th><th>{{ __('Customer and items') }}</th><th class="text-end">{{ __('Total') }}</th><th>{{ __('Held') }}</th><th>{{ __('Status') }}</th></tr></thead>
                 <tbody>
                 @forelse($bills as $b)
                     <tr>
-                        <td>{{ $b->user_name ?? 'Unknown' }}@if($b->device)<span class="hb-sub">PC {{ $b->device }}</span>@endif</td>
-                        <td>{{ $b->customer_name ?: 'Walk-in customer' }}
+                        <td>{{ $b->user_name ?? __('Unknown') }}@if($b->device)<span class="hb-sub">{{ __('PC :device', ['device' => $b->device]) }}</span>@endif</td>
+                        <td>{{ $b->customer_name ?: __('Walk-in customer') }}
                             <details class="hb-items">
                                 <summary>{{ count($b->lines()) }} {{ Str::plural('item', count($b->lines())) }}</summary>
                                 <ul>
                                     @foreach($b->lines() as $line)
                                     <li><span>{{ $line['name'] }}</span><span>{{ $qty($line['quantity']) }} × {{ $shop->money($line['price']) }}</span></li>
                                     @endforeach
-                                    @if($b->discount > 0)<li><span>Discount</span><span>- {{ $shop->money($b->discount) }}</span></li>@endif
+                                    @if($b->discount > 0)<li><span>{{ __('Discount') }}</span><span>- {{ $shop->money($b->discount) }}</span></li>@endif
                                 </ul>
                             </details>
                         </td>
                         <td class="text-end text-nowrap">{{ $shop->money($b->total) }}</td>
                         <td class="text-nowrap">{{ $when($b->first_held_at ?? $b->held_at) }}
-                            @if($b->times_held > 1)<span class="hb-sub">Held {{ $b->times_held }} times, last {{ $when($b->held_at) }}</span>
+                            @if($b->times_held > 1)<span class="hb-sub">{{ __('Held :times_held times, last :held_at', ['times_held' => $b->times_held, 'held_at' => $when($b->held_at)]) }}</span>
                             @elseif($b->state() === 'held')<span class="hb-sub">{{ $b->held_at->diffForHumans() }}</span>@endif
                         </td>
                         <td>
                             <span class="hb-state {{ $b->state() }}">{{ $b->stateLabel() }}</span>
                             @if($b->invoice_no)<span class="hb-sub">{{ $b->invoice_no }}</span>@endif
-                            @if($b->closed_by_name)<span class="hb-sub">by {{ $b->closed_by_name }}</span>@endif
+                            @if($b->closed_by_name)<span class="hb-sub">{{ __('by :closed_by_name', ['closed_by_name' => $b->closed_by_name]) }}</span>@endif
                             @if($b->closed_at)<span class="hb-sub">{{ $when($b->closed_at) }}</span>@endif
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="text-center text-muted py-4">{{ $status === 'held' ? 'No bill is on hold right now.' : 'No held bills to show here.' }}</td></tr>
+                    <tr><td colspan="5" class="text-center text-muted py-4">{{ $status === 'held' ? __('No bill is on hold right now.') : __('No held bills to show here.') }}</td></tr>
                 @endforelse
                 </tbody>
             </table>
         </div>
         <div class="mt-3">{{ $bills->links() }}</div>
-        <p class="text-muted small mb-0 mt-2">A held bill is opened and sold on the PC where it was held. Bills of other PCs appear here after a sync.</p>
+        <p class="text-muted small mb-0 mt-2">{{ __('A held bill is opened and sold on the PC where it was held. Bills of other PCs appear here after a sync.') }}</p>
     </div></div>
 </div></div>
 @endsection

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Categories')
+@section('title', __('Categories'))
 
 @push('styles')
 <link rel="stylesheet" href="{{ asset('assets/css/dataTables.bootstrap5.min.css') }}">
@@ -243,7 +243,7 @@ $editOld = old('_form') === 'edit-category';
 		<div class="alert alert-success alert-dismissible fade show page-alert" role="alert">
 			<i data-feather="check-circle"></i>
 			<span>{{ session('status') }}</span>
-			<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+			<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('Close') }}"></button>
 		</div>
 		@endif
 
@@ -252,38 +252,38 @@ $editOld = old('_form') === 'edit-category';
 		<div class="form-notice alert-dismissible fade show" role="alert">
 			<span class="form-notice-icon" aria-hidden="true"><i class="fas fa-exclamation"></i></span>
 			<div class="form-notice-text">
-				<strong>Category not deleted</strong>
+				<strong>{{ __('Category not deleted') }}</strong>
 				<p>{{ session('error') }}</p>
 			</div>
-			<button type="button" class="form-notice-close" data-bs-dismiss="alert" aria-label="Close message"><i class="fas fa-times"></i></button>
+			<button type="button" class="form-notice-close" data-bs-dismiss="alert" aria-label="{{ __('Close message') }}"><i class="fas fa-times"></i></button>
 		</div>
 		@endif
 
 		<div class="page-header">
 			<div class="add-item d-flex">
 				<div class="page-title">
-					<h4>Categories</h4>
-					<h6>Group your products so they are easy to find and sell</h6>
+					<h4>{{ __('Categories') }}</h4>
+					<h6>{{ __('Group your products so they are easy to find and sell') }}</h6>
 				</div>
 			</div>
 			<ul class="table-top-head">
 				<li>
 					<a href="{{ url('/category-list') }}" data-bs-toggle="tooltip" data-bs-placement="top"
-						title="Refresh"><i data-feather="rotate-ccw" class="feather-rotate-ccw"></i></a>
+						title="{{ __('Refresh') }}"><i data-feather="rotate-ccw" class="feather-rotate-ccw"></i></a>
 				</li>
 				<li>
 					<a href="javascript:void(0);" onclick="window.print()" data-bs-toggle="tooltip"
-						data-bs-placement="top" title="Print"><i data-feather="printer"
+						data-bs-placement="top" title="{{ __('Print') }}"><i data-feather="printer"
 							class="feather-rotate-ccw"></i></a>
 				</li>
 				<li>
-					<a data-bs-toggle="tooltip" data-bs-placement="top" title="Collapse" id="collapse-header"><i
+					<a data-bs-toggle="tooltip" data-bs-placement="top" title="{{ __('Collapse') }}" id="collapse-header"><i
 							data-feather="chevron-up" class="feather-chevron-up"></i></a>
 				</li>
 			</ul>
 			<div class="page-btn">
 				<a href="#" class="btn btn-added" data-bs-toggle="modal" data-bs-target="#add-category">
-					<i data-feather="plus-circle" class="me-2"></i>Add New Category
+					<i data-feather="plus-circle" class="me-2"></i>{{ __('Add New Category') }}
 				</a>
 			</div>
 		</div>
@@ -295,7 +295,7 @@ $editOld = old('_form') === 'edit-category';
 					<div class="stat-icon stat-total"><i data-feather="grid"></i></div>
 					<div>
 						<h3>{{ $total }}</h3>
-						<p>Total categories</p>
+						<p>{{ __('Total categories') }}</p>
 					</div>
 				</div>
 			</div>
@@ -304,7 +304,7 @@ $editOld = old('_form') === 'edit-category';
 					<div class="stat-icon stat-active"><i data-feather="check-circle"></i></div>
 					<div>
 						<h3>{{ $active }}</h3>
-						<p>Active</p>
+						<p>{{ __('Active') }}</p>
 					</div>
 				</div>
 			</div>
@@ -313,7 +313,7 @@ $editOld = old('_form') === 'edit-category';
 					<div class="stat-icon stat-inactive"><i data-feather="x-circle"></i></div>
 					<div>
 						<h3>{{ $inactive }}</h3>
-						<p>Inactive</p>
+						<p>{{ __('Inactive') }}</p>
 					</div>
 				</div>
 			</div>
@@ -335,13 +335,13 @@ $editOld = old('_form') === 'edit-category';
 					<table class="table datanew">
 						<thead>
 							<tr>
-								<th>Category</th>
-								<th>Slug</th>
-								<th>Sub categories</th>
-								<th>Products</th>
-								<th>Created On</th>
-								<th>Status</th>
-								<th class="no-sort text-center">Action</th>
+								<th>{{ __('Category') }}</th>
+								<th>{{ __('Slug') }}</th>
+								<th>{{ __('Sub categories') }}</th>
+								<th>{{ __('Products') }}</th>
+								<th>{{ __('Created On') }}</th>
+								<th>{{ __('Status') }}</th>
+								<th class="no-sort text-center">{{ __('Action') }}</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -355,26 +355,26 @@ $editOld = old('_form') === 'edit-category';
 									</div>
 								</td>
 								<td><span class="slug-chip">{{ $category->slug }}</span></td>
-								<td><a href="{{ route('sub-categories', ['category' => $category->id]) }}" title="Sub categories of {{ $category->name }}">{{ $category->subcategories_count ?: 'Add' }}</a></td>
-								<td><span class="product-count">{{ $category->products_count }}<small>items</small></span></td>
-								<td>{{ $category->created_at?->format('d M Y') }}</td>
+								<td><a href="{{ route('sub-categories', ['category' => $category->id]) }}" title="{{ __('Sub categories of :category', ['category' => $category->name]) }}">{{ $category->subcategories_count ?: __('Add') }}</a></td>
+								<td><span class="product-count">{{ $category->products_count }}<small>{{ __('items') }}</small></span></td>
+								<td>{{ $category->created_at?->translatedFormat('d M Y') }}</td>
 								<td>
 									@if($category->is_active)
-									<span class="badge badge-linesuccess">Active</span>
+									<span class="badge badge-linesuccess">{{ __('Active') }}</span>
 									@else
-									<span class="badge badge-linedanger">Inactive</span>
+									<span class="badge badge-linedanger">{{ __('Inactive') }}</span>
 									@endif
 								</td>
 								<td class="action-table-data text-center">
 									<div class="edit-delete-action cat-actions">
-										<a data-bs-toggle="modal" data-bs-target="#edit-category" title="Edit category"
+										<a data-bs-toggle="modal" data-bs-target="#edit-category" title="{{ __('Edit category') }}"
 											data-cat-edit data-id="{{ $category->id }}"
 											data-name="{{ $category->name }}" data-slug="{{ $category->slug }}"
 											data-active="{{ $category->is_active ? 1 : 0 }}">
 											<i data-feather="edit" class="feather-edit"></i>
 										</a>
 										<a data-bs-toggle="modal" data-bs-target="#delete-category"
-											title="Delete category" data-cat-delete data-id="{{ $category->id }}"
+											title="{{ __('Delete category') }}" data-cat-delete data-id="{{ $category->id }}"
 											data-name="{{ $category->name }}">
 											<i data-feather="trash-2" class="feather-trash-2"></i>
 										</a>
@@ -399,16 +399,16 @@ $editOld = old('_form') === 'edit-category';
 				<div class="content">
 					<div class="modal-header border-0 custom-modal-header">
 						<div class="page-title">
-							<h4>Add Category</h4>
+							<h4>{{ __('Add Category') }}</h4>
 						</div>
-						<button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+						<button type="button" class="close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}">
 							<span aria-hidden="true">&times;</span>
 						</button>
 					</div>
 					<div class="modal-body custom-modal-body">
 
 						@if($addOld && $errors->any())
-						@include('partials.form-notice', ['what' => 'Category'])
+						@include('partials.form-notice', ['what' => __('Category')])
 						@endif
 
 						<form action="{{ route('categories.store') }}" method="POST">
@@ -418,39 +418,38 @@ $editOld = old('_form') === 'edit-category';
 							<div class="row">
 								<div class="col-lg-6">
 									<div class="input-blocks">
-										<label>Category name <span class="required-star">*</span></label>
+										<label>{{ __('Category name') }} <span class="required-star">*</span></label>
 										<input type="text" id="add-cat-name" name="name" class="form-control"
-											placeholder="e.g. Laptops" maxlength="255" required
+											placeholder="{{ __('e.g. Laptops') }}" maxlength="255" required
 											value="{{ $addOld ? old('name') : '' }}">
 									</div>
 								</div>
 								<div class="col-lg-6">
 									<div class="input-blocks">
-										<label>Slug <span class="required-star">*</span></label>
+										<label>{{ __('Slug') }} <span class="required-star">*</span></label>
 										<input type="text" id="add-cat-slug" name="slug" class="form-control"
 											placeholder="laptops" maxlength="255" required
 											value="{{ $addOld ? old('slug') : '' }}">
-										<span class="field-note">Filled in for you. Lowercase letters, numbers and
-											dashes.</span>
+										<span class="field-note">{{ __('Filled in for you. Lowercase letters, numbers and dashes.') }}</span>
 									</div>
 								</div>
 								<div class="col-lg-6">
 									<div class="input-blocks">
-										<label>Status</label>
+										<label>{{ __('Status') }}</label>
 										<select class="select" name="is_active">
-											<option value="1" @selected(! $addOld || old('is_active')==='1' )>Active
+											<option value="1" @selected(! $addOld || old('is_active')==='1' )>{{ __('Active') }}
 											</option>
-											<option value="0" @selected($addOld && old('is_active')==='0' )>Inactive
+											<option value="0" @selected($addOld && old('is_active')==='0' )>{{ __('Inactive') }}
 											</option>
 										</select>
-										<span class="field-note">Inactive categories are hidden from the POS.</span>
+										<span class="field-note">{{ __('Inactive categories are hidden from the POS.') }}</span>
 									</div>
 								</div>
 							</div>
 							<div class="modal-footer-btn">
 								<button type="button" class="btn btn-cancel me-2"
-									data-bs-dismiss="modal">Cancel</button>
-								<button type="submit" class="btn btn-submit">Create category</button>
+									data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+								<button type="submit" class="btn btn-submit">{{ __('Create category') }}</button>
 							</div>
 						</form>
 					</div>
@@ -468,16 +467,16 @@ $editOld = old('_form') === 'edit-category';
 				<div class="content">
 	                <div class="modal-header border-0 custom-modal-header">
 						<div class="page-title">
-							<h4>Edit Category</h4>
+							<h4>{{ __('Edit Category') }}</h4>
 						</div>
-						<button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+						<button type="button" class="close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}">
 							<span aria-hidden="true">&times;</span>
 						</button>
 					</div>
 					<div class="modal-body custom-modal-body">
 
 						@if($editOld && $errors->any())
-						@include('partials.form-notice', ['what' => 'Category'])
+						@include('partials.form-notice', ['what' => __('Category')])
 						@endif
 
 						{{-- JavaScript sets the action ID when the edit icon is clicked. --}}
@@ -490,36 +489,36 @@ $editOld = old('_form') === 'edit-category';
 							<div class="row">
 								<div class="col-lg-6">
 									<div class="input-blocks">
-										<label>Category name <span class="required-star">*</span></label>
+										<label>{{ __('Category name') }} <span class="required-star">*</span></label>
 										<input type="text" id="edit-cat-name" name="name" class="form-control"
 											maxlength="255" required value="{{ $editOld ? old('name') : '' }}">
 									</div>
 								</div>
 								<div class="col-lg-6">
 									<div class="input-blocks">
-										<label>Slug <span class="required-star">*</span></label>
+										<label>{{ __('Slug') }} <span class="required-star">*</span></label>
 										<input type="text" id="edit-cat-slug" name="slug" class="form-control"
 											maxlength="255" required value="{{ $editOld ? old('slug') : '' }}">
-										<span class="field-note">Lowercase letters, numbers and dashes.</span>
+										<span class="field-note">{{ __('Lowercase letters, numbers and dashes.') }}</span>
 									</div>
 								</div>
 								<div class="col-lg-6">
 									<div class="input-blocks">
-										<label>Status</label>
+										<label>{{ __('Status') }}</label>
 										<select class="select" id="edit-cat-status" name="is_active">
-											<option value="1" @selected(! $editOld || old('is_active')==='1' )>Active
+											<option value="1" @selected(! $editOld || old('is_active')==='1' )>{{ __('Active') }}
 											</option>
-											<option value="0" @selected($editOld && old('is_active')==='0' )>Inactive
+											<option value="0" @selected($editOld && old('is_active')==='0' )>{{ __('Inactive') }}
 											</option>
 										</select>
-										<span class="field-note">Inactive categories are hidden from the POS.</span>
+										<span class="field-note">{{ __('Inactive categories are hidden from the POS.') }}</span>
 									</div>
 								</div>
 							</div>
 							<div class="modal-footer-btn">
 								<button type="button" class="btn btn-cancel me-2"
-									data-bs-dismiss="modal">Cancel</button>
-								<button type="submit" class="btn btn-submit">Save changes</button>
+									data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+								<button type="submit" class="btn btn-submit">{{ __('Save changes') }}</button>
 							</div>
 						</form>
 					</div>
@@ -537,9 +536,9 @@ $editOld = old('_form') === 'edit-category';
 				<div class="content">
 					<div class="modal-header border-0 custom-modal-header">
 						<div class="page-title">
-							<h4>Delete Category</h4>
+							<h4>{{ __('Delete Category') }}</h4>
 						</div>
-						<button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+						<button type="button" class="close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}">
 							<span aria-hidden="true">&times;</span>
 						</button>
 					</div>
@@ -551,14 +550,12 @@ $editOld = old('_form') === 'edit-category';
 
 							<div class="delete-body">
 								<div class="delete-icon"><i data-feather="trash-2"></i></div>
-								<h5>Delete this category?</h5>
-								<p><strong id="delete-cat-name">Category</strong> will be removed for good. This cannot
-									be undone.</p>
+								<h5>{{ __('Delete this category?') }}</h5>
+								<p><strong id="delete-cat-name">{{ __('Category') }}</strong> {{ __('will be removed for good. This cannot be undone.') }}</p>
 							</div>
 							<div class="modal-footer-btn justify-content-center">
-								<button type="button" class="btn btn-cancel me-2" data-bs-dismiss="modal">Keep
-									category</button>
-								<button type="submit" class="btn btn-delete-confirm">Delete category</button>
+								<button type="button" class="btn btn-cancel me-2" data-bs-dismiss="modal">{{ __('Keep category') }}</button>
+								<button type="submit" class="btn btn-delete-confirm">{{ __('Delete category') }}</button>
 							</div>
 						</form>
 					</div>

@@ -32,7 +32,7 @@ class SupplierController extends Controller
 
         return view('pages.suppliers', [
             'suppliers' => $suppliers,
-            'shop'      => ShopSetting::current(),
+            'shop' => ShopSetting::current(),
             'canManage' => $this->canManage($request),
             'counterPc' => DeviceIdentity::isCounter(),
         ]);
@@ -43,7 +43,7 @@ class SupplierController extends Controller
         $this->assertOfficePc();
         $this->prepare($request);
 
-        $data    = $request->validate($this->rules(), $this->messages());
+        $data = $request->validate($this->rules(), $this->messages());
         $opening = round((float) ($data['opening_balance'] ?? 0), 2);
 
         DB::transaction(function () use ($data, $opening, $request) {
@@ -53,16 +53,16 @@ class SupplierController extends Controller
             if ($opening > 0) {
                 SupplierLedger::create([
                     'supplier_id' => $supplier->id,
-                    'user_id'     => $request->user()->id,
-                    'type'        => SupplierLedger::TYPE_OPENING,
-                    'amount'      => $opening,
-                    'note'        => 'Opening balance',
-                    'entry_date'  => now(),
+                    'user_id' => $request->user()->id,
+                    'type' => SupplierLedger::TYPE_OPENING,
+                    'amount' => $opening,
+                    'note' => 'Opening balance',
+                    'entry_date' => now(),
                 ]);
             }
         });
 
-        return back()->with('status', 'Supplier added.');
+        return back()->with('status', __('Supplier added.'));
     }
 
     public function update(Request $request, Supplier $supplier)
@@ -75,7 +75,7 @@ class SupplierController extends Controller
         // The balance is never edited here: it only changes through the ledger.
         $supplier->update($data);
 
-        return back()->with('status', 'Supplier updated.');
+        return back()->with('status', __('Supplier updated.'));
     }
 
     /** The supplier's account: every line with the running balance, newest first. */
@@ -95,15 +95,15 @@ class SupplierController extends Controller
             });
 
         return view('pages.supplier-ledger', [
-            'supplier'  => $supplier,
-            'rows'      => $rows->reverse()->values(),
-            'balance'   => $running + 0.0,
-            'shop'      => ShopSetting::current(),
-            'canPay'    => ! DeviceIdentity::isCounter() && $request->user()->can('suppliers.pay'),
-            'canBuy'    => ! DeviceIdentity::isCounter() && $request->user()->can('purchases.manage') && $supplier->is_active,
-            'accounts'  => MoneyAccount::query()->where('is_active', true)->orderBy('id')->get(['id', 'name']),
+            'supplier' => $supplier,
+            'rows' => $rows->reverse()->values(),
+            'balance' => $running + 0.0,
+            'shop' => ShopSetting::current(),
+            'canPay' => ! DeviceIdentity::isCounter() && $request->user()->can('suppliers.pay'),
+            'canBuy' => ! DeviceIdentity::isCounter() && $request->user()->can('purchases.manage') && $supplier->is_active,
+            'accounts' => MoneyAccount::query()->where('is_active', true)->orderBy('id')->get(['id', 'name']),
             // ledger line -> the purchase it belongs to (a return line opens the purchase it came from)
-            'links'     => Purchase::query()->where('supplier_id', $supplier->id)->pluck('id', 'uuid')->all()
+            'links' => Purchase::query()->where('supplier_id', $supplier->id)->pluck('id', 'uuid')->all()
                 + PurchaseReturn::query()->where('supplier_id', $supplier->id)->pluck('purchase_id', 'uuid')->all(),
         ]);
     }
@@ -112,24 +112,24 @@ class SupplierController extends Controller
     public function pay(Request $request, Supplier $supplier, PurchaseService $purchases)
     {
         $data = $request->validate([
-            'amount'           => ['required', 'numeric', 'gt:0', 'max:9999999999.99'],
+            'amount' => ['required', 'numeric', 'gt:0', 'max:9999999999.99'],
             'money_account_id' => ['required', 'integer'],
-            'note'             => ['nullable', 'string', 'max:200'],
+            'note' => ['nullable', 'string', 'max:200'],
         ], [
-            'amount.gt'                 => 'Enter an amount greater than zero.',
-            'money_account_id.required' => 'Choose the account the money comes from.',
+            'amount.gt' => __('Enter an amount greater than zero.'),
+            'money_account_id.required' => __('Choose the account the money comes from.'),
         ]);
 
         $purchases->pay($supplier, $data['amount'], (int) $data['money_account_id'], $data['note'] ?? null, $request->user()->id);
 
-        return back()->with('status', 'Payment saved. The supplier\'s balance and the money account are updated.');
+        return back()->with('status', __('Payment saved. The supplier\'s balance and the money account are updated.'));
     }
 
     private function assertOfficePc(): void
     {
         if (DeviceIdentity::isCounter()) {
             throw ValidationException::withMessages([
-                'supplier' => 'Suppliers are added and edited on the office PC.',
+                'supplier' => __('Suppliers are added and edited on the office PC.'),
             ]);
         }
     }
@@ -144,13 +144,13 @@ class SupplierController extends Controller
         $phone = Supplier::normalizePhone($request->input('phone'));
 
         $request->merge([
-            'name'    => trim((string) $request->input('name')),
+            'name' => trim((string) $request->input('name')),
             'company' => $this->blankToNull($request->input('company')),
-            'phone'   => $phone === '' ? null : $phone,
-            'email'   => $this->blankToNull($request->input('email')),
+            'phone' => $phone === '' ? null : $phone,
+            'email' => $this->blankToNull($request->input('email')),
             'address' => $this->blankToNull($request->input('address')),
-            'city'    => $this->blankToNull($request->input('city')),
-            'notes'   => $this->blankToNull($request->input('notes')),
+            'city' => $this->blankToNull($request->input('city')),
+            'notes' => $this->blankToNull($request->input('notes')),
         ]);
     }
 
@@ -164,17 +164,17 @@ class SupplierController extends Controller
     private function rules(?Supplier $supplier = null): array
     {
         $rules = [
-            'name'      => ['required', 'string', 'max:255'],
-            'company'   => ['nullable', 'string', 'max:255'],
-            'phone'     => [
+            'name' => ['required', 'string', 'max:255'],
+            'company' => ['nullable', 'string', 'max:255'],
+            'phone' => [
                 'nullable', 'regex:/^03\d{9}$/',
                 Rule::unique('suppliers', 'phone')->ignore($supplier?->id),
             ],
-            'email'     => ['nullable', 'email', 'max:255'],
-            'address'   => ['nullable', 'string', 'max:500'],
-            'city'      => ['nullable', 'string', 'max:100'],
+            'email' => ['nullable', 'email', 'max:255'],
+            'address' => ['nullable', 'string', 'max:500'],
+            'city' => ['nullable', 'string', 'max:100'],
             'is_active' => ['required', 'boolean'],
-            'notes'     => ['nullable', 'string', 'max:500'],
+            'notes' => ['nullable', 'string', 'max:500'],
         ];
 
         if ($supplier === null) {
@@ -187,11 +187,11 @@ class SupplierController extends Controller
     private function messages(): array
     {
         return [
-            'name.required'   => 'Enter the supplier\'s name.',
-            'phone.regex'     => 'Phone number must be 11 digits and start with 03 (e.g. 03001234567).',
-            'phone.unique'    => 'A supplier with this phone number already exists.',
-            'email.email'     => 'Enter a valid email address.',
-            'opening_balance.min' => 'The opening balance cannot be negative.',
+            'name.required' => __('Enter the supplier\'s name.'),
+            'phone.regex' => __('Phone number must be 11 digits and start with 03 (e.g. 03001234567).'),
+            'phone.unique' => __('A supplier with this phone number already exists.'),
+            'email.email' => __('Enter a valid email address.'),
+            'opening_balance.min' => __('The opening balance cannot be negative.'),
         ];
     }
 }

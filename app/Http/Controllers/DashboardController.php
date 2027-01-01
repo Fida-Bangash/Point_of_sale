@@ -65,7 +65,7 @@ class DashboardController extends Controller
             $month = Carbon::createFromFormat('Y-m-d', $ym.'-01');
             $end = $month->isSameMonth(now()) ? now() : $month->copy()->endOfMonth();
 
-            $out['labels'][] = $month->format('M y');
+            $out['labels'][] = $month->translatedFormat('M y');
             $out['sales'][] = round((float) $profitLoss->salesFigures($month->toDateString(), $end->toDateString())['net_sales'], 2);
             $out['purchases'][] = $net;
         }

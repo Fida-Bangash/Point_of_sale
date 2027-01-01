@@ -72,14 +72,14 @@ class PurchaseService
         $discount = round((float) ($data['discount'] ?? 0), 2);
 
         if ($discount < 0 || $discount > $subtotal) {
-            throw ValidationException::withMessages(['discount' => 'The discount must be between 0 and the bill amount.']);
+            throw ValidationException::withMessages(['discount' => __('The discount must be between 0 and the bill amount.')]);
         }
 
         $total = round($subtotal - $discount, 2);
         $paid = round((float) ($data['paid'] ?? 0), 2);
 
         if ($paid < 0 || $paid > $total) {
-            throw ValidationException::withMessages(['paid' => 'The amount paid now must be between 0 and the bill total.']);
+            throw ValidationException::withMessages(['paid' => __('The amount paid now must be between 0 and the bill total.')]);
         }
 
         $account = $paid > 0 ? $this->account($data['money_account_id'] ?? null) : null;
@@ -174,7 +174,7 @@ class PurchaseService
             $undone = $this->undo($old);
 
             if (count($undone['products']) < $old->items()->count()) {
-                throw ValidationException::withMessages(['items' => 'A product of this purchase was deleted, so it cannot be edited. Cancel it and enter it again.']);
+                throw ValidationException::withMessages(['items' => __('A product of this purchase was deleted, so it cannot be edited. Cancel it and enter it again.')]);
             }
 
             $new = $this->record($data, $userId, $undone);
@@ -237,33 +237,33 @@ class PurchaseService
             }
         };
 
-        $compare('Supplier', $old->supplier?->name, $new->supplier?->name);
-        $compare('Bill no', $old->bill_no, $new->bill_no);
-        $compare('Bill date', $old->purchased_at->format('d M Y'), $new->purchased_at->format('d M Y'));
+        $compare(__('Supplier'), $old->supplier?->name, $new->supplier?->name);
+        $compare(__('Bill no'), $old->bill_no, $new->bill_no);
+        $compare(__('Bill date'), $old->purchased_at->translatedFormat('d M Y'), $new->purchased_at->translatedFormat('d M Y'));
 
         $was = $old->items->keyBy('product_id');
         $is = $new->items->keyBy('product_id');
 
         foreach ($is as $id => $item) {
             if (! $before = $was->get($id)) {
-                $out[] = $item->product_name.' added: '.Product::trimNumber($item->quantity).' × '.$money($item->unit_cost);
+                $out[] = __(':product_name added: :quantity × :unit_cost', ['product_name' => $item->product_name, 'quantity' => Product::trimNumber($item->quantity), 'unit_cost' => $money($item->unit_cost)]);
 
                 continue;
             }
 
-            $compare($item->product_name.' quantity', Product::trimNumber($before->quantity), Product::trimNumber($item->quantity));
-            $compare($item->product_name.' rate', $money($before->unit_cost), $money($item->unit_cost));
-            $compare($item->product_name.' expiry', $before->expiry_date?->format('d M Y'), $item->expiry_date?->format('d M Y'));
+            $compare(__(':product quantity', ['product' => $item->product_name]), Product::trimNumber($before->quantity), Product::trimNumber($item->quantity));
+            $compare(__(':product rate', ['product' => $item->product_name]), $money($before->unit_cost), $money($item->unit_cost));
+            $compare(__(':product expiry', ['product' => $item->product_name]), $before->expiry_date?->translatedFormat('d M Y'), $item->expiry_date?->translatedFormat('d M Y'));
         }
 
         foreach ($was->diffKeys($is) as $item) {
-            $out[] = $item->product_name.' removed ('.Product::trimNumber($item->quantity).')';
+            $out[] = __(':product_name removed (:quantity)', ['product_name' => $item->product_name, 'quantity' => Product::trimNumber($item->quantity)]);
         }
 
-        $compare('Discount', $money($old->discount), $money($new->discount));
-        $compare('Paid', $money($old->paid), $money($new->paid));
-        $compare('Paid from', $old->account?->name, $new->account?->name);
-        $compare('Note', $old->note, $new->note);
+        $compare(__('Discount'), $money($old->discount), $money($new->discount));
+        $compare(__('Paid'), $money($old->paid), $money($new->paid));
+        $compare(__('Paid from'), $old->account?->name, $new->account?->name);
+        $compare(__('Note'), $old->note, $new->note);
 
         return $out;
     }
@@ -272,8 +272,8 @@ class PurchaseService
     public function correctionBlock(Purchase $purchase): ?string
     {
         return match (true) {
-            $purchase->voided_at !== null => 'This purchase was already corrected or cancelled.',
-            $purchase->returns()->exists() => 'Goods of this purchase were already returned, so it cannot be edited or cancelled any more. Use "Return goods" or a new purchase for the rest.',
+            $purchase->voided_at !== null => __('This purchase was already corrected or cancelled.'),
+            $purchase->returns()->exists() => __('Goods of this purchase were already returned, so it cannot be edited or cancelled any more. Use "Return goods" or a new purchase for the rest.'),
             default => null,
         };
     }
@@ -368,8 +368,7 @@ class PurchaseService
 
         $least = round((float) $item->quantity - max($now, 0), 3);
 
-        throw ValidationException::withMessages(['items' => 'Only '.Product::trimNumber(max($now, 0)).' of '.$product->name
-            .' is left in stock, so at least '.Product::trimNumber($least).' must stay on this purchase (the rest is already sold or used).']);
+        throw ValidationException::withMessages(['items' => __('Only :trim_number of :product is left in stock, so at least :least must stay on this purchase (the rest is already sold or used).', ['trim_number' => Product::trimNumber(max($now, 0)), 'product' => $product->name, 'least' => Product::trimNumber($least)])]);
     }
 
     private function void(Purchase $old, ?Purchase $new, string $reason, ?int $userId): void
@@ -377,7 +376,7 @@ class PurchaseService
         $reason = $this->clean($reason, 200);
 
         if ($reason === null) {
-            throw ValidationException::withMessages(['reason' => 'Write what was wrong.']);
+            throw ValidationException::withMessages(['reason' => __('Write what was wrong.')]);
         }
 
         PurchaseVoid::create([
@@ -420,7 +419,7 @@ class PurchaseService
         $amount = round((float) $amount, 2);
 
         if ($amount <= 0) {
-            throw ValidationException::withMessages(['amount' => 'Enter an amount greater than zero.']);
+            throw ValidationException::withMessages(['amount' => __('Enter an amount greater than zero.')]);
         }
 
         return DB::transaction(function () use ($supplier, $amount, $accountId, $note, $userId) {
@@ -453,7 +452,7 @@ class PurchaseService
         $this->assertOfficePc();
 
         if (! array_key_exists($reason, PurchaseReturn::REASONS)) {
-            throw ValidationException::withMessages(['reason' => 'Choose why the goods are going back.']);
+            throw ValidationException::withMessages(['reason' => __('Choose why the goods are going back.')]);
         }
 
         return DB::transaction(function () use ($purchase, $quantities, $refund, $accountId, $note, $userId, $reason) {
@@ -461,7 +460,7 @@ class PurchaseService
             $lines = [];
 
             if ($purchase->voided_at !== null) {
-                throw ValidationException::withMessages(['quantities' => 'This purchase was corrected or cancelled, so nothing can be returned from it.']);
+                throw ValidationException::withMessages(['quantities' => __('This purchase was corrected or cancelled, so nothing can be returned from it.')]);
             }
 
             foreach ($purchase->items as $item) {
@@ -472,14 +471,14 @@ class PurchaseService
                 }
 
                 if ($qty < 0) {
-                    throw ValidationException::withMessages(['quantities' => 'A quantity to return cannot be negative.']);
+                    throw ValidationException::withMessages(['quantities' => __('A quantity to return cannot be negative.')]);
                 }
 
                 $left = round((float) $item->quantity - $item->returnedQuantity(), 3);
 
                 if ($qty > $left) {
                     throw ValidationException::withMessages([
-                        'quantities' => 'Only '.Product::trimNumber($left).' of '.$item->product_name.' can still be returned from this purchase.',
+                        'quantities' => __('Only :left of :product_name can still be returned from this purchase.', ['left' => Product::trimNumber($left), 'product_name' => $item->product_name]),
                     ]);
                 }
 
@@ -487,7 +486,7 @@ class PurchaseService
 
                 if ($product && $qty > (float) $product->quantity) {
                     throw ValidationException::withMessages([
-                        'quantities' => 'Only '.Product::trimNumber($product->quantity).' of '.$item->product_name.' is in stock, so '.Product::trimNumber($qty).' cannot be sent back.',
+                        'quantities' => __('Only :quantity of :product_name is in stock, so :trim_number cannot be sent back.', ['quantity' => Product::trimNumber($product->quantity), 'product_name' => $item->product_name, 'trim_number' => Product::trimNumber($qty)]),
                     ]);
                 }
 
@@ -500,14 +499,14 @@ class PurchaseService
             }
 
             if ($lines === []) {
-                throw ValidationException::withMessages(['quantities' => 'Enter how many of at least one product go back.']);
+                throw ValidationException::withMessages(['quantities' => __('Enter how many of at least one product go back.')]);
             }
 
             $total = round(array_sum(array_column($lines, 'line_total')), 2);
             $refund = round((float) $refund, 2);
 
             if ($refund < 0 || $refund > $total) {
-                throw ValidationException::withMessages(['refund' => 'The money received back must be between 0 and the value of the returned goods.']);
+                throw ValidationException::withMessages(['refund' => __('The money received back must be between 0 and the value of the returned goods.')]);
             }
 
             $account = $refund > 0 ? $this->account($accountId) : null;
@@ -545,7 +544,7 @@ class PurchaseService
             $supplier = $purchase->supplier;
             $label = $return->return_no;
 
-            $this->ledgerLine($supplier, SupplierLedger::TYPE_RETURN, -$total, 'Returned '.$label.' ('.$purchase->purchase_no.')'.($reason !== 'other' ? ', '.strtolower($return->reasonLabel()) : ''), 'purchase_return', $return->uuid, $userId);
+            $this->ledgerLine($supplier, SupplierLedger::TYPE_RETURN, -$total, 'Returned '.$label.' ('.$purchase->purchase_no.')'.($reason !== 'other' ? ', '.strtolower(PurchaseReturn::REASONS[$reason]) : ''), 'purchase_return', $return->uuid, $userId);
 
             if ($refund > 0) {
                 $line = $this->ledgerLine($supplier, SupplierLedger::TYPE_REFUND, $refund, 'Refund for '.$label, 'purchase_return', $return->uuid, $userId);
@@ -574,7 +573,7 @@ class PurchaseService
     {
         if (DeviceIdentity::isCounter()) {
             throw ValidationException::withMessages([
-                'purchase' => 'Purchases and supplier payments are recorded on the office PC.',
+                'purchase' => __('Purchases and supplier payments are recorded on the office PC.'),
             ]);
         }
     }
@@ -584,7 +583,7 @@ class PurchaseService
         $supplier = Supplier::query()->find($id);
 
         if (! $supplier || ! $supplier->is_active) {
-            throw ValidationException::withMessages(['supplier_id' => 'Choose an active supplier.']);
+            throw ValidationException::withMessages(['supplier_id' => __('Choose an active supplier.')]);
         }
 
         return $supplier;
@@ -595,7 +594,7 @@ class PurchaseService
         $account = $id ? MoneyAccount::query()->find($id) : null;
 
         if (! $account) {
-            throw ValidationException::withMessages(['money_account_id' => 'Choose the account the money comes from or goes to.']);
+            throw ValidationException::withMessages(['money_account_id' => __('Choose the account the money comes from or goes to.')]);
         }
 
         return $account;
@@ -615,14 +614,14 @@ class PurchaseService
             $productId = (int) $item['product_id'];
 
             if (isset($seen[$productId])) {
-                throw ValidationException::withMessages(['items' => 'Each product can be on the bill only once. Add the quantities together.']);
+                throw ValidationException::withMessages(['items' => __('Each product can be on the bill only once. Add the quantities together.')]);
             }
             $seen[$productId] = true;
 
             $product = $undone['products'][$productId] ?? Product::query()->lockForUpdate()->find($productId);
 
             if (! $product) {
-                throw ValidationException::withMessages(['items' => 'One of the products no longer exists.']);
+                throw ValidationException::withMessages(['items' => __('One of the products no longer exists.')]);
             }
 
             $qty = round((float) ($item['quantity'] ?? 0), 3);
@@ -631,21 +630,21 @@ class PurchaseService
                 ? round((float) $item['selling_price'], 2) : null;
 
             if ($qty <= 0) {
-                throw ValidationException::withMessages(['items' => 'Enter a quantity above zero for '.$product->name.'.']);
+                throw ValidationException::withMessages(['items' => __('Enter a quantity above zero for :product.', ['product' => $product->name])]);
             }
 
             if ($cost < 0) {
-                throw ValidationException::withMessages(['items' => 'Enter the purchase rate of '.$product->name.'.']);
+                throw ValidationException::withMessages(['items' => __('Enter the purchase rate of :product.', ['product' => $product->name])]);
             }
 
             if ($sell !== null && $sell < 0) {
-                throw ValidationException::withMessages(['items' => 'The selling price of '.$product->name.' cannot be negative.']);
+                throw ValidationException::withMessages(['items' => __('The selling price of :product cannot be negative.', ['product' => $product->name])]);
             }
 
             $expiry = ! empty($item['expiry_date']) ? Carbon::parse($item['expiry_date'])->toDateString() : null;
             $known = $expiry !== null && ($undone['items'][$productId] ?? null)?->expiry_date?->toDateString() === $expiry;   // it was on the bill already
             if ($expiry !== null && ! $known && $expiry < today()->toDateString()) {
-                throw ValidationException::withMessages(['items' => 'The expiry date of '.$product->name.' has already passed. Do not take in expired goods.']);
+                throw ValidationException::withMessages(['items' => __('The expiry date of :product has already passed. Do not take in expired goods.', ['product' => $product->name])]);
             }
 
             if ($sell !== null && round((float) $product->selling_price, 2) === $sell) {
@@ -663,7 +662,7 @@ class PurchaseService
         }
 
         if ($rows === []) {
-            throw ValidationException::withMessages(['items' => 'Add at least one product to the purchase.']);
+            throw ValidationException::withMessages(['items' => __('Add at least one product to the purchase.')]);
         }
 
         return $rows;
@@ -679,11 +678,11 @@ class PurchaseService
         try {
             $day = Carbon::createFromFormat('Y-m-d', trim($date))->startOfDay();
         } catch (\Throwable) {
-            throw ValidationException::withMessages(['purchased_at' => 'Enter a valid bill date.']);
+            throw ValidationException::withMessages(['purchased_at' => __('Enter a valid bill date.')]);
         }
 
         if ($day->isAfter(today())) {
-            throw ValidationException::withMessages(['purchased_at' => 'The bill date cannot be in the future.']);
+            throw ValidationException::withMessages(['purchased_at' => __('The bill date cannot be in the future.')]);
         }
 
         return $day->isToday() ? now() : $day->setTimeFrom(now());

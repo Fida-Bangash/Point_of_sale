@@ -17,15 +17,18 @@ class PurchaseOrder extends Model
 {
     use Syncable;
 
-    public const OPEN      = 'open';
-    public const PARTIAL   = 'partial';
-    public const RECEIVED  = 'received';
+    public const OPEN = 'open';
+
+    public const PARTIAL = 'partial';
+
+    public const RECEIVED = 'received';
+
     public const CANCELLED = 'cancelled';
 
     public const STATUSES = [
-        self::OPEN      => 'Waiting',
-        self::PARTIAL   => 'Partly received',
-        self::RECEIVED  => 'Received',
+        self::OPEN => 'Waiting',
+        self::PARTIAL => 'Partly received',
+        self::RECEIVED => 'Received',
         self::CANCELLED => 'Cancelled',
     ];
 
@@ -35,7 +38,7 @@ class PurchaseOrder extends Model
     {
         return [
             'supplier_id' => [Supplier::class, 'supplier_uuid'],
-            'user_id'     => [User::class, 'user_uuid'],
+            'user_id' => [User::class, 'user_uuid'],
         ];
     }
 
@@ -51,10 +54,25 @@ class PurchaseOrder extends Model
         ];
     }
 
-    public function items(): HasMany { return $this->hasMany(PurchaseOrderItem::class); }
-    public function requests(): HasMany { return $this->hasMany(PurchaseRequest::class); }
-    public function supplier(): BelongsTo { return $this->belongsTo(Supplier::class); }
-    public function user(): BelongsTo { return $this->belongsTo(User::class); }
+    public function items(): HasMany
+    {
+        return $this->hasMany(PurchaseOrderItem::class);
+    }
+
+    public function requests(): HasMany
+    {
+        return $this->hasMany(PurchaseRequest::class);
+    }
+
+    public function supplier(): BelongsTo
+    {
+        return $this->belongsTo(Supplier::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 
     public function isOpen(): bool
     {
@@ -74,16 +92,16 @@ class PurchaseOrder extends Model
 
     public function statusLabel(): string
     {
-        return self::STATUSES[$this->status] ?? ucfirst((string) $this->status);
+        return __(self::STATUSES[$this->status] ?? ucfirst((string) $this->status));
     }
 
     public function statusClass(): string
     {
         return match ($this->status) {
-            self::RECEIVED  => 'bg-success',
+            self::RECEIVED => 'bg-success',
             self::CANCELLED => 'bg-danger',
-            self::PARTIAL   => 'bg-info text-dark',
-            default         => $this->isLate() ? 'bg-danger' : 'bg-warning text-dark',
+            self::PARTIAL => 'bg-info text-dark',
+            default => $this->isLate() ? 'bg-danger' : 'bg-warning text-dark',
         };
     }
 }

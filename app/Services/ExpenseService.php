@@ -23,8 +23,8 @@ class ExpenseService
     {
         return AccountEntry::query()
             ->where('account_entries.type', AccountEntry::EXPENSE)
-            ->when($filters['from'] ?? null, fn ($q, $v) => $q->where('entry_date', '>=', $v . ' 00:00:00'))
-            ->when($filters['to'] ?? null, fn ($q, $v) => $q->where('entry_date', '<=', $v . ' 23:59:59'))
+            ->when($filters['from'] ?? null, fn ($q, $v) => $q->where('entry_date', '>=', $v.' 00:00:00'))
+            ->when($filters['to'] ?? null, fn ($q, $v) => $q->where('entry_date', '<=', $v.' 23:59:59'))
             ->when($filters['category'] ?? null, fn ($q, $v) => $q->where('category', $v))
             ->when($filters['account_id'] ?? null, fn ($q, $v) => $q->where('money_account_id', $v));
     }
@@ -58,8 +58,8 @@ class ExpenseService
             ->groupBy('category')->orderByDesc('total')->toBase()->get()
             ->map(fn ($r) => (object) [
                 'category' => (string) $r->category,
-                'total'    => round((float) $r->total, 2) + 0.0,
-                'count'    => (int) $r->count,
+                'total' => round((float) $r->total, 2) + 0.0,
+                'count' => (int) $r->count,
             ]);
     }
 
@@ -79,7 +79,7 @@ class ExpenseService
     public function assertOfficePc(): void
     {
         if (DeviceIdentity::isCounter()) {
-            $this->fail('Expenses are recorded on the office PC. On this counter PC use Cash out in the cash drawer.');
+            $this->fail(__('Expenses are recorded on the office PC. On this counter PC use Cash out in the cash drawer.'));
         }
     }
 
@@ -90,7 +90,7 @@ class ExpenseService
 
         if (! $category || ! $category->is_active) {
             throw ValidationException::withMessages([
-                'category' => 'Choose an active expense category (add new ones on the Expense Categories page).',
+                'category' => __('Choose an active expense category (add new ones on the Expense Categories page).'),
             ]);
         }
 
@@ -106,25 +106,25 @@ class ExpenseService
             $account = $entry->account;
 
             if ($entry->type !== AccountEntry::EXPENSE) {
-                $this->fail('Only an expense can be voided.');
+                $this->fail(__('Only an expense can be voided.'));
             }
 
             if ($this->voidedAmong([$entry->uuid]) !== []) {
-                $this->fail('This expense is already voided.');
+                $this->fail(__('This expense is already voided.'));
             }
 
             if (! $account) {
-                $this->fail('The account of this expense has not arrived on this PC yet.');
+                $this->fail(__('The account of this expense has not arrived on this PC yet.'));
             }
 
             if (! $account->is_active) {
-                $this->fail($account->name . ' is switched off.');
+                $this->fail(__(':account is switched off.', ['account' => $account->name]));
             }
 
             if ($account->holdsCash()) {
                 // The money goes back into this PC's drawer, so only the PC that paid it out can take it back.
                 if (! AccountEntry::query()->local()->whereKey($entry->id)->exists()) {
-                    $this->fail('Void this cash expense on the PC that recorded it.');
+                    $this->fail(__('Void this cash expense on the PC that recorded it.'));
                 }
 
                 CashSession::assertDayOpen();
@@ -132,13 +132,13 @@ class ExpenseService
 
             return AccountEntry::create([
                 'money_account_id' => $account->id,
-                'user_id'          => $userId,
-                'type'             => AccountEntry::ADJUSTMENT,
-                'amount'           => -1 * (float) $entry->amount,
-                'transfer_uuid'    => $entry->uuid,
-                'category'         => $entry->category,
-                'note'             => 'Voided expense',
-                'entry_date'       => now(),
+                'user_id' => $userId,
+                'type' => AccountEntry::ADJUSTMENT,
+                'amount' => -1 * (float) $entry->amount,
+                'transfer_uuid' => $entry->uuid,
+                'category' => $entry->category,
+                'note' => 'Voided expense',
+                'entry_date' => now(),
             ]);
         });
     }

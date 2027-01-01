@@ -9,13 +9,11 @@ use Illuminate\Http\Request;
 /** Messages between the people of the shop (the envelope in the header). */
 class MessageController extends Controller
 {
-    public function __construct(private readonly MessageService $messages)
-    {
-    }
+    public function __construct(private readonly MessageService $messages) {}
 
     public function index(Request $request)
     {
-        $user     = $request->user();
+        $user = $request->user();
         $contacts = $this->messages->contacts($user);
 
         // Without a choice: the first unread conversation, otherwise the shop-wide one
@@ -28,19 +26,19 @@ class MessageController extends Controller
 
         return view('pages.messages', [
             'contacts' => $contacts, 'peer' => $peer, 'current' => $contacts[$peer], 'messages' => $list,
-            'lastId'   => (int) $list->max('id'),
+            'lastId' => (int) $list->max('id'),
         ]);
     }
 
     public function store(Request $request)
     {
         $data = $request->validate([
-            'to'   => ['required', 'string', 'max:36'],
+            'to' => ['required', 'string', 'max:36'],
             'body' => ['required', 'string', 'max:1000'],
-        ], ['body.required' => 'Write a message first.']);
+        ], ['body.required' => __('Write a message first.')]);
 
         $contact = $this->messages->contacts($request->user())->get($data['to']);
-        abort_unless($contact?->active, 422, 'This person cannot receive messages.');
+        abort_unless($contact?->active, 422, __('This person cannot receive messages.'));
 
         $this->messages->send($request->user(), $data['to'], trim($data['body']));
 
@@ -59,8 +57,8 @@ class MessageController extends Controller
         }
 
         return response()->json([
-            'html'   => $list->map(fn ($m) => view('partials.message-bubble', ['m' => $m, 'showName' => $data['with'] === StaffMessage::EVERYONE])->render())->implode(''),
-            'last'   => (int) ($list->max('id') ?? $data['after']),
+            'html' => $list->map(fn ($m) => view('partials.message-bubble', ['m' => $m, 'showName' => $data['with'] === StaffMessage::EVERYONE])->render())->implode(''),
+            'last' => (int) ($list->max('id') ?? $data['after']),
             'unread' => (object) $this->messages->unread($user),
         ]);
     }

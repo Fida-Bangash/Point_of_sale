@@ -15,18 +15,16 @@ class ProductImportController extends Controller
 {
     private const SESSION = 'product_import';
 
-    public function __construct(private readonly ProductImportService $import)
-    {
-    }
+    public function __construct(private readonly ProductImportService $import) {}
 
     public function show(Request $request)
     {
-        $sheet   = $request->session()->get(self::SESSION);
+        $sheet = $request->session()->get(self::SESSION);
         $checked = $sheet ? $this->import->check($sheet['rows']) : null;
 
         return view('pages.product-import', [
-            'checked'   => $checked,
-            'fileName'  => $sheet['name'] ?? null,
+            'checked' => $checked,
+            'fileName' => $sheet['name'] ?? null,
             'counterPc' => DeviceIdentity::isCounter(),
         ]);
     }
@@ -37,13 +35,13 @@ class ProductImportController extends Controller
 
         $request->validate([
             'file' => ['required', 'file', 'max:10240'],
-        ], ['file.required' => 'Choose the Excel or CSV file.', 'file.max' => 'The file is bigger than 10 MB.']);
+        ], ['file.required' => __('Choose the Excel or CSV file.'), 'file.max' => __('The file is bigger than 10 MB.')]);
 
         $file = $request->file('file');
-        $ext  = strtolower($file->getClientOriginalExtension());
+        $ext = strtolower($file->getClientOriginalExtension());
 
         if (! in_array($ext, ['xlsx', 'csv', 'txt'], true)) {
-            throw ValidationException::withMessages(['file' => 'Upload an Excel (.xlsx) or CSV file. An old .xls file: open it in Excel and "Save As" .xlsx or CSV.']);
+            throw ValidationException::withMessages(['file' => __('Upload an Excel (.xlsx) or CSV file. An old .xls file: open it in Excel and "Save As" .xlsx or CSV.')]);
         }
 
         try {
@@ -55,11 +53,11 @@ class ProductImportController extends Controller
         $checked = $this->import->check($rows);
 
         if ($checked['missing'] !== []) {
-            throw ValidationException::withMessages(['file' => 'The first row must have the column headings, with at least a "Name" column. Download the template to see them.']);
+            throw ValidationException::withMessages(['file' => __('The first row must have the column headings, with at least a "Name" column. Download the template to see them.')]);
         }
 
         if ($checked['rows'] === []) {
-            throw ValidationException::withMessages(['file' => 'The sheet has no products under the headings.']);
+            throw ValidationException::withMessages(['file' => __('The sheet has no products under the headings.')]);
         }
 
         $request->session()->put(self::SESSION, ['name' => $file->getClientOriginalName(), 'rows' => $rows]);
@@ -74,7 +72,7 @@ class ProductImportController extends Controller
         $sheet = $request->session()->get(self::SESSION);
 
         if (! $sheet) {
-            return redirect()->route('products.import')->withErrors(['file' => 'Upload the file again.']);
+            return redirect()->route('products.import')->withErrors(['file' => __('Upload the file again.')]);
         }
 
         // Checked again now: the products may have changed since the file was uploaded.
@@ -82,8 +80,7 @@ class ProductImportController extends Controller
         $request->session()->forget(self::SESSION);
 
         return redirect()->route('product-list')->with('status',
-            'Import done: ' . $result['created'] . ' new ' . ($result['created'] === 1 ? 'product' : 'products') . ', '
-            . $result['updated'] . ' updated.');
+            ($result['created'] === 1 ? __('Import done: :created new product, :updated updated.', ['created' => $result['created'], 'updated' => $result['updated']]) : __('Import done: :created new products, :updated updated.', ['created' => $result['created'], 'updated' => $result['updated']])));
     }
 
     public function cancel(Request $request)

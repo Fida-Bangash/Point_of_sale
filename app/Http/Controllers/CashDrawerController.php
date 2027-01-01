@@ -47,7 +47,7 @@ class CashDrawerController extends Controller
 
         $service->open($data['opening_cash'], $request->user()?->id, $data['opening_note'] ?? null);
 
-        return redirect()->route('cash-drawer')->with('success', 'Day started. The drawer is open.');
+        return redirect()->route('cash-drawer')->with('success', __('Day started. The drawer is open.'));
     }
 
     public function storeMovement(Request $request, CashSessionService $service)
@@ -59,11 +59,11 @@ class CashDrawerController extends Controller
         ]);
 
         $session = CashSession::current();
-        abort_if($session === null, 422, 'There is no open day.');
+        abort_if($session === null, 422, __('There is no open day.'));
 
         $service->addMovement($session, $data['type'], $data['amount'], $data['reason'], $request->user()?->id);
 
-        return redirect()->route('cash-drawer')->with('success', 'Cash movement recorded.');
+        return redirect()->route('cash-drawer')->with('success', __('Cash movement recorded.'));
     }
 
     public function close(Request $request, CashSessionService $service, DayCloseService $dayClose)
@@ -75,13 +75,13 @@ class CashDrawerController extends Controller
         ]);
 
         $session = CashSession::current();
-        abort_if($session === null, 422, 'There is no open day.');
+        abort_if($session === null, 422, __('There is no open day.'));
 
         // The checklist never blocks the close, but open points must be looked at first
         $open = array_values(array_filter($dayClose->checklist($request->user()), fn ($i) => ! $i['ok']));
         if ($open !== [] && $request->has('checklist_checked') && ! $request->boolean('checklist_checked')) {
             throw ValidationException::withMessages([
-                'checklist_checked' => 'Tick that you have gone through the day-close checklist.',
+                'checklist_checked' => __('Tick that you have gone through the day-close checklist.'),
             ]);
         }
 
@@ -96,7 +96,7 @@ class CashDrawerController extends Controller
 
         $closed = $service->close($session, $data['counted_cash'], $note, $request->user()?->id);
 
-        return redirect()->route('cash-sessions.show', $closed)->with('success', 'Day closed.');
+        return redirect()->route('cash-sessions.show', $closed)->with('success', __('Day closed.'));
     }
 
     public function history(Request $request)
@@ -146,7 +146,7 @@ class CashDrawerController extends Controller
 
         $service->adjustClosed($cashSession, $data['amount'], $data['reason'], $request->user()?->id);
 
-        return redirect()->route('cash-sessions.show', $cashSession)->with('success', 'Correction recorded.');
+        return redirect()->route('cash-sessions.show', $cashSession)->with('success', __('Correction recorded.'));
     }
 
     /** Total short / over across closed days, counting later corrections. */

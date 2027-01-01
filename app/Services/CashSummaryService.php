@@ -276,7 +276,7 @@ class CashSummaryService
 
             $out[] = [
                 'user_id' => $userId,
-                'name' => $userId === 0 ? 'Unknown' : ($names[$userId] ?? 'Deleted user'),
+                'name' => $userId === 0 ? __('Unknown') : ($names[$userId] ?? __('Deleted user')),
                 'cash_sales' => $this->toMoney($b['cash_sales']),
                 'customer_payments' => $this->toMoney($b['customer_payments']),
                 'cash_in' => $this->toMoney($b['cash_in']),

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'My profile')
+@section('title', __('My profile'))
 
 @push('styles')
 <style>
@@ -214,14 +214,14 @@ $hasPasswordErrors = $errors->password->any();
 		<div class="alert alert-success alert-dismissible fade show page-alert" role="alert">
 			<i data-feather="check-circle"></i>
 			<span>{{ session('status') }}</span>
-			<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+			<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('Close') }}"></button>
 		</div>
 		@endif
 
 		<div class="page-header">
 			<div class="page-title">
-				<h4>My profile</h4>
-				<h6>Manage your personal details and password</h6>
+				<h4>{{ __('My profile') }}</h4>
+				<h6>{{ __('Manage your personal details and password') }}</h6>
 			</div>
 		</div>
 
@@ -235,28 +235,28 @@ $hasPasswordErrors = $errors->password->any();
 						<div class="pf-avatar">{{ $initial }}</div>
 
 						<h3 class="pf-name">{{ $user->name }}</h3>
-						<span class="pf-role pf-role-{{ $user->role }}">{{ ucfirst($user->role) }}</span>
+						<span class="pf-role pf-role-{{ $user->role }}">{{ $user->roleLabel() }}</span>
 
 						<ul class="pf-facts">
 							<li>
 								<i data-feather="mail"></i>
 								<div>
-									<div class="pf-fact-label">Email</div>
+									<div class="pf-fact-label">{{ __('Email') }}</div>
 									<div class="pf-fact-value">{{ $user->email }}</div>
 								</div>
 							</li>
 							<li>
 								<i data-feather="phone"></i>
 								<div>
-									<div class="pf-fact-label">Phone</div>
-									<div class="pf-fact-value">{{ $user->phone ?: 'Not added yet' }}</div>
+									<div class="pf-fact-label">{{ __('Phone') }}</div>
+									<div class="pf-fact-value">{{ $user->phone ?: __('Not added yet') }}</div>
 								</div>
 							</li>
 							<li>
 								<i data-feather="calendar"></i>
 								<div>
-									<div class="pf-fact-label">Member since</div>
-									<div class="pf-fact-value">{{ $user->created_at?->format('d M Y') }}</div>
+									<div class="pf-fact-label">{{ __('Member since') }}</div>
+									<div class="pf-fact-value">{{ $user->created_at?->translatedFormat('d M Y') }}</div>
 								</div>
 							</li>
 						</ul>
@@ -277,8 +277,8 @@ $hasPasswordErrors = $errors->password->any();
 							<div class="pf-card-head">
 								<div class="pf-icon pf-icon-details"><i data-feather="user"></i></div>
 								<div>
-									<h5 class="pf-card-title">Personal details</h5>
-									<p class="pf-card-sub">This is how your name appears across the POS.</p>
+									<h5 class="pf-card-title">{{ __('Personal details') }}</h5>
+									<p class="pf-card-sub">{{ __('This is how your name appears across the POS.') }}</p>
 								</div>
 							</div>
 
@@ -292,7 +292,7 @@ $hasPasswordErrors = $errors->password->any();
 							<div class="row">
 								<div class="col-md-6">
 									<div class="input-blocks">
-										<label class="form-label" for="name">Full name <span
+										<label class="form-label" for="name">{{ __('Full name') }} <span
 												class="pf-required">*</span></label>
 										<input type="text" id="name" name="name" class="form-control"
 											value="{{ old('name', $user->name) }}" required maxlength="255">
@@ -301,36 +301,36 @@ $hasPasswordErrors = $errors->password->any();
 								</div>
 								<div class="col-md-6">
 									<div class="input-blocks">
-										<label class="form-label" for="profile-phone">Phone</label>
+										<label class="form-label" for="profile-phone">{{ __('Phone') }}</label>
 										<input type="text" id="profile-phone" name="phone" class="form-control"
 											placeholder="03XXXXXXXXX" inputmode="numeric"
 											value="{{ old('phone', $user->phone) }}">
 										@error('phone')
 										<span class="pf-error">{{ $message }}</span>
 										@else
-										<span class="pf-note">11 digits, starting with 03.</span>
+										<span class="pf-note">{{ __('11 digits, starting with 03.') }}</span>
 										@enderror
 									</div>
 								</div>
 								<div class="col-md-6">
 									<div class="input-blocks">
-										<label class="form-label" for="email">Email</label>
+										<label class="form-label" for="email">{{ __('Email') }}</label>
 										<input type="email" id="email" class="form-control" value="{{ $user->email }}"
 											disabled>
-										<span class="pf-note">Only an admin can change your email.</span>
+										<span class="pf-note">{{ __('Only an admin can change your email.') }}</span>
 									</div>
 								</div>
 								<div class="col-md-6">
 									<div class="input-blocks">
-										<label class="form-label" for="role">Role</label>
+										<label class="form-label" for="role">{{ __('Role') }}</label>
 										<input type="text" id="role" class="form-control"
-											value="{{ ucfirst($user->role) }}" disabled>
-										<span class="pf-note">Your role decides which pages you can open.</span>
+											value="{{ $user->roleLabel() }}" disabled>
+										<span class="pf-note">{{ __('Your role decides which pages you can open.') }}</span>
 									</div>
 								</div>
 								<div class="col-12">
 									<div class="input-blocks">
-										<label class="form-label" for="details_password">Current password <span
+										<label class="form-label" for="details_password">{{ __('Current password') }} <span
 												class="pf-required">*</span></label>
 										<div class="pass-group">
 											<input type="password" id="details_password" name="details_password"
@@ -341,15 +341,15 @@ $hasPasswordErrors = $errors->password->any();
 										@error('details_password')
 										<span class="pf-error">{{ $message }}</span>
 										@else
-										<span class="pf-note">Needed to save your name or phone.</span>
+										<span class="pf-note">{{ __('Needed to save your name or phone.') }}</span>
 										@enderror
 									</div>
 								</div>
 							</div>
 
 							<div class="pf-actions">
-								<button type="submit" class="btn btn-submit">Save changes</button>
-								<a href="{{ url('/') }}" class="btn btn-cancel">Cancel</a>
+								<button type="submit" class="btn btn-submit">{{ __('Save changes') }}</button>
+								<a href="{{ url('/') }}" class="btn btn-cancel">{{ __('Cancel') }}</a>
 							</div>
 						</div>
 					</div>
@@ -364,8 +364,8 @@ $hasPasswordErrors = $errors->password->any();
 							<div class="pf-card-head">
 								<div class="pf-icon pf-icon-password"><i data-feather="lock"></i></div>
 								<div>
-									<h5 class="pf-card-title">Password</h5>
-									<p class="pf-card-sub">Use a password you don't use anywhere else.</p>
+									<h5 class="pf-card-title">{{ __('Password') }}</h5>
+									<p class="pf-card-sub">{{ __('Use a password you don\'t use anywhere else.') }}</p>
 								</div>
 							</div>
 
@@ -379,7 +379,7 @@ $hasPasswordErrors = $errors->password->any();
 							<div class="row">
 								<div class="col-12">
 									<div class="input-blocks">
-										<label class="form-label" for="current_password">Current password <span
+										<label class="form-label" for="current_password">{{ __('Current password') }} <span
 												class="pf-required">*</span></label>
 										<div class="pass-group">
 											<input type="password" id="current_password" name="current_password"
@@ -391,19 +391,19 @@ $hasPasswordErrors = $errors->password->any();
 								</div>
 								<div class="col-md-6">
 									<div class="input-blocks">
-										<label class="form-label" for="password">New password <span
+										<label class="form-label" for="password">{{ __('New password') }} <span
 												class="pf-required">*</span></label>
 										<div class="pass-group">
 											<input type="password" id="password" name="password"
 												class="pass-input form-control" autocomplete="new-password" required>
 											<span class="fas toggle-password fa-eye-slash"></span>
 										</div>
-										<span class="pf-note">At least 8 characters.</span>
+										<span class="pf-note">{{ __('At least 8 characters.') }}</span>
 									</div>
 								</div>
 								<div class="col-md-6">
 									<div class="input-blocks">
-										<label class="form-label" for="password_confirmation">Confirm new password <span
+										<label class="form-label" for="password_confirmation">{{ __('Confirm new password') }} <span
 												class="pf-required">*</span></label>
 										<div class="pass-group">
 											<input type="password" id="password_confirmation"
@@ -416,7 +416,7 @@ $hasPasswordErrors = $errors->password->any();
 							</div>
 
 							<div class="pf-actions">
-								<button type="submit" class="btn btn-submit">Update password</button>
+								<button type="submit" class="btn btn-submit">{{ __('Update password') }}</button>
 							</div>
 						</div>
 					</div>

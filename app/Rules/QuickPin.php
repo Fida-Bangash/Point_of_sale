@@ -12,7 +12,8 @@ class QuickPin implements ValidationRule
         $pin = (string) $value;
 
         if (! preg_match('/^\d{4,6}$/', $pin)) {
-            $fail('The PIN must be 4 to 6 digits.');
+            $fail(__('The PIN must be 4 to 6 digits.'));
+
             return;
         }
 
@@ -20,7 +21,7 @@ class QuickPin implements ValidationRule
         $sequence = str_contains('0123456789', $pin) || str_contains('9876543210', $pin);
 
         if ($repeated || $sequence) {
-            $fail('This PIN is too easy to guess.');
+            $fail(__('This PIN is too easy to guess.'));
         }
     }
 }

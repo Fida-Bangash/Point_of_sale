@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
-use Illuminate\Support\Str;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class CategoryController extends Controller
@@ -16,25 +16,24 @@ class CategoryController extends Controller
 
     public function index()
     {
-        return view('pages.category-list',[
-        'categories' => Category::withCount(['products', 'subcategories'])->orderBy('name')->get(),
+        return view('pages.category-list', [
+            'categories' => Category::withCount(['products', 'subcategories'])->orderBy('name')->get(),
         ]);
     }
-
 
     public function store(Request $request)
     {
         $this->prepare($request);
 
         $data = $request->validate([
-            'name'       => ['required', 'string', 'max:255','unique:categories,name'],
-            'slug'       => ['required', 'string', 'max:255','unique:categories,slug'],
-            'is_active'  => ['required', 'boolean'],
-        ], self::MESSAGES);
+            'name' => ['required', 'string', 'max:255', 'unique:categories,name'],
+            'slug' => ['required', 'string', 'max:255', 'unique:categories,slug'],
+            'is_active' => ['required', 'boolean'],
+        ], array_map('__', self::MESSAGES));
 
         Category::create($data);
 
-        return back()->with('status','Category created successfully.');
+        return back()->with('status', __('Category created successfully.'));
     }
 
     public function update(Request $request, Category $Category)
@@ -42,31 +41,30 @@ class CategoryController extends Controller
         $this->prepare($request);
 
         $data = $request->validate([
-            'name'      => ['required', 'string', 'max:255', Rule::unique('categories', 'name')->ignore($Category->id)],
-            'slug'      => ['required', 'string', 'max:255', Rule::unique('categories', 'slug')->ignore($Category->id)],
+            'name' => ['required', 'string', 'max:255', Rule::unique('categories', 'name')->ignore($Category->id)],
+            'slug' => ['required', 'string', 'max:255', Rule::unique('categories', 'slug')->ignore($Category->id)],
             'is_active' => ['required', 'boolean'],
-        ], self::MESSAGES);
+        ], array_map('__', self::MESSAGES));
 
         $Category->update($data);
 
-        return back()->with('status','Category updated successfully.');
+        return back()->with('status', __('Category updated successfully.'));
     }
 
     public function destroy(Category $Category)
     {
 
-    $count = $Category->products()->count();
-    if($count > 0) {
-        return back()->with('error', "Cannot delete \"{$Category->name}\": {$count} product(s) use it. Change or delete those products first.");
-    }
-    if ($count = $Category->subcategories()->count()) {
-        return back()->with('error', "Cannot delete \"{$Category->name}\": it has {$count} sub categor" . ($count === 1 ? 'y' : 'ies') . '. Delete those first.');
-    }
+        $count = $Category->products()->count();
+        if ($count > 0) {
+            return back()->with('error', __('Cannot delete ":category": :count product(s) use it. Change or delete those products first.', ['category' => $Category->name, 'count' => $count]));
+        }
+        if ($count = $Category->subcategories()->count()) {
+            return back()->with('error', ($count === 1 ? __('Cannot delete ":category": it has :count sub category. Delete those first.', ['category' => $Category->name, 'count' => $count]) : __('Cannot delete ":category": it has :count sub categories. Delete those first.', ['category' => $Category->name, 'count' => $count])));
+        }
         $Category->delete();
 
-        return back()->with('status','Category deleted successfully.');
+        return back()->with('status', __('Category deleted successfully.'));
     }
-
 
     private function prepare(Request $request): void
     {
@@ -77,5 +75,4 @@ class CategoryController extends Controller
             'slug' => Str::slug($request->slug ?: $name),
         ]);
     }
-
 }

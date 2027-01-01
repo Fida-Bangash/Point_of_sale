@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Stock Report')
+@section('title', __('Stock Report'))
 
 @push('styles')
 <style>
@@ -26,32 +26,32 @@
 
 		<div class="page-header">
 			<div class="page-title">
-				<h4>Stock Report</h4>
-				<h6>What is on the shelf now{{ $showValue ? ' and what it is worth' : '' }}</h6>
+				<h4>{{ __('Stock Report') }}</h4>
+				<h6>{{ $showValue ? __('What is on the shelf now and what it is worth') : __('What is on the shelf now') }}</h6>
 			</div>
 			<div class="page-btn sr-noprint d-flex gap-2">
-				<a href="{{ route('inventory-report.csv', request()->query()) }}" class="btn btn-outline-primary">Download CSV</a>
-				<button type="button" class="btn btn-outline-secondary" onclick="window.print()">Print</button>
+				<a href="{{ route('inventory-report.csv', request()->query()) }}" class="btn btn-outline-primary">{{ __('Download CSV') }}</a>
+				<button type="button" class="btn btn-outline-secondary" onclick="window.print()">{{ __('Print') }}</button>
 			</div>
 		</div>
 
 		<div class="card sr-noprint"><div class="card-body">
 			<form method="GET" action="{{ route('inventory-report') }}" class="row g-2 align-items-end">
 				<div class="col-sm-3">
-					<label class="form-label">Search</label>
-					<input type="text" name="q" class="form-control" data-scan-search value="{{ $filters['q'] }}" placeholder="Name, SKU or scan a barcode">
+					<label class="form-label">{{ __('Search') }}</label>
+					<input type="text" name="q" class="form-control" data-scan-search value="{{ $filters['q'] }}" placeholder="{{ __('Name, SKU or scan a barcode') }}">
 				</div>
 				<div class="col-sm-3">
-					<label class="form-label">Category</label>
+					<label class="form-label">{{ __('Category') }}</label>
 					<select name="category_id" class="form-select">
-						<option value="">All categories</option>
+						<option value="">{{ __('All categories') }}</option>
 						@include('partials.category-options', ['selected' => $filters['category_id']])
 					</select>
 				</div>
 				<div class="col-sm-2">
-					<label class="form-label">Stock</label>
+					<label class="form-label">{{ __('Stock') }}</label>
 					<select name="status" class="form-select">
-						@foreach(['all' => 'All', 'in' => 'In stock', 'low' => 'Low', 'out' => 'Out of stock'] as $k => $label)
+						@foreach(['all' => __('All'), 'in' => __('In stock'), 'low' => __('Low'), 'out' => __('Out of stock')] as $k => $label)
 						<option value="{{ $k }}" @selected($filters['status'] === $k)>{{ $label }}</option>
 						@endforeach
 					</select>
@@ -59,34 +59,34 @@
 				<div class="col-sm-2">
 					<div class="form-check mb-2">
 						<input class="form-check-input" type="checkbox" name="inactive" value="1" id="sr-inactive" @checked($filters['inactive'])>
-						<label class="form-check-label" for="sr-inactive">Include inactive</label>
+						<label class="form-check-label" for="sr-inactive">{{ __('Include inactive') }}</label>
 					</div>
 				</div>
 				<div class="col-sm-2">
-					<button type="submit" class="btn btn-primary w-100">Show</button>
+					<button type="submit" class="btn btn-primary w-100">{{ __('Show') }}</button>
 				</div>
 			</form>
 			@if($errors->any())<div class="text-danger mt-2">{{ $errors->first() }}</div>@endif
 		</div></div>
 
 		<div class="row g-3 mb-3">
-			<div class="col-md"><div class="sr-stat"><h3>{{ $totals['products'] }}</h3><p>Products</p></div></div>
+			<div class="col-md"><div class="sr-stat"><h3>{{ $totals['products'] }}</h3><p>{{ __('Products') }}</p></div></div>
 			@if($showValue)
-			<div class="col-md"><div class="sr-stat"><h3>{{ $shop->money($totals['cost']) }}</h3><p>Stock value (at purchase rate)</p></div></div>
-			<div class="col-md"><div class="sr-stat"><h3>{{ $shop->money($totals['retail']) }}</h3><p>Value at selling price</p></div></div>
-			<div class="col-md"><div class="sr-stat"><h3>{{ $shop->money($totals['profit']) }}</h3><p>Expected profit when all is sold</p></div></div>
+			<div class="col-md"><div class="sr-stat"><h3>{{ $shop->money($totals['cost']) }}</h3><p>{{ __('Stock value (at purchase rate)') }}</p></div></div>
+			<div class="col-md"><div class="sr-stat"><h3>{{ $shop->money($totals['retail']) }}</h3><p>{{ __('Value at selling price') }}</p></div></div>
+			<div class="col-md"><div class="sr-stat"><h3>{{ $shop->money($totals['profit']) }}</h3><p>{{ __('Expected profit when all is sold') }}</p></div></div>
 			@endif
-			<div class="col-md"><div class="sr-stat"><h3><a href="{{ route('low-stocks') }}" class="text-warning">{{ $totals['low'] }}</a> / <span class="text-danger">{{ $totals['out'] }}</span></h3><p>Low / out of stock</p></div></div>
+			<div class="col-md"><div class="sr-stat"><h3><a href="{{ route('low-stocks') }}" class="text-warning">{{ $totals['low'] }}</a> / <span class="text-danger">{{ $totals['out'] }}</span></h3><p>{{ __('Low / out of stock') }}</p></div></div>
 		</div>
 
 		<div class="card"><div class="card-body">
 			<div class="table-responsive"><table class="table">
 				<thead><tr>
-					<th>Product</th>@if($filters['inactive'])<th>Active / Inactive</th>@endif<th>Category</th><th class="text-end">In stock</th><th class="text-end">Alert at</th>
+					<th>{{ __('Product') }}</th>@if($filters['inactive'])<th>{{ __('Active / Inactive') }}</th>@endif<th>{{ __('Category') }}</th><th class="text-end">{{ __('In stock') }}</th><th class="text-end">{{ __('Alert at') }}</th>
 					@if($showValue)
-					<th class="text-end">Purchase rate</th><th class="text-end">Stock value</th><th class="text-end">Selling rate</th><th class="text-end">At selling price</th>
+					<th class="text-end">{{ __('Purchase rate') }}</th><th class="text-end">{{ __('Stock value') }}</th><th class="text-end">{{ __('Selling rate') }}</th><th class="text-end">{{ __('At selling price') }}</th>
 					@endif
-					<th>Stock status</th>
+					<th>{{ __('Stock status') }}</th>
 				</tr></thead>
 				<tbody>
 				@forelse($rows as $r)
@@ -94,7 +94,7 @@
 					<tr @class(['sr-off' => ! $p->is_active])>
 						<td>{{ $p->name }}@if($p->sku)<span class="sr-sub">{{ $p->sku }}</span>@endif</td>
 						@if($filters['inactive'])
-						<td><span class="sr-badge {{ $p->is_active ? 'active' : 'inactive' }}">{{ $p->is_active ? 'Active' : 'Inactive' }}</span></td>
+						<td><span class="sr-badge {{ $p->is_active ? 'active' : 'inactive' }}">{{ $p->is_active ? __('Active') : __('Inactive') }}</span></td>
 						@endif
 						<td>{{ $p->categoryLabel() }}</td>
 						<td class="text-end {{ (float) $p->quantity < 0 ? 'sr-neg' : '' }}">{{ $p->qty() }} {{ $p->unit?->short_name }}</td>
@@ -108,18 +108,18 @@
 						<td><span class="sr-badge {{ $r->status }}">{{ $r->statusLabel }}</span></td>
 					</tr>
 				@empty
-					<tr><td colspan="{{ ($showValue ? 9 : 5) + ($filters['inactive'] ? 1 : 0) }}" class="text-center text-muted">No products match.</td></tr>
+					<tr><td colspan="{{ ($showValue ? 9 : 5) + ($filters['inactive'] ? 1 : 0) }}" class="text-center text-muted">{{ __('No products match.') }}</td></tr>
 				@endforelse
 				</tbody>
 				@if($showValue && $rows->isNotEmpty())
 				<tfoot><tr>
-					<th colspan="{{ $filters['inactive'] ? 6 : 5 }}">Total</th>
+					<th colspan="{{ $filters['inactive'] ? 6 : 5 }}">{{ __('Total') }}</th>
 					<th class="text-end">{{ $shop->money($totals['cost']) }}</th><th></th>
 					<th class="text-end">{{ $shop->money($totals['retail']) }}</th><th></th>
 				</tr></tfoot>
 				@endif
 			</table></div>
-			<small class="text-muted">Stock value = quantity × the last purchase rate. A product below zero counts as 0. "Low" means at or under its alert quantity.</small>
+			<small class="text-muted">{{ __('Stock value = quantity × the last purchase rate. A product below zero counts as 0. "Low" means at or under its alert quantity.') }}</small>
 		</div></div>
 
 	</div>

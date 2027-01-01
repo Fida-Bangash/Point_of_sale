@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Sale;
+use App\Models\SaleItem;
 use App\Models\ShopSetting;
 use App\Support\PrinterSettings;
 use Illuminate\Http\JsonResponse;
@@ -21,24 +22,24 @@ class PrinterController extends Controller
         return view('pages.printer-settings', [
             'settings' => PrinterSettings::all(),
             'printers' => $this->printers(),
-            'native'   => PrinterSettings::native(),
+            'native' => PrinterSettings::native(),
         ]);
     }
 
     public function update(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'printer'    => ['nullable', 'string', 'max:255'],
-            'paper'      => ['required', Rule::in(array_keys(PrinterSettings::PAPERS))],
+            'printer' => ['nullable', 'string', 'max:255'],
+            'paper' => ['required', Rule::in(array_keys(PrinterSettings::PAPERS))],
             'auto_print' => ['required', Rule::in(array_keys(PrinterSettings::AUTO))],
-            'copies'     => ['required', 'integer', 'min:1', 'max:3'],
-            'feed'       => ['required', 'integer', 'min:0', 'max:10'],
+            'copies' => ['required', 'integer', 'min:1', 'max:3'],
+            'feed' => ['required', 'integer', 'min:0', 'max:10'],
         ]);
 
         $data['printer'] = (string) ($data['printer'] ?? '');
         PrinterSettings::save($data);
 
-        return back()->with('status', 'Printer settings saved for this PC.');
+        return back()->with('status', __('Printer settings saved for this PC.'));
     }
 
     /** A test slip: in the desktop app straight to the chosen printer, otherwise the browser's print window. */
@@ -48,11 +49,11 @@ class PrinterController extends Controller
             try {
                 $this->send(view('pages.printer-test', $this->testData())->render());
 
-                return back()->with('status', 'Test page sent to ' . (PrinterSettings::all()['printer'] ?: 'the Windows default printer') . '.');
+                return back()->with('status', __('Test page sent to :printer.', ['printer' => PrinterSettings::all()['printer'] ?: __('the Windows default printer')]));
             } catch (\Throwable $e) {
                 report($e);
 
-                return back()->withErrors(['printer' => 'The printer could not be reached: ' . Str::limit($e->getMessage(), 150)]);
+                return back()->withErrors(['printer' => __('The printer could not be reached').': '.Str::limit($e->getMessage(), 150)]);
             }
         }
 
@@ -70,7 +71,7 @@ class PrinterController extends Controller
         $data = $request->validate(['html' => ['required', 'string', 'max:2000000']]);
 
         if (! PrinterSettings::native()) {
-            return response()->json(['message' => 'Printing straight to the printer works only in the desktop app.'], 422);
+            return response()->json(['message' => __('Printing straight to the printer works only in the desktop app.')], 422);
         }
 
         try {
@@ -78,7 +79,7 @@ class PrinterController extends Controller
         } catch (\Throwable $e) {
             report($e);
 
-            return response()->json(['message' => 'The printer could not be reached.'], 503);
+            return response()->json(['message' => __('The printer could not be reached.')], 503);
         }
 
         return response()->json(['ok' => true]);
@@ -92,22 +93,22 @@ class PrinterController extends Controller
     public function updateDesign(Request $request): RedirectResponse
     {
         $request->validate([
-            'title'          => ['nullable', 'string', 'max:40'],
-            'header_text'    => ['nullable', 'string', 'max:100'],
-            'font_size'      => ['required', Rule::in(['small', 'normal', 'large'])],
-            'font'           => ['required', Rule::in(['mono', 'sans'])],
+            'title' => ['nullable', 'string', 'max:40'],
+            'header_text' => ['nullable', 'string', 'max:100'],
+            'font_size' => ['required', Rule::in(['small', 'normal', 'large'])],
+            'font' => ['required', Rule::in(['mono', 'sans'])],
             'receipt_footer' => ['nullable', 'string', 'max:500'],
         ]);
 
         $design = $this->designFrom($request);
-        $shop   = ShopSetting::current();
+        $shop = ShopSetting::current();
 
         $shop->update([
             'receipt_design' => json_encode($design),
             'receipt_footer' => $request->input('receipt_footer'),
         ]);
 
-        return back()->with('status', 'Receipt design saved. Every PC prints it this way after the next sync.');
+        return back()->with('status', __('Receipt design saved. Every PC prints it this way after the next sync.'));
     }
 
     /** The design page's live preview: the last sale (or a made-up one) drawn with the design in the query string. */
@@ -119,10 +120,10 @@ class PrinterController extends Controller
         $sale = Sale::query()->with(['items', 'user:id,name'])->latest('id')->first() ?? $this->sampleSale();
 
         return view('pages.receipt', [
-            'sale'    => $sale,
-            'shop'    => $shop,
-            'size'    => $request->query('size') === 'a4' ? 'a4' : '80mm',
-            'design'  => $request->has('font') ? $this->designFrom($request) : $shop->receiptDesign(),
+            'sale' => $sale,
+            'shop' => $shop,
+            'size' => $request->query('size') === 'a4' ? 'a4' : '80mm',
+            'design' => $request->has('font') ? $this->designFrom($request) : $shop->receiptDesign(),
             'preview' => true,
         ]);
     }
@@ -147,8 +148,8 @@ class PrinterController extends Controller
         ]);
         $sale->setRelation('user', null);
         $sale->setRelation('items', collect([
-            new \App\Models\SaleItem(['product_name' => 'Rice 1kg', 'quantity' => 1, 'unit_price' => 1010, 'line_total' => 1010, 'discount' => 0]),
-            new \App\Models\SaleItem(['product_name' => 'Tea pack', 'quantity' => 1, 'unit_price' => 510, 'line_total' => 510, 'discount' => 51]),
+            new SaleItem(['product_name' => 'Rice 1kg', 'quantity' => 1, 'unit_price' => 1010, 'line_total' => 1010, 'discount' => 0]),
+            new SaleItem(['product_name' => 'Tea pack', 'quantity' => 1, 'unit_price' => 510, 'line_total' => 510, 'discount' => 51]),
         ]));
 
         return $sale;
@@ -162,7 +163,7 @@ class PrinterController extends Controller
     /** Silent print through Electron, to this PC's printer ('' = the Windows default printer). */
     private function send(string $html): void
     {
-        $s       = PrinterSettings::all();
+        $s = PrinterSettings::all();
         $printer = $s['printer'] !== '' ? new Printer($s['printer'], $s['printer'], '', []) : null;
 
         System::print($html, $printer, PrinterSettings::electronOptions($s));

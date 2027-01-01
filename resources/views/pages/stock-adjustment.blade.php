@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Stock Adjustment')
+@section('title', __('Stock Adjustment'))
 
 @push('styles')
 <style>
@@ -23,7 +23,7 @@
 
 @section('content')
 @php
-	$reasons  = \App\Models\StockAdjustment::REASONS;
+	$reasons  = array_map(fn ($r) => [__($r[0]), $r[1]], \App\Models\StockAdjustment::REASONS);
 	$qty      = fn ($v) => \App\Models\Product::trimNumber($v);
 	$lost     = (float) $adjustments->where('value', '<', 0)->sum('value');
 	$added    = (float) $adjustments->where('value', '>', 0)->sum('value');
@@ -34,24 +34,24 @@
 		@if(session('status'))
 		<div class="alert alert-success alert-dismissible fade show" role="alert">
 			{{ session('status') }}
-			<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+			<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('Close') }}"></button>
 		</div>
 		@endif
 
 		<div class="page-header">
 			<div class="page-title">
-				<h4>Stock Adjustment</h4>
-				<h6>Take out damaged, expired or lost stock, or set the stock to what you counted</h6>
+				<h4>{{ __('Stock Adjustment') }}</h4>
+				<h6>{{ __('Take out damaged, expired or lost stock, or set the stock to what you counted') }}</h6>
 			</div>
 		</div>
 
 		@if($counterPc)
-		<div class="alert alert-info">Stock is adjusted on the office PC. This counter PC can only view adjustments.</div>
+		<div class="alert alert-info">{{ __('Stock is adjusted on the office PC. This counter PC can only view adjustments.') }}</div>
 		@endif
 
 		@if($canAdjust)
 		<div class="card"><div class="card-body">
-			<h5 class="mb-3">New adjustment</h5>
+			<h5 class="mb-3">{{ __('New adjustment') }}</h5>
 			@if($errors->any() && old('_form') === 'stock-adjust')
 			<div class="alert alert-danger">{{ $errors->first() }}</div>
 			@endif
@@ -60,43 +60,43 @@
 				<input type="hidden" name="_form" value="stock-adjust">
 				<div class="row g-3">
 					<div class="col-lg-4">
-						<label class="form-label">Product <span class="text-danger">*</span></label>
+						<label class="form-label">{{ __('Product') }} <span class="text-danger">*</span></label>
 						<select name="product_id" id="sa-product" class="form-select" required>
-							<option value="">Choose a product</option>
+							<option value="">{{ __('Choose a product') }}</option>
 							@foreach($products as $p)
 							<option value="{{ $p->id }}" data-qty="{{ (float) $p->quantity }}" data-unit="{{ $p->unit?->short_name }}" data-barcode="{{ $p->barcode }}" data-sku="{{ $p->sku }}" data-name="{{ $p->name }}"
-								@selected((int) old('product_id', $productId) === $p->id)>{{ $p->name }}{{ $p->sku ? ' (' . $p->sku . ')' : '' }} · in stock {{ $p->qty() }}</option>
+								@selected((int) old('product_id', $productId) === $p->id)>{{ $p->name . ($p->sku ? ' (' . $p->sku . ')' : '') . ' · ' . __('in stock :qty', ['qty' => $p->qty()]) }}</option>
 							@endforeach
 						</select>
 					</div>
 					<div class="col-lg-4">
-						<label class="form-label">What to do</label>
+						<label class="form-label">{{ __('What to do') }}</label>
 						<div class="btn-group w-100 sa-modes" role="group">
-							@foreach(['out' => 'Take out', 'in' => 'Add', 'count' => 'Set to count'] as $k => $label)
+							@foreach(['out' => __('Take out'), 'in' => __('Add'), 'count' => __('Set to count')] as $k => $label)
 							<input type="radio" class="btn-check" name="mode" id="sa-mode-{{ $k }}" value="{{ $k }}" @checked(old('mode', 'out') === $k)>
 							<label class="btn btn-outline-{{ $k === 'out' ? 'danger' : ($k === 'in' ? 'success' : 'primary') }}" for="sa-mode-{{ $k }}">{{ $label }}</label>
 							@endforeach
 						</div>
 					</div>
 					<div class="col-lg-4">
-						<label class="form-label" id="sa-qty-label">Quantity <span class="text-danger">*</span></label>
+						<label class="form-label" id="sa-qty-label">{{ __('Quantity') }} <span class="text-danger">*</span></label>
 						<input type="number" step="0.001" min="0" name="quantity" id="sa-qty" class="form-control" value="{{ old('quantity', request('quantity')) }}" required>
 					</div>
 					<div class="col-lg-4">
-						<label class="form-label">Reason <span class="text-danger">*</span></label>
+						<label class="form-label">{{ __('Reason') }} <span class="text-danger">*</span></label>
 						<select name="reason" id="sa-reason" class="form-select" required>
-							<option value="">Choose a reason</option>
+							<option value="">{{ __('Choose a reason') }}</option>
 							@foreach($reasons as $k => [$label, $way])
 							<option value="{{ $k }}" data-way="{{ $way }}" @selected(old('reason', request('reason')) === $k)>{{ $label }}</option>
 							@endforeach
 						</select>
 					</div>
 					<div class="col-lg-6">
-						<label class="form-label">Note</label>
-						<input type="text" name="note" maxlength="500" class="form-control" value="{{ old('note', request('note')) }}" placeholder="e.g. 2 bottles broken while unloading">
+						<label class="form-label">{{ __('Note') }}</label>
+						<input type="text" name="note" maxlength="500" class="form-control" value="{{ old('note', request('note')) }}" placeholder="{{ __('e.g. 2 bottles broken while unloading') }}">
 					</div>
 					<div class="col-lg-2 d-flex align-items-end">
-						<button type="submit" class="btn btn-primary w-100">Save</button>
+						<button type="submit" class="btn btn-primary w-100">{{ __('Save') }}</button>
 					</div>
 				</div>
 				<div id="sa-preview" class="mt-2 text-muted"></div>
@@ -107,44 +107,44 @@
 		<div class="card"><div class="card-body">
 			<form method="GET" action="{{ route('stock-adjustment') }}" class="row g-2 align-items-end">
 				<div class="col-sm-2">
-					<label class="form-label">From</label>
+					<label class="form-label">{{ __('From') }}</label>
 					<input type="date" name="from" class="form-control" value="{{ $filters['from'] }}">
 				</div>
 				<div class="col-sm-2">
-					<label class="form-label">To</label>
+					<label class="form-label">{{ __('To') }}</label>
 					<input type="date" name="to" class="form-control" value="{{ $filters['to'] }}">
 				</div>
 				<div class="col-sm-3">
-					<label class="form-label">Reason</label>
+					<label class="form-label">{{ __('Reason') }}</label>
 					<select name="reason" class="form-select">
-						<option value="">All reasons</option>
+						<option value="">{{ __('All reasons') }}</option>
 						@foreach($reasons as $k => [$label])
 						<option value="{{ $k }}" @selected($filters['reason'] === $k)>{{ $label }}</option>
 						@endforeach
 					</select>
 				</div>
 				<div class="col-sm-3">
-					<label class="form-label">Product</label>
-					<input type="text" name="q" class="form-control" value="{{ $filters['q'] }}" placeholder="Product name">
+					<label class="form-label">{{ __('Product') }}</label>
+					<input type="text" name="q" class="form-control" value="{{ $filters['q'] }}" placeholder="{{ __('Product name') }}">
 				</div>
 				<div class="col-sm-2">
-					<button type="submit" class="btn btn-primary w-100">Show</button>
+					<button type="submit" class="btn btn-primary w-100">{{ __('Show') }}</button>
 				</div>
 			</form>
 			@if($errors->any() && old('_form') !== 'stock-adjust')<div class="text-danger mt-2">{{ $errors->first() }}</div>@endif
 		</div></div>
 
 		<div class="row g-3 mb-3">
-			<div class="col-md-4"><div class="sa-stat"><h3>{{ $adjustments->count() }}</h3><p>Adjustments</p></div></div>
+			<div class="col-md-4"><div class="sa-stat"><h3>{{ $adjustments->count() }}</h3><p>{{ __('Adjustments') }}</p></div></div>
 			@if($showValue)
-			<div class="col-md-4"><div class="sa-stat"><h3 class="sa-out">{{ $shop->money(-$lost) }}</h3><p>Stock lost (at purchase rate)</p></div></div>
-			<div class="col-md-4"><div class="sa-stat"><h3 class="sa-in">{{ $shop->money($added) }}</h3><p>Stock added back</p></div></div>
+			<div class="col-md-4"><div class="sa-stat"><h3 class="sa-out">{{ $shop->money(-$lost) }}</h3><p>{{ __('Stock lost (at purchase rate)') }}</p></div></div>
+			<div class="col-md-4"><div class="sa-stat"><h3 class="sa-in">{{ $shop->money($added) }}</h3><p>{{ __('Stock added back') }}</p></div></div>
 			@endif
 		</div>
 
 		@if($showValue && $byReason->isNotEmpty())
 		<div class="card"><div class="card-body">
-			<h5 class="mb-3">By reason</h5>
+			<h5 class="mb-3">{{ __('By reason') }}</h5>
 			<div class="row g-2">
 				@foreach($reasons as $k => [$label])
 					@continue(! $byReason->has($k))
@@ -161,27 +161,27 @@
 		<div class="card"><div class="card-body">
 			<div class="table-responsive"><table class="table">
 				<thead><tr>
-					<th>Date</th><th>No.</th><th>Product</th><th class="text-end">Change</th><th>Reason</th>
-					@if($showValue)<th class="text-end">Value</th>@endif
-					<th>By</th>
+					<th>{{ __('Date') }}</th><th>{{ __('No.') }}</th><th>{{ __('Product') }}</th><th class="text-end">{{ __('Change (difference)') }}</th><th>{{ __('Reason') }}</th>
+					@if($showValue)<th class="text-end">{{ __('Value') }}</th>@endif
+					<th>{{ __('By') }}</th>
 				</tr></thead>
 				<tbody>
 				@forelse($adjustments as $a)
 					<tr>
-						<td>{{ $a->adjusted_at->format('d M Y, h:i A') }}</td>
+						<td>{{ $a->adjusted_at->translatedFormat('d M Y, h:i A') }}</td>
 						<td>{{ $a->adjustment_no }}</td>
 						<td>{{ $a->product_name }}</td>
 						<td class="text-end {{ (float) $a->quantity < 0 ? 'sa-out' : 'sa-in' }}">{{ (float) $a->quantity > 0 ? '+' : '' }}{{ $qty($a->quantity) }} {{ $a->product?->unit?->short_name }}</td>
-						<td><span class="sa-reason {{ $a->reason }}">{{ $a->reasonLabel() }}</span>@if($a->note)<span class="sa-sub">{{ $a->note }}</span>@endif</td>
+						<td><span class="sa-reason {{ $a->reason }}">{{ $a->reasonLabel() }}</span>@if($a->note)<span class="sa-sub">{{ \App\Support\Language::note($a->note) }}</span>@endif</td>
 						@if($showValue)<td class="text-end">{{ $shop->money($a->value) }}</td>@endif
 						<td>{{ $a->user?->name ?: '-' }}</td>
 					</tr>
 				@empty
-					<tr><td colspan="{{ $showValue ? 7 : 6 }}" class="text-center text-muted">No stock adjustments in these dates.</td></tr>
+					<tr><td colspan="{{ $showValue ? 7 : 6 }}" class="text-center text-muted">{{ __('No stock adjustments in these dates.') }}</td></tr>
 				@endforelse
 				</tbody>
 			</table></div>
-			<small class="text-muted">An adjustment cannot be edited or deleted. To undo a mistake, make another one the other way.</small>
+			<small class="text-muted">{{ __('An adjustment cannot be edited or deleted. To undo a mistake, make another one the other way.') }}</small>
 		</div></div>
 
 	</div>
@@ -204,7 +204,7 @@
 
 	const update = () => {
 		const m = mode();
-		label.firstChild.textContent = m === 'count' ? 'Counted quantity ' : 'Quantity ';
+		label.firstChild.textContent = m === 'count' ? __('Counted quantity') + ' ' : __('Quantity') + ' ';
 
 		// Only offer reasons that fit the direction (damaged etc. only take out, found only adds).
 		[...reason.options].forEach(o => {
@@ -220,7 +220,7 @@
 		const now   = parseFloat(opt.dataset.qty) || 0;
 		const after = m === 'out' ? now - q : (m === 'in' ? now + q : q);
 		const unit  = opt.dataset.unit ? ' ' + opt.dataset.unit : '';
-		preview.textContent = 'Stock now ' + trim(now) + unit + ' → after saving ' + trim(after) + unit
+		preview.textContent = __('Stock now :now → after saving :after', { now: trim(now) + unit, after: trim(after) + unit })
 			+ (m === 'count' ? ' (' + (after - now >= 0 ? '+' : '') + trim(after - now) + ')' : '');
 		preview.className = 'mt-2 ' + (after < 0 ? 'text-danger' : 'text-muted');
 	};

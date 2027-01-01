@@ -133,7 +133,7 @@ class CashSession extends Model
 
         if (! static::shopIsOpen()) {
             throw ValidationException::withMessages([
-                'cash_session' => 'No day is open. Open the cash drawer (start the day) before selling or taking payments.',
+                'cash_session' => __('No day is open. Open the cash drawer (start the day) before selling or taking payments.'),
             ]);
         }
 
@@ -202,6 +202,6 @@ class CashSession extends Model
 
     private static function labelFor(float $d): string
     {
-        return abs($d) < 0.005 ? 'Balanced' : ($d > 0 ? 'Over' : 'Short');
+        return abs($d) < 0.005 ? __('Balanced') : ($d > 0 ? __('Over') : __('Short'));
     }
 }

@@ -1,12 +1,12 @@
 @php
     $lines = [
-        ['Opening cash',                      $summary['opening'],           '+'],
-        ['Cash sales (received - change)',    $summary['cash_sales'],        '+'],
-        ['Customer payments (cash)', $summary['customer_payments'], '+'],
-        ['Cash in (manual)',                  $summary['cash_in'],           '+'],
-        ['Cash refunds and exchange payouts', $summary['cash_refunds'],      '-'],
-        ['Cancelled customer payments',       $summary['payments_reversed'], '-'],
-        ['Cash out (manual)',                 $summary['cash_out'],          '-'],
+        [__('Opening cash'),                      $summary['opening'],           '+'],
+        [__('Cash sales (received - change)'),    $summary['cash_sales'],        '+'],
+        [__('Customer payments (cash)'), $summary['customer_payments'], '+'],
+        [__('Cash in (manual)'),                  $summary['cash_in'],           '+'],
+        [__('Cash refunds and exchange payouts'), $summary['cash_refunds'],      '-'],
+        [__('Cancelled customer payments'),       $summary['payments_reversed'], '-'],
+        [__('Cash out (manual)'),                 $summary['cash_out'],          '-'],
     ];
 @endphp
 
@@ -21,7 +21,7 @@
     </tbody>
     <tfoot>
         <tr class="fw-bold border-top">
-            <td>Expected cash in drawer</td>
+            <td>{{ __('Expected cash in drawer') }}</td>
             <td class="text-end">{{ $shop->money($summary['expected']) }}</td>
         </tr>
     </tfoot>

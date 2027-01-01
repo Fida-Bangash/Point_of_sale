@@ -98,7 +98,7 @@ class ActivityLog extends Model
 
     public function actionLabel(): string
     {
-        return self::ACTIONS[$this->action] ?? ucfirst(str_replace('_', ' ', $this->action));
+        return __(self::ACTIONS[$this->action] ?? ucfirst(str_replace('_', ' ', $this->action)));
     }
 
     public function user(): BelongsTo

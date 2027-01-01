@@ -95,6 +95,6 @@ class SupplierLedger extends Model
 
     public function typeLabel(): string
     {
-        return self::TYPES[$this->type] ?? ucfirst(str_replace('_', ' ', (string) $this->type));
+        return __(self::TYPES[$this->type] ?? ucfirst(str_replace('_', ' ', (string) $this->type)));
     }
 }

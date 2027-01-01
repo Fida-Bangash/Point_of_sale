@@ -1037,9 +1037,9 @@
 
 		{{-- ===== Left: categories ===== --}}
 		<aside class="pos-cats">
-			<div class="pos-cats-title">Categories</div>
+			<div class="pos-cats-title">{{ __('Categories') }}</div>
 			<div class="pos-cat-list" id="pos-cat-list">
-				<button type="button" class="pos-cat pos-on" data-id="">All</button>
+				<button type="button" class="pos-cat pos-on" data-id="">{{ __('All') }}</button>
 				@foreach($categories as $c)
 				<button type="button" class="pos-cat" data-id="{{ $c->id }}">{{ $c->name }}</button>
 				@if($c->subcategories->isNotEmpty())
@@ -1059,10 +1059,10 @@
 				<label class="pos-search">
 					<i data-icon="search"></i>
 					<input type="text" id="pos-search" autocomplete="off" autofocus
-						placeholder="Scan a barcode or type a name (F2)">
+						placeholder="{{ __('Scan a barcode or type a name (F2)') }}">
 				</label>
-				<a class="pos-round" href="{{ route('sales-list') }}" title="Sales list"><i data-icon="file"></i></a>
-				<button type="button" class="pos-round" id="pos-refresh" title="Refresh products"><i
+				<a class="pos-round" href="{{ route('sales-list') }}" title="{{ __('Sales list') }}"><i data-icon="file"></i></a>
+				<button type="button" class="pos-round" id="pos-refresh" title="{{ __('Refresh products') }}"><i
 						data-icon="refresh"></i></button>
 			</div>
 
@@ -1070,12 +1070,12 @@
 			<div class="pos-okmsg" id="pos-okmsg" role="status"></div>
 
 			<div class="pos-meta">
-				<span id="pos-count">0 items</span>
+				<span id="pos-count">{{ __('0 items') }}</span>
 				<span id="pos-refreshed" role="status"></span>
 				<button type="button" class="pos-sound" id="pos-sound"></button>
 				<span class="pos-seg">
-					<button type="button" id="pos-v-grid" class="pos-on" title="Grid"><i data-icon="grid"></i></button>
-					<button type="button" id="pos-v-list" title="List"><i data-icon="list"></i></button>
+					<button type="button" id="pos-v-grid" class="pos-on" title="{{ __('Grid') }}"><i data-icon="grid"></i></button>
+					<button type="button" id="pos-v-list" title="{{ __('List') }}"><i data-icon="list"></i></button>
 				</span>
 			</div>
 
@@ -1089,35 +1089,35 @@
 
 			<div class="pos-foot">
 				<div class="pos-foot-top">
-					<span id="pos-summary">0 items · 0 qty</span>
+					<span id="pos-summary">{{ __('0 items · 0 qty') }}</span>
 					<span>
 						<button type="button" class="pos-link pos-green" id="pos-hold"><i data-icon="pause"></i>
-							Hold</button>
+							{{ __('Hold') }}</button>
 						<button type="button" class="pos-link pos-red" id="pos-cancel"><i data-icon="x"></i>
-							Cancel</button>
+							{{ __('Cancel') }}</button>
 					</span>
 				</div>
 
 				<button type="button" class="pos-link pos-green" id="pos-cust-toggle" style="align-self:flex-start"><i
-						data-icon="user"></i> <span id="pos-cust-label">Customer</span></button>
+						data-icon="user"></i> <span id="pos-cust-label">{{ __('Customer') }}</span></button>
 				<div class="pos-cust-chosen" id="pos-cust-chosen"></div>
 				<div class="pos-cust" id="pos-cust">
 					<input type="text" id="pos-customer" maxlength="255" autocomplete="off"
-						placeholder="Search customer by name or phone">
+						placeholder="{{ __('Search customer by name or phone') }}">
 					<div class="pos-cust-results" id="pos-cust-results"></div>
-					<button type="button" class="pos-link pos-green" id="pos-cust-new">+ New customer</button>
+					<button type="button" class="pos-link pos-green" id="pos-cust-new">+ {{ __('New customer') }}</button>
 				</div>
 
 				<div id="pos-adj"></div>
-				<div class="pos-total"><span>Total</span><b id="pos-total"></b></div>
+				<div class="pos-total"><span>{{ __('Total') }}</span><b id="pos-total"></b></div>
 
 				<div class="pos-paygrid">
-					<button type="button" class="pos-pbtn" id="pos-pay-card">Card</button>
+					<button type="button" class="pos-pbtn" id="pos-pay-card">{{ __('Card') }}</button>
 					<button type="button" class="pos-pbtn" id="pos-pay-wallet"
-						title="Bank transfer or mobile wallet">Online</button>
-					<button type="button" class="pos-pbtn" id="pos-pay-more">More</button>
+						title="{{ __('Bank transfer or mobile wallet') }}">{{ __('Online') }}</button>
+					<button type="button" class="pos-pbtn" id="pos-pay-more">{{ __('More') }}</button>
 					<button type="button" class="pos-pbtn" id="pos-pay-credit"
-						title="Sell on credit to a registered customer">Credit</button>
+						title="{{ __('Sell on credit to a registered customer') }}">{{ __('Credit') }}</button>
 					<div class="pos-wallet-pop" id="pos-wallet-pop">
 						@foreach (\Illuminate\Support\Arr::except($methods, ['cash', 'card', \App\Models\Sale::CREDIT_METHOD]) as $key => $label)
 						<button type="button" data-m="{{ $key }}">{{ $label }}</button>
@@ -1127,9 +1127,8 @@
 
 				<div class="pos-bigrow">
 					<button type="button" class="pos-big pos-cash" id="pos-pay-cash"><i data-icon="cash"></i>
-						Cash</button>
-					<button type="button" class="pos-big pos-print" id="pos-pay-print"><i data-icon="zap"></i> Instant
-						print</button>
+						{{ __('Cash') }}</button>
+					<button type="button" class="pos-big pos-print" id="pos-pay-print"><i data-icon="zap"></i> {{ __('Instant print') }}</button>
 				</div>
 			</div>
 		</section>
@@ -1139,27 +1138,27 @@
 {{-- ===== "More" popup ===== --}}
 <div class="pos-mask" id="pos-mask">
 	<div class="pos-modal">
-		<h3>Payment details</h3>
+		<h3>{{ __('Payment details') }}</h3>
 		<div class="pos-two">
-			<div><label for="pos-m-method">Payment method</label><select id="pos-m-method"></select></div>
-			<div><label for="pos-m-discount">Extra discount</label><input type="number" id="pos-m-discount" min="0"
+			<div><label for="pos-m-method">{{ __('Payment method') }}</label><select id="pos-m-method"></select></div>
+			<div><label for="pos-m-discount">{{ __('Extra discount') }}</label><input type="number" id="pos-m-discount" min="0"
 					step="any"></div>
 		</div>
 		<div class="pos-two">
-			<div><label for="pos-m-received">Paid now</label><input type="number" id="pos-m-received" min="0"
-					step="any" placeholder="Exact"></div>
-			<div id="pos-m-walkin"><label for="pos-m-customer">Walk-in name (optional)</label><input type="text"
+			<div><label for="pos-m-received">{{ __('Paid now') }}</label><input type="number" id="pos-m-received" min="0"
+					step="any" placeholder="{{ __('Exact') }}"></div>
+			<div id="pos-m-walkin"><label for="pos-m-customer">{{ __('Walk-in name (optional)') }}</label><input type="text"
 					id="pos-m-customer" maxlength="255"></div>
 		</div>
 		<div id="pos-m-adj"></div>
-		<div class="pos-sum"><span>Total</span><span id="pos-m-total"></span></div>
-		<div class="pos-sum"><span>Change</span><span id="pos-m-change"></span></div>
-		<div class="pos-sum" id="pos-m-credit-row" style="display:none"><span>On credit</span><span id="pos-m-credit"></span></div>
-		<div class="pos-sum" id="pos-m-bal-row" style="display:none"><span>Customer balance after</span><span id="pos-m-bal"></span></div>
+		<div class="pos-sum"><span>{{ __('Total') }}</span><span id="pos-m-total"></span></div>
+		<div class="pos-sum"><span>{{ __('Change (money back)') }}</span><span id="pos-m-change"></span></div>
+		<div class="pos-sum" id="pos-m-credit-row" style="display:none"><span>{{ __('On credit') }}</span><span id="pos-m-credit"></span></div>
+		<div class="pos-sum" id="pos-m-bal-row" style="display:none"><span>{{ __('Customer balance after') }}</span><span id="pos-m-bal"></span></div>
 		<div class="pos-warn" id="pos-m-warn"></div>
 		<div class="pos-btns">
-			<button type="button" class="pos-no" id="pos-m-cancel">Close</button>
-			<button type="button" class="pos-ok" id="pos-m-ok">Complete sale</button>
+			<button type="button" class="pos-no" id="pos-m-cancel">{{ __('Close') }}</button>
+			<button type="button" class="pos-ok" id="pos-m-ok">{{ __('Complete sale') }}</button>
 		</div>
 	</div>
 </div>
@@ -1168,27 +1167,27 @@
 {{-- ===== Unknown barcode: give it to a product, or add a new one ===== --}}
 <div class="pos-mask" id="pos-nb-mask">
 	<form class="pos-modal" id="pos-nb-form" autocomplete="off">
-		<h3>New barcode <span id="pos-nb-code"></span></h3>
-		<div><label for="pos-nb-search">Is the product already in your list? Give it this barcode</label>
-			<input type="text" id="pos-nb-search" maxlength="100" placeholder="Search by name">
+		<h3>{{ __('New barcode') }} <span id="pos-nb-code"></span></h3>
+		<div><label for="pos-nb-search">{{ __('Is the product already in your list? Give it this barcode') }}</label>
+			<input type="text" id="pos-nb-search" maxlength="100" placeholder="{{ __('Search by name') }}">
 			<div class="pos-scan-hits" id="pos-nb-hits"></div></div>
-		<div class="pos-or">Or add a new product</div>
+		<div class="pos-or">{{ __('Or add a new product') }}</div>
 		<div class="pos-two">
-			<div><label for="pos-nb-name">Name</label><input type="text" id="pos-nb-name" maxlength="255" required></div>
-			<div><label for="pos-nb-cat">Category</label><select id="pos-nb-cat" required><option value="">Choose</option>
+			<div><label for="pos-nb-name">{{ __('Name') }}</label><input type="text" id="pos-nb-name" maxlength="255" required></div>
+			<div><label for="pos-nb-cat">{{ __('Category') }}</label><select id="pos-nb-cat" required><option value="">{{ __('Choose') }}</option>
 				@include('partials.category-options', ['categories' => $scanAdd['categories'], 'selected' => null])</select></div>
-			<div><label for="pos-nb-unit">Unit</label><select id="pos-nb-unit" required>
+			<div><label for="pos-nb-unit">{{ __('Unit') }}</label><select id="pos-nb-unit" required>
 				@foreach($scanAdd['units'] as $u)<option value="{{ $u->id }}">{{ $u->name }}</option>@endforeach</select></div>
 		</div>
 		<div class="pos-two">
-			<div><label for="pos-nb-sell">Selling price</label><input type="number" id="pos-nb-sell" min="0.01" step="any" required></div>
-			<div><label for="pos-nb-cost">Cost price</label><input type="number" id="pos-nb-cost" min="0" step="any"></div>
-			<div><label for="pos-nb-qty">In stock</label><input type="number" id="pos-nb-qty" min="0" step="any" required></div>
+			<div><label for="pos-nb-sell">{{ __('Selling price') }}</label><input type="number" id="pos-nb-sell" min="0.01" step="any" required></div>
+			<div><label for="pos-nb-cost">{{ __('Cost price') }}</label><input type="number" id="pos-nb-cost" min="0" step="any"></div>
+			<div><label for="pos-nb-qty">{{ __('In stock') }}</label><input type="number" id="pos-nb-qty" min="0" step="any" required></div>
 		</div>
 		<div class="pos-warn" id="pos-nb-err"></div>
 		<div class="pos-btns">
-			<button type="button" class="pos-no" id="pos-nb-cancel">Close</button>
-			<button type="submit" class="pos-ok" id="pos-nb-ok">Save and add to bill</button>
+			<button type="button" class="pos-no" id="pos-nb-cancel">{{ __('Close') }}</button>
+			<button type="submit" class="pos-ok" id="pos-nb-ok">{{ __('Save and add to bill') }}</button>
 		</div>
 	</form>
 </div>
@@ -1197,14 +1196,14 @@
 {{-- ===== "New customer" popup ===== --}}
 <div class="pos-mask" id="pos-nc-mask">
 	<div class="pos-modal">
-		<h3>New customer</h3>
-		<div><label for="pos-nc-name">Name</label><input type="text" id="pos-nc-name" maxlength="255"></div>
-		<div><label for="pos-nc-phone">Phone</label><input type="text" id="pos-nc-phone" maxlength="20"
+		<h3>{{ __('New customer') }}</h3>
+		<div><label for="pos-nc-name">{{ __('Name') }}</label><input type="text" id="pos-nc-name" maxlength="255"></div>
+		<div><label for="pos-nc-phone">{{ __('Phone') }}</label><input type="text" id="pos-nc-phone" maxlength="20"
 				placeholder="03001234567" inputmode="tel"></div>
 		<div class="pos-warn" id="pos-nc-err"></div>
 		<div class="pos-btns">
-			<button type="button" class="pos-no" id="pos-nc-cancel">Close</button>
-			<button type="button" class="pos-ok" id="pos-nc-ok">Save customer</button>
+			<button type="button" class="pos-no" id="pos-nc-cancel">{{ __('Close') }}</button>
+			<button type="button" class="pos-ok" id="pos-nc-ok">{{ __('Save customer') }}</button>
 		</div>
 	</div>
 </div>
@@ -1302,7 +1301,7 @@
 			try { data = await res.json(); } catch (e) { }
 			if (!res.ok) {
 				const msg = data && data.errors ? Object.values(data.errors)[0][0] : (data && data.message);
-				throw new Error(msg || 'Request failed.');
+				throw new Error(msg || __('Request failed.'));
 			}
 			return data;
 		}
@@ -1350,12 +1349,12 @@
 				r.append(h('span', null, label), h('span', null, value));
 				box.appendChild(r);
 			};
-			if (t.offers > 0 || t.customer > 0 || t.extra > 0 || TAX.mode !== 'off') row('Subtotal', money(t.subtotal));
-			if (t.offers > 0) row('Offers', '- ' + money(t.offers));
-			if (t.customer > 0) row('Customer discount ' + t.customerPct + '%', '- ' + money(t.customer));
-			if (t.extra > 0) row('Extra discount', '- ' + money(t.extra));
+			if (t.offers > 0 || t.customer > 0 || t.extra > 0 || TAX.mode !== 'off') row(__('Subtotal'), money(t.subtotal));
+			if (t.offers > 0) row(__('Offers'), '- ' + money(t.offers));
+			if (t.customer > 0) row(__('Customer discount :percent%', { percent: t.customerPct }), '- ' + money(t.customer));
+			if (t.extra > 0) row(__('Extra discount'), '- ' + money(t.extra));
 			if (TAX.mode === 'exclusive') row(TAX.name + ' ' + TAX.rate + '%', '+ ' + money(t.tax));
-			if (TAX.mode === 'inclusive') row('Includes ' + TAX.name + ' ' + TAX.rate + '%', money(t.tax));
+			if (TAX.mode === 'inclusive') row(__('Includes :tax', { tax: TAX.name + ' ' + TAX.rate + '%' }), money(t.tax));
 		}
 
 		// ---- products ----
@@ -1380,7 +1379,7 @@
 				if (changed) renderCart();
 				return true;
 			} catch (e) {
-				showErr('Could not load products.');
+				showErr(__('Could not load products.'));
 				return false;
 			}
 		}
@@ -1391,7 +1390,7 @@
 			if (btn.disabled) return;
 			btn.disabled = true;
 			btn.classList.add('pos-busy');
-			note.textContent = 'Refreshing...';
+			note.textContent = __('Refreshing...');
 			showErr('');
 			clearTimeout(timer);
 			$('search').value = '';
@@ -1418,8 +1417,8 @@
 			}
 			const time = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 			note.textContent = ok === false ? ''
-				: status === 'offline' || status === 'error' ? 'Updated ' + time + ' from this PC (server not reached)'
-				: 'Updated ' + time;
+				: status === 'offline' || status === 'error' ? __('Updated :time from this PC (server not reached)', { time: time })
+				: __('Updated :time', { time: time });
 			$('search').focus();
 		}
 
@@ -1447,10 +1446,10 @@
 			const box = $('items');
 			box.className = 'pos-items pos-' + view;
 			box.innerHTML = '';
-			$('count').textContent = products.length + ' items';
+			$('count').textContent = __(':count items', { count: products.length });
 
 			if (!products.length) {
-				box.appendChild(h('div', 'pos-empty', 'No products found.'));
+				box.appendChild(h('div', 'pos-empty', __('No products found.')));
 				return;
 			}
 
@@ -1483,14 +1482,14 @@
 				if (p.unit) price.appendChild(h('small', null, ' / ' + p.unit));
 				row.appendChild(price);
 				if (p.timed) {
-					const tag = h('div', 'pos-timed', '⏰ ' + p.timed + (p.base_price !== p.price ? ' (was ' + money(p.base_price) + ')' : ''));
+					const tag = h('div', 'pos-timed', '⏰ ' + p.timed + (p.base_price !== p.price ? ' ' + __('(was :price)', { price: money(p.base_price) }) : ''));
 					card.appendChild(tag);
 				}
 
 				if (out) {
-					row.appendChild(h('span', 'pos-soldout', 'Sold out'));
+					row.appendChild(h('span', 'pos-soldout', __('Sold out')));
 				} else {
-					row.appendChild(h('span', 'pos-stock' + (p.stock <= p.alert ? ' pos-low' : ''), qtyText(p.stock) + ' left'));
+					row.appendChild(h('span', 'pos-stock' + (p.stock <= p.alert ? ' pos-low' : ''), __(':count left', { count: qtyText(p.stock) })));
 				}
 				card.appendChild(row);
 
@@ -1518,7 +1517,7 @@
 			const line = cart.find((l) => l.id === p.id);
 			const next = round3((line ? line.qty : 0) + (count || 1));
 			if (next > p.stock) {
-				showErr('Only ' + qtyText(p.stock) + ' of "' + p.name + '" in stock.');
+				showErr(__('Only :count of ":name" in stock.', { count: qtyText(p.stock), name: p.name }));
 				return false;
 			}
 			if (line) {
@@ -1544,7 +1543,7 @@
 			box.innerHTML = '';
 
 			if (!cart.length) {
-				box.appendChild(h('div', 'pos-empty', 'Cart is empty. Scan or tap a product.'));
+				box.appendChild(h('div', 'pos-empty', __('Cart is empty. Scan or tap a product.')));
 			}
 
 			cart.forEach((l, i) => {
@@ -1570,7 +1569,7 @@
 					let v = parseFloat(input.value);
 					if (!(v > 0)) v = 1;
 					if (v > l.stock) {
-						showErr('Only ' + qtyText(l.stock) + ' of "' + l.name + '" in stock.');
+						showErr(__('Only :count of ":name" in stock.', { count: qtyText(l.stock), name: l.name }));
 						v = l.stock;
 					}
 					l.qty = v;
@@ -1580,7 +1579,7 @@
 				inc.type = 'button';
 				inc.innerHTML = svg('plus');
 				inc.addEventListener('click', () => {
-					if (l.qty + 1 > l.stock) { showErr('Only ' + qtyText(l.stock) + ' of "' + l.name + '" in stock.'); return; }
+					if (l.qty + 1 > l.stock) { showErr(__('Only :count of ":name" in stock.', { count: qtyText(l.stock), name: l.name })); return; }
 					changeQty(l.id, 1);
 				});
 				stepper.append(dec, input, inc);
@@ -1598,22 +1597,22 @@
 
 			const t = totals();
 			const qty = cart.reduce((s, l) => s + l.qty, 0);
-			$('summary').textContent = cart.length + ' items · ' + qtyText(qty) + ' qty';
+			$('summary').textContent = __(':count items · :qty qty', { count: cart.length, qty: qtyText(qty) });
 			$('total').textContent = money(t.total);
 			renderAdj($('adj'), t);
 		}
 
 		// ---- registered customer ----
 		function balanceText(c) {
-			if (c.balance > 0) return 'Owes ' + money(c.balance);
-			if (c.balance < 0) return 'Advance ' + money(-c.balance);
-			return 'No balance';
+			if (c.balance > 0) return __('Owes :amount', { amount: money(c.balance) });
+			if (c.balance < 0) return __('Advance :amount', { amount: money(-c.balance) });
+			return __('No balance');
 		}
 
 		function renderCustomer() {
 			const box = $('cust-chosen');
 			box.innerHTML = '';
-			$('cust-label').textContent = selected ? 'Change customer' : 'Customer';
+			$('cust-label').textContent = selected ? __('Change customer') : __('Customer');
 			box.style.display = selected ? 'flex' : 'none';
 			if (!selected) return;
 
@@ -1621,13 +1620,13 @@
 			info.appendChild(h('b', null, selected.name));
 			const sub = h('small', null, selected.phone + ' · ');
 			sub.appendChild(h('span', selected.balance > 0 ? 'pos-owes' : null, balanceText(selected)));
-			if (selected.credit_limit != null) sub.appendChild(document.createTextNode(' · limit ' + money(selected.credit_limit)));
+			if (selected.credit_limit != null) sub.appendChild(document.createTextNode(' · ' + __('limit :amount', { amount: money(selected.credit_limit) })));
 			if (selected.discount_percent > 0) sub.appendChild(h('span', 'pos-ln-offer', ' · ' + selected.discount_percent + '% discount'));
 			info.appendChild(sub);
 
 			const x = h('button', null, '×');
 			x.type = 'button';
-			x.title = 'Remove customer';
+			x.title = __('Remove customer');
 			x.addEventListener('click', clearCustomer);
 			box.append(info, x);
 		}
@@ -1661,7 +1660,7 @@
 
 			box.innerHTML = '';
 			if (!rows.length) {
-				box.appendChild(h('small', null, 'No customer found.'));
+				box.appendChild(h('small', null, __('No customer found.')));
 				return;
 			}
 			rows.forEach((c) => {
@@ -1699,22 +1698,22 @@
 		function renderHeld() {
 			const box = $('held');
 			box.innerHTML = '';
-			box.appendChild(h('span', 'pos-lbl', 'Held bills' + (held.length ? ' (' + held.length + ')' : '')));
+			box.appendChild(h('span', 'pos-lbl', __('Held bills') + (held.length ? ' (' + held.length + ')' : '')));
 			if (!held.length) {
-				box.appendChild(h('span', 'pos-none', 'none'));
+				box.appendChild(h('span', 'pos-none', __('none')));
 				return;
 			}
 			held.forEach((b, i) => {
 				const chip = h('button', 'pos-chip' + (b.uuid === activeHeld ? ' pos-active' : ''));
 				chip.type = 'button';
 				const time = new Date(b.held_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-				const name = b.customer_name ? b.customer_name : 'Bill ' + (i + 1);
+				const name = b.customer_name ? b.customer_name : __('Bill :number', { number: i + 1 });
 				const who = b.mine ? '' : ' · ' + (b.by || '');
 				chip.appendChild(document.createTextNode(name + ' · ' + money(b.total) + ' · ' + time + who));
 				const x = h('i', null, '×');
 				x.addEventListener('click', async (e) => {
 					e.stopPropagation();
-					if (!(await posConfirm('Delete this held bill?'))) return;
+					if (!(await posConfirm(__('Delete this held bill?')))) return;
 					try {
 						await api('DELETE', HELD_BASE + '/' + b.uuid);
 						if (activeHeld === b.uuid) activeHeld = null;
@@ -1739,7 +1738,7 @@
 
 		// Put the cart on hold. Returns true when it was saved (the cart is cleared only then).
 		async function holdBill() {
-			if (!cart.length) { showErr('The cart is empty.'); return false; }
+			if (!cart.length) { showErr(__('The cart is empty.')); return false; }
 			try {
 				await api('POST', HELD_URL, {
 					items: cart.map((l) => ({ product_id: l.id, quantity: l.qty })),
@@ -1762,7 +1761,7 @@
 			if (uuid === activeHeld) return;
 			showErr('');
 			if (cart.length) {
-				if (!(await posConfirm('Put the current cart on hold and open this bill?', { danger: false }))) return;
+				if (!(await posConfirm(__('Put the current cart on hold and open this bill?'), { danger: false }))) return;
 				if (!(await holdBill())) return;
 			}
 			try {
@@ -1775,7 +1774,7 @@
 				renderCustomer();
 				renderHeld();
 				renderAll();
-				if (bill.warnings.length) showErr('Please check: ' + bill.warnings.join(' '));
+				if (bill.warnings.length) showErr(__('Please check: :list', { list: bill.warnings.join(' ') }));
 			} catch (e) {
 				showErr(e.message);
 				loadHeld();
@@ -1805,15 +1804,15 @@
 			opts = opts || {};
 			showErr('');
 			const t = totals();
-			if (!cart.length) { closeMore(); showErr('The cart is empty.'); return; }
+			if (!cart.length) { closeMore(); showErr(__('The cart is empty.')); return; }
 			// "Credit" with no amount typed means nothing is paid now; every other method defaults to the exact total
 			const received = opts.received != null ? opts.received : (method === 'credit' ? 0 : t.total);
 			const onCredit = round2(Math.max(t.total - received, 0));
 
-			if (method === 'credit' && onCredit <= 0) { showErr('Nothing is left on credit. Choose another payment method.'); return; }
+			if (method === 'credit' && onCredit <= 0) { showErr(__('Nothing is left on credit. Choose another payment method.')); return; }
 			if (onCredit > 0 && !selected) {
 				closeMore();
-				showErr('Select a registered customer to sell on credit.');
+				showErr(__('Select a registered customer to sell on credit.'));
 				$('cust').classList.add('pos-open');
 				return;
 			}
@@ -1844,28 +1843,28 @@
 
 					// Over the credit limit: admin/manager may override, everyone else must stop here
 					if (data.errors && data.errors.credit_limit) {
-						if (CAN_OVERRIDE_LIMIT && (await posConfirm(first, { title: 'Override the credit limit and complete this sale?' }))) {
+						if (CAN_OVERRIDE_LIMIT && (await posConfirm(first, { title: __('Override the credit limit and complete this sale?') }))) {
 							return pay(method, Object.assign({}, opts, { received: received, override: true }));
 						}
-						showErr(first + (CAN_OVERRIDE_LIMIT ? '' : ' A manager or admin must approve this sale.'));
+						showErr(first + (CAN_OVERRIDE_LIMIT ? '' : ' ' + __('A manager or admin must approve this sale.')));
 						return;
 					}
 
-					showErr(first || 'Could not complete the sale.');
+					showErr(first || __('Could not complete the sale.'));
 					load(); // stock may have changed
 					return;
 				}
 				paying = true;   // the bill is saved: nothing more can be added to it
 				window.location.href = data.receipt_url + (opts.print || AUTO_PRINT ? '?print=1' : '');
 			} catch (e) {
-				showErr('Something went wrong. Please try again.');
+				showErr(__('Something went wrong. Please try again.'));
 				setBusy(false);
 			}
 		}
 
 		// ---- "More" popup ----
 		function openMore(preferredMethod) {
-			if (!cart.length) { showErr('The cart is empty.'); return; }
+			if (!cart.length) { showErr(__('The cart is empty.')); return; }
 			const sel = $('m-method');
 			sel.innerHTML = '';
 			Object.keys(METHODS).forEach((k) => {
@@ -1894,7 +1893,7 @@
 			const recv = isNaN(typed) ? (isCredit ? 0 : total) : typed;
 			const onCredit = round2(Math.max(total - recv, 0));
 
-			$('m-received').placeholder = isCredit ? '0 (all on credit)' : 'Exact';
+			$('m-received').placeholder = isCredit ? __('0 (all on credit)') : __('Exact');
 			$('m-total').textContent = money(total);
 			$('m-change').textContent = money(Math.max(round2(recv - total), 0));
 
@@ -1907,10 +1906,10 @@
 
 			let warn = '';
 			if (onCredit > 0 && !selected) {
-				warn = 'Select a registered customer to sell on credit.';
+				warn = __('Select a registered customer to sell on credit.');
 			} else if (onCredit > 0 && selected.credit_limit != null && round2(selected.balance + onCredit) > selected.credit_limit) {
-				warn = 'This sale takes ' + selected.name + ' over the credit limit of ' + money(selected.credit_limit) + '. '
-					+ (CAN_OVERRIDE_LIMIT ? 'You will be asked to confirm the override.' : 'A manager or admin must approve it.');
+				warn = __('This sale takes :name over the credit limit of :amount.', { name: selected.name, amount: money(selected.credit_limit) }) + ' '
+					+ (CAN_OVERRIDE_LIMIT ? __('You will be asked to confirm the override.') : __('A manager or admin must approve it.'));
 			}
 			$('m-warn').textContent = warn;
 			$('m-warn').classList.toggle('pos-on', warn !== '');
@@ -1973,7 +1972,7 @@
 		}
 
 		async function scanOne(code, count, typed) {
-			if (paying) { scanFailed('Not added: the bill is being paid.'); return; }
+			if (paying) { scanFailed(__('Not added: the bill is being paid.')); return; }
 
 			let res;
 			const seen = known.get(BarcodeScan.plain(code));
@@ -1983,7 +1982,7 @@
 				try {
 					res = await api('GET', SCAN_URL + '?' + new URLSearchParams({ code: code }));
 				} catch (e) {
-					scanFailed('Could not look up ' + code + '. Scan it again.');
+					scanFailed(__('Could not look up :code. Scan it again.', { code: code }));
 					return;
 				}
 			}
@@ -2002,7 +2001,7 @@
 			if (!addToCart(p, count)) { say(''); BarcodeScan.beep(false); return; }
 			BarcodeScan.beep(true);
 			const line = cart.find((l) => l.id === p.id);
-			say(p.name + ' · ' + qtyText(line.qty) + ' in the bill · ' + money(p.price));
+			say(p.name + ' · ' + __(':count in the bill', { count: qtyText(line.qty) }) + ' · ' + money(p.price));
 			const row = document.querySelector('#pos .pos-last');
 			if (row) row.scrollIntoView({ block: 'nearest' });
 		}
@@ -2013,7 +2012,7 @@
 			const open = document.querySelector('.pos-mask.pos-open');
 			// The "new barcode" window gives way to the next scan, unless something was typed into it
 			if (open && open.id === 'pos-nb-mask' && !newBarcodeTouched()) closeNewBarcode();
-			else if (open) { BarcodeScan.beep(false); BarcodeScan.say('Not added: close the open window first.', false); return; }
+			else if (open) { BarcodeScan.beep(false); BarcodeScan.say(__('Not added: close the open window first.'), false); return; }
 			// "5*" typed in the search box before the scan: 5 pieces
 			const times = info.field === $('search') && /^\d{1,4}(\.\d{1,3})?\s*[*xX]\s*$/.test(info.before) ? info.before.trim() : '';
 			if (times) $('search').value = '';
@@ -2023,7 +2022,7 @@
 		function showSound() {
 			const on = BarcodeScan.soundOn();
 			$('sound').innerHTML = svg(on ? 'sound' : 'mute');
-			$('sound').title = on ? 'Scan sound is on' : 'Scan sound is off';
+			$('sound').title = on ? __('Scan sound is on') : __('Scan sound is off');
 			$('sound').setAttribute('aria-label', $('sound').title);
 		}
 		$('sound').addEventListener('click', () => { BarcodeScan.setSound(!BarcodeScan.soundOn()); showSound(); BarcodeScan.beep(true); });
@@ -2075,11 +2074,11 @@
 					const list = q ? await api('GET', PRODUCTS_URL + '?' + new URLSearchParams({ q: q })).catch(() => []) : [];
 					if (token !== hitToken) return;
 					box.innerHTML = '';
-					if (q && !list.length) box.appendChild(h('div', 'pos-empty', 'No products found.'));
+					if (q && !list.length) box.appendChild(h('div', 'pos-empty', __('No products found.')));
 					list.slice(0, 20).forEach((p) => {
 						const b = h('button');
 						b.type = 'button';
-						b.append(h('span', null, p.name), h('span', null, p.barcode ? 'has a barcode' : money(p.price)));
+						b.append(h('span', null, p.name), h('span', null, p.barcode ? __('has a barcode') : money(p.price)));
 						b.disabled = !!p.barcode;
 						b.addEventListener('click', () => saveNewBarcode(SCAN_ATTACH_URL, { product_id: p.id }));
 						box.appendChild(b);
@@ -2103,7 +2102,7 @@
 
 		$('hold').addEventListener('click', holdBill);
 		$('cancel').addEventListener('click', async () => {
-			if (cart.length && !(await posConfirm('Clear the whole cart?'))) return;
+			if (cart.length && !(await posConfirm(__('Clear the whole cart?')))) return;
 			resetSale();
 		});
 		$('cust-toggle').addEventListener('click', () => {
@@ -2129,9 +2128,9 @@
 
 		$('pay-more').addEventListener('click', () => openMore());
 		$('pay-credit').addEventListener('click', () => {
-			if (!cart.length) { showErr('The cart is empty.'); return; }
+			if (!cart.length) { showErr(__('The cart is empty.')); return; }
 			if (!selected) {
-				showErr('Select a registered customer first to sell on credit.');
+				showErr(__('Select a registered customer first to sell on credit.'));
 				$('cust').classList.add('pos-open');
 				$('customer').focus();
 				searchCustomers();

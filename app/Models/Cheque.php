@@ -19,17 +19,21 @@ class Cheque extends Model
 {
     use Syncable;
 
-    public const PENDING   = 'pending';
+    public const PENDING = 'pending';
+
     public const DEPOSITED = 'deposited';
-    public const CLEARED   = 'cleared';
-    public const BOUNCED   = 'bounced';
+
+    public const CLEARED = 'cleared';
+
+    public const BOUNCED = 'bounced';
+
     public const CANCELLED = 'cancelled';
 
     public const STATUSES = [
-        self::PENDING   => 'In hand',
+        self::PENDING => 'In hand',
         self::DEPOSITED => 'Deposited',
-        self::CLEARED   => 'Cleared',
-        self::BOUNCED   => 'Bounced',
+        self::CLEARED => 'Cleared',
+        self::BOUNCED => 'Bounced',
         self::CANCELLED => 'Cancelled',
     ];
 
@@ -40,10 +44,10 @@ class Cheque extends Model
     public function syncRelations(): array
     {
         return [
-            'customer_id'      => [Customer::class, 'customer_uuid'],
-            'supplier_id'      => [Supplier::class, 'supplier_uuid'],
+            'customer_id' => [Customer::class, 'customer_uuid'],
+            'supplier_id' => [Supplier::class, 'supplier_uuid'],
             'money_account_id' => [MoneyAccount::class, 'money_account_uuid'],
-            'user_id'          => [User::class, 'user_uuid'],
+            'user_id' => [User::class, 'user_uuid'],
         ];
     }
 
@@ -57,10 +61,25 @@ class Cheque extends Model
         return ['amount' => 'decimal:2', 'cheque_date' => 'date', 'status_at' => 'datetime'];
     }
 
-    public function customer(): BelongsTo { return $this->belongsTo(Customer::class); }
-    public function supplier(): BelongsTo { return $this->belongsTo(Supplier::class); }
-    public function account(): BelongsTo { return $this->belongsTo(MoneyAccount::class, 'money_account_id'); }
-    public function user(): BelongsTo { return $this->belongsTo(User::class); }
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Customer::class);
+    }
+
+    public function supplier(): BelongsTo
+    {
+        return $this->belongsTo(Supplier::class);
+    }
+
+    public function account(): BelongsTo
+    {
+        return $this->belongsTo(MoneyAccount::class, 'money_account_id');
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 
     public function isOpen(): bool
     {
@@ -77,23 +96,23 @@ class Cheque extends Model
         return match ($this->party) {
             'customer' => $this->customer?->name ?? $this->party_name ?? '-',
             'supplier' => $this->supplier?->name ?? $this->party_name ?? '-',
-            default    => $this->party_name ?? '-',
+            default => $this->party_name ?? '-',
         };
     }
 
     public function statusLabel(): string
     {
-        return self::STATUSES[$this->status] ?? $this->status;
+        return __(self::STATUSES[$this->status] ?? $this->status);
     }
 
     public function statusClass(): string
     {
         return match ($this->status) {
-            self::CLEARED   => 'bg-success',
-            self::BOUNCED   => 'bg-danger',
+            self::CLEARED => 'bg-success',
+            self::BOUNCED => 'bg-danger',
             self::CANCELLED => 'bg-secondary',
             self::DEPOSITED => 'bg-info text-dark',
-            default         => $this->isDue() ? 'bg-warning text-dark' : 'bg-light text-dark border',
+            default => $this->isDue() ? 'bg-warning text-dark' : 'bg-light text-dark border',
         };
     }
 }

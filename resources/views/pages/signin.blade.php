@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ \App\Support\Language::html() }}">
     <head>
+    @include('partials.language')
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <meta name="robots" content="noindex, nofollow">
-        <title>Sign in - {{ config('pos.brand') }}</title>
+        <title>{{ __('Sign in - :config', ['config' => config('pos.brand')]) }}</title>
 
         <link rel="icon" type="image/svg+xml" href="{{ asset('assets/img/smartbiz/brand-icon.svg') }}">
         <link rel="shortcut icon" type="image/png" href="{{ asset('assets/img/favicon.png') }}">
@@ -128,13 +129,13 @@
                                 </div>
 
                                 <div class="login-userheading">
-                                    <h3>Sign in</h3>
-                                    <h4>Use your email and password to open the POS.</h4>
+                                    <h3>{{ __('Sign in') }}</h3>
+                                    <h4>{{ __('Use your email and password to open the POS.') }}</h4>
                                 </div>
 
                                 {{-- Email --}}
                                 <div class="form-login">
-                                    <label for="email">Email address</label>
+                                    <label for="email">{{ __('Email address') }}</label>
                                     <div class="form-addons">
                                         <input type="email" id="email" name="email" class="form-control @error('email') is-invalid @enderror"
                                                placeholder="you@example.com" autocomplete="email"
@@ -146,7 +147,7 @@
 
                                 {{-- Password --}}
                                 <div class="form-login">
-                                    <label for="password">Password</label>
+                                    <label for="password">{{ __('Password') }}</label>
                                     <div class="pass-group">
                                         <input type="password" id="password" name="password" class="pass-input @error('password') is-invalid @enderror"
                                                autocomplete="current-password">
@@ -162,7 +163,7 @@
                                             <div class="custom-control custom-checkbox">
                                                 <label class="checkboxs ps-4 mb-0 pb-0 line-height-1">
                                                     <input type="checkbox" name="remember">
-                                                    <span class="checkmarks"></span>Remember me
+                                                    <span class="checkmarks"></span>{{ __('Remember me') }}
                                                 </label>
                                             </div>
                                             <div class="text-end">
@@ -173,13 +174,13 @@
                                 </div>
 
                                 <div class="form-login">
-                                    <button type="submit" class="btn btn-login">Sign in</button>
+                                    <button type="submit" class="btn btn-login">{{ __('Sign in') }}</button>
                                     <p class="form-status" id="form-status" aria-live="polite"></p>
                                 </div>
 
                                 @if ($canRegister)
                                 <div class="signinform text-center">
-                                    <h4>New here?
+                                    <h4>{{ __('New here?') }}
                                     {{-- <a href="{{ url('/register') }}" class="hover-a">Create an account</a> --}}
                                     </h4>
                                 </div>
@@ -196,6 +197,7 @@
                                 </div> -->
                             </div>
                         </form>
+                        <div style="position: absolute; top: 4px; left: 20px; z-index: 5;">@include('partials.language-menu', ['plain' => true])</div>
 
                     </div>
 
@@ -203,11 +205,11 @@
                         <div class="si-panel">
                             <img src="{{ asset('assets/img/smartbiz/brand-mark.svg') }}" alt="" class="si-logo">
                             <h2>Smart<span class="si-gold">Biz</span></h2>
-                            <p>{{ $siShop?->shop_name ? $siShop->shop_name . ' — ' : '' }}billing, stock, credit and accounts in one place, on every counter.</p>
+                            <p>{{ $siShop?->shop_name ? $siShop->shop_name . ' — ' : '' }}{{ __('billing, stock, credit and accounts in one place, on every counter.') }}</p>
                             <ul>
-                                <li><span class="si-dot">1</span><span>Fast billing<small>Barcode, held bills, receipts in a second</small></span></li>
-                                <li><span class="si-dot">2</span><span>Stock &amp; credit<small>Purchases, expiry, customers and suppliers</small></span></li>
-                                <li><span class="si-dot">3</span><span>Works offline<small>Every PC syncs with the office when online</small></span></li>
+                                <li><span class="si-dot">1</span><span>{{ __('Fast billing') }}<small>{{ __('Barcode, held bills, receipts in a second') }}</small></span></li>
+                                <li><span class="si-dot">2</span><span>{{ __('Stock & credit') }}<small>{{ __('Purchases, expiry, customers and suppliers') }}</small></span></li>
+                                <li><span class="si-dot">3</span><span>{{ __('Works offline') }}<small>{{ __('Every PC syncs with the office when online') }}</small></span></li>
                             </ul>
                         </div>
                     </div>
@@ -254,7 +256,7 @@
 
                 // Validate email format.
                 if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-                    setError('email', 'Enter a valid email address.');
+                    setError('email', __('Enter a valid email address.'));
                     valid = false;
                 } else {
                     setError('email', '');
@@ -262,7 +264,7 @@
 
                 // Validate password.
                 if (!password) {
-                    setError('password', 'Enter your password.');
+                    setError('password', __('Enter your password.'));
                     valid = false;
                 } else {
                     setError('password', '');

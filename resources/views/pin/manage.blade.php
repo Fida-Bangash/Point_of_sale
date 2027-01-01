@@ -1,14 +1,14 @@
 @extends('layouts.app')
 
-@section('title', 'PIN Settings')
+@section('title', __('PIN Settings'))
 
 @section('content')
 <div class="page-wrapper">
     <div class="content">
         <div class="page-header">
             <div class="page-title">
-                <h4>PIN Settings</h4>
-                <h6>Set a 4 to 6 digit PIN to unlock the screen quickly. Leave the new PIN empty to remove it.</h6>
+                <h4>{{ __('PIN Settings') }}</h4>
+                <h6>{{ __('Set a 4 to 6 digit PIN to unlock the screen quickly. Leave the new PIN empty to remove it.') }}</h6>
             </div>
         </div>
 
@@ -30,23 +30,23 @@
                         <small>{{ $user->roleLabel() }}</small>
                     </span>
                     <span class="pin-state {{ $user->pin_hash ? 'is-set' : '' }}">
-                        <i class="fas {{ $user->pin_hash ? 'fa-check' : 'fa-minus' }}"></i> {{ $user->pin_hash ? 'PIN set' : 'No PIN' }}
+                        <i class="fas {{ $user->pin_hash ? 'fa-check' : 'fa-minus' }}"></i> {{ $user->pin_hash ? __('PIN set') : __('No PIN') }}
                     </span>
                 </div>
                 <div class="row g-3 align-items-end">
                     <div class="col-md-3">
-                        <label for="pin-{{ $user->id }}">New PIN</label>
+                        <label for="pin-{{ $user->id }}">{{ __('New PIN') }}</label>
                         <input type="password" id="pin-{{ $user->id }}" name="pin" class="form-control pin-field" inputmode="numeric" maxlength="6" autocomplete="off">
                     </div>
                     <div class="col-md-3">
-                        <label for="pin-confirm-{{ $user->id }}">Confirm PIN</label>
+                        <label for="pin-confirm-{{ $user->id }}">{{ __('Confirm PIN') }}</label>
                         <input type="password" id="pin-confirm-{{ $user->id }}" name="pin_confirmation" class="form-control pin-field" inputmode="numeric" maxlength="6" autocomplete="off">
                     </div>
                     <div class="col-md-4">
-                        <label for="pin-password-{{ $user->id }}">Your account password</label>
+                        <label for="pin-password-{{ $user->id }}">{{ __('Your account password') }}</label>
                         <input type="password" id="pin-password-{{ $user->id }}" name="password" class="form-control" autocomplete="current-password" required>
                     </div>
-                    <div class="col-md-2"><button class="btn btn-primary w-100">Save</button></div>
+                    <div class="col-md-2"><button class="btn btn-primary w-100">{{ __('Save') }}</button></div>
                 </div>
             </form>
         @endforeach

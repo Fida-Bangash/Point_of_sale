@@ -29,10 +29,10 @@ class JournalEntry extends Model
     public function syncRelations(): array
     {
         return [
-            'debit_head_id'    => [LedgerHead::class, 'debit_head_uuid'],
-            'credit_head_id'   => [LedgerHead::class, 'credit_head_uuid'],
+            'debit_head_id' => [LedgerHead::class, 'debit_head_uuid'],
+            'credit_head_id' => [LedgerHead::class, 'credit_head_uuid'],
             'money_account_id' => [MoneyAccount::class, 'money_account_uuid'],
-            'user_id'          => [User::class, 'user_uuid'],
+            'user_id' => [User::class, 'user_uuid'],
         ];
     }
 
@@ -47,23 +47,38 @@ class JournalEntry extends Model
         return ['amount' => 'decimal:2', 'entry_date' => 'datetime'];
     }
 
-    public function debitHead(): BelongsTo { return $this->belongsTo(LedgerHead::class, 'debit_head_id'); }
-    public function creditHead(): BelongsTo { return $this->belongsTo(LedgerHead::class, 'credit_head_id'); }
-    public function account(): BelongsTo { return $this->belongsTo(MoneyAccount::class, 'money_account_id'); }
-    public function user(): BelongsTo { return $this->belongsTo(User::class); }
+    public function debitHead(): BelongsTo
+    {
+        return $this->belongsTo(LedgerHead::class, 'debit_head_id');
+    }
+
+    public function creditHead(): BelongsTo
+    {
+        return $this->belongsTo(LedgerHead::class, 'credit_head_id');
+    }
+
+    public function account(): BelongsTo
+    {
+        return $this->belongsTo(MoneyAccount::class, 'money_account_id');
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 
     public function kindLabel(): string
     {
-        return self::KINDS[$this->kind] ?? $this->kind;
+        return __(self::KINDS[$this->kind] ?? $this->kind);
     }
 
     public function debitName(): string
     {
-        return $this->debitHead?->name ?? ($this->kind === 'receive' ? ($this->account?->name ?? 'Money account') : '-');
+        return $this->debitHead?->name ?? ($this->kind === 'receive' ? ($this->account?->name ?? __('Money account')) : '-');
     }
 
     public function creditName(): string
     {
-        return $this->creditHead?->name ?? ($this->kind === 'pay' ? ($this->account?->name ?? 'Money account') : '-');
+        return $this->creditHead?->name ?? ($this->kind === 'pay' ? ($this->account?->name ?? __('Money account')) : '-');
     }
 }

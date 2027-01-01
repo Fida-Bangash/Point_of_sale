@@ -21,6 +21,7 @@ use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\HeldBillController;
 use App\Http\Controllers\HeldBillRecordController;
 use App\Http\Controllers\LabelController;
+use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\NoteChequeController;
 use App\Http\Controllers\NotificationController;
@@ -63,7 +64,7 @@ $pages = function (array $names): void {
     }
 };
 
-$disabled = fn () => redirect()->route('signin')->with('status', 'Accounts are created by your administrator.');
+$disabled = fn () => redirect()->route('signin')->with('status', __('Accounts are created by your administrator.'));
 
 Route::middleware('guest')->group(function () use ($disabled) {
     Route::get('/signin', [LoginController::class, 'show'])->name('signin');
@@ -78,6 +79,9 @@ Route::middleware('guest')->group(function () use ($disabled) {
 
 Route::get('/recovery-code', $disabled)->name('recovery.show');
 Route::post('/recovery-code', $disabled)->name('recovery.done');
+
+Route::post('/language', [LanguageController::class, 'update'])->name('language.update');
+Route::get('/language/{code}.js', [LanguageController::class, 'script'])->name('language.script');
 
 Route::get('/pin', [PinController::class, 'show'])->name('pin.show');
 Route::post('/pin', [PinController::class, 'unlock'])->name('pin.unlock');

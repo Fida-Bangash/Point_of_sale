@@ -7,6 +7,7 @@ use App\Support\DeviceIdentity;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 /**
  * The story of one held bill: who held it, what was in it and how it ended. Copied to the shop's other PCs so
@@ -21,16 +22,19 @@ class HeldBillRecord extends Model
 {
     use Syncable;
 
-    public const HELD      = 'held';
+    public const HELD = 'held';
+
     public const COMPLETED = 'completed';
-    public const DELETED   = 'deleted';
-    public const EXPIRED   = 'expired';
+
+    public const DELETED = 'deleted';
+
+    public const EXPIRED = 'expired';
 
     public const STATUSES = [
-        self::HELD      => 'On hold',
+        self::HELD => 'On hold',
         self::COMPLETED => 'Sold',
-        self::DELETED   => 'Deleted',
-        self::EXPIRED   => 'Expired',
+        self::DELETED => 'Deleted',
+        self::EXPIRED => 'Expired',
     ];
 
     public const SYNC_COLUMNS = [
@@ -41,7 +45,7 @@ class HeldBillRecord extends Model
     public function syncRelations(): array
     {
         return [
-            'user_id'   => [User::class, 'user_uuid'],
+            'user_id' => [User::class, 'user_uuid'],
             'closed_by' => [User::class, 'closed_by_uuid'],
         ];
     }
@@ -61,25 +65,25 @@ class HeldBillRecord extends Model
         $record = static::firstOrNew(['uuid' => $bill->uuid]);
 
         $record->fill([
-            'user_id'        => $bill->user_id,
-            'user_name'      => $bill->user?->name,
-            'device'         => DeviceIdentity::code(),
-            'customer_name'  => $bill->customer_name,
-            'discount'       => $bill->discount,
-            'total'          => $bill->total,
-            'items'          => json_encode(array_map(fn (array $i) => [
-                'name'     => mb_substr((string) ($i['name'] ?? ''), 0, 100),
+            'user_id' => $bill->user_id,
+            'user_name' => $bill->user?->name,
+            'device' => DeviceIdentity::code(),
+            'customer_name' => $bill->customer_name,
+            'discount' => $bill->discount,
+            'total' => $bill->total,
+            'items' => json_encode(array_map(fn (array $i) => [
+                'name' => mb_substr((string) ($i['name'] ?? ''), 0, 100),
                 'quantity' => $i['quantity'] ?? 0,
-                'price'    => $i['price'] ?? 0,
+                'price' => $i['price'] ?? 0,
             ], $bill->items), JSON_UNESCAPED_UNICODE),
-            'first_held_at'  => $record->first_held_at ?? $bill->held_at,
-            'held_at'        => $bill->held_at,
-            'times_held'     => $record->exists ? $record->times_held + 1 : 1,
-            'status'         => self::HELD,
-            'closed_at'      => null,
-            'closed_by'      => null,
+            'first_held_at' => $record->first_held_at ?? $bill->held_at,
+            'held_at' => $bill->held_at,
+            'times_held' => $record->exists ? $record->times_held + 1 : 1,
+            'status' => self::HELD,
+            'closed_at' => null,
+            'closed_by' => null,
             'closed_by_name' => null,
-            'invoice_no'     => null,
+            'invoice_no' => null,
         ])->save();
     }
 
@@ -87,11 +91,11 @@ class HeldBillRecord extends Model
     public static function close(string $uuid, string $status, ?User $by = null, ?string $invoiceNo = null): void
     {
         static::where('uuid', $uuid)->where('status', self::HELD)->first()?->update([
-            'status'         => $status,
-            'closed_at'      => now(),
-            'closed_by'      => $by?->id,
+            'status' => $status,
+            'closed_at' => now(),
+            'closed_by' => $by?->id,
             'closed_by_name' => $by?->name,
-            'invoice_no'     => $invoiceNo,
+            'invoice_no' => $invoiceNo,
         ]);
     }
 
@@ -104,10 +108,10 @@ class HeldBillRecord extends Model
         $limit = self::expiryLimit();
 
         return match ($status) {
-            self::HELD    => $q->where('status', self::HELD)->where('held_at', '>=', $limit),
+            self::HELD => $q->where('status', self::HELD)->where('held_at', '>=', $limit),
             self::EXPIRED => $q->where(fn ($w) => $w->where('status', self::EXPIRED)
                 ->orWhere(fn ($h) => $h->where('status', self::HELD)->where('held_at', '<', $limit))),
-            default       => $q->where('status', $status),
+            default => $q->where('status', $status),
         };
     }
 
@@ -118,7 +122,7 @@ class HeldBillRecord extends Model
 
     public function stateLabel(): string
     {
-        return self::STATUSES[$this->state()] ?? ucfirst($this->state());
+        return __(self::STATUSES[$this->state()] ?? ucfirst($this->state()));
     }
 
     /** @return list<array{name: string, quantity: float|int, price: float|int}> */
@@ -129,7 +133,7 @@ class HeldBillRecord extends Model
         return is_array($list) ? $list : [];
     }
 
-    private static function expiryLimit(): \Illuminate\Support\Carbon
+    private static function expiryLimit(): Carbon
     {
         return now()->subDays((int) config('pos.held_bills.ttl_days'));
     }

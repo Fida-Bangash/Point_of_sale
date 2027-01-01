@@ -1,17 +1,17 @@
 @extends('layouts.app')
 
-@section('title', $quotation ? 'Edit ' . $quotation->quotation_no : 'New Quotation')
+@section('title', $quotation ? __('Edit :quotation_no', ['quotation_no' => $quotation->quotation_no]) : __('New Quotation'))
 
 @section('content')
 <div class="page-wrapper">
 	<div class="content">
 		<div class="page-header">
 			<div class="page-title">
-				<h4>{{ $quotation ? 'Edit Quotation ' . $quotation->quotation_no : 'New Quotation' }}</h4>
-				<h6>Set a rate for each product. You can bill the quotation later from the list.</h6>
+				<h4>{{ $quotation ? __('Edit Quotation :quotation_no', ['quotation_no' => $quotation->quotation_no]) : __('New Quotation') }}</h4>
+				<h6>{{ __('Set a rate for each product. You can bill the quotation later from the list.') }}</h6>
 			</div>
 			<div class="page-btn">
-				<a href="{{ route('quotation-list') }}" class="btn btn-secondary">Back to list</a>
+				<a href="{{ route('quotation-list') }}" class="btn btn-secondary">{{ __('Back to list') }}</a>
 			</div>
 		</div>
 
@@ -28,23 +28,23 @@
 				<div class="col-lg-8">
 					<div class="card">
 						<div class="card-body">
-							<label class="form-label" for="q-search">Add a product (name, SKU or barcode). Press Enter to add.</label>
-							<input type="text" id="q-search" class="form-control" autocomplete="off" placeholder="Search products...">
+							<label class="form-label" for="q-search">{{ __('Add a product (name, SKU or barcode). Press Enter to add.') }}</label>
+							<input type="text" id="q-search" class="form-control" autocomplete="off" placeholder="{{ __('Search products...') }}">
 							<div id="q-results" class="list-group mt-1"></div>
 
 							<div class="table-responsive mt-3">
 								<table class="table">
 									<thead>
 										<tr>
-											<th>Product</th>
-											<th style="width:150px">Rate</th>
-											<th style="width:130px">Quantity</th>
-											<th class="text-end">Line total</th>
+											<th>{{ __('Product') }}</th>
+											<th style="width:150px">{{ __('Rate') }}</th>
+											<th style="width:130px">{{ __('Quantity') }}</th>
+											<th class="text-end">{{ __('Line total') }}</th>
 											<th></th>
 										</tr>
 									</thead>
 									<tbody id="q-cart">
-										<tr id="q-cart-empty"><td colspan="5" class="text-center text-muted">No products added yet.</td></tr>
+										<tr id="q-cart-empty"><td colspan="5" class="text-center text-muted">{{ __('No products added yet.') }}</td></tr>
 									</tbody>
 								</table>
 							</div>
@@ -56,9 +56,9 @@
 					<div class="card">
 						<div class="card-body">
 							<div class="mb-3">
-								<label class="form-label" for="customer_id">Customer</label>
+								<label class="form-label" for="customer_id">{{ __('Customer') }}</label>
 								<select name="customer_id" id="customer_id" class="form-select">
-									<option value="">Walk-in / not registered</option>
+									<option value="">{{ __('Walk-in / not registered') }}</option>
 									@foreach($customers as $customer)
 									<option value="{{ $customer->id }}" @selected((string) old('customer_id', $quotation?->customer_id) === (string) $customer->id)>
 										{{ $customer->name }}{{ $customer->phone ? ' (' . $customer->phone . ')' : '' }}
@@ -68,33 +68,33 @@
 							</div>
 
 							<div class="mb-3">
-								<label class="form-label" for="customer_name">Customer name (if not registered)</label>
+								<label class="form-label" for="customer_name">{{ __('Customer name (if not registered)') }}</label>
 								<input type="text" name="customer_name" id="customer_name" class="form-control" maxlength="255"
 									value="{{ old('customer_name', $quotation?->customer_name) }}">
 							</div>
 
 							<div class="mb-3">
-								<label class="form-label" for="valid_until">Valid until</label>
+								<label class="form-label" for="valid_until">{{ __('Valid until') }}</label>
 								<input type="date" name="valid_until" id="valid_until" class="form-control" required
 									min="{{ today()->toDateString() }}"
 									value="{{ old('valid_until', $quotation?->valid_until?->toDateString() ?? today()->addDays($validDays)->toDateString()) }}">
 							</div>
 
 							<div class="mb-3">
-								<label class="form-label" for="q-discount">Discount ({{ $shop->currency_symbol }})</label>
+								<label class="form-label" for="q-discount">{{ __('Discount (:currency_symbol)', ['currency_symbol' => $shop->currency_symbol]) }}</label>
 								<input type="number" name="discount" id="q-discount" class="form-control" min="0" step="0.01"
 									value="{{ old('discount', $quotation?->discount ?? 0) }}">
 							</div>
 
 							<div class="mb-3">
-								<label class="form-label" for="note">Note</label>
+								<label class="form-label" for="note">{{ __('Note') }}</label>
 								<textarea name="note" id="note" rows="2" class="form-control" maxlength="500">{{ old('note', $quotation?->note) }}</textarea>
 							</div>
 
-							<div class="d-flex justify-content-between"><span>Subtotal</span><strong id="q-subtotal"></strong></div>
-							<div class="d-flex justify-content-between mb-3"><span>Total</span><strong id="q-total"></strong></div>
+							<div class="d-flex justify-content-between"><span>{{ __('Subtotal') }}</span><strong id="q-subtotal"></strong></div>
+							<div class="d-flex justify-content-between mb-3"><span>{{ __('Total') }}</span><strong id="q-total"></strong></div>
 
-							<button type="submit" class="btn btn-primary w-100">{{ $quotation ? 'Update Quotation' : 'Save Quotation' }}</button>
+							<button type="submit" class="btn btn-primary w-100">{{ $quotation ? __('Update Quotation') : __('Save Quotation') }}</button>
 						</div>
 					</div>
 				</div>
@@ -219,19 +219,19 @@
 				if (pickSingle && list.length === 1) { addToCart(list[0]); return; }
 
 				list.slice(0, 8).forEach(function (p) {
-					var label = p.name + '  |  ' + money(p.price) + '  |  stock ' + p.stock;
+					var label = p.name + '  |  ' + money(p.price) + '  |  ' + __('stock :count', { count: p.stock });
 					var btn = el('button', { type: 'button', 'class': 'list-group-item list-group-item-action' }, label);
 					btn.addEventListener('click', function () { addToCart(p); });
 					results.appendChild(btn);
 				});
 
 				if (!list.length) {
-					results.appendChild(el('div', { 'class': 'list-group-item text-muted' }, 'No product found.'));
+					results.appendChild(el('div', { 'class': 'list-group-item text-muted' }, __('No product found.')));
 				}
 			})
 			.catch(function () {
 				results.innerHTML = '';
-				results.appendChild(el('div', { 'class': 'list-group-item text-danger' }, 'Search failed. Try again.'));
+				results.appendChild(el('div', { 'class': 'list-group-item text-danger' }, __('Search failed. Try again.')));
 			});
 	}
 
@@ -244,10 +244,10 @@
 				.then(function (list) {
 					var ok = list.length === 1;
 					BarcodeScan.beep(ok);
-					BarcodeScan.say(ok ? list[0].name : 'No product has the barcode ' + code + '.', ok);
+					BarcodeScan.say(ok ? list[0].name : __('No product has the barcode :code.', { code: code }), ok);
 					if (ok) { addToCart(list[0]); }
 				})
-				.catch(function () { BarcodeScan.beep(false); BarcodeScan.say('Could not look up the barcode. Scan it again.', false); });
+				.catch(function () { BarcodeScan.beep(false); BarcodeScan.say(__('Could not look up the barcode. Scan it again.'), false); });
 		});
 	});
 
@@ -286,7 +286,7 @@
 	document.getElementById('q-form').addEventListener('submit', function (e) {
 		if (!cart.length) {
 			e.preventDefault();
-			posAlert('Add at least one product to the quotation.');
+			posAlert(__('Add at least one product to the quotation.'));
 		}
 	});
 

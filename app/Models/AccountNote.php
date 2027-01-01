@@ -30,7 +30,7 @@ class AccountNote extends Model
         return [
             'customer_id' => [Customer::class, 'customer_uuid'],
             'supplier_id' => [Supplier::class, 'supplier_uuid'],
-            'user_id'     => [User::class, 'user_uuid'],
+            'user_id' => [User::class, 'user_uuid'],
         ];
     }
 
@@ -50,9 +50,20 @@ class AccountNote extends Model
         return ['amount' => 'decimal:2', 'note_date' => 'datetime'];
     }
 
-    public function customer(): BelongsTo { return $this->belongsTo(Customer::class); }
-    public function supplier(): BelongsTo { return $this->belongsTo(Supplier::class); }
-    public function user(): BelongsTo { return $this->belongsTo(User::class); }
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Customer::class);
+    }
+
+    public function supplier(): BelongsTo
+    {
+        return $this->belongsTo(Supplier::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 
     public function partyName(): string
     {
@@ -61,17 +72,17 @@ class AccountNote extends Model
 
     public function title(): string
     {
-        return $this->kind === 'credit' ? 'CREDIT NOTE' : 'DEBIT NOTE';
+        return $this->kind === 'credit' ? __('CREDIT NOTE') : __('DEBIT NOTE');
     }
 
     /** What it does to the account, in plain words. */
     public function effectText(): string
     {
-        return match ($this->party . '.' . $this->kind) {
-            'customer.credit' => 'The customer owes less',
-            'customer.debit'  => 'The customer owes more',
-            'supplier.debit'  => 'You owe the supplier less',
-            default           => 'You owe the supplier more',
+        return match ($this->party.'.'.$this->kind) {
+            'customer.credit' => __('The customer owes less'),
+            'customer.debit' => __('The customer owes more'),
+            'supplier.debit' => __('You owe the supplier less'),
+            default => __('You owe the supplier more'),
         };
     }
 }

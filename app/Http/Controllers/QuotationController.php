@@ -8,6 +8,7 @@ use App\Models\Quotation;
 use App\Models\Sale;
 use App\Models\ShopSetting;
 use App\Services\QuotationService;
+use App\Support\Barcode;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,7 +18,7 @@ class QuotationController extends Controller
 {
     public function index(Request $request)
     {
-        $q      = trim((string) $request->query('q', ''));
+        $q = trim((string) $request->query('q', ''));
         $status = (string) $request->query('status', '');
 
         $quotations = Quotation::query()
@@ -35,12 +36,12 @@ class QuotationController extends Controller
             ->withQueryString();
 
         return view('pages.quotation-list', [
-            'shop'       => ShopSetting::current(),
+            'shop' => ShopSetting::current(),
             'quotations' => $quotations,
-            'q'          => $q,
-            'status'     => $status,
-            'statuses'   => Quotation::STATUSES + ['expired' => 'Expired'],
-            'methods'    => Sale::checkoutMethods(),
+            'q' => $q,
+            'status' => $status,
+            'statuses' => array_map('__', Quotation::STATUSES) + ['expired' => __('Expired')],
+            'methods' => Sale::checkoutMethods(),
         ]);
     }
 
@@ -56,18 +57,18 @@ class QuotationController extends Controller
             ->when($q !== '', fn ($w) => $w->where(fn ($s) => $s
                 ->where('name', 'like', "%{$q}%")
                 ->orWhere('sku', 'like', "%{$q}%")
-                ->orWhereIn('barcode', \App\Support\Barcode::variants($q))))
+                ->orWhereIn('barcode', Barcode::variants($q))))
             ->orderBy('name')
             ->limit(20)
             ->get()
             ->map(fn (Product $p) => [
-                'id'      => $p->id,
-                'name'    => $p->name,
-                'sku'     => $p->sku,
+                'id' => $p->id,
+                'name' => $p->name,
+                'sku' => $p->sku,
                 'barcode' => $p->barcode,
-                'price'   => (float) $p->selling_price,
-                'stock'   => (float) $p->quantity,
-                'unit'    => $p->unit?->short_name,
+                'price' => (float) $p->selling_price,
+                'stock' => (float) $p->quantity,
+                'unit' => $p->unit?->short_name,
             ]);
 
         return response()->json($products);
@@ -83,14 +84,14 @@ class QuotationController extends Controller
         $quotation = $service->save($this->validated($request), $request->user()->id);
 
         return redirect()->route('quotation-list')
-            ->with('status', "Quotation {$quotation->quotation_no} saved.");
+            ->with('status', __('Quotation :quotation_no saved.', ['quotation_no' => $quotation->quotation_no]));
     }
 
     public function edit(Quotation $quotation)
     {
         if (! $quotation->isEditable()) {
             return redirect()->route('quotation-list')
-                ->withErrors(['quotation' => 'A converted quotation can no longer be changed.']);
+                ->withErrors(['quotation' => __('A converted quotation can no longer be changed.')]);
         }
 
         return $this->form($quotation);
@@ -101,7 +102,7 @@ class QuotationController extends Controller
         $service->save($this->validated($request), $request->user()->id, $quotation);
 
         return redirect()->route('quotation-list')
-            ->with('status', "Quotation {$quotation->quotation_no} updated.");
+            ->with('status', __('Quotation :quotation_no updated.', ['quotation_no' => $quotation->quotation_no]));
     }
 
     public function status(Request $request, Quotation $quotation): RedirectResponse
@@ -111,32 +112,32 @@ class QuotationController extends Controller
         ]);
 
         if (! $quotation->isEditable()) {
-            return back()->withErrors(['quotation' => 'A converted quotation can no longer be changed.']);
+            return back()->withErrors(['quotation' => __('A converted quotation can no longer be changed.')]);
         }
 
         $quotation->update(['status' => $data['status']]);
 
-        return back()->with('status', "Quotation {$quotation->quotation_no} marked as " . Quotation::STATUSES[$data['status']] . '.');
+        return back()->with('status', __('Quotation :quotation_no marked as :status.', ['quotation_no' => $quotation->quotation_no, 'status' => __(Quotation::STATUSES[$data['status']])]));
     }
 
     public function destroy(Quotation $quotation): RedirectResponse
     {
         if (! $quotation->isEditable()) {
-            return back()->withErrors(['quotation' => 'A converted quotation is part of your sales history and cannot be deleted.']);
+            return back()->withErrors(['quotation' => __('A converted quotation is part of your sales history and cannot be deleted.')]);
         }
 
         // Delete one by one so every deletion is queued for cloud sync (a DB cascade would not be).
         $quotation->items()->get()->each->delete();
         $quotation->delete();
 
-        return back()->with('status', "Quotation {$quotation->quotation_no} deleted.");
+        return back()->with('status', __('Quotation :quotation_no deleted.', ['quotation_no' => $quotation->quotation_no]));
     }
 
     public function convert(Request $request, Quotation $quotation, QuotationService $service): RedirectResponse
     {
         $data = $request->validate([
-            'payment_method'        => ['required', Rule::in(array_keys(Sale::checkoutMethods()))],
-            'paid'                  => ['required', 'numeric', 'min:0'],
+            'payment_method' => ['required', Rule::in(array_keys(Sale::checkoutMethods()))],
+            'paid' => ['required', 'numeric', 'min:0'],
             'override_credit_limit' => ['nullable', 'boolean'],
         ]);
 
@@ -147,7 +148,7 @@ class QuotationController extends Controller
         $sale = $service->convert($quotation, $data, $request->user()->id);
 
         return redirect()->route('sales.receipt', $sale)
-            ->with('status', "Quotation {$quotation->quotation_no} converted to bill {$sale->invoice_no}.");
+            ->with('status', __('Quotation :quotation_no converted to bill :invoice_no.', ['quotation_no' => $quotation->quotation_no, 'invoice_no' => $sale->invoice_no]));
     }
 
     public function print(Quotation $quotation)
@@ -156,7 +157,7 @@ class QuotationController extends Controller
 
         return view('pages.quotation-print', [
             'quotation' => $quotation,
-            'shop'      => ShopSetting::current(),
+            'shop' => ShopSetting::current(),
         ]);
     }
 
@@ -165,10 +166,10 @@ class QuotationController extends Controller
     private function form(?Quotation $quotation)
     {
         return view('pages.quotation-form', [
-            'shop'      => ShopSetting::current(),
+            'shop' => ShopSetting::current(),
             'quotation' => $quotation,
             'customers' => Customer::where('is_active', true)->orderBy('name')->limit(500)->get(['id', 'name', 'phone']),
-            'cart'      => $this->cartFor($quotation),
+            'cart' => $this->cartFor($quotation),
             'validDays' => (int) config('pos.quotations.valid_days', 30),
         ]);
     }
@@ -180,19 +181,19 @@ class QuotationController extends Controller
 
         if (is_array($old)) {
             return collect($old)->map(fn ($row) => [
-                'id'    => (int) ($row['product_id'] ?? 0),
-                'name'  => (string) ($row['name'] ?? 'Product'),
+                'id' => (int) ($row['product_id'] ?? 0),
+                'name' => (string) ($row['name'] ?? __('Product')),
                 'price' => (float) ($row['unit_price'] ?? 0),
-                'qty'   => (float) ($row['quantity'] ?? 1),
+                'qty' => (float) ($row['quantity'] ?? 1),
             ])->values()->all();
         }
 
         return $quotation
             ? $quotation->items->map(fn ($item) => [
-                'id'    => (int) $item->product_id,
-                'name'  => $item->product_name,
+                'id' => (int) $item->product_id,
+                'name' => $item->product_name,
                 'price' => (float) $item->unit_price,
-                'qty'   => (float) $item->quantity,
+                'qty' => (float) $item->quantity,
             ])->values()->all()
             : [];
     }
@@ -200,15 +201,15 @@ class QuotationController extends Controller
     private function validated(Request $request): array
     {
         return $request->validate([
-            'customer_id'          => ['nullable', 'integer', 'exists:customers,id'],
-            'customer_name'        => ['nullable', 'string', 'max:255'],
-            'valid_until'          => ['required', 'date', 'after_or_equal:today'],
-            'discount'             => ['nullable', 'numeric', 'min:0'],
-            'note'                 => ['nullable', 'string', 'max:500'],
-            'items'                => ['required', 'array', 'min:1', 'max:200'],
-            'items.*.product_id'   => ['required', 'integer', 'exists:products,id'],
-            'items.*.quantity'     => ['required', 'numeric', 'gt:0', 'max:99999'],
-            'items.*.unit_price'   => ['required', 'numeric', 'min:0', 'max:9999999'],
+            'customer_id' => ['nullable', 'integer', 'exists:customers,id'],
+            'customer_name' => ['nullable', 'string', 'max:255'],
+            'valid_until' => ['required', 'date', 'after_or_equal:today'],
+            'discount' => ['nullable', 'numeric', 'min:0'],
+            'note' => ['nullable', 'string', 'max:500'],
+            'items' => ['required', 'array', 'min:1', 'max:200'],
+            'items.*.product_id' => ['required', 'integer', 'exists:products,id'],
+            'items.*.quantity' => ['required', 'numeric', 'gt:0', 'max:99999'],
+            'items.*.unit_price' => ['required', 'numeric', 'min:0', 'max:9999999'],
         ]);
     }
 }

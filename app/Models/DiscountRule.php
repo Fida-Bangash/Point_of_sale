@@ -23,7 +23,8 @@ class DiscountRule extends Model
     public const SYNC_COLUMNS = ['name', 'type', 'value', 'scope', 'min_quantity', 'starts_on', 'ends_on', 'is_active'];
 
     public const PERCENT = 'percent';
-    public const AMOUNT  = 'amount';
+
+    public const AMOUNT = 'amount';
 
     public const SCOPES = ['all' => 'Every product', 'category' => 'One category', 'product' => 'One product'];
 
@@ -32,7 +33,7 @@ class DiscountRule extends Model
         return [
             'category_id' => [Category::class, 'category_uuid'],
             'subcategory_id' => [Subcategory::class, 'subcategory_uuid'],
-            'product_id'  => [Product::class, 'product_uuid'],
+            'product_id' => [Product::class, 'product_uuid'],
         ];
     }
 
@@ -74,8 +75,8 @@ class DiscountRule extends Model
 
         return match ($this->scope) {
             'category' => $this->coversCategoryOf($product),
-            'product'  => $this->product_id !== null && $this->product_id === $product->id,
-            default    => true,
+            'product' => $this->product_id !== null && $this->product_id === $product->id,
+            default => true,
         };
     }
 
@@ -92,8 +93,8 @@ class DiscountRule extends Model
     public function label(): string
     {
         return $this->type === self::AMOUNT
-            ? 'Rs ' . rtrim(rtrim(number_format((float) $this->value, 2, '.', ''), '0'), '.') . ' off each'
-            : rtrim(rtrim(number_format((float) $this->value, 2, '.', ''), '0'), '.') . '% off';
+            ? __('Rs :value off each', ['value' => rtrim(rtrim(number_format((float) $this->value, 2, '.', ''), '0'), '.')])
+            : rtrim(rtrim(number_format((float) $this->value, 2, '.', ''), '0'), '.').'% off';
     }
 
     public function isRunning(): bool
@@ -105,6 +106,13 @@ class DiscountRule extends Model
             && ($this->ends_on === null || $this->ends_on->gte($today));
     }
 
-    public function category(): BelongsTo { return $this->belongsTo(Category::class); }
-    public function product(): BelongsTo { return $this->belongsTo(Product::class); }
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(Product::class);
+    }
 }

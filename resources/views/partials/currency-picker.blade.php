@@ -10,7 +10,7 @@
 
     const select = document.createElement('select');
     select.className = 'form-select mb-2';
-    select.add(new Option('Choose currency', ''));
+    select.add(new Option(__('Choose currency'), ''));
     Object.entries(currencies).forEach(([key, value]) => select.add(new Option(`${key} (${value})`, key)));
     select.value = currencies[code.value] ? code.value : '';
 

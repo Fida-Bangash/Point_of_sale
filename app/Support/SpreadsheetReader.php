@@ -18,9 +18,9 @@ class SpreadsheetReader
     public static function read(string $path, string $extension): array
     {
         return match (strtolower($extension)) {
-            'xlsx'        => self::xlsx($path),
-            'csv', 'txt'  => self::csv($path),
-            default       => throw new RuntimeException('Upload an Excel (.xlsx) or CSV file.'),
+            'xlsx' => self::xlsx($path),
+            'csv', 'txt' => self::csv($path),
+            default => throw new RuntimeException(__('Upload an Excel (.xlsx) or CSV file.')),
         };
     }
 
@@ -32,9 +32,9 @@ class SpreadsheetReader
 
         // Excel in some regions saves "CSV" with semicolons.
         $first = strtok($text, "\n") ?: '';
-        $sep   = substr_count($first, ';') > substr_count($first, ',') ? ';' : ',';
+        $sep = substr_count($first, ';') > substr_count($first, ',') ? ';' : ',';
 
-        $rows   = [];
+        $rows = [];
         $handle = fopen('php://memory', 'r+');
         fwrite($handle, $text);
         rewind($handle);
@@ -52,18 +52,18 @@ class SpreadsheetReader
     private static function xlsx(string $path): array
     {
         if (! class_exists(ZipArchive::class)) {
-            throw new RuntimeException('This PC cannot open Excel files. Save the sheet as CSV and upload that.');
+            throw new RuntimeException(__('This PC cannot open Excel files. Save the sheet as CSV and upload that.'));
         }
 
-        $zip = new ZipArchive();
+        $zip = new ZipArchive;
 
         if ($zip->open($path) !== true) {
-            throw new RuntimeException('This file is not a valid Excel (.xlsx) file.');
+            throw new RuntimeException(__('This file is not a valid Excel (.xlsx) file.'));
         }
 
         try {
             $shared = [];
-            $xml    = $zip->getFromName('xl/sharedStrings.xml');
+            $xml = $zip->getFromName('xl/sharedStrings.xml');
 
             if ($xml !== false) {
                 foreach (self::load($xml)->si as $si) {
@@ -75,7 +75,7 @@ class SpreadsheetReader
             $sheet = $zip->getFromName(self::firstSheet($zip));
 
             if ($sheet === false) {
-                throw new RuntimeException('The Excel file has no sheet.');
+                throw new RuntimeException(__('The Excel file has no sheet.'));
             }
 
             $rows = [];
@@ -84,13 +84,13 @@ class SpreadsheetReader
                 $cells = [];
 
                 foreach ($row->c as $c) {
-                    $col   = self::column((string) $c['r']);
-                    $type  = (string) $c['t'];
+                    $col = self::column((string) $c['r']);
+                    $type = (string) $c['t'];
                     $value = match ($type) {
-                        's'         => $shared[(int) $c->v] ?? '',
+                        's' => $shared[(int) $c->v] ?? '',
                         'inlineStr' => (string) ($c->is->t ?? ''),
-                        'b'         => ((string) $c->v) === '1' ? 'TRUE' : 'FALSE',
-                        default     => (string) $c->v,
+                        'b' => ((string) $c->v) === '1' ? 'TRUE' : 'FALSE',
+                        default => (string) $c->v,
                     };
 
                     // Numbers come back like 150.00000000000003: keep them tidy.
@@ -103,6 +103,7 @@ class SpreadsheetReader
 
                 if ($cells === []) {
                     $rows[] = [];
+
                     continue;
                 }
 
@@ -122,10 +123,10 @@ class SpreadsheetReader
     private static function firstSheet(ZipArchive $zip): string
     {
         $workbook = $zip->getFromName('xl/workbook.xml');
-        $rels     = $zip->getFromName('xl/_rels/workbook.xml.rels');
+        $rels = $zip->getFromName('xl/_rels/workbook.xml.rels');
 
         if ($workbook !== false && $rels !== false) {
-            $wb    = self::load($workbook);
+            $wb = self::load($workbook);
             $first = $wb->sheets->sheet[0] ?? null;
 
             if ($first) {
@@ -135,7 +136,7 @@ class SpreadsheetReader
                     if ((string) $rel['Id'] === $id) {
                         $target = ltrim((string) $rel['Target'], '/');
 
-                        return str_starts_with($target, 'xl/') ? $target : 'xl/' . $target;
+                        return str_starts_with($target, 'xl/') ? $target : 'xl/'.$target;
                     }
                 }
             }
@@ -149,7 +150,7 @@ class SpreadsheetReader
         $doc = simplexml_load_string($xml, SimpleXMLElement::class, LIBXML_NONET);
 
         if ($doc === false) {
-            throw new RuntimeException('The Excel file could not be read.');
+            throw new RuntimeException(__('The Excel file could not be read.'));
         }
 
         return $doc;

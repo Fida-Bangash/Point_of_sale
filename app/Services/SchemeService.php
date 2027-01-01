@@ -92,7 +92,7 @@ class SchemeService
 
         $amount = round((float) ($data['amount'] ?? 0), 2);
         if ($amount <= 0) {
-            throw ValidationException::withMessages(['amount' => 'Enter the amount received.']);
+            throw ValidationException::withMessages(['amount' => __('Enter the amount received.')]);
         }
 
         $date = ! empty($data['received_on']) ? Carbon::parse($data['received_on'])->setTimeFrom(now()) : now();
@@ -103,7 +103,7 @@ class SchemeService
             if ($data['method'] === 'supplier') {
                 $supplier = $scheme->supplier_id ? Supplier::query()->find($scheme->supplier_id) : null;
                 if (! $supplier) {
-                    throw ValidationException::withMessages(['method' => 'This scheme has no supplier, so it cannot be taken off an account. Choose "Money received".']);
+                    throw ValidationException::withMessages(['method' => __('This scheme has no supplier, so it cannot be taken off an account. Choose "Money received".')]);
                 }
 
                 $claim = SchemeClaim::create([
@@ -122,7 +122,7 @@ class SchemeService
 
             $account = MoneyAccount::query()->find((int) ($data['money_account_id'] ?? 0));
             if (! $account) {
-                throw ValidationException::withMessages(['money_account_id' => 'Choose the account the money went into.']);
+                throw ValidationException::withMessages(['money_account_id' => __('Choose the account the money went into.')]);
             }
 
             $claim = SchemeClaim::create([
@@ -138,7 +138,7 @@ class SchemeService
     public function assertOffice(): void
     {
         if (DeviceIdentity::isCounter()) {
-            throw ValidationException::withMessages(['name' => 'Company schemes are kept on the office PC.']);
+            throw ValidationException::withMessages(['name' => __('Company schemes are kept on the office PC.')]);
         }
     }
 }

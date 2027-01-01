@@ -2,21 +2,19 @@
 
 namespace App\Services;
 
-use App\Support\DeviceIdentity;
 use App\Models\Customer;
 use App\Models\Product;
 use App\Models\Quotation;
 use App\Models\QuotationItem;
 use App\Models\Sale;
+use App\Support\DeviceIdentity;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class QuotationService
 {
-    public function __construct(private readonly SaleService $sales)
-    {
-    }
+    public function __construct(private readonly SaleService $sales) {}
 
     /**
      * Create or update a quotation together with its lines, in one transaction.
@@ -33,33 +31,33 @@ class QuotationService
 
                 if (! $quotation->isEditable()) {
                     throw ValidationException::withMessages([
-                        'quotation' => 'A converted quotation can no longer be changed.',
+                        'quotation' => __('A converted quotation can no longer be changed.'),
                     ]);
                 }
             }
 
-            $lines    = $this->buildLines($data['items']);
+            $lines = $this->buildLines($data['items']);
             $subtotal = round((float) $lines->sum('line_total'), 2);
             $discount = min(round((float) ($data['discount'] ?? 0), 2), $subtotal);
             $customer = filled($data['customer_id'] ?? null) ? Customer::findOrFail($data['customer_id']) : null;
 
             $attributes = [
-                'customer_id'   => $customer?->id,
+                'customer_id' => $customer?->id,
                 // A registered customer's name is copied, so old quotations never change.
                 'customer_name' => $customer?->name ?? ($data['customer_name'] ?? null),
-                'subtotal'      => $subtotal,
-                'discount'      => $discount,
-                'total'         => round($subtotal - $discount, 2),
-                'valid_until'   => $data['valid_until'],
-                'note'          => $data['note'] ?? null,
+                'subtotal' => $subtotal,
+                'discount' => $discount,
+                'total' => round($subtotal - $discount, 2),
+                'valid_until' => $data['valid_until'],
+                'note' => $data['note'] ?? null,
             ];
 
             if ($quotation === null) {
                 $quotation = Quotation::create($attributes + [
                     'quotation_no' => $this->nextQuotationNo(),
-                    'user_id'      => $userId,
-                    'status'       => Quotation::STATUS_DRAFT,
-                    'quoted_at'    => now(),
+                    'user_id' => $userId,
+                    'status' => Quotation::STATUS_DRAFT,
+                    'quoted_at' => now(),
                 ]);
             } else {
                 $quotation->update($attributes);
@@ -94,30 +92,30 @@ class QuotationService
 
             if ($locked->items->contains(fn (QuotationItem $item) => $item->product_id === null)) {
                 throw ValidationException::withMessages([
-                    'quotation' => 'A product on this quotation no longer exists. Edit the quotation and replace it.',
+                    'quotation' => __('A product on this quotation no longer exists. Edit the quotation and replace it.'),
                 ]);
             }
 
             $sale = $this->sales->create([
                 'items' => $locked->items->map(fn (QuotationItem $item) => [
                     'product_id' => $item->product_id,
-                    'quantity'   => (float) $item->quantity,
+                    'quantity' => (float) $item->quantity,
                     'unit_price' => (float) $item->unit_price,
                 ])->all(),
-                'discount'         => $locked->discount,
+                'discount' => $locked->discount,
                 // The quoted prices and discount were agreed with the customer: no automatic offers on top
-                'auto_discounts'   => false,
-                'paid'             => $payment['paid'],
-                'payment_method'   => $payment['payment_method'],
-                'customer_id'      => $locked->customer_id,
-                'customer_name'    => $locked->customer_name,
-                'note'             => "Converted from quotation {$locked->quotation_no}",
+                'auto_discounts' => false,
+                'paid' => $payment['paid'],
+                'payment_method' => $payment['payment_method'],
+                'customer_id' => $locked->customer_id,
+                'customer_name' => $locked->customer_name,
+                'note' => "Converted from quotation {$locked->quotation_no}",
                 'allow_over_limit' => $payment['allow_over_limit'] ?? false,
             ], $userId);
 
             $locked->update([
-                'status'       => Quotation::STATUS_CONVERTED,
-                'sale_id'      => $sale->id,
+                'status' => Quotation::STATUS_CONVERTED,
+                'sale_id' => $sale->id,
                 'converted_at' => now(),
             ]);
 
@@ -128,10 +126,9 @@ class QuotationService
     private function assertConvertible(Quotation $quotation): void
     {
         $message = match (true) {
-            $quotation->status === Quotation::STATUS_CONVERTED => 'This quotation has already been converted to a bill.',
-            $quotation->status === Quotation::STATUS_REJECTED  => 'A rejected quotation cannot be billed. Change its status first.',
-            $quotation->isExpired() => 'This quotation expired on ' . $quotation->valid_until->format('d M Y')
-                . '. Edit it and extend the validity date first.',
+            $quotation->status === Quotation::STATUS_CONVERTED => __('This quotation has already been converted to a bill.'),
+            $quotation->status === Quotation::STATUS_REJECTED => __('A rejected quotation cannot be billed. Change its status first.'),
+            $quotation->isExpired() => __('This quotation expired on :valid_until. Edit it and extend the validity date first.', ['valid_until' => $quotation->valid_until->translatedFormat('d M Y')]),
             default => null,
         };
 
@@ -149,7 +146,7 @@ class QuotationService
     private function buildLines(array $items): Collection
     {
         $merged = collect($items)->groupBy('product_id')->map(fn ($group) => [
-            'quantity'   => round((float) $group->sum('quantity'), 3),
+            'quantity' => round((float) $group->sum('quantity'), 3),
             'unit_price' => round((float) $group->first()['unit_price'], 2),
         ]);
 
@@ -160,17 +157,17 @@ class QuotationService
 
             if (! $product || ! $product->is_active) {
                 throw ValidationException::withMessages([
-                    'items' => 'A selected product is no longer available.',
+                    'items' => __('A selected product is no longer available.'),
                 ]);
             }
 
             return [
-                'product_id'   => $product->id,
+                'product_id' => $product->id,
                 'product_name' => $product->name,
-                'barcode'      => $product->barcode,
-                'quantity'     => $row['quantity'],
-                'unit_price'   => $row['unit_price'],
-                'line_total'   => round($row['quantity'] * $row['unit_price'], 2),
+                'barcode' => $product->barcode,
+                'quantity' => $row['quantity'],
+                'unit_price' => $row['unit_price'],
+                'line_total' => round($row['quantity'] * $row['unit_price'], 2),
             ];
         })->values();
     }
@@ -178,14 +175,14 @@ class QuotationService
     /** QUO-20261201-0001 (the counter restarts every day) */
     private function nextQuotationNo(): string
     {
-        $prefix = 'QUO-' . DeviceIdentity::tag() . now()->format('Ymd') . '-';
+        $prefix = 'QUO-'.DeviceIdentity::tag().now()->format('Ymd').'-';
 
-        $last = Quotation::where('quotation_no', 'like', $prefix . '%')
+        $last = Quotation::where('quotation_no', 'like', $prefix.'%')
             ->orderByDesc('quotation_no')
             ->value('quotation_no');
 
         $next = $last ? ((int) substr($last, strlen($prefix))) + 1 : 1;
 
-        return $prefix . str_pad((string) $next, 4, '0', STR_PAD_LEFT);
+        return $prefix.str_pad((string) $next, 4, '0', STR_PAD_LEFT);
     }
 }

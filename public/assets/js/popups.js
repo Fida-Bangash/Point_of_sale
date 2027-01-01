@@ -37,6 +37,21 @@
 
 	// The buttons say what they do: "Delete" and "Cancel", not "Yes" and "Cancel"
 	var VERB = /^(Delete|Remove|Void|Reverse|Reset|Clear|Close|Cancel)\b/;
+	// The same words in the translated questions: an Italian one starts with the verb, the others end with it
+	var VERBS = {
+		it: [[/^Eliminare /, 'Delete'], [/^Rimuovere /, 'Remove'], [/^Annullare /, 'Cancel'], [/^Stornare /, 'Reverse'], [/^Ripristinare /, 'Reset'], [/^Svuotare /, 'Clear'], [/^Chiudere /, 'Close']],
+		de: [[/ löschen\?/, 'Delete'], [/ entfernen\?/, 'Remove'], [/ stornieren\?/, 'Cancel'], [/ zurückbuchen\?/, 'Reverse'], [/ zurücksetzen\?/, 'Reset'], [/ leeren\?/, 'Clear'], [/ schließen\?/, 'Close']],
+		'ur-Latn': [[/ delete karein\?/, 'Delete'], [/ hata dein\?/, 'Remove'], [/ cancel karein\?/, 'Cancel'], [/ reverse karein\?/, 'Reverse'], [/ reset karein\?/, 'Reset'], [/ khali karein\?/, 'Clear'], [/ band karein\?/, 'Close']]
+	};
+
+	function verbOf(message) {
+		var list = VERBS[document.documentElement.lang] || [];
+		for (var i = 0; i < list.length; i++) if (list[i][0].test(message)) return list[i][1];
+		return (message.match(VERB) || [])[1];
+	}
+
+	// This file also serves pages without the translations
+	function t(text) { return window.__ ? window.__(text) : text; }
 
 	/** "Delete this? Old bills stay." -> the question as the heading, the rest under it. */
 	function split(message, title) {
@@ -55,7 +70,7 @@
 
 		return new Promise(function (resolve) {
 			var before = document.activeElement;
-			var text = split(message, options.title), verb = (message.match(VERB) || [])[1];
+			var text = split(message, options.title), verb = verbOf(message);
 			var id = 'pos-dialog-title-' + (++count);
 
 			var overlay = el('div', 'pos-dialog-overlay');
@@ -83,12 +98,12 @@
 
 			var actions = el('div', 'pos-dialog-actions'), cancel = null;
 			if (options.ask) {
-				cancel = el('button', 'pos-dialog-cancel', verb === 'Cancel' ? 'No, keep it' : 'Cancel');
+				cancel = el('button', 'pos-dialog-cancel', verb === 'Cancel' ? t('No, keep it') : t('Cancel'));
 				cancel.type = 'button';
 				actions.appendChild(cancel);
 			}
 			var ok = el('button', 'pos-dialog-ok' + (options.danger ? ' is-danger' : ''),
-				options.ok || (!options.ask ? 'OK' : verb === 'Cancel' ? 'Yes, cancel it' : verb || 'Yes'));
+				options.ok || (!options.ask ? t('OK') : verb === 'Cancel' ? t('Yes, cancel it') : t(verb || 'Yes')));
 			ok.type = 'button';
 			actions.appendChild(ok);
 
@@ -179,10 +194,21 @@
 	}
 
 	function wording(field) {
-		if (!field.validity.valueMissing) return field.validationMessage;
-		if (field.type === 'checkbox') return 'Please tick this box.';
-		if (field.type === 'file') return 'Please choose a file.';
-		return field.tagName === 'SELECT' || field.type === 'radio' ? 'Please choose one.' : 'Please fill in this field.';
+		if (!field.validity.valueMissing) return window.I18N ? invalid(field) : field.validationMessage;
+		if (field.type === 'checkbox') return t('Please tick this box.');
+		if (field.type === 'file') return t('Please choose a file.');
+		return field.tagName === 'SELECT' || field.type === 'radio' ? t('Please choose one.') : t('Please fill in this field.');
+	}
+
+	/** The browser's own sentence is in the language of Windows, so the common ones are written here. */
+	function invalid(field) {
+		var v = field.validity;
+		if (v.rangeUnderflow) return t('The smallest value allowed is :value.').replace(':value', field.min);
+		if (v.rangeOverflow) return t('The largest value allowed is :value.').replace(':value', field.max);
+		if (v.stepMismatch) return t('Too many decimals.');
+		if (v.badInput) return t('Please enter a number.');
+		if (v.typeMismatch && field.type === 'email') return t('Enter a valid email address.');
+		return field.title || t('Please check this field.');
 	}
 
 	function showHint(field) {

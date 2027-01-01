@@ -13,11 +13,11 @@ class LedgerHead extends Model
     use Syncable;
 
     public const TYPES = [
-        'asset'     => 'Asset (what the business owns)',
+        'asset' => 'Asset (what the business owns)',
         'liability' => 'Liability (what the business owes)',
-        'equity'    => "Owner's capital",
-        'income'    => 'Other income',
-        'expense'   => 'Other expense',
+        'equity' => "Owner's capital",
+        'income' => 'Other income',
+        'expense' => 'Other expense',
     ];
 
     public const SHORT = ['asset' => 'Asset', 'liability' => 'Liability', 'equity' => 'Capital', 'income' => 'Income', 'expense' => 'Expense'];
@@ -37,6 +37,6 @@ class LedgerHead extends Model
 
     public function typeLabel(): string
     {
-        return self::SHORT[$this->type] ?? ucfirst((string) $this->type);
+        return __(self::SHORT[$this->type] ?? ucfirst((string) $this->type));
     }
 }

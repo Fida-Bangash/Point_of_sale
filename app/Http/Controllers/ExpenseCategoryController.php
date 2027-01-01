@@ -11,9 +11,7 @@ use Illuminate\Validation\ValidationException;
 
 class ExpenseCategoryController extends Controller
 {
-    public function __construct(private readonly ExpenseService $expenses)
-    {
-    }
+    public function __construct(private readonly ExpenseService $expenses) {}
 
     public function index()
     {
@@ -24,8 +22,8 @@ class ExpenseCategoryController extends Controller
 
         return view('pages.expense-category', [
             'categories' => $categories,
-            'used'       => $used,
-            'counterPc'  => DeviceIdentity::isCounter(),
+            'used' => $used,
+            'counterPc' => DeviceIdentity::isCounter(),
         ]);
     }
 
@@ -36,7 +34,7 @@ class ExpenseCategoryController extends Controller
 
         ExpenseCategory::createNamed($name);
 
-        return back()->with('success', 'Category added.');
+        return back()->with('success', __('Category added.'));
     }
 
     /** Rename: only while no expense is filed under the old name (expenses keep the name itself). */
@@ -47,13 +45,13 @@ class ExpenseCategoryController extends Controller
 
         if ($name !== $category->name && $category->isUsed()) {
             throw ValidationException::withMessages([
-                'name' => '"' . $category->name . '" already has expenses, so it cannot be renamed. Switch it off and add a new category instead.',
+                'name' => __('":category" already has expenses, so it cannot be renamed. Switch it off and add a new category instead.', ['category' => $category->name]),
             ]);
         }
 
         $category->update(['name' => $name]);
 
-        return back()->with('success', 'Category renamed.');
+        return back()->with('success', __('Category renamed.'));
     }
 
     public function toggle(ExpenseCategory $category)
@@ -61,7 +59,7 @@ class ExpenseCategoryController extends Controller
         $this->expenses->assertOfficePc();
         $category->update(['is_active' => ! $category->is_active]);
 
-        return back()->with('success', $category->is_active ? 'Category switched on.' : 'Category switched off.');
+        return back()->with('success', $category->is_active ? __('Category switched on.') : __('Category switched off.'));
     }
 
     /** Delete: only a category that was never used. A used one is switched off instead. */
@@ -71,13 +69,13 @@ class ExpenseCategoryController extends Controller
 
         if ($category->isUsed()) {
             throw ValidationException::withMessages([
-                'name' => '"' . $category->name . '" already has expenses, so it cannot be deleted. Switch it off instead.',
+                'name' => __('":category" already has expenses, so it cannot be deleted. Switch it off instead.', ['category' => $category->name]),
             ]);
         }
 
         $category->delete();
 
-        return back()->with('success', 'Category deleted.');
+        return back()->with('success', __('Category deleted.'));
     }
 
     private function name(Request $request, ?ExpenseCategory $ignore = null): string
@@ -87,13 +85,13 @@ class ExpenseCategoryController extends Controller
         ])['name']);
 
         if ($name === '') {
-            throw ValidationException::withMessages(['name' => 'Enter a category name.']);
+            throw ValidationException::withMessages(['name' => __('Enter a category name.')]);
         }
 
         $existing = ExpenseCategory::findByName($name);
 
         if ($existing && $existing->id !== $ignore?->id) {
-            throw ValidationException::withMessages(['name' => 'A category called "' . $existing->name . '" already exists.']);
+            throw ValidationException::withMessages(['name' => __('A category called ":existing" already exists.', ['existing' => $existing->name])]);
         }
 
         return $name;

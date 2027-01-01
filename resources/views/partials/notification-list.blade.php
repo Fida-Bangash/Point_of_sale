@@ -7,9 +7,9 @@
             <span class="noti-details">{{ $n['text'] }}</span>
             @if($n['at'])<span class="notification-time">{{ \Illuminate\Support\Carbon::parse($n['at'])->diffForHumans() }}</span>@endif
         </span>
-        @if($n['unread'])<span class="noti-dot" title="Unread"><span class="visually-hidden">Unread</span></span>@endif
+        @if($n['unread'])<span class="noti-dot" title="{{ __('Unread') }}"><span class="visually-hidden">{{ __('Unread') }}</span></span>@endif
     </a>
 </li>
 @empty
-<li class="noti-empty"><i data-feather="check-circle"></i>No notifications. Everything is fine.</li>
+<li class="noti-empty"><i data-feather="check-circle"></i>{{ __('No notifications. Everything is fine.') }}</li>
 @endforelse

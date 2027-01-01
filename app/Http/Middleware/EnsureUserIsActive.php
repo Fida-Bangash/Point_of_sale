@@ -24,10 +24,9 @@ class EnsureUserIsActive
             $request->session()->regenerateToken();
 
             return redirect()->route('signin')
-                ->withErrors(['email' => 'Your account has been deactivated.']);
+                ->withErrors(['email' => __('Your account has been deactivated.')]);
         }
 
         return $next($request);
-       }
     }
-
+}

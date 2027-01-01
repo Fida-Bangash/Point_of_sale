@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Roles & Permissions')
+@section('title', __('Roles & Permissions'))
 
 @push('styles')
 <style>
@@ -40,32 +40,30 @@
         @if(session('status'))
             <div class="alert alert-success alert-dismissible fade show" role="alert">
                 <span>{{ session('status') }}</span>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('Close') }}"></button>
             </div>
         @endif
         @if($errors->any())
             <div class="alert alert-danger alert-dismissible fade show" role="alert">
                 <span>{{ $errors->first() }}</span>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('Close') }}"></button>
             </div>
         @endif
 
         <div class="page-header">
             <div class="add-item d-flex">
                 <div class="page-title">
-                    <h4>Roles &amp; Permissions</h4>
-                    <h6>Choose what each role can see and do. Only the Super Admin can change this.</h6>
+                    <h4>{{ __('Roles & Permissions') }}</h4>
+                    <h6>{{ __('Choose what each role can see and do. Only the Super Admin can change this.') }}</h6>
                 </div>
             </div>
         </div>
 
         <div class="rp-note">
-            <strong>Super Admin</strong> always has full access and cannot be restricted.
-            Tick a box to allow a role, untick to hide it. A saved change reaches each shop's computers on their next
-            sync (about a minute when they are online).
+            {!! __('<strong>Super Admin</strong> always has full access and cannot be restricted. Tick a box to allow a role, untick to hide it. A saved change reaches each shop\'s computers on their next sync (about a minute when they are online).') !!}
             <div class="rp-legend">
-                <span class="rp-badge rp-badge-menu">Menu link</span> adds a link to the sidebar &nbsp;
-                <span class="rp-badge rp-badge-page">Inside a page</span> unlocks a button or section on a page, no sidebar link
+                <span class="rp-badge rp-badge-menu">{{ __('Menu link') }}</span> {{ __('adds a link to the sidebar') }} &nbsp;
+                <span class="rp-badge rp-badge-page">{{ __('Inside a page') }}</span> {{ __('unlocks a button or section on a page, no sidebar link') }}
             </div>
         </div>
 
@@ -75,26 +73,26 @@
 
             <div class="rp-card">
                 <div class="rp-tools">
-                    <input type="search" id="rp-search" onkeydown="if (event.key === 'Enter') event.preventDefault()" class="form-control form-control-sm" placeholder="Find a permission, e.g. rates, refund …">
-                    <span class="text-muted small">Copy</span>
-                    <select id="rp-copy-from" class="form-select form-select-sm w-auto" aria-label="Copy from role">
+                    <input type="search" id="rp-search" onkeydown="if (event.key === 'Enter') event.preventDefault()" class="form-control form-control-sm" placeholder="{{ __('Find a permission, e.g. rates, refund …') }}">
+                    <span class="text-muted small">{{ __('Copy') }}</span>
+                    <select id="rp-copy-from" class="form-select form-select-sm w-auto" aria-label="{{ __('Copy from role') }}">
                         @foreach($roles as $role => $label)<option value="{{ $role }}">{{ $label }}</option>@endforeach
                     </select>
-                    <span class="text-muted small">to</span>
-                    <select id="rp-copy-to" class="form-select form-select-sm w-auto" aria-label="Copy to role">
+                    <span class="text-muted small">{{ __('to') }}</span>
+                    <select id="rp-copy-to" class="form-select form-select-sm w-auto" aria-label="{{ __('Copy to role') }}">
                         @foreach($roles as $role => $label)<option value="{{ $role }}" @selected($loop->last)>{{ $label }}</option>@endforeach
                     </select>
-                    <button type="button" id="rp-copy" class="btn btn-sm btn-outline-secondary">Copy ticks</button>
-                    <span class="rp-dirty ms-auto" id="rp-dirty">Not saved yet — press "Save changes".</span>
+                    <button type="button" id="rp-copy" class="btn btn-sm btn-outline-secondary">{{ __('Copy ticks') }}</button>
+                    <span class="rp-dirty ms-auto" id="rp-dirty">{{ __('Not saved yet — press "Save changes".') }}</span>
                 </div>
                 <div class="rp-scroll">
                     <table class="rp-table">
                         <thead>
                             <tr>
-                                <th>Permission</th>
-                                <th>Super Admin<span class="rp-count">{{ $userCount['super_admin'] ?? 0 }} user(s)</span></th>
+                                <th>{{ __('Permission') }}</th>
+                                <th>{{ __('Super Admin') }}<span class="rp-count">{{ __(':user_count user(s)', ['user_count' => $userCount['super_admin'] ?? 0]) }}</span></th>
                                 @foreach($roles as $role => $label)
-                                    <th>{{ $label }}<span class="rp-count">{{ $userCount[$role] ?? 0 }} user(s) · <span class="rp-on" data-role="{{ $role }}"></span> allowed</span>
+                                    <th>{{ $label }}<span class="rp-count">{{ __(':role user(s)', ['role' => $userCount[$role] ?? 0]) }} · <span class="rp-on" data-role="{{ $role }}"></span> {{ __('allowed') }}</span>
                                         @if(! empty($roleHelp[$role]))<span class="rp-help">{{ $roleHelp[$role] }}</span>@endif</th>
                                 @endforeach
                             </tr>
@@ -108,7 +106,7 @@
                                         <td class="rp-cell">
                                             <label>
                                                 <input type="checkbox" class="rp-group-toggle" data-role="{{ $role }}" data-group="{{ \Illuminate\Support\Str::slug($group) }}">
-                                                all
+                                                {{ __('all') }}
                                             </label>
                                         </td>
                                     @endforeach
@@ -118,19 +116,19 @@
                                     @php
                                         $superOnly = in_array($key, config('permissions.super_only'), true);
                                         $surface   = config('permissions.surface')[$key] ?? null;
-                                        $surfaceText = ['menu' => 'Menu link', 'page' => 'Inside a page'][$surface] ?? null;
+                                        $surfaceText = ['menu' => __('Menu link'), 'page' => __('Inside a page')][$surface] ?? null;
                                     @endphp
                                     <tr class="rp-row" data-group="{{ \Illuminate\Support\Str::slug($group) }}" data-text="{{ strtolower($group . ' ' . $text . ' ' . $key) }}">
                                         <td>
                                             {{ $text }}
                                             @if($surfaceText)<span class="rp-badge rp-badge-{{ $surface }}">{{ $surfaceText }}</span>@endif
-                                            <span class="rp-perm-key">{{ $key }}@if($superOnly) &middot; Super Admin only @endif</span>
+                                            <span class="rp-perm-key">{{ $key }}@if($superOnly) &middot; {{ __('Super Admin only') }} @endif</span>
                                         </td>
-                                        <td class="rp-cell"><span class="rp-locked" title="Always allowed">&#10003;</span></td>
+                                        <td class="rp-cell"><span class="rp-locked" title="{{ __('Always allowed') }}">&#10003;</span></td>
                                         @foreach($roles as $role => $label)
                                             <td class="rp-cell">
                                                 @if($superOnly)
-                                                    <span class="rp-off" title="Super Admin only">&#10005;</span>
+                                                    <span class="rp-off" title="{{ __('Super Admin only') }}">&#10005;</span>
                                                 @else
                                                     <input type="checkbox"
                                                            name="perm[{{ $role }}][{{ $key }}]" value="1"
@@ -150,12 +148,12 @@
                     <div class="d-flex gap-2 flex-wrap">
                         @foreach($roles as $role => $label)
                             <button type="submit" form="reset-{{ $role }}" class="btn btn-outline-secondary btn-sm"
-                                    data-confirm="Reset {{ $label }} to the default permissions?">
-                                Reset {{ $label }}
+                                    data-confirm="{{ __('Reset :label to the default permissions?', ['label' => $label]) }}">
+                                {{ __('Reset :label', ['label' => $label]) }}
                             </button>
                         @endforeach
                     </div>
-                    <button type="submit" class="btn btn-submit">Save changes</button>
+                    <button type="submit" class="btn btn-submit">{{ __('Save changes') }}</button>
                 </div>
             </div>
         </form>

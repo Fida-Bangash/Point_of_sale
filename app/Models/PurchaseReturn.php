@@ -20,24 +20,24 @@ class PurchaseReturn extends Model
 
     /** Why the goods went back. */
     public const REASONS = [
-        'damaged'    => 'Damaged / broken',
-        'extra'      => 'Extra (more than ordered)',
+        'damaged' => 'Damaged / broken',
+        'extra' => 'Extra (more than ordered)',
         'wrong_item' => 'Wrong item',
-        'expired'    => 'Expired / near expiry',
-        'other'      => 'Other',
+        'expired' => 'Expired / near expiry',
+        'other' => 'Other',
     ];
 
     public function reasonLabel(): string
     {
-        return self::REASONS[$this->reason] ?? self::REASONS['other'];
+        return __(self::REASONS[$this->reason] ?? self::REASONS['other']);
     }
 
     public function syncRelations(): array
     {
         return [
-            'purchase_id'      => [Purchase::class, 'purchase_uuid'],
-            'supplier_id'      => [Supplier::class, 'supplier_uuid'],
-            'user_id'          => [User::class, 'user_uuid'],
+            'purchase_id' => [Purchase::class, 'purchase_uuid'],
+            'supplier_id' => [Supplier::class, 'supplier_uuid'],
+            'user_id' => [User::class, 'user_uuid'],
             'money_account_id' => [MoneyAccount::class, 'money_account_uuid'],
         ];
     }
@@ -52,9 +52,28 @@ class PurchaseReturn extends Model
         return ['total' => 'decimal:2', 'refund' => 'decimal:2', 'returned_at' => 'datetime'];
     }
 
-    public function items(): HasMany { return $this->hasMany(PurchaseReturnItem::class); }
-    public function purchase(): BelongsTo { return $this->belongsTo(Purchase::class); }
-    public function supplier(): BelongsTo { return $this->belongsTo(Supplier::class); }
-    public function user(): BelongsTo { return $this->belongsTo(User::class); }
-    public function account(): BelongsTo { return $this->belongsTo(MoneyAccount::class, 'money_account_id'); }
+    public function items(): HasMany
+    {
+        return $this->hasMany(PurchaseReturnItem::class);
+    }
+
+    public function purchase(): BelongsTo
+    {
+        return $this->belongsTo(Purchase::class);
+    }
+
+    public function supplier(): BelongsTo
+    {
+        return $this->belongsTo(Supplier::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function account(): BelongsTo
+    {
+        return $this->belongsTo(MoneyAccount::class, 'money_account_id');
+    }
 }

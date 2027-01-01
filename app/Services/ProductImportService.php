@@ -23,18 +23,18 @@ class ProductImportService
 
     /** Column => the headings that mean it (lower case, spaces and _ ignored). */
     public const COLUMNS = [
-        'name'           => ['name', 'product', 'productname', 'item', 'itemname'],
-        'sku'            => ['sku', 'code', 'itemcode', 'productcode'],
-        'barcode'        => ['barcode', 'bar code', 'ean', 'upc'],
-        'category'       => ['category', 'categoryname', 'group'],
-        'subcategory'    => ['subcategory', 'subcategoryname', 'subgroup'],
-        'brand'          => ['brand', 'brandname', 'company'],
-        'unit'           => ['unit', 'uom'],
+        'name' => ['name', 'product', 'productname', 'item', 'itemname'],
+        'sku' => ['sku', 'code', 'itemcode', 'productcode'],
+        'barcode' => ['barcode', 'bar code', 'ean', 'upc'],
+        'category' => ['category', 'categoryname', 'group'],
+        'subcategory' => ['subcategory', 'subcategoryname', 'subgroup'],
+        'brand' => ['brand', 'brandname', 'company'],
+        'unit' => ['unit', 'uom'],
         'purchase_price' => ['purchaseprice', 'purchaserate', 'cost', 'costprice', 'buyingprice', 'buyprice'],
-        'selling_price'  => ['sellingprice', 'sellingrate', 'saleprice', 'salerate', 'price', 'rate', 'retailprice'],
-        'quantity'       => ['quantity', 'qty', 'stock', 'openingstock'],
+        'selling_price' => ['sellingprice', 'sellingrate', 'saleprice', 'salerate', 'price', 'rate', 'retailprice'],
+        'quantity' => ['quantity', 'qty', 'stock', 'openingstock'],
         'alert_quantity' => ['alertquantity', 'alertqty', 'alert', 'reorderlevel', 'minstock', 'lowstock'],
-        'active'         => ['active', 'isactive', 'status'],
+        'active' => ['active', 'isactive', 'status'],
     ];
 
     /**
@@ -49,7 +49,7 @@ class ProductImportService
             return ['rows' => [], 'missing' => ['name', 'selling_price'], 'counts' => ['new' => 0, 'update' => 0, 'error' => 0, 'same' => 0]];
         }
 
-        $map     = $this->headings(array_shift($sheet));
+        $map = $this->headings(array_shift($sheet));
         $missing = array_values(array_diff(['name'], array_keys($map)));
 
         if ($missing !== []) {
@@ -57,17 +57,17 @@ class ProductImportService
         }
 
         $sheet = array_slice($sheet, 0, self::MAX_ROWS);
-        $seen  = [];
-        $rows  = [];
+        $seen = [];
+        $rows = [];
 
-        $bySku     = Product::query()->whereNotNull('sku')->pluck('id', 'sku')->mapWithKeys(fn ($id, $k) => [mb_strtolower($k) => $id]);
+        $bySku = Product::query()->whereNotNull('sku')->pluck('id', 'sku')->mapWithKeys(fn ($id, $k) => [mb_strtolower($k) => $id]);
         $byBarcode = Product::query()->whereNotNull('barcode')->pluck('id', 'barcode')->mapWithKeys(fn ($id, $k) => [(string) $k => $id]);
-        $byName    = Product::query()->pluck('id', 'name')->mapWithKeys(fn ($id, $k) => [mb_strtolower(trim($k)) => $id]);
-        $products  = Product::query()->get()->keyBy('id');
+        $byName = Product::query()->pluck('id', 'name')->mapWithKeys(fn ($id, $k) => [mb_strtolower(trim($k)) => $id]);
+        $products = Product::query()->get()->keyBy('id');
 
         foreach ($sheet as $i => $cells) {
             $line = $i + 2;   // the heading is line 1
-            $v    = [];
+            $v = [];
 
             foreach ($map as $col => $index) {
                 $v[$col] = trim((string) ($cells[$index] ?? ''));
@@ -76,9 +76,9 @@ class ProductImportService
             $row = ['line' => $line, 'values' => $v, 'errors' => [], 'action' => 'new', 'product_id' => null, 'changes' => []];
 
             if ($v['name'] === '') {
-                $row['errors'][] = 'Name is empty.';
+                $row['errors'][] = __('Name is empty.');
             } elseif (mb_strlen($v['name']) > 255) {
-                $row['errors'][] = 'Name is longer than 255 letters.';
+                $row['errors'][] = __('Name is longer than 255 letters.');
             }
 
             foreach (['purchase_price', 'selling_price', 'quantity', 'alert_quantity'] as $num) {
@@ -86,7 +86,7 @@ class ProductImportService
                     $clean = str_replace([',', ' '], '', $v[$num]);
 
                     if (! is_numeric($clean) || (float) $clean < 0 || (float) $clean > 9999999999) {
-                        $row['errors'][] = str_replace('_', ' ', ucfirst($num)) . ' "' . $v[$num] . '" is not a number of 0 or more.';
+                        $row['errors'][] = __(':column ":value" is not a number of 0 or more.', ['column' => __(str_replace('_', ' ', ucfirst($num))), 'value' => $v[$num]]);
                     } else {
                         $row['values'][$num] = $clean;
                     }
@@ -95,39 +95,43 @@ class ProductImportService
 
             foreach (['sku' => 100, 'barcode' => 100, 'category' => 255, 'subcategory' => 255, 'brand' => 255, 'unit' => 255] as $col => $max) {
                 if (isset($v[$col]) && mb_strlen($v[$col]) > $max) {
-                    $row['errors'][] = ($col === 'subcategory' ? 'Sub category' : ucfirst($col)) . ' is too long.';
+                    $row['errors'][] = __(':column is too long.', ['column' => __($col === 'subcategory' ? 'Sub category' : ucfirst($col))]);
                 }
             }
 
             // Which product is this? SKU first, then barcode, then the exact name.
-            $sku     = isset($v['sku']) && $v['sku'] !== '' ? strtoupper($v['sku']) : null;
+            $sku = isset($v['sku']) && $v['sku'] !== '' ? strtoupper($v['sku']) : null;
             $barcode = isset($v['barcode']) && $v['barcode'] !== '' ? $v['barcode'] : null;
-            $id      = ($sku ? $bySku[mb_strtolower($sku)] ?? null : null)
+            $id = ($sku ? $bySku[mb_strtolower($sku)] ?? null : null)
                 ?? ($barcode ? $byBarcode[$barcode] ?? null : null)
                 ?? ($v['name'] !== '' ? $byName[mb_strtolower($v['name'])] ?? null : null);
 
             // The same product twice in the sheet.
-            foreach (array_filter(['sku:' . $sku => $sku, 'barcode:' . $barcode => $barcode, 'name:' . mb_strtolower($v['name']) => $v['name']]) as $key => $_) {
+            foreach (array_filter(['sku:'.$sku => $sku, 'barcode:'.$barcode => $barcode, 'name:'.mb_strtolower($v['name']) => $v['name']]) as $key => $_) {
                 if (isset($seen[$key])) {
-                    $row['errors'][] = 'Same ' . strstr($key, ':', true) . ' as line ' . $seen[$key] . '.';
+                    $row['errors'][] = match (strstr($key, ':', true)) {
+                        'sku' => __('Same sku as line :line.', ['line' => $seen[$key]]),
+                        'barcode' => __('Same barcode as line :line.', ['line' => $seen[$key]]),
+                        default => __('Same name as line :line.', ['line' => $seen[$key]]),
+                    };
                     break;
                 }
             }
-            foreach (array_filter(['sku:' . $sku => $sku, 'barcode:' . $barcode => $barcode, 'name:' . mb_strtolower($v['name']) => $v['name']]) as $key => $_) {
+            foreach (array_filter(['sku:'.$sku => $sku, 'barcode:'.$barcode => $barcode, 'name:'.mb_strtolower($v['name']) => $v['name']]) as $key => $_) {
                 $seen[$key] ??= $line;
             }
 
             if ($id) {
                 $product = $products[$id];
-                $row['action']     = 'update';
+                $row['action'] = 'update';
                 $row['product_id'] = $id;
 
                 // A SKU or barcode that belongs to another product would clash.
                 if ($sku && ($bySku[mb_strtolower($sku)] ?? $id) !== $id) {
-                    $row['errors'][] = 'SKU ' . $sku . ' belongs to another product.';
+                    $row['errors'][] = __('SKU :sku belongs to another product.', ['sku' => $sku]);
                 }
                 if ($barcode && ($byBarcode[$barcode] ?? $id) !== $id) {
-                    $row['errors'][] = 'Barcode ' . $barcode . ' belongs to another product.';
+                    $row['errors'][] = __('Barcode :barcode belongs to another product.', ['barcode' => $barcode]);
                 }
 
                 $row['changes'] = $this->changes($product, $row['values']);
@@ -137,13 +141,13 @@ class ProductImportService
                 }
             } else {
                 if ($sku && isset($bySku[mb_strtolower($sku)])) {
-                    $row['errors'][] = 'SKU ' . $sku . ' belongs to another product.';
+                    $row['errors'][] = __('SKU :sku belongs to another product.', ['sku' => $sku]);
                 }
                 if ($barcode && isset($byBarcode[$barcode])) {
-                    $row['errors'][] = 'Barcode ' . $barcode . ' belongs to another product.';
+                    $row['errors'][] = __('Barcode :barcode belongs to another product.', ['barcode' => $barcode]);
                 }
                 if (! isset($row['values']['selling_price']) || $row['values']['selling_price'] === '' || (float) $row['values']['selling_price'] <= 0) {
-                    $row['errors'][] = 'A new product needs a selling price above 0.';
+                    $row['errors'][] = __('A new product needs a selling price above 0.');
                 }
             }
 
@@ -201,7 +205,7 @@ class ProductImportService
                 $product = Product::create($this->attributes($v, true));
 
                 if (! $product->sku) {
-                    $product->update(['sku' => 'SKU-' . str_pad((string) $product->id, 6, '0', STR_PAD_LEFT)]);
+                    $product->update(['sku' => 'SKU-'.str_pad((string) $product->id, 6, '0', STR_PAD_LEFT)]);
                 }
 
                 $created++;
@@ -223,20 +227,20 @@ class ProductImportService
                 'purchase_price', 'selling_price', 'alert_quantity' => round((float) $old, 3) !== round((float) $new, 3),
                 'is_active' => (bool) $old !== (bool) $new,
                 'subcategory_id' => $new === null || (int) $old !== $new,
-                default     => (string) $old !== (string) $new,
+                default => (string) $old !== (string) $new,
             };
 
             if ($differs) {
                 $label = ['category_id' => 'category', 'subcategory_id' => 'sub category', 'brand_id' => 'brand', 'unit_id' => 'unit'][$col] ?? $col;
-                $show  = fn ($x, bool $isNew = false) => match ($col) {
+                $show = fn ($x, bool $isNew = false) => match ($col) {
                     'category_id' => $x ? Category::query()->whereKey($x)->value('name') : ($v['category'] ?? ''),
                     'subcategory_id' => $x ? Subcategory::query()->whereKey($x)->value('name') : ($isNew ? ($v['subcategory'] ?? '') : ''),
-                    'brand_id'    => $x ? Brand::query()->whereKey($x)->value('name') : ($v['brand'] ?? ''),
-                    'unit_id'     => $x ? Unit::query()->whereKey($x)->value('name') : ($v['unit'] ?? ''),
-                    'is_active'   => $x ? 'active' : 'inactive',
-                    default       => (string) $x,
+                    'brand_id' => $x ? Brand::query()->whereKey($x)->value('name') : ($v['brand'] ?? ''),
+                    'unit_id' => $x ? Unit::query()->whereKey($x)->value('name') : ($v['unit'] ?? ''),
+                    'is_active' => $x ? __('active') : __('inactive'),
+                    default => (string) $x,
                 };
-                $out[] = str_replace('_', ' ', $label) . ': ' . ($show($old) ?: '-') . ' → ' . ($show($new, true) ?: '-');
+                $out[] = __(str_replace('_', ' ', $label)).': '.($show($old) ?: '-').' → '.($show($new, true) ?: '-');
             }
         }
 
@@ -294,7 +298,7 @@ class ProductImportService
     private function category(string $name, bool $dryRun): ?int
     {
         $name = $name !== '' ? $name : 'General';
-        $id   = Category::query()->whereRaw('LOWER(name) = ?', [mb_strtolower($name)])->value('id');
+        $id = Category::query()->whereRaw('LOWER(name) = ?', [mb_strtolower($name)])->value('id');
 
         if ($id || $dryRun) {
             return $id;
@@ -340,7 +344,7 @@ class ProductImportService
 
         $short = mb_substr($name, 0, 20);
         while (Unit::query()->where('short_name', $short)->exists()) {
-            $short = mb_substr($name, 0, 16) . Str::random(4);
+            $short = mb_substr($name, 0, 16).Str::random(4);
         }
 
         return Unit::create(['name' => $name, 'short_name' => $short, 'is_active' => true])->id;
@@ -353,7 +357,7 @@ class ProductImportService
         $n = 2;
 
         while ($model::query()->where('slug', $slug)->exists()) {
-            $slug = $base . '-' . $n++;
+            $slug = $base.'-'.$n++;
         }
 
         return $slug;

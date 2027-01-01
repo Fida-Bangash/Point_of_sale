@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ \App\Support\Language::html() }}">
 <head>
+    @include('partials.language')
 	<meta charset="utf-8">
-	<title>Labels</title>
+	<title>{{ __('Labels') }}</title>
 	@php
 		[$w, $h] = match ($size) { '38x25' => [38, 25], '50x30' => [50, 30], default => [63.5, 33.9] };
 		$symbol  = $shop->currency_symbol ?: 'Rs';
@@ -38,9 +39,9 @@
 </head>
 <body>
 	<div class="tools">
-		@include('partials.back', ['toolbar' => true]) <button onclick="window.print()">Print</button>
-		{{ count($labels) }} {{ count($labels) === 1 ? 'label' : 'labels' }} · {{ \App\Http\Controllers\LabelController::SIZES[$size] }}
-		@if($skipped)<div class="warn">No barcode, so skipped: {{ implode(', ', $skipped) }}. Give them barcodes on the labels page.</div>@endif
+		@include('partials.back', ['toolbar' => true]) <button onclick="window.print()">{{ __('Print') }}</button>
+		{{ count($labels) === 1 ? __('1 label') : __(':count labels', ['count' => count($labels)]) }} · {{ __(\App\Http\Controllers\LabelController::SIZES[$size]) }}
+		@if($skipped)<div class="warn">{{ __('No barcode, so skipped: :skipped. Give them barcodes on the labels page.', ['skipped' => implode(', ', $skipped)]) }}</div>@endif
 	</div>
 
 	@foreach(collect($labels)->chunk($size === 'a4' ? 24 : 100000) as $page)

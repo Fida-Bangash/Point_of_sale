@@ -15,16 +15,14 @@ use Illuminate\Validation\Rule;
 /** Purchase orders, staff purchase requests and the "what to order" list. */
 class PurchaseOrderController extends Controller
 {
-    public function __construct(private readonly PurchaseOrderService $orders)
-    {
-    }
+    public function __construct(private readonly PurchaseOrderService $orders) {}
 
     // ------------------------------------------------------------------ orders
 
     public function index(Request $request)
     {
         $f = $request->validate([
-            'status'      => ['nullable', Rule::in([...array_keys(PurchaseOrder::STATUSES), 'all'])],
+            'status' => ['nullable', Rule::in([...array_keys(PurchaseOrder::STATUSES), 'all'])],
             'supplier_id' => ['nullable', 'integer'],
         ]);
         $status = $f['status'] ?? 'waiting';
@@ -37,13 +35,13 @@ class PurchaseOrderController extends Controller
             ->paginate(30)->withQueryString();
 
         return view('pages.purchase-orders', [
-            'orders'    => $orders,
-            'status'    => $status,
-            'filters'   => $f,
+            'orders' => $orders,
+            'status' => $status,
+            'filters' => $f,
             'suppliers' => Supplier::query()->orderBy('name')->get(['id', 'name']),
-            'shop'      => ShopSetting::current(),
+            'shop' => ShopSetting::current(),
             'canManage' => $this->canManage($request),
-            'pending'   => PurchaseRequest::query()->where('status', PurchaseRequest::PENDING)->count(),
+            'pending' => PurchaseRequest::query()->where('status', PurchaseRequest::PENDING)->count(),
         ]);
     }
 
@@ -75,7 +73,7 @@ class PurchaseOrderController extends Controller
     {
         $order = $this->orders->create($this->validated($request), $request->user()->id);
 
-        return redirect()->route('purchase-orders.show', $order)->with('status', 'Order ' . $order->order_no . ' saved. Print it or send it to the supplier.');
+        return redirect()->route('purchase-orders.show', $order)->with('status', __('Order :order_no saved. Print it or send it to the supplier.', ['order_no' => $order->order_no]));
     }
 
     public function edit(Request $request, PurchaseOrder $order)
@@ -91,7 +89,7 @@ class PurchaseOrderController extends Controller
     {
         $this->orders->update($order, $this->validated($request), $request->user()->id);
 
-        return redirect()->route('purchase-orders.show', $order)->with('status', 'Order ' . $order->order_no . ' updated.');
+        return redirect()->route('purchase-orders.show', $order)->with('status', __('Order :order_no updated.', ['order_no' => $order->order_no]));
     }
 
     public function show(Request $request, PurchaseOrder $order)
@@ -99,8 +97,8 @@ class PurchaseOrderController extends Controller
         $order->load(['supplier', 'user:id,name', 'items.product:id,quantity', 'requests.user:id,name']);
 
         return view('pages.purchase-order-show', [
-            'order'     => $order,
-            'shop'      => ShopSetting::current(),
+            'order' => $order,
+            'shop' => ShopSetting::current(),
             'canManage' => $this->canManage($request),
         ]);
     }
@@ -109,7 +107,7 @@ class PurchaseOrderController extends Controller
     {
         $this->orders->cancel($order, $request->user()->id);
 
-        return back()->with('status', 'Order ' . $order->order_no . ' is closed. Nothing more will be received on it.');
+        return back()->with('status', __('Order :order_no is closed. Nothing more will be received on it.', ['order_no' => $order->order_no]));
     }
 
     // ------------------------------------------------------------------ requests
@@ -117,8 +115,8 @@ class PurchaseOrderController extends Controller
     public function requests(Request $request)
     {
         $f = $request->validate(['status' => ['nullable', Rule::in([...array_keys(PurchaseRequest::STATUSES), 'all'])]]);
-        $status   = $f['status'] ?? PurchaseRequest::PENDING;
-        $seeAll   = $request->user()->can('purchases.manage');
+        $status = $f['status'] ?? PurchaseRequest::PENDING;
+        $seeAll = $request->user()->can('purchases.manage');
 
         $list = PurchaseRequest::query()->with(['user:id,name', 'handler:id,name', 'order:id,order_no', 'product:id,quantity,alert_quantity'])
             ->when(! $seeAll, fn ($q) => $q->where('user_id', $request->user()->id))
@@ -127,12 +125,12 @@ class PurchaseOrderController extends Controller
             ->paginate(50)->withQueryString();
 
         return view('pages.purchase-requests', [
-            'list'      => $list,
-            'status'    => $status,
-            'seeAll'    => $seeAll,
+            'list' => $list,
+            'status' => $status,
+            'seeAll' => $seeAll,
             'canManage' => $this->canManage($request),
-            'products'  => Product::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'sku', 'barcode', 'quantity']),
-            'counts'    => PurchaseRequest::query()->when(! $seeAll, fn ($q) => $q->where('user_id', $request->user()->id))
+            'products' => Product::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'sku', 'barcode', 'quantity']),
+            'counts' => PurchaseRequest::query()->when(! $seeAll, fn ($q) => $q->where('user_id', $request->user()->id))
                 ->selectRaw('status, COUNT(*) AS n')->groupBy('status')->pluck('n', 'status'),
         ]);
     }
@@ -140,15 +138,15 @@ class PurchaseOrderController extends Controller
     public function storeRequest(Request $request)
     {
         $data = $request->validate([
-            'product_id'   => ['nullable', 'integer'],
+            'product_id' => ['nullable', 'integer'],
             'product_name' => ['nullable', 'string', 'max:255'],
-            'quantity'     => ['nullable', 'numeric', 'min:0', 'max:9999999'],
-            'note'         => ['nullable', 'string', 'max:500'],
+            'quantity' => ['nullable', 'numeric', 'min:0', 'max:9999999'],
+            'note' => ['nullable', 'string', 'max:500'],
         ]);
 
         $r = $this->orders->request($data, $request->user()->id);
 
-        return back()->with('status', 'Request ' . $r->request_no . ' sent. The office will see it on the next sync.');
+        return back()->with('status', __('Request :request_no sent. The office will see it on the next sync.', ['request_no' => $r->request_no]));
     }
 
     public function rejectRequest(Request $request, PurchaseRequest $purchaseRequest)
@@ -158,7 +156,7 @@ class PurchaseOrderController extends Controller
 
         $this->orders->reject($purchaseRequest, $data['reply'] ?? null, $request->user()->id);
 
-        return back()->with('status', 'Request ' . $purchaseRequest->request_no . ' turned down.');
+        return back()->with('status', __('Request :request_no turned down.', ['request_no' => $purchaseRequest->request_no]));
     }
 
     /** Someone takes back their own request that nobody has acted on yet. */
@@ -168,7 +166,7 @@ class PurchaseOrderController extends Controller
 
         $purchaseRequest->delete();
 
-        return back()->with('status', 'Request withdrawn.');
+        return back()->with('status', __('Request withdrawn.'));
     }
 
     // ------------------------------------------------------------------ what to order
@@ -177,17 +175,17 @@ class PurchaseOrderController extends Controller
     {
         $f = $request->validate([
             'cover' => ['nullable', 'integer', 'min:1', 'max:120'],
-            'soon'  => ['nullable', 'boolean'],
+            'soon' => ['nullable', 'boolean'],
         ]);
         $cover = (int) ($f['cover'] ?? 14);
-        $soon  = (bool) ($f['soon'] ?? true);
+        $soon = (bool) ($f['soon'] ?? true);
 
         return view('pages.reorder', [
-            'rows'      => $this->orders->reorder(30, $cover, $soon),
-            'cover'     => $cover,
-            'soon'      => $soon,
+            'rows' => $this->orders->reorder(30, $cover, $soon),
+            'cover' => $cover,
+            'soon' => $soon,
             'suppliers' => Supplier::query()->active()->orderBy('name')->get(['id', 'name']),
-            'shop'      => ShopSetting::current(),
+            'shop' => ShopSetting::current(),
             'canManage' => $this->canManage($request),
         ]);
     }
@@ -198,11 +196,11 @@ class PurchaseOrderController extends Controller
         abort_unless($this->canManage($request), 403);
 
         $data = $request->validate([
-            'rows'               => ['required', 'array'],
-            'rows.*.pick'        => ['nullable'],
-            'rows.*.quantity'    => ['nullable', 'numeric', 'min:0', 'max:9999999'],
+            'rows' => ['required', 'array'],
+            'rows.*.pick' => ['nullable'],
+            'rows.*.quantity' => ['nullable', 'numeric', 'min:0', 'max:9999999'],
             'rows.*.supplier_id' => ['nullable', 'integer'],
-            'rows.*.unit_cost'   => ['nullable', 'numeric', 'min:0', 'max:9999999999.99'],
+            'rows.*.unit_cost' => ['nullable', 'numeric', 'min:0', 'max:9999999999.99'],
         ]);
 
         $bySupplier = [];
@@ -211,7 +209,7 @@ class PurchaseOrderController extends Controller
                 continue;
             }
             if (empty($row['supplier_id'])) {
-                return back()->withInput()->withErrors(['rows' => 'Choose a supplier for every ticked product.']);
+                return back()->withInput()->withErrors(['rows' => __('Choose a supplier for every ticked product.')]);
             }
             $bySupplier[(int) $row['supplier_id']][] = [
                 'product_id' => (int) $productId, 'quantity' => $row['quantity'], 'unit_cost' => $row['unit_cost'] ?? null,
@@ -219,7 +217,7 @@ class PurchaseOrderController extends Controller
         }
 
         if ($bySupplier === []) {
-            return back()->withInput()->withErrors(['rows' => 'Tick at least one product and give it a quantity.']);
+            return back()->withInput()->withErrors(['rows' => __('Tick at least one product and give it a quantity.')]);
         }
 
         $made = [];
@@ -232,10 +230,10 @@ class PurchaseOrderController extends Controller
         }
 
         if (count($made) === 1) {
-            return redirect()->route('purchase-orders.show', $made[0])->with('status', 'Order ' . $made[0]->order_no . ' made.');
+            return redirect()->route('purchase-orders.show', $made[0])->with('status', __('Order :order_no made.', ['order_no' => $made[0]->order_no]));
         }
 
-        return redirect()->route('purchase-orders')->with('status', count($made) . ' orders made: ' . collect($made)->pluck('order_no')->implode(', ') . '.');
+        return redirect()->route('purchase-orders')->with('status', __(':count orders made: :numbers.', ['count' => count($made), 'numbers' => collect($made)->pluck('order_no')->implode(', ')]));
     }
 
     // ------------------------------------------------------------------ helpers
@@ -246,33 +244,33 @@ class PurchaseOrderController extends Controller
             ->get(['id', 'name', 'sku', 'barcode', 'purchase_price', 'quantity', 'alert_quantity']);
 
         return view('pages.purchase-order-form', [
-            'order'      => $order,
-            'suppliers'  => Supplier::query()->active()->orderBy('name')->get(['id', 'name', 'company']),
-            'products'   => $products,
+            'order' => $order,
+            'suppliers' => Supplier::query()->active()->orderBy('name')->get(['id', 'name', 'company']),
+            'products' => $products,
             'supplierId' => $supplierId,
-            'items'      => collect($items)->values(),
-            'requests'   => PurchaseRequest::query()->with('user:id,name')->where('status', PurchaseRequest::PENDING)
+            'items' => collect($items)->values(),
+            'requests' => PurchaseRequest::query()->with('user:id,name')->where('status', PurchaseRequest::PENDING)
                 ->orderBy('requested_at')->get(),
-            'picked'     => $requestIds,
-            'shop'       => ShopSetting::current(),
+            'picked' => $requestIds,
+            'shop' => ShopSetting::current(),
         ]);
     }
 
     private function validated(Request $request): array
     {
         return $request->validate([
-            'supplier_id'       => ['required', 'integer'],
-            'expected_on'       => ['nullable', 'date_format:Y-m-d'],
-            'note'              => ['nullable', 'string', 'max:500'],
-            'items'             => ['required', 'array', 'min:1'],
+            'supplier_id' => ['required', 'integer'],
+            'expected_on' => ['nullable', 'date_format:Y-m-d'],
+            'note' => ['nullable', 'string', 'max:500'],
+            'items' => ['required', 'array', 'min:1'],
             'items.*.product_id' => ['nullable', 'integer'],
-            'items.*.quantity'  => ['nullable', 'numeric', 'max:9999999'],
+            'items.*.quantity' => ['nullable', 'numeric', 'max:9999999'],
             'items.*.unit_cost' => ['nullable', 'numeric', 'min:0', 'max:9999999999.99'],
-            'request_ids'       => ['nullable', 'array'],
-            'request_ids.*'     => ['integer'],
+            'request_ids' => ['nullable', 'array'],
+            'request_ids.*' => ['integer'],
         ], [
-            'supplier_id.required' => 'Choose the supplier.',
-            'items.required'       => 'Add at least one product to the order.',
+            'supplier_id.required' => __('Choose the supplier.'),
+            'items.required' => __('Add at least one product to the order.'),
         ]);
     }
 
