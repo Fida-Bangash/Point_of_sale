@@ -70,8 +70,13 @@
                                 <span class="badge {{ $shop['is_active'] ? 'bg-success' : 'bg-danger' }}">
                                     {{ $shop['is_active'] ? __('Active') : __('Disabled') }}
                                 </span>
+                                {{-- Not sent by a server from before this was added --}}
+                                @if (array_key_exists('last_sync_at', $shop))
+                                    <small class="d-block mt-1 text-muted">{{ __('Last data received') }}:<br>{{ $shop['last_sync_at'] ? \Illuminate\Support\Carbon::parse($shop['last_sync_at'])->diffForHumans() : __('Never') }}</small>
+                                @endif
                             </td>
                             <td>
+                                <a href="{{ route('shops.view', $shop['id']) }}" class="btn btn-sm btn-primary mb-2"><i data-feather="eye" class="feather-14 me-1"></i>{{ __('Open shop') }}</a>
                                 <form method="POST" action="{{ route('shops.toggle', $shop['id']) }}" class="mb-2">
                                     @csrf
                                     <button class="btn btn-sm {{ $shop['is_active'] ? 'btn-danger' : 'btn-success' }}">

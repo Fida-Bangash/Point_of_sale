@@ -179,7 +179,7 @@ class ServerAccounts
         }
 
         if (! $res->successful()) {
-            throw new RuntimeException($res->json('message') ?: __('The server refused the request (HTTP :status).', ['status' => $res->status()]));
+            throw new RuntimeException($res->json('message') ?: __('The server refused the request (HTTP :status).', ['status' => $res->status()]), $res->status());
         }
 
         return $res;
@@ -188,6 +188,35 @@ class ServerAccounts
     public function shops(): array
     {
         return $this->superCall('get', '/api/super/shops')->json('shops', []);
+    }
+
+    /** One part of a client's shop, read only (see ShopViewController). */
+    public function shopView(int $shopId, string $section, array $filters): array
+    {
+        return $this->lookAt("/api/super/shops/{$shopId}/view/{$section}", $filters);
+    }
+
+    public function shopSale(int $shopId, string $uuid): array
+    {
+        return $this->lookAt("/api/super/shops/{$shopId}/view/sale/{$uuid}");
+    }
+
+    private function lookAt(string $path, array $filters = []): array
+    {
+        try {
+            $data = $this->superCall('get', $path, array_filter($filters, fn ($v) => $v !== null && $v !== ''))->json();
+        } catch (RuntimeException $e) {
+            // A server from before this feature does not know the address
+            throw $e->getCode() === 404 && str_contains($e->getMessage(), 'route')
+                ? new RuntimeException(__('The server is not updated yet, so shops cannot be opened. Please update the server first.'))
+                : $e;
+        }
+
+        if (! is_array($data) || ! isset($data['shop'])) {
+            throw new RuntimeException(__('The server sent an answer that could not be read. Please try again.'));
+        }
+
+        return $data;
     }
 
     public function createShop(array $data): void

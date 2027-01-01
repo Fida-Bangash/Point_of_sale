@@ -31,6 +31,7 @@ class ActivityLog extends Model
         'permissions' => 'Changed permissions',
         'pin_login' => 'Unlocked with PIN',
         'pin_failed' => 'Wrong PIN',
+        'support_view' => 'Viewed by support',
     ];
 
     /**
@@ -45,7 +46,7 @@ class ActivityLog extends Model
         'people' => ['Customers & Suppliers', 'users', ['customer', 'customer ledger', 'supplier']],
         'cash' => ['Cash Drawer', 'inbox', ['cash drawer', 'cash in / out', 'day correction']],
         'accounts' => ['Accounts & Expenses', 'dollar-sign', ['account', 'money entry', 'expense category', 'accounting head', 'accounting entry', 'credit / debit note', 'cheque']],
-        'staff' => ['Users & Logins', 'user-check', ['user', 'roles']],
+        'staff' => ['Users & Logins', 'user-check', ['user', 'roles', 'support access']],
         'settings' => ['Settings', 'settings', ['shop settings']],
     ];
 
@@ -99,6 +100,12 @@ class ActivityLog extends Model
     public function actionLabel(): string
     {
         return __(self::ACTIONS[$this->action] ?? ucfirst(str_replace('_', ' ', $this->action)));
+    }
+
+    /** What was changed. The line about a visit of the support is written by the server, in English. */
+    public function subjectText(): ?string
+    {
+        return $this->action === 'support_view' ? __('Support looked at this shop (view only)') : $this->subject_label;
     }
 
     public function user(): BelongsTo

@@ -8,7 +8,7 @@
     .al-act.created { background: #e7f6ec; color: #067647; }
     .al-act.updated { background: #e8f1fd; color: #175cd3; }
     .al-act.deleted { background: #fde8e8; color: #b42318; }
-    .al-act.login, .al-act.logout { background: #f1e8fd; color: #6941c6; }
+    .al-act.login, .al-act.logout, .al-act.support_view { background: #f1e8fd; color: #6941c6; }
     .al-act.permissions { background: #fff4e5; color: #b54708; }
     .al-changes { margin: 0; padding: 0; list-style: none; font-size: 12px; }
     .al-changes .old { color: #b42318; text-decoration: line-through; }
@@ -88,7 +88,7 @@
                         <td class="text-nowrap">{{ $log->logged_at?->format('h:i A') }}@if($log->device)<span class="al-sub">{{ __('PC :device', ['device' => $log->device]) }}</span>@endif</td>
                         <td>{{ $log->user_name ?? __('System') }}</td>
                         <td><span class="al-act {{ $log->action }}">{{ $log->actionLabel() }}</span></td>
-                        <td>{{ $log->subject_label }}@if($log->subject_type)<span class="al-sub">{{ __(ucfirst($log->subject_type)) }}</span>@endif</td>
+                        <td>{{ $log->subjectText() }}@if($log->subject_type)<span class="al-sub">{{ __(ucfirst($log->subject_type)) }}</span>@endif</td>
                         <td>
                             @if($log->changeList())
                             <ul class="al-changes">

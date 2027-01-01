@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Http\Controllers\BrandController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\LabelController;
+use App\Http\Controllers\ShopViewController;
 use App\Http\Controllers\UnitController;
 use App\Models;
 use App\Models\Sale;
@@ -76,6 +77,9 @@ class LanguageTest extends TestCase
         }
         foreach (Models\StockAdjustment::REASONS as [$label]) {
             $keys[$label] = true;
+        }
+        foreach (ShopViewController::SECTIONS as [$name]) {
+            $keys[$name] = true;
         }
         foreach (Models\ActivityLog::SECTIONS as $section) {
             $keys[$section[0]] = true;

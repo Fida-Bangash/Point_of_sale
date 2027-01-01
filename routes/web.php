@@ -46,6 +46,7 @@ use App\Http\Controllers\SaleReturnController;
 use App\Http\Controllers\SchemeController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\ShopSettingController;
+use App\Http\Controllers\ShopViewController;
 use App\Http\Controllers\StockAgeController;
 use App\Http\Controllers\StockController;
 use App\Http\Controllers\SubcategoryController;
@@ -574,6 +575,8 @@ Route::middleware('auth')->group(function () use ($pages) {
         Route::get('/shops', [ShopController::class, 'index'])->name('shops');
         Route::post('/shops', [ShopController::class, 'store'])->name('shops.store');
         Route::post('/shops/{shop}/toggle', [ShopController::class, 'toggle'])->whereNumber('shop')->name('shops.toggle');
+        Route::get('/shops/{shop}/open/sale/{uuid}', [ShopViewController::class, 'sale'])->whereNumber('shop')->whereUuid('uuid')->name('shops.view.sale');
+        Route::get('/shops/{shop}/open/{section?}', [ShopViewController::class, 'show'])->whereNumber('shop')->whereIn('section', array_keys(ShopViewController::SECTIONS))->name('shops.view');
         Route::put('/shops/{shop}/password', [ShopController::class, 'resetPassword'])->whereNumber('shop')->name('shops.password');
     });
 

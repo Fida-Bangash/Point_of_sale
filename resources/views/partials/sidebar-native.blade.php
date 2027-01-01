@@ -244,7 +244,7 @@
 									data-feather="shield"></i><span>{{ __('Roles & Permissions') }}</span></a></li>
 						@endcan
 						@can('shops.manage')
-						<li><a href="{{ url('/shops') }}" class="{{ request()->is('shops') ? 'active' : '' }}"><i
+						<li><a href="{{ url('/shops') }}" class="{{ request()->is('shops*') ? 'active' : '' }}"><i
             					data-feather="briefcase"></i><span>{{ __('Shops') }}</span></a></li>
 						@endcan
 						@can('settings.manage')
